@@ -41,6 +41,7 @@ export type CoreCommandId =
   | 'core.math.block.insert'
   | 'core.math.update'
   | 'core.math.remove'
+  | 'core.dateMention.insert'
   | 'core.table.insert'
   | 'core.table.row.add.before'
   | 'core.table.row.add.after'
@@ -145,6 +146,10 @@ export interface NevoCoreCommands {
   insertMathBlock: (latex?: string) => Command
   updateMathAtSelection: (latex: string) => Command
   removeMathAtSelection: Command
+  insertDateMention: (date?: string) => Command
+  replaceRangeWithDateMention: (from: number, to: number, date: string) => Command
+  updateDateMention: (pos: number, date: string) => Command
+  removeDateMention: (pos: number) => Command
   insertTable: (options?: TableInsertOptions) => Command
   setImageAttrsAtSelection: (attrs: Partial<ImageBlockAttrs>) => Command
   setFileAttrsAtSelection: (attrs: Partial<FileBlockAttrs>) => Command

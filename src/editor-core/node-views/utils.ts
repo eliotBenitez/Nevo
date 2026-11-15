@@ -54,6 +54,7 @@ export interface CoreNodeViewOptions {
     isInline: boolean
     anchorRect: DOMRect
   }) => void
+  onRequestDateMentionEdit?: (ctx: { view: EditorView; position: number; node: PMNode; anchorRect: DOMRect }) => void
   onRequestFormulaEdit?: (ctx: { view: EditorView; cellPos: number; formula: string; anchorRect: DOMRect }) => void
   onRequestMermaidEdit?: (ctx: { view: EditorView; position: number; node: PMNode; anchorRect: DOMRect }) => void
   onRequestQueryEdit?: (ctx: { view: EditorView; position: number; node: PMNode; anchorRect: DOMRect }) => void

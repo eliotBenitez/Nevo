@@ -182,6 +182,10 @@ function inlineContent(node: BlockNode, ctx: SerializeCtx): string {
 function inlineNode(node: BlockNode, ctx: SerializeCtx): string {
   if (node.type === 'text') return wrapMarks(escapeHtml(node.text ?? ''), node.marks)
   if (node.type === 'hard_break') return '<br>'
+  if (node.type === 'date_mention') {
+    const date = String(node.attrs?.date ?? '')
+    return `<time datetime="${escapeAttr(date)}">${escapeHtml(date)}</time>`
+  }
   if (node.type === 'math_inline') {
     const latex = String(node.attrs?.latex ?? '')
     return `<span class="math-inline" data-latex="${escapeAttr(latex)}">${renderMath(latex, false)}</span>`

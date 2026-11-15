@@ -21,6 +21,12 @@ import {
 import type { TableCellAlignment, TableInsertOptions, ImageBlockAttrs, FileBlockAttrs, NoteEmbedAttrs, MediaBlockAttrs, EmbedBlockAttrs } from './types'
 import { getLinkRange, createLinkSetCommand, createUnsetLinkCommand } from './link'
 import { getInternalLinkRange, createSetInternalLinkCommand, createUnsetInternalLinkCommand } from './internal-link'
+import {
+  createInsertDateMentionCommand,
+  createRemoveDateMentionCommand,
+  createReplaceRangeWithDateMentionCommand,
+  createUpdateDateMentionCommand,
+} from './dateMention'
 import { createInsertMathInlineCommand, createInsertMathBlockCommand, createUpdateMathCommand, createRemoveMathCommand } from './math'
 import { createInsertMermaidCommand, createUpdateMermaidCommand, createRemoveMermaidCommand } from './mermaid'
 import { createInsertHtmlCommand } from './html'
@@ -111,6 +117,7 @@ export function createCoreCommands(schema: Schema) {
   const divider = schema.nodes.divider
   const mathInline = schema.nodes.math_inline
   const mathBlock = schema.nodes.math_block
+  const dateMention = schema.nodes.date_mention
   const table = schema.nodes.table
   const tableRow = schema.nodes.table_row
   const tableCell = schema.nodes.table_cell
@@ -192,6 +199,15 @@ export function createCoreCommands(schema: Schema) {
   commands.set('core.math.block.insert', insertMathBlock(''))
   commands.set('core.math.update', updateMathAtSelection(''))
   commands.set('core.math.remove', removeMathAtSelection)
+
+  const insertDateMention = dateMention ? (date?: string) => createInsertDateMentionCommand(dateMention, date) : () => () => false
+  const replaceRangeWithDateMention = dateMention
+    ? (from: number, to: number, date: string) => createReplaceRangeWithDateMentionCommand(dateMention, from, to, date)
+    : () => () => false
+  const updateDateMention = dateMention ? (pos: number, date: string) => createUpdateDateMentionCommand(dateMention, pos, date) : () => () => false
+  const removeDateMention = dateMention ? (pos: number) => createRemoveDateMentionCommand(dateMention, pos) : () => () => false
+
+  commands.set('core.dateMention.insert', insertDateMention())
 
   const insertTable =
     table && tableRow && tableCell && tableHeader
@@ -359,6 +375,10 @@ export function createCoreCommands(schema: Schema) {
     insertMathBlock,
     updateMathAtSelection,
     removeMathAtSelection,
+    insertDateMention,
+    replaceRangeWithDateMention,
+    updateDateMention,
+    removeDateMention,
     insertTable,
     setImageAttrsAtSelection,
     setFileAttrsAtSelection,

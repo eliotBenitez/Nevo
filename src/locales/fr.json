@@ -2132,6 +2132,16 @@
       "insertBlock": "Insérer un bloc",
       "moreFormatting": "Plus de mise en forme"
     },
+    "dateMention": {
+      "remove": "Supprimer la date",
+      "suggestHint": "Choisissez une date ou saisissez-la, p. ex. 15.11",
+      "label": "Date"
+    },
+    "linkPreview": {
+      "loading": "Chargement de l’aperçu…",
+      "empty": "Cette note est vide",
+      "error": "Impossible de charger l’aperçu"
+    },
     "linkPicker": {
       "createNote": "Créer la note « {title} »",
       "anchorHint": "Ancre : {anchor}",
@@ -2638,6 +2648,7 @@
       "h5": "Titre 5",
       "h6": "Titre 6",
       "emoji": "Émoji",
+      "date": "Date",
       "ul": "Liste à puces",
       "ol": "Liste ordonnée",
       "checklist": "Élément de tâche",

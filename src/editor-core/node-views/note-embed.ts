@@ -17,7 +17,7 @@ const SAFE_URL_RE = /^(https?:|mailto:|tel:|asset:|blob:|data:image\/|#|\/|\.\/|
  * drop <script>/<style>, strip `on*` handlers, and reject unsafe href/src URLs
  * (e.g. `javascript:`). Dependency-free to avoid pulling in a sanitizer lib.
  */
-function sanitizeEmbedHtml(html: string): string {
+export function sanitizeEmbedHtml(html: string): string {
   if (!html) return ''
   const tpl = document.createElement('template')
   tpl.innerHTML = html

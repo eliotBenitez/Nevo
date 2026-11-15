@@ -243,6 +243,8 @@ async function inlineChildren(node: BlockNode, ctx: Ctx, forceBold = false): Pro
       else out.push(...runs)
     } else if (child.type === 'hard_break') {
       out.push(new TextRun({ break: 1 }))
+    } else if (child.type === 'date_mention') {
+      out.push(new TextRun({ text: String(child.attrs?.date ?? '') }))
     } else if (child.type === 'math_inline') {
       const latex = String(child.attrs?.latex ?? '')
       const run = await mathRun(latex, false, ctx)

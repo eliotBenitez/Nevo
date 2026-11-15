@@ -109,6 +109,14 @@ describe('serializeNoteToTypst', () => {
     expect(source).toContain('\\/ second line')
   })
 
+  it('exports date mentions as ISO text', () => {
+    const { source } = serializeNoteToTypst(note({ type: 'doc', content: [{ type: 'paragraph', content: [
+      { type: 'text', text: 'Due ' },
+      { type: 'date_mention', attrs: { date: '2026-11-15' } },
+    ] }] }))
+    expect(source).toContain('Due 2026-11-15')
+  })
+
   it('converts math to native typst markup', () => {
     const { source } = serializeNoteToTypst(note({
       type: 'doc',

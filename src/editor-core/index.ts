@@ -21,6 +21,8 @@ export type { SlashCommandPluginOptions } from './slash'
 export { resolveSlashGridMove } from './slash-navigation'
 export { createLinkPickerPlugin, getLinkPickerState, dismissLinkPicker, nevoLinkPickerKey, parseWikiQuery } from './link-picker'
 export type { LinkPickerState, ParsedWikiQuery } from './link-picker'
+export { createDateSuggestPlugin, getDateSuggestState, acceptDateSuggestion, normalizeDateSuggestIndex, nevoDateSuggestKey } from './date-suggest'
+export type { DateSuggestState } from './date-suggest'
 export { getTableMenuContext } from './tableContext'
 export {
   loadHyperformula,

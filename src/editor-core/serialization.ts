@@ -10,7 +10,7 @@ function fallbackDocFromUnknown(content: unknown): BlockNode {
 }
 
 function isInlineCalloutChild(node: BlockNode): boolean {
-  return node.type === 'text' || node.type === 'hard_break' || node.type === 'math_inline'
+  return node.type === 'text' || node.type === 'hard_break' || node.type === 'math_inline' || node.type === 'date_mention'
 }
 
 function createParagraphNode(content?: BlockNode[]): BlockNode {

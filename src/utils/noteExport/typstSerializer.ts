@@ -133,6 +133,7 @@ function inlineContent(node: BlockNode, ctx: SerializeCtx): string {
     if (child.type === 'text') return wrapMarks(escapeText(child.text ?? ''), child.marks)
     if (child.type === 'hard_break') return '#linebreak();'
     if (child.type === 'math_inline') return `$${latexToTypstMath(String(child.attrs?.latex ?? ''))}$`
+    if (child.type === 'date_mention') return escapeText(String(child.attrs?.date ?? ''))
     return inlineContent(child, ctx)
   }).join('')
 }

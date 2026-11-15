@@ -2132,6 +2132,16 @@
       "insertBlock": "Insert block",
       "moreFormatting": "More formatting"
     },
+    "dateMention": {
+      "remove": "Remove date",
+      "suggestHint": "Pick a date or type one, e.g. 15.11",
+      "label": "Date"
+    },
+    "linkPreview": {
+      "loading": "Loading preview…",
+      "empty": "This note is empty",
+      "error": "Could not load the preview"
+    },
     "linkPicker": {
       "createNote": "Create note “{title}”",
       "anchorHint": "Anchor: {anchor}",
@@ -2638,6 +2648,7 @@
       "h5": "Heading 5",
       "h6": "Heading 6",
       "emoji": "Emoji",
+      "date": "Date",
       "ul": "Bullet List",
       "ol": "Ordered List",
       "checklist": "Checklist Item",

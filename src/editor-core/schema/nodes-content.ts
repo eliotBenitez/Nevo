@@ -35,6 +35,29 @@ export const mathInlineNodeSpec: NodeSpec = {
   },
 }
 
+export const dateMentionNodeSpec: NodeSpec = {
+  group: 'inline',
+  inline: true,
+  atom: true,
+  selectable: true,
+  attrs: {
+    date: { default: '' },
+  },
+  parseDOM: [
+    {
+      tag: 'time[data-nevo-date]',
+      getAttrs(dom) {
+        if (!(dom instanceof HTMLElement)) return false
+        return { date: dom.getAttribute('datetime') ?? dom.dataset.nevoDate ?? dom.textContent ?? '' }
+      },
+    },
+  ],
+  toDOM(node) {
+    const date = typeof node.attrs.date === 'string' ? node.attrs.date : ''
+    return ['time', { 'data-nevo-date': 'true', datetime: date }, date]
+  },
+}
+
 export const mathBlockNodeSpec: NodeSpec = {
   group: 'block',
   atom: true,

@@ -2132,6 +2132,16 @@
       "insertBlock": "Block einfügen",
       "moreFormatting": "Weitere Formatierung"
     },
+    "dateMention": {
+      "remove": "Datum entfernen",
+      "suggestHint": "Datum wählen oder eingeben, z. B. 15.11",
+      "label": "Datum"
+    },
+    "linkPreview": {
+      "loading": "Vorschau wird geladen…",
+      "empty": "Diese Notiz ist leer",
+      "error": "Vorschau konnte nicht geladen werden"
+    },
     "linkPicker": {
       "createNote": "Notiz „{title}“ erstellen",
       "anchorHint": "Anker: {anchor}",
@@ -2638,6 +2648,7 @@
       "h5": "Überschrift 5",
       "h6": "Überschrift 6",
       "emoji": "Emoji",
+      "date": "Datum",
       "ul": "Aufzählung",
       "ol": "Nummerierte Liste",
       "checklist": "Aufgabe",

@@ -19,6 +19,7 @@ import {
   executeSlashItem,
   getSlashMenuState,
   getLinkPickerState,
+  getDateSuggestState,
   nevoSlashPluginKey,
   brokenLinkPluginKey,
   parseNoteContentToDoc,
@@ -160,6 +161,9 @@ export interface EditorCoreCallbacks {
   onSubscribeNoteSaved?: (noteId: string, callback: () => void) => () => void
   onMathEditRequest: (pos: number, rect?: DOMRect) => void
   onFormulaEditRequest: (cellPos: number, formula: string, rect?: DOMRect) => void
+  /** Hosts that render the date popup/calendar set this; it also enables the `@` date suggestions. */
+  onDateMentionEditRequest?: (pos: number, rect?: DOMRect) => void
+  onSlashDateItemRan?: () => void
   onMathInlineInsert: () => boolean
   onMathBlockInsert: () => boolean
   onSlashMathItemRan: () => void
@@ -290,6 +294,16 @@ function shouldRefreshOverlays(prevState: EditorState, nextState: EditorState, t
     || prevLinkPicker.activeIndex !== nextLinkPicker.activeIndex
     || prevLinkPicker.range?.from !== nextLinkPicker.range?.from
     || prevLinkPicker.range?.to !== nextLinkPicker.range?.to
+  ) return true
+
+  const prevDate = getDateSuggestState(prevState)
+  const nextDate = getDateSuggestState(nextState)
+  if (
+    prevDate.open !== nextDate.open
+    || prevDate.query !== nextDate.query
+    || prevDate.activeIndex !== nextDate.activeIndex
+    || prevDate.range?.from !== nextDate.range?.from
+    || prevDate.range?.to !== nextDate.range?.to
   ) return true
 
   return false
@@ -476,6 +490,7 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
     if (item.id === 'math-inline' || item.id === 'math') {
       callbacks.onSlashMathItemRan()
     }
+    if (item.id === 'date') callbacks.onSlashDateItemRan?.()
     if (item.id === 'embed' || item.id === 'map') {
       requestEmbedUrlForSelectedBlock(item.id === 'map' ? 'map' : 'embed')
     }
@@ -695,6 +710,7 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
       enableVega: core.systemPlugins.vega,
       enableMarkmap: core.systemPlugins.markmap,
       enableDraw: settings.features?.draw !== false,
+      enableDateSuggest: Boolean(callbacks.onDateMentionEditRequest),
       pluginHost: core.pluginHost ?? undefined,
       preParsedDoc: options.preParsedDoc,
       nodeViewOptions: {
@@ -709,6 +725,9 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
         onRequestFileAsset: ({ position }) => callbacks.onFilePickerRequest(position),
         onOpenFileAsset: ({ src }) => callbacks.onFileOpenRequest(src),
         onRequestMathEdit: ({ position, anchorRect }) => callbacks.onMathEditRequest(position, anchorRect),
+        onRequestDateMentionEdit: callbacks.onDateMentionEditRequest
+          ? ({ position, anchorRect }) => callbacks.onDateMentionEditRequest?.(position, anchorRect)
+          : undefined,
         onRequestFormulaEdit: ({ cellPos, formula, anchorRect }) => callbacks.onFormulaEditRequest(cellPos, formula, anchorRect),
         onRequestMermaidEdit: ({ position, anchorRect }) => callbacks.onMermaidEditRequest(position, anchorRect),
         onRequestQueryEdit: ({ position, anchorRect }) => callbacks.onQueryEditRequest(position, anchorRect),

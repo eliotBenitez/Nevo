@@ -102,6 +102,14 @@ describe('serializeNoteToDocx', () => {
     expect(xml).toContain('<w:i/>')
   })
 
+  it('writes date mentions as ISO text runs', async () => {
+    const doc = await serializeNoteToDocx(note({ type: 'doc', content: [{ type: 'paragraph', content: [
+      { type: 'text', text: 'Due ' },
+      { type: 'date_mention', attrs: { date: '2026-11-15' } },
+    ] }] }), stubHelpers())
+    expect(await documentXml(doc)).toContain('2026-11-15')
+  })
+
   it('emits bullet and ordered list numbering references', async () => {
     const doc = await serializeNoteToDocx(note({
       type: 'doc',

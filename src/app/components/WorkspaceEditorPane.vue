@@ -19,6 +19,7 @@ import { useWorkspaceStore } from '../../stores/workspace'
 import { useFirstUseHint } from '../../features/onboarding/hints/useFirstUseHint'
 import { useEditorOverlays } from '../composables/editor/useEditorOverlays'
 import { useMathEditor } from '../composables/editor/useMathEditor'
+import { useDateMentionEditor } from '../composables/editor/useDateMentionEditor'
 import { useFormulaEditor } from '../composables/editor/useFormulaEditor'
 import { useMermaidEditor } from '../composables/editor/useMermaidEditor'
 import { useQueryEditor } from '../composables/editor/useQueryEditor'
@@ -45,6 +46,8 @@ import { useDeviceLayout } from '../../composables/useDeviceLayout'
 import { useEditorScrollbar } from '../composables/editor/useEditorScrollbar'
 import { useEditorOutline } from '../composables/editor/useEditorOutline'
 import { useNotePreload } from '../composables/editor/useNotePreload'
+import { useNoteLinkHoverPreview } from '../composables/editor/useNoteLinkHoverPreview'
+import { loadNoteEmbedHtml } from '../composables/editor/noteEmbedHtml'
 import { useEditorAssetActions } from '../composables/editor/useEditorAssetActions'
 import { useEditorDocumentActions } from '../composables/editor/useEditorDocumentActions'
 import { useEditorPluginRuntime } from '../composables/editor/useEditorPluginRuntime'
@@ -65,6 +68,9 @@ import AiAskModal from './editor/AiAskModal.vue'
 import NoteEmbedPicker from './editor/NoteEmbedPicker.vue'
 import ImageLightbox from './editor/ImageLightbox.vue'
 import EditorOverlayContainer from './editor/EditorOverlayContainer.vue'
+import EditorDateSuggest from './editor/EditorDateSuggest.vue'
+import EditorDatePopover from './editor/EditorDatePopover.vue'
+import NoteLinkHoverCard from './editor/NoteLinkHoverCard.vue'
 import EditorFindBar from './editor/EditorFindBar.vue'
 import EditorOutlineRail from './editor/EditorOutlineRail.vue'
 import MobileEditorTabBar from './editor/MobileEditorTabBar.vue'
@@ -163,6 +169,8 @@ const fileInputRef = ref<HTMLInputElement | null>(null)
 const coverImageInputRef = ref<HTMLInputElement | null>(null)
 const overlayContainerRef = ref<OverlayContainerInstance | null>(null)
 const noteEmbedPickerRef = ref<{ el: HTMLDivElement | null } | null>(null)
+const dateSuggestRef = ref<{ el: HTMLElement | null } | null>(null)
+const datePopoverRef = ref<{ el: HTMLElement | null } | null>(null)
 const titleInputRef = ref<HTMLTextAreaElement | null>(null)
 
 const localGraphOpen = ref(false)
@@ -299,6 +307,17 @@ const mathEditor = useMathEditor(
   overlays.clampOverlayPosition,
 )
 
+const dateMention = useDateMentionEditor(
+  core,
+  {
+    getSuggestEl: () => dateSuggestRef.value?.el ?? null,
+    getPopoverEl: () => datePopoverRef.value?.el ?? null,
+  },
+  overlays.clampOverlayPosition,
+)
+const dateSuggestStyle = computed(() => ({ top: `${dateMention.suggest.position.top}px`, left: `${dateMention.suggest.position.left}px` }))
+const datePopoverStyle = computed(() => ({ top: `${dateMention.popover.position.top}px`, left: `${dateMention.popover.position.left}px` }))
+
 const formulaEditor = useFormulaEditor(
   core,
   formulaPopover,
@@ -378,6 +397,22 @@ const mediaUpload = useMediaUpload(core, () => props.workspacePath, overlays.upd
 const voiceRecording = useVoiceRecording(core, () => props.workspacePath, overlays.updateOverlays)
 const dictation = useDictation(core, () => props.settings.editor.dictationLanguage)
 const notePreload = useNotePreload()
+const linkHover = useNoteLinkHoverPreview({
+  getNoteMeta: (noteId) => {
+    const meta = treeStore.noteById.get(noteId)
+    return meta ? { title: meta.title || t('workspace.untitledNote'), icon: meta.icon } : null
+  },
+  loadHtml: (noteId) => loadNoteEmbedHtml(workspaceStore.backend, noteId, resolveEditorAssetSrc),
+  onOpenNote: (noteId) => emit('open-note', noteId),
+})
+function mountNoteHoverHandlers(root: HTMLElement | null) {
+  notePreload.mount(root)
+  linkHover.mount(root)
+}
+function unmountNoteHoverHandlers() {
+  notePreload.unmount()
+  linkHover.unmount()
+}
 
 const insertTemplatePickerOpen = ref(false)
 
@@ -429,8 +464,14 @@ const {
   getSettings: () => props.settings,
   getNoteId: () => props.note?.id ?? null,
   getWorkspacePath: () => props.workspacePath,
-  updateOverlays: overlays.updateOverlays,
-  closeOverlays: overlays.closeOverlays,
+  updateOverlays: () => {
+    overlays.updateOverlays()
+    dateMention.updateSuggest()
+  },
+  closeOverlays: () => {
+    overlays.closeOverlays()
+    dateMention.closeAll()
+  },
   closeSlashEmojiPicker,
   closeEmbedUrlPopover,
   emitContentUpdate: (content) => emit('update:content', content),
@@ -478,6 +519,8 @@ const {
   insertInlineMath: mathEditor.insertInlineMathAndEdit,
   insertBlockMath: mathEditor.insertBlockMathAndEdit,
   openSelectedMathEditor: mathEditor.openSelectedMathPopover,
+  openDateMentionEditor: dateMention.openPopoverForNode,
+  openSelectedDateEditor: dateMention.openSelectedPopover,
   openSlashEmojiPicker,
   openCalloutIconPicker,
   openTemplatePicker: () => { insertTemplatePickerOpen.value = true },
@@ -600,6 +643,7 @@ const {
       reposition: overlays.updateOverlays,
     },
     { isActive: () => mathPopover.open, reposition: mathEditor.repositionMathPopover },
+    { isActive: () => dateMention.popover.open, reposition: () => dateMention.repositionPopover() },
     { isActive: () => mermaidPopover.open, reposition: mermaidEditor.repositionMermaidPopover },
     { isActive: () => queryPopover.open, reposition: queryEditor.repositionQueryPopover },
     { isActive: () => markmapPopover.open, reposition: markmapEditor.repositionMarkmapPopover },
@@ -692,6 +736,7 @@ function closeEditorUi() {
   closeCalloutIconPicker()
   closeEmbedUrlPopover()
   closeNoteEmbedPicker()
+  dateMention.closeAll()
 }
 
 let pluginRuntime: ReturnType<typeof useEditorPluginRuntime> | null = null
@@ -719,8 +764,8 @@ const editorLifecycle = useWorkspaceEditorLifecycle({
   mountBlockHandle: blockHandleComposable.mount,
   unmountBlockHandle: blockHandleComposable.unmount,
   closeBlockTypeMenu: blockHandleComposable.closeTypeMenu,
-  mountNotePreload: notePreload.mount,
-  unmountNotePreload: notePreload.unmount,
+  mountNotePreload: mountNoteHoverHandlers,
+  unmountNotePreload: unmountNoteHoverHandlers,
   closeEditorUi,
   closeSlashEmojiPicker,
   isSlashOverlayOpen: () => slashOverlay.open,
@@ -752,7 +797,7 @@ pluginRuntime = useEditorPluginRuntime({
   getPluginRevision: () => workspaceStore.pluginRevision,
   getSettings: () => props.settings,
   flushPendingContent,
-  unmountNotePreload: notePreload.unmount,
+  unmountNotePreload: unmountNoteHoverHandlers,
   unmountBlockHandle: blockHandleComposable.unmount,
   closeEditorUi,
   // rebuild() replaces the EditorView, so the block handle must rebind to the new DOM.
@@ -1091,6 +1136,33 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
     :slash-emoji-picker-open="slashEmojiPickerOpen"
     :slash-menu-layout="props.settings.editor.slashMenuLayout"
     :handlers="overlayHandlers"
+  />
+
+  <Teleport to="body">
+    <EditorDateSuggest
+      ref="dateSuggestRef"
+      :open="dateMention.suggest.open"
+      :suggestions="dateMention.suggest.suggestions"
+      :active-index="dateMention.suggest.activeIndex"
+      :menu-style="dateSuggestStyle"
+      @pick="dateMention.pickSuggestion"
+    />
+    <EditorDatePopover
+      ref="datePopoverRef"
+      :open="dateMention.popover.open"
+      :date="dateMention.popover.date"
+      :popover-style="datePopoverStyle"
+      @select="dateMention.applyDate"
+      @remove="dateMention.removeDate"
+      @close="dateMention.dismissPopover"
+    />
+  </Teleport>
+
+  <NoteLinkHoverCard
+    :state="linkHover.state"
+    @open="linkHover.openNote"
+    @pointerenter="linkHover.cancelClose"
+    @pointerleave="linkHover.scheduleClose"
   />
 
   <TemplatePickerModal

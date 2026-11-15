@@ -14,6 +14,7 @@ import { createCoreNodeViews, type CoreNodeViewOptions } from './node-views'
 import { parseNoteContentToDoc } from './serialization'
 import { createSlashCommandPlugin, prepareListItemForBlockSlash } from './slash'
 import { createLinkPickerPlugin } from './link-picker'
+import { createDateSuggestPlugin } from './date-suggest'
 import { createMarkdownInputRules } from './input-rules'
 import { EditorPluginHost } from './plugin-host'
 import { createColumnDropPlugin } from './plugins/column-drop'
@@ -51,6 +52,8 @@ export interface CreateNevoEditorStateOptions {
   enableVega?: boolean
   enableMarkmap?: boolean
   enableDraw?: boolean
+  /** Adds the `@` date-suggest plugin; only hosts that render its popup should opt in. */
+  enableDateSuggest?: boolean
   /** Reuse an already-parsed ProseMirror doc instead of parsing `content`
    *  again. Must have been produced from the same `content` against the same
    *  schema (callers use `parseNoteContentToDocSafe`, which keeps the
@@ -134,6 +137,7 @@ export function createCoreSlashItems(commands: Map<string, Command>): NevoSlashI
     { id: 'h4', title: 'Heading 4', category: 'text', keywords: ['heading4'], ...listBlockCommand('core.heading.4') },
     { id: 'h5', title: 'Heading 5', category: 'text', keywords: ['heading5'], ...listBlockCommand('core.heading.5') },
     { id: 'h6', title: 'Heading 6', category: 'text', keywords: ['heading6'], ...listBlockCommand('core.heading.6') },
+    { id: 'date', title: 'Date', category: 'text', keywords: ['date', 'today', 'calendar', 'дата', 'сегодня'], run: command('core.dateMention.insert') },
     { id: 'emoji', title: 'Emoji', category: 'text', keywords: ['smile', 'icon', 'symbol'], run: () => {} },
     { id: 'ul', title: 'Bullet List', category: 'lists', keywords: ['list', 'unordered'], ...listBlockCommand('core.bulletList') },
     { id: 'ol', title: 'Ordered List', category: 'lists', keywords: ['numbered'], ...listBlockCommand('core.orderedList') },
@@ -186,6 +190,8 @@ export function createNevoEditorState(options: CreateNevoEditorStateOptions): Ne
   const plugins: Plugin[] = options.enableMarkdownShortcuts !== false ? [createMarkdownInputRules(options.schema)] : []
 
   plugins.push(history())
+  // Ahead of the keymaps so Enter/Arrow/Escape reach the popup before splitBlock & co.
+  if (options.enableDateSuggest) plugins.push(createDateSuggestPlugin())
 
   if (options.onTemplateInsertRequest) {
     commandRegistry.set('core.template.insert', () => {

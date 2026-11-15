@@ -71,6 +71,8 @@ export interface WorkspaceEditorCoreOptions {
   insertInlineMath: RequiredCallback<'onMathInlineInsert'>
   insertBlockMath: RequiredCallback<'onMathBlockInsert'>
   openSelectedMathEditor: RequiredCallback<'onSlashMathItemRan'>
+  openDateMentionEditor?: EditorCoreCallbacks['onDateMentionEditRequest']
+  openSelectedDateEditor?: EditorCoreCallbacks['onSlashDateItemRan']
   openSlashEmojiPicker: RequiredCallback<'onSlashEmojiPickRequest'>
   openCalloutIconPicker: RequiredCallback<'onCalloutIconPickRequest'>
   openTemplatePicker: () => void
@@ -186,6 +188,8 @@ export function useWorkspaceEditorCore(options: WorkspaceEditorCoreOptions) {
     onMathInlineInsert: options.insertInlineMath,
     onMathBlockInsert: options.insertBlockMath,
     onSlashMathItemRan: options.openSelectedMathEditor,
+    onDateMentionEditRequest: options.openDateMentionEditor,
+    onSlashDateItemRan: options.openSelectedDateEditor,
     onSlashEmojiPickRequest: options.openSlashEmojiPicker,
     onCalloutIconPickRequest: options.openCalloutIconPicker,
     onTemplateInsertRequest: options.openTemplatePicker,

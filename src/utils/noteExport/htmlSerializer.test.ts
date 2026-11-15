@@ -232,6 +232,14 @@ describe('serializeNoteToHtml', () => {
     expect(html).toContain('<p>Hidden body</p>')
   })
 
+  it('exports date mentions as <time> elements with the ISO date', async () => {
+    const { html } = await serializeNoteToHtml(note({ type: 'doc', content: [{ type: 'paragraph', content: [
+      { type: 'text', text: 'Due ' },
+      { type: 'date_mention', attrs: { date: '2026-11-15' } },
+    ] }] }), 'Doc_assets')
+    expect(html).toContain('<p>Due <time datetime="2026-11-15">2026-11-15</time></p>')
+  })
+
   it('renders KaTeX output and exports local cover images', async () => {
     const { html, assetSrcs } = await serializeNoteToHtml(note({
       type: 'doc',

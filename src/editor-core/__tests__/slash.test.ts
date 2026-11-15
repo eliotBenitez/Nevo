@@ -148,6 +148,14 @@ describe('slash plugin state', () => {
     expect(slashState.itemIds).toContain('math-inline')
   })
 
+  it('matches date slash item', () => {
+    const state = createSlashState('/dat')
+    const slashState = getSlashMenuState(state)
+
+    expect(slashState.open).toBe(true)
+    expect(slashState.itemIds).toContain('date')
+  })
+
   it('matches divider slash item', () => {
     const state = createSlashState('/div')
     const slashState = getSlashMenuState(state)

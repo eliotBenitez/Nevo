@@ -88,6 +88,8 @@ export default {
   <!-- Hard break -->
   <br v-else-if="node.type === 'hard_break'" />
 
+  <span v-else-if="node.type === 'date_mention'">{{ node.attrs?.date }}</span>
+
   <!-- Paragraph -->
   <p v-else-if="node.type === 'paragraph'" class="docx-page__paragraph" :class="continuationClasses">
     <DocxPreviewNode v-for="(child, idx) in node.content" :key="idx" :node="child" />

@@ -2132,6 +2132,16 @@
       "insertBlock": "Insertar bloque",
       "moreFormatting": "Más formato"
     },
+    "dateMention": {
+      "remove": "Eliminar fecha",
+      "suggestHint": "Elige una fecha o escríbela, p. ej. 15.11",
+      "label": "Fecha"
+    },
+    "linkPreview": {
+      "loading": "Cargando vista previa…",
+      "empty": "Esta nota está vacía",
+      "error": "No se pudo cargar la vista previa"
+    },
     "linkPicker": {
       "createNote": "Crear nota «{title}»",
       "anchorHint": "Ancla: {anchor}",
@@ -2638,6 +2648,7 @@
       "h5": "Encabezado 5",
       "h6": "Encabezado 6",
       "emoji": "Emoticono",
+      "date": "Fecha",
       "ul": "Lista de viñetas",
       "ol": "Lista ordenada",
       "checklist": "Elemento de tarea",

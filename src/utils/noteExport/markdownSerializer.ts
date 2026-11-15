@@ -73,6 +73,7 @@ function inlineContent(node: BlockNode, ctx: SerializeCtx): string {
     if (child.type === 'text') return textNodeToMd(child, ctx)
     if (child.type === 'hard_break') return '\n'
     if (child.type === 'math_inline') return `$${String(child.attrs?.latex ?? '')}$`
+    if (child.type === 'date_mention') return String(child.attrs?.date ?? '')
     return inlineContent(child, ctx)
   }).join('')
 }

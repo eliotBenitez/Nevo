@@ -15,6 +15,19 @@ function noteWith(content: unknown): NoteDocument {
   }
 }
 
+describe('serializeNoteToMarkdown — date_mention', () => {
+  it('emits the ISO date as plain text', () => {
+    const note = noteWith([{
+      type: 'paragraph',
+      content: [
+        { type: 'text', text: 'Due ' },
+        { type: 'date_mention', attrs: { date: '2026-11-15' } },
+      ],
+    }])
+    expect(serializeNoteToMarkdown(note, 'assets').markdown).toContain('Due 2026-11-15')
+  })
+})
+
 describe('serializeNoteToMarkdown — internal_link', () => {
   it('emits [[Title]] when there is no alias', () => {
     const note = noteWith([{

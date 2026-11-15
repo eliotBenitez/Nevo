@@ -2,6 +2,7 @@ import type { Schema } from 'prosemirror-model'
 import type { NodeViewConstructor } from 'prosemirror-view'
 import { createCalloutNodeView, createChecklistItemNodeView } from './simple'
 import { createMathNodeView } from './math'
+import { createDateMentionNodeView } from './dateMention'
 import { createImageNodeView } from './image'
 import { createHeadingNodeView } from './heading'
 import { createFileNodeView } from './file'
@@ -37,6 +38,9 @@ export function createCoreNodeViews(schema: Schema, options?: CoreNodeViewOption
   }
   if (schema.nodes.math_inline) {
     nodeViews.math_inline = (node, view, getPos) => createMathNodeView(node, view, getPos, options)
+  }
+  if (schema.nodes.date_mention) {
+    nodeViews.date_mention = (node, view, getPos) => createDateMentionNodeView(node, view, getPos, options)
   }
   if (schema.nodes.math_block) {
     nodeViews.math_block = (node, view, getPos) => createMathNodeView(node, view, getPos, options)
