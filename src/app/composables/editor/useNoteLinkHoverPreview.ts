@@ -15,8 +15,9 @@ export interface NoteLinkPreviewState {
 }
 
 export interface NoteLinkHoverPreviewOptions {
-  /** Title/icon for a known note id; null for ids that no longer exist (no card is shown). */
-  getNoteMeta: (noteId: string) => { title: string; icon: string } | null
+  /** Title/icon for a known note id; null for ids that no longer exist (no card is shown).
+   *  `updatedAt` keys the preview cache, so a saved edit is never shown stale. */
+  getNoteMeta: (noteId: string) => { title: string; icon: string; updatedAt?: string } | null
   loadHtml: (noteId: string) => Promise<string>
   onOpenNote: (noteId: string) => void
   /** Defaults to `(hover: hover)`; touch-only pointers never see the card. */
@@ -25,7 +26,6 @@ export interface NoteLinkHoverPreviewOptions {
 
 export const NOTE_LINK_PREVIEW_OPEN_DELAY_MS = 400
 export const NOTE_LINK_PREVIEW_CLOSE_DELAY_MS = 150
-const CACHE_TTL_MS = 30_000
 export const NOTE_LINK_PREVIEW_CARD_WIDTH = 320
 const CARD_MAX_HEIGHT = 300
 const VIEWPORT_MARGIN = 12
@@ -58,7 +58,7 @@ export function useNoteLinkHoverPreview(options: NoteLinkHoverPreviewOptions) {
     position: { left: 0, top: 0 },
   })
 
-  const cache = new Map<string, { html: string; at: number }>()
+  const cache = new Map<string, { html: string; updatedAt: string | undefined }>()
   let rootEl: HTMLElement | null = null
   let openTimer: ReturnType<typeof setTimeout> | null = null
   let closeTimer: ReturnType<typeof setTimeout> | null = null
@@ -118,7 +118,7 @@ export function useNoteLinkHoverPreview(options: NoteLinkHoverPreviewOptions) {
     state.position = positionFor(link)
 
     const cached = cache.get(noteId)
-    if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
+    if (cached && meta.updatedAt !== undefined && cached.updatedAt === meta.updatedAt) {
       applyHtml(cached.html)
       return
     }
@@ -127,7 +127,7 @@ export function useNoteLinkHoverPreview(options: NoteLinkHoverPreviewOptions) {
     state.status = 'loading'
     options.loadHtml(noteId).then((html) => {
       if (token !== requestToken) return
-      cache.set(noteId, { html, at: Date.now() })
+      cache.set(noteId, { html, updatedAt: meta.updatedAt })
       applyHtml(html)
     }).catch(() => {
       if (token !== requestToken) return

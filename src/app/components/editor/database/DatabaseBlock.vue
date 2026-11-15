@@ -142,7 +142,22 @@ watch(() => props.data, data => {
   else model.value = data
 }, { immediate: true })
 
-onBeforeUnmount(() => { if (commitTimer) { clearTimeout(commitTimer); commit() } })
+onBeforeUnmount(() => {
+  if (commitTimer) { clearTimeout(commitTimer); commit() }
+  if (timelineReloadTimer) clearTimeout(timelineReloadTimer)
+})
+
+// The edited record is already updated locally and the layout sorts by date, so the
+// re-query (dated/undated split, server order) waits for a burst of edits to settle.
+const TIMELINE_RELOAD_DELAY_MS = 500
+let timelineReloadTimer: ReturnType<typeof setTimeout> | null = null
+function scheduleTimelineReload() {
+  if (timelineReloadTimer) clearTimeout(timelineReloadTimer)
+  timelineReloadTimer = setTimeout(() => {
+    timelineReloadTimer = null
+    void loadRange(0)
+  }, TIMELINE_RELOAD_DELAY_MS)
+}
 
 const activeView = computed<DbView | undefined>(() => model.value?.views.find(view => view.id === model.value?.activeView))
 
@@ -187,7 +202,7 @@ async function updateCell(recordId: string, fieldId: string, value: DbCellValue,
   const persist = async () => {
     try {
       await props.repository.applyOperations(data.databaseId, [{ type: 'updateCell', recordId, fieldId, value }])
-      if (movesInTimeline) void loadRange(0)
+      if (movesInTimeline) scheduleTimelineReload()
     } catch {
       const currentIndex = records.value.findIndex(record => record.id === recordId)
       if (currentIndex >= 0 && records.value[currentIndex].cells[fieldId] === value) {

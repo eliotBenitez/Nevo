@@ -43,6 +43,8 @@ export const dateMentionNodeSpec: NodeSpec = {
   attrs: {
     date: { default: '' },
   },
+  // Plain-text copy, textBetween and word counts see the ISO date instead of nothing.
+  leafText: node => (typeof node.attrs.date === 'string' ? node.attrs.date : ''),
   parseDOM: [
     {
       tag: 'time[data-nevo-date]',

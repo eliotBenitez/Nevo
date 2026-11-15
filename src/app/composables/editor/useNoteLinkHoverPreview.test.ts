@@ -5,7 +5,7 @@ import {
   useNoteLinkHoverPreview,
 } from './useNoteLinkHoverPreview'
 
-function setup(overrides: { canHover?: () => boolean; loadHtml?: (id: string) => Promise<string> } = {}) {
+function setup(overrides: { canHover?: () => boolean; loadHtml?: (id: string) => Promise<string>; updatedAt?: () => string } = {}) {
   const root = document.createElement('div')
   root.innerHTML = '<p><a data-note-id="n1" href="#">one</a> <a data-note-id="n2" href="#">two</a> <a data-note-id="gone" href="#">gone</a> <span id="plain">x</span></p>'
   document.body.append(root)
@@ -13,7 +13,7 @@ function setup(overrides: { canHover?: () => boolean; loadHtml?: (id: string) =>
   const loadHtml = vi.fn(overrides.loadHtml ?? (async (id: string) => `<p>body of ${id}</p>`))
   const onOpenNote = vi.fn()
   const preview = useNoteLinkHoverPreview({
-    getNoteMeta: id => (id === 'gone' ? null : { title: `Note ${id}`, icon: '📄' }),
+    getNoteMeta: id => (id === 'gone' ? null : { title: `Note ${id}`, icon: '📄', updatedAt: overrides.updatedAt?.() }),
     loadHtml,
     onOpenNote,
     canHover: overrides.canHover ?? (() => true),
@@ -51,6 +51,25 @@ describe('useNoteLinkHoverPreview', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(preview.state.status).toBe('ready')
     expect(preview.state.html).toBe('<p>hi</p>')
+    preview.unmount()
+  })
+
+  it('reuses a cached preview only while the note is unchanged', async () => {
+    let updatedAt = 't1'
+    const { preview, over, out, link, loadHtml } = setup({ updatedAt: () => updatedAt })
+    const hover = async () => {
+      over(link('n1'))
+      await vi.advanceTimersByTimeAsync(NOTE_LINK_PREVIEW_OPEN_DELAY_MS)
+      out(link('n1'))
+      await vi.advanceTimersByTimeAsync(NOTE_LINK_PREVIEW_CLOSE_DELAY_MS)
+    }
+    await hover()
+    await hover()
+    expect(loadHtml).toHaveBeenCalledTimes(1)
+
+    updatedAt = 't2'
+    await hover()
+    expect(loadHtml).toHaveBeenCalledTimes(2)
     preview.unmount()
   })
 

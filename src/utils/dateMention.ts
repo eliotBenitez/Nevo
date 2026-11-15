@@ -7,6 +7,11 @@ export interface DateMentionSuggestion {
 
 const DAY_MS = 86_400_000
 
+/** Locale for date labels: the document's `lang`, shared by chips and the `@` suggestions. */
+export function documentLocale(): string | undefined {
+  return (typeof document !== 'undefined' && document.documentElement.lang) || undefined
+}
+
 function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }

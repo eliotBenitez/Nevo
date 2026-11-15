@@ -82,6 +82,7 @@ fn flatten_block_text(node: &Value) -> String {
                 .unwrap_or("")
                 .to_string(),
             Some("hard_break") => "\n".to_string(),
+            Some("date_mention") => get_attr_str(map, "date").to_string(),
             Some("bookmark_embed") => {
                 let title = get_attr_str(map, "title");
                 let description = get_attr_str(map, "description");
@@ -304,4 +305,21 @@ pub(crate) fn search_workspace_blocks_sync(
         })),
     );
     Ok(results)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::flatten_note_blocks;
+
+    #[test]
+    fn date_chips_are_searchable_text() {
+        let content = serde_json::json!({ "type": "doc", "content": [{ "type": "paragraph", "content": [
+            { "type": "text", "text": "Ship on " },
+            { "type": "date_mention", "attrs": { "date": "2026-11-20" } }
+        ] }] });
+        assert_eq!(
+            flatten_note_blocks(&content),
+            vec!["Ship on 2026-11-20".to_string()]
+        );
+    }
 }

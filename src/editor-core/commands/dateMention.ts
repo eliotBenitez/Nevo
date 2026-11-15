@@ -7,7 +7,14 @@ export function createInsertDateMentionCommand(nodeType: NodeType, date?: string
     const node = nodeType.create({ date: date ?? formatDateOnly(new Date()) })
     if (!dispatch) return true
     const tr = state.tr.replaceSelectionWith(node, false)
-    dispatch(tr.setSelection(NodeSelection.create(tr.doc, state.selection.from)).scrollIntoView())
+    // replaceSelectionWith may wrap the chip (block-level selection), so find where it landed.
+    let chipPos = -1
+    tr.doc.nodesBetween(Math.max(0, tr.mapping.map(state.selection.from, -1) - 1), tr.mapping.map(state.selection.to), (child, pos) => {
+      if (child === node) chipPos = pos
+      return chipPos < 0
+    })
+    if (chipPos >= 0) tr.setSelection(NodeSelection.create(tr.doc, chipPos))
+    dispatch(tr.scrollIntoView())
     return true
   }
 }

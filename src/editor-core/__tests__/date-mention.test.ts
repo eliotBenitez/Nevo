@@ -67,11 +67,21 @@ describe('date mention commands', () => {
     const state = paragraphState('ab', [])
     let next = state
     expect(commands.insertDateMention('2026-11-15')(state, tr => { next = state.apply(tr) })).toBe(true)
-    expect(next.doc.firstChild?.textContent).toBe('ab')
+    // leafText: the chip reads as its ISO date in plain text.
+    expect(next.doc.firstChild?.textContent).toBe('ab2026-11-15')
     const chip = next.doc.firstChild?.lastChild
     expect(chip?.type.name).toBe('date_mention')
     expect(chip?.attrs.date).toBe('2026-11-15')
     expect(next.selection).toBeInstanceOf(NodeSelection)
+  })
+
+  it('selects the chip even when a block selection makes it land in a new paragraph', () => {
+    const doc = schema.node('doc', null, [schema.node('horizontal_rule'), schema.node('paragraph')])
+    const state = EditorState.create({ schema, doc, selection: NodeSelection.create(doc, 0) })
+    let next = state
+    commands.insertDateMention('2026-11-15')(state, tr => { next = state.apply(tr) })
+    expect(next.selection).toBeInstanceOf(NodeSelection)
+    expect((next.selection as NodeSelection).node.type.name).toBe('date_mention')
   })
 
   it('defaults to today when no date is given', () => {
@@ -99,12 +109,21 @@ describe('date mention commands', () => {
 
 describe('date suggest trigger', () => {
   it('opens for @ at the start of text and after whitespace', () => {
-    expect(getDateSuggestState(paragraphState('@')).open).toBe(true)
+    // A bare `@` stays plain text so `@` + Enter is still a line break.
+    expect(getDateSuggestState(paragraphState('@')).open).toBe(false)
+    expect(getDateSuggestState(paragraphState('@t')).open).toBe(true)
     const state = paragraphState('meet @tom')
     const suggest = getDateSuggestState(state)
     expect(suggest.open).toBe(true)
     expect(suggest.query).toBe('tom')
     expect(suggest.range).toEqual({ from: 6, to: 10 })
+  })
+
+  it('keeps Enter as a line break after a bare @', () => {
+    const editor = new EditorView(document.createElement('div'), { state: paragraphState('ping @') })
+    const handled = editor.someProp('handleKeyDown', handler => handler(editor, new KeyboardEvent('keydown', { key: 'Enter' })))
+    expect(handled).toBeFalsy()
+    editor.destroy()
   })
 
   it('does not open after letters, e.g. inside an e-mail address', () => {
@@ -133,7 +152,7 @@ describe('accepting a date suggestion', () => {
     expect(acceptDateSuggestion(view)).toBe(true)
 
     const paragraph = view.state.doc.firstChild
-    expect(paragraph?.textContent).toBe('meet ')
+    expect(paragraph?.textContent).toBe(`meet ${isoOffset(1)}`)
     expect(paragraph?.lastChild?.type.name).toBe('date_mention')
     expect(paragraph?.lastChild?.attrs.date).toBe(isoOffset(1))
     expect(view.state.selection.from).toBe(view.state.doc.firstChild!.nodeSize - 1)
@@ -146,12 +165,12 @@ describe('accepting a date suggestion', () => {
   })
 
   it('stays dismissed after Escape until the trigger goes away', () => {
-    view = new EditorView(document.createElement('div'), { state: paragraphState('@') })
+    view = new EditorView(document.createElement('div'), { state: paragraphState('@t') })
     const event = new KeyboardEvent('keydown', { key: 'Escape' })
     view.someProp('handleKeyDown', handler => handler(view!, event))
     expect(getDateSuggestState(view.state).open).toBe(false)
 
-    view.dispatch(view.state.tr.insertText('t'))
+    view.dispatch(view.state.tr.insertText('o'))
     expect(getDateSuggestState(view.state).open).toBe(false)
   })
 })

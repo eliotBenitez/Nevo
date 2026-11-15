@@ -1,7 +1,7 @@
 import { Plugin, PluginKey } from 'prosemirror-state'
 import type { EditorState, Transaction } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { dateMentionSuggestions, type DateMentionSuggestion } from '../utils/dateMention'
+import { dateMentionSuggestions, documentLocale, type DateMentionSuggestion } from '../utils/dateMention'
 import { createReplaceRangeWithDateMentionCommand } from './commands/dateMention'
 
 export interface DateSuggestRange {
@@ -24,15 +24,12 @@ type DateSuggestMeta = { type: 'move'; delta: number } | { type: 'dismiss' }
 export const nevoDateSuggestKey = new PluginKey<DateSuggestState>('nevo-date-suggest')
 
 // `@` only counts at the start of a text block or after whitespace / an inline atom,
-// so e-mail addresses (a@b.c) never open the popup.
-const TRIGGER_PATTERN = /(?:^|[\s\0])@([^\s@\0]{0,20})$/
+// so e-mail addresses (a@b.c) never open the popup. At least one character must follow,
+// so a bare `@` then Enter stays a line break.
+const TRIGGER_PATTERN = /(?:^|[\s\0])@([^\s@\0]{1,20})$/
 
 function createClosedState(): DateSuggestState {
   return { open: false, query: '', range: null, activeIndex: 0, suggestions: [], dismissed: false }
-}
-
-function documentLocale(): string | undefined {
-  return (typeof document !== 'undefined' && document.documentElement.lang) || undefined
 }
 
 function resolveRange(state: EditorState): (DateSuggestRange & { query: string }) | null {

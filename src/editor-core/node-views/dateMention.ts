@@ -1,12 +1,8 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import { formatDateMentionLabel, isPastDateMention } from '../../utils/dateMention'
+import { documentLocale, formatDateMentionLabel, isPastDateMention } from '../../utils/dateMention'
 import { parseDateOnly } from '../../utils/dateOnly'
 import { getStringAttr, resolveNodePosition, selectNodeAt, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
-
-function documentLocale(): string | undefined {
-  return (typeof document !== 'undefined' && document.documentElement.lang) || undefined
-}
 
 export function createDateMentionNodeView(node: PMNode, view: EditorView, getPos: NodeViewPosition, options?: CoreNodeViewOptions): NodeView {
   const dom = document.createElement('span')

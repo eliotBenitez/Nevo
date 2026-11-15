@@ -1,5 +1,6 @@
 import { nextTick, onBeforeUnmount, onMounted, reactive } from 'vue'
 import { NodeSelection } from 'prosemirror-state'
+import type { Node as PMNode } from 'prosemirror-model'
 import { acceptDateSuggestion, getDateSuggestState, normalizeDateSuggestIndex } from '../../../editor-core'
 import type { DateMentionSuggestion } from '../../../utils/dateMention'
 import type { EditorCore } from './useEditorCore'
@@ -41,8 +42,16 @@ export function useDateMentionEditor(
     date: null,
     position: { top: 0, left: 0 },
   })
+  // The chip the popover edits; an edit that replaces or moves it invalidates nodePos.
+  let popoverNode: PMNode | null = null
+
+  function popoverChipIsCurrent(): boolean {
+    const pos = popover.nodePos
+    return typeof pos === 'number' && !!popoverNode && core.editorView?.state.doc.nodeAt(pos) === popoverNode
+  }
 
   function updateSuggest() {
+    if (popover.open && !popoverChipIsCurrent()) closePopover()
     const view = core.editorView
     const state = view ? getDateSuggestState(view.state) : null
     if (!view || !state?.open || !state.range) {
@@ -97,6 +106,7 @@ export function useDateMentionEditor(
 
     popover.open = true
     popover.nodePos = pos
+    popoverNode = node
     popover.date = typeof node.attrs.date === 'string' ? node.attrs.date : null
     popover.position = { top: rect.bottom + 12, left: rect.left + rect.width / 2 }
     nextTick(() => repositionPopover(rect))
@@ -112,6 +122,7 @@ export function useDateMentionEditor(
   function closePopover() {
     popover.open = false
     popover.nodePos = null
+    popoverNode = null
   }
 
   function dismissPopover() {
@@ -123,6 +134,7 @@ export function useDateMentionEditor(
     const view = core.editorView
     const pos = popover.nodePos
     if (!view || typeof pos !== 'number' || !core.coreCommands) return
+    if (!popoverChipIsCurrent()) return dismissPopover()
     if (view.state.doc.nodeAt(pos)?.attrs.date !== iso) {
       core.coreCommands.updateDateMention(pos, iso)(view.state, view.dispatch.bind(view))
     }
@@ -133,6 +145,7 @@ export function useDateMentionEditor(
     const view = core.editorView
     const pos = popover.nodePos
     if (!view || typeof pos !== 'number' || !core.coreCommands) return
+    if (!popoverChipIsCurrent()) return dismissPopover()
     core.coreCommands.removeDateMention(pos)(view.state, view.dispatch.bind(view))
     dismissPopover()
   }

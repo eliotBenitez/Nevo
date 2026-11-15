@@ -400,7 +400,7 @@ const notePreload = useNotePreload()
 const linkHover = useNoteLinkHoverPreview({
   getNoteMeta: (noteId) => {
     const meta = treeStore.noteById.get(noteId)
-    return meta ? { title: meta.title || t('workspace.untitledNote'), icon: meta.icon } : null
+    return meta ? { title: meta.title || t('workspace.untitledNote'), icon: meta.icon, updatedAt: meta.updatedAt } : null
   },
   loadHtml: (noteId) => loadNoteEmbedHtml(workspaceStore.backend, noteId, resolveEditorAssetSrc),
   onOpenNote: (noteId) => emit('open-note', noteId),
