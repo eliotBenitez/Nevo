@@ -3,7 +3,7 @@ import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state'
 import type { Command } from 'prosemirror-state'
 import { nevoBaseSchema } from '../schema'
 import { createCoreCommands } from '../commands'
-import { emptyQueryBlockData, normalizeQueryBlockData, type QueryBlockData } from '../../features/query/queryBlockData'
+import { emptyQueryBlockData, normalizeQueryBlockData, type QueryBlockData } from '../schema/queryBlockData'
 
 function runCommand(state: EditorState, command: Command): { applied: boolean; state: EditorState } {
   let nextState = state

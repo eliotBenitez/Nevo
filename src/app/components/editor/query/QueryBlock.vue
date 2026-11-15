@@ -8,7 +8,7 @@ import { defaultViewStyle } from '../../../../types/database-block'
 import type { NoteQueryRequest, NoteRow } from '../../../../types/note-query'
 import { noteQueryFieldsForView, noteRowsToDbRecords } from '../../../../features/query/noteQueryProjection'
 import { summarizeQueryBlockFilters } from '../../../../features/query/queryBlockSummary'
-import type { QueryBlockData } from '../../../../features/query/queryBlockData'
+import type { QueryBlockData } from '../../../../editor-core/schema/queryBlockData'
 
 const props = defineProps<{
   data: QueryBlockData

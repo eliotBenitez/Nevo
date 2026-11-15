@@ -11,7 +11,7 @@ import {
 } from './editorPopoverPosition'
 import { HTML_BLOCK_DEFAULT_HEIGHT } from '../../../editor-core/schema/htmlBlock'
 import type { EditorCore } from './useEditorCore'
-import { emptyQueryBlockData, type QueryBlockData } from '../../../features/query/queryBlockData'
+import { emptyQueryBlockData, type QueryBlockData } from '../../../editor-core/schema/queryBlockData'
 
 export interface OverlayPosition {
   top: number

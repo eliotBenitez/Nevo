@@ -9,7 +9,7 @@ import type {
   ColorPickerState, LinkPickerOverlayState, PluginNodePopoverState,
 } from '../../composables/editor/useEditorOverlays'
 import type { BlockHandleState } from '../../composables/editor/useBlockHandle'
-import type { QueryBlockData } from '../../../features/query/queryBlockData'
+import type { QueryBlockData } from '../../../editor-core/schema/queryBlockData'
 import EditorSlashMenu from './EditorSlashMenu.vue'
 import EditorFloatingToolbar from './EditorFloatingToolbar.vue'
 import EditorColorPicker from './EditorColorPicker.vue'

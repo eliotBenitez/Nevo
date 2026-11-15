@@ -2,7 +2,7 @@ import { NodeSelection } from 'prosemirror-state'
 import { nextTick, watch } from 'vue'
 import type { EditorCore } from './useEditorCore'
 import type { QueryPopoverState } from './useEditorOverlays'
-import { normalizeQueryBlockData } from '../../../features/query/queryBlockData'
+import { normalizeQueryBlockData } from '../../../editor-core/schema/queryBlockData'
 import { getEditorOverlayBoundaryRect, placeEditorPopoverNearAnchor, type ClampOverlayPosition } from './editorPopoverPosition'
 
 export function useQueryEditor(

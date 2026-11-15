@@ -4,7 +4,7 @@ import { computeBlockTableValues, type FormulaCellResult } from '../../editor-co
 import type { NevoSerializableNode } from '../../types/editor-plugin'
 import { normalizeDatabaseData, type DatabaseBlockData, type DbCellValue, type DbField } from '../../types/database-block'
 import { visibleRecords } from '../../editor-core/databaseFilterSort'
-import { normalizeQueryBlockData } from '../../features/query/queryBlockData'
+import { normalizeQueryBlockData } from '../../editor-core/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
 import { formatAudioTime, readAudioBookmarks } from '../../core/media/audioBookmarks'
 import { readAudioTranscript } from '../../core/media/audioTranscript'

@@ -45,7 +45,7 @@ import type { BlockRefTarget } from '../../core/blockRef/resolveBlockRef'
 import { createInsertMediaBlockCommand, createMediaBlockAttrsCommand } from './media'
 import { createInsertDatabaseCommand, createDatabaseDataCommand } from './database'
 import type { DatabaseBlockData } from '../../types/database-block'
-import { emptyQueryBlockData, type QueryBlockData } from '../../features/query/queryBlockData'
+import { emptyQueryBlockData, type QueryBlockData } from '../schema/queryBlockData'
 import { createInsertBlockCommand, createCodeLanguageCommand, createSetNodeAttrsCommand } from './utils'
 import { createInsertToggleCommand, createToggleCollapseCommand } from './toggle'
 

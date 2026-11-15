@@ -2,7 +2,7 @@ import { h, render, markRaw } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
 import QueryBlock from '../../app/components/editor/query/QueryBlock.vue'
-import { normalizeQueryBlockData, type QueryBlockData } from '../../features/query/queryBlockData'
+import { normalizeQueryBlockData, type QueryBlockData } from '../schema/queryBlockData'
 import { resolveNodePosition, selectNodeAt, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
 import {
   createViewportRenderController,

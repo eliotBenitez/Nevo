@@ -3,7 +3,7 @@ import type { NoteEmbedAttrs } from './note-embed'
 import type { MediaBlockAttrs } from './media'
 import type { EmbedBlockAttrs } from './embed'
 import type { DatabaseBlockData } from '../../types/database-block'
-import type { QueryBlockData } from '../../features/query/queryBlockData'
+import type { QueryBlockData } from '../schema/queryBlockData'
 import type { BlockRefTarget } from '../../core/blockRef/resolveBlockRef'
 export type CoreCommandId =
   | 'core.undo'

@@ -4,7 +4,7 @@
 
 import type { DbField, DbFieldOption, DbRecord } from '../../types/database-block'
 import type { NoteRow } from '../../types/note-query'
-import type { QueryBlockView } from './queryBlockData'
+import type { QueryBlockView } from '../../editor-core/schema/queryBlockData'
 
 export const QUERY_FIELD_TITLE = 'title'
 export const QUERY_FIELD_TAGS = 'tags'

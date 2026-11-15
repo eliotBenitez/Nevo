@@ -1,5 +1,5 @@
 import type { NodeSpec } from 'prosemirror-model'
-import { normalizeQueryBlockData, readQueryBlockDataAttr, serializeQueryBlockData } from '../../features/query/queryBlockData'
+import { normalizeQueryBlockData, readQueryBlockDataAttr, serializeQueryBlockData } from './queryBlockData'
 import { readBlockIdAttr, withBlockIdAttr } from './blockIdAttr'
 import { clampHtmlBlockHeight, HTML_BLOCK_DEFAULT_CODE, HTML_BLOCK_DEFAULT_HEIGHT } from './htmlBlock'
 

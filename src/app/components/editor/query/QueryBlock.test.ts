@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, render } from 'vue'
 import QueryBlock from './QueryBlock.vue'
-import { emptyQueryBlockData } from '../../../../features/query/queryBlockData'
+import { emptyQueryBlockData } from '../../../../editor-core/schema/queryBlockData'
 import type { NoteRow } from '../../../../types/note-query'
 
 const ROW: NoteRow = {

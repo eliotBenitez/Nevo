@@ -1,6 +1,6 @@
 import type { NodeType } from 'prosemirror-model'
 import { NodeSelection, type Command } from 'prosemirror-state'
-import { emptyQueryBlockData, type QueryBlockData } from '../../features/query/queryBlockData'
+import { emptyQueryBlockData, type QueryBlockData } from '../schema/queryBlockData'
 import { insertBlockAndSelect } from './utils'
 
 export function createInsertQueryCommand(nodeType: NodeType): Command {

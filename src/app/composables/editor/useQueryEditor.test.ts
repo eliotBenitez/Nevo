@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { EditorCore } from './useEditorCore'
 import type { QueryPopoverState } from './useEditorOverlays'
 import { useQueryEditor } from './useQueryEditor'
-import { emptyQueryBlockData } from '../../../features/query/queryBlockData'
+import { emptyQueryBlockData } from '../../../editor-core/schema/queryBlockData'
 
 function rect(left: number, top: number, width: number, height: number): DOMRect {
   return new DOMRect(left, top, width, height)
