@@ -25,6 +25,40 @@ const editorCoreLegacyAppImports = [
   'src/editor-core/schema/nodes-content.ts',
 ]
 
+// editor-core node views that still render through Vue. Same rule: only shrink.
+const editorCoreLegacyVueImports = [
+  'src/editor-core/node-views/audioPlayerView.ts',
+  'src/editor-core/node-views/audioTranscriptView.ts',
+  'src/editor-core/node-views/code-block.ts',
+  'src/editor-core/node-views/database.ts',
+  'src/editor-core/node-views/embed.ts',
+  'src/editor-core/node-views/file.ts',
+  'src/editor-core/node-views/media.ts',
+  'src/editor-core/node-views/note-embed.ts',
+  'src/editor-core/node-views/query.ts',
+  'src/editor-core/node-views/utils.ts',
+]
+
+const editorCoreImportRestrictions = ({ vue = true, app = true } = {}) => [
+  'error',
+  {
+    paths: [
+      lucideImportRestriction,
+      { name: 'pinia', message: 'editor-core must not use Pinia stores.' },
+      ...(vue ? [{ name: 'vue', message: 'editor-core must stay framework-agnostic. Render through plain DOM or an injected node view.' }] : []),
+    ],
+    patterns: app
+      ? [
+          {
+            regex: '^(\\.\\./)+(app|features|tauri|stores)(/|$)',
+            message:
+              'editor-core must not import app, feature, Tauri or store modules. Inject them through editor options or services.',
+          },
+        ]
+      : [],
+  },
+]
+
 export default tseslint.config(
   {
     ignores: [
@@ -94,22 +128,21 @@ export default tseslint.config(
     // editor-core stays independent of the app shell so it can become a
     // standalone package. Flat config replaces the rule, so keep the icon path.
     files: ['src/editor-core/**/*.{ts,vue}'],
-    ignores: ['src/editor-core/**/__tests__/**', 'src/editor-core/**/*.test.ts', ...editorCoreLegacyAppImports],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [lucideImportRestriction, { name: 'pinia', message: 'editor-core must not use Pinia stores.' }],
-          patterns: [
-            {
-              regex: '^(\\.\\./)+(app|features|tauri|stores)(/|$)',
-              message:
-                'editor-core must not import app, feature, Tauri or store modules. Inject them through editor options or services.',
-            },
-          ],
-        },
-      ],
-    },
+    ignores: ['src/editor-core/**/__tests__/**', 'src/editor-core/**/*.test.ts'],
+    rules: { 'no-restricted-imports': editorCoreImportRestrictions() },
+  },
+  // Later blocks win, so each legacy file gets exactly the exemption it needs.
+  {
+    files: editorCoreLegacyVueImports,
+    rules: { 'no-restricted-imports': editorCoreImportRestrictions({ vue: false }) },
+  },
+  {
+    files: editorCoreLegacyAppImports,
+    rules: { 'no-restricted-imports': editorCoreImportRestrictions({ app: false }) },
+  },
+  {
+    files: editorCoreLegacyAppImports.filter((file) => editorCoreLegacyVueImports.includes(file)),
+    rules: { 'no-restricted-imports': editorCoreImportRestrictions({ vue: false, app: false }) },
   },
   {
     // Test files use inline stub components and type casts that are fine in
