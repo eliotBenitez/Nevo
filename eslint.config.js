@@ -135,7 +135,19 @@ export default tseslint.config(
     // standalone package. Flat config replaces the rule, so keep the icon path.
     files: ['src/editor-core/**/*.{ts,vue}'],
     ignores: ['src/editor-core/**/__tests__/**', 'src/editor-core/**/*.test.ts'],
-    rules: { 'no-restricted-imports': editorCoreImportRestrictions() },
+    rules: {
+      'no-restricted-imports': editorCoreImportRestrictions(),
+      // Applies to legacy files too, so an exempt import cannot be re-exported
+      // to the rest of editor-core. esquery regexes cannot contain '/', hence \x2F.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            ":matches(ExportNamedDeclaration, ExportAllDeclaration)[source.value=/^((\\.\\.\\x2F)+(app|features|tauri|stores|ui)(\\x2F|$)|vue$|pinia$)/]",
+          message: 'editor-core must not re-export app, feature, Tauri, store, UI, Vue or Pinia modules.',
+        },
+      ],
+    },
   },
   // Later blocks win, so each legacy file gets exactly the exemptions it needs.
   ...Object.entries(editorCoreLegacyImports).map(([file, exempt]) => ({
