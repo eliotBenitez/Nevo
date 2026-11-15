@@ -12,50 +12,56 @@ const lucideImportRestriction = {
   message: "Import icons from the 'ui/icons' module (src/ui/icons) so the selected icon set applies.",
 }
 
-// editor-core files that still reach into the app layer. Shrink this list as
-// they move to injected node views/services; never add to it.
-const editorCoreLegacyAppImports = [
-  'src/editor-core/commands/index.ts',
-  'src/editor-core/commands/query.ts',
-  'src/editor-core/commands/types.ts',
-  'src/editor-core/node-views/database.ts',
-  'src/editor-core/node-views/embed.ts',
-  'src/editor-core/node-views/query.ts',
-  'src/editor-core/node-views/utils.ts',
-  'src/editor-core/schema/nodes-content.ts',
-]
+// editor-core files that predate its import boundary, with the restrictions
+// each one still breaks. Shrink entries as code moves to plain DOM or injected
+// node views/services; never add new files or exemptions.
+const editorCoreLegacyImports = {
+  'src/editor-core/commands/index.ts': ['app'],
+  'src/editor-core/commands/query.ts': ['app'],
+  'src/editor-core/commands/types.ts': ['app'],
+  'src/editor-core/node-views/audioBookmarksView.ts': ['ui'],
+  'src/editor-core/node-views/audioPlayerView.ts': ['vue', 'ui'],
+  'src/editor-core/node-views/audioTranscriptView.ts': ['vue', 'ui'],
+  'src/editor-core/node-views/code-block.ts': ['vue', 'ui'],
+  'src/editor-core/node-views/database.ts': ['vue', 'app'],
+  'src/editor-core/node-views/embed.ts': ['vue', 'app', 'ui'],
+  'src/editor-core/node-views/file.ts': ['vue', 'ui'],
+  'src/editor-core/node-views/media.ts': ['vue', 'ui'],
+  'src/editor-core/node-views/note-embed.ts': ['vue', 'ui'],
+  'src/editor-core/node-views/query.ts': ['vue', 'app'],
+  'src/editor-core/node-views/utils.ts': ['vue', 'app', 'ui'],
+  'src/editor-core/schema/nodes-content.ts': ['app'],
+}
 
-// editor-core node views that still render through Vue. Same rule: only shrink.
-const editorCoreLegacyVueImports = [
-  'src/editor-core/node-views/audioPlayerView.ts',
-  'src/editor-core/node-views/audioTranscriptView.ts',
-  'src/editor-core/node-views/code-block.ts',
-  'src/editor-core/node-views/database.ts',
-  'src/editor-core/node-views/embed.ts',
-  'src/editor-core/node-views/file.ts',
-  'src/editor-core/node-views/media.ts',
-  'src/editor-core/node-views/note-embed.ts',
-  'src/editor-core/node-views/query.ts',
-  'src/editor-core/node-views/utils.ts',
-]
-
-const editorCoreImportRestrictions = ({ vue = true, app = true } = {}) => [
+const editorCoreImportRestrictions = (exempt = []) => [
   'error',
   {
     paths: [
       lucideImportRestriction,
       { name: 'pinia', message: 'editor-core must not use Pinia stores.' },
-      ...(vue ? [{ name: 'vue', message: 'editor-core must stay framework-agnostic. Render through plain DOM or an injected node view.' }] : []),
+      ...(exempt.includes('vue')
+        ? []
+        : [{ name: 'vue', message: 'editor-core must stay framework-agnostic. Render through plain DOM or an injected node view.' }]),
     ],
-    patterns: app
-      ? [
-          {
-            regex: '^(\\.\\./)+(app|features|tauri|stores)(/|$)',
-            message:
-              'editor-core must not import app, feature, Tauri or store modules. Inject them through editor options or services.',
-          },
-        ]
-      : [],
+    patterns: [
+      ...(exempt.includes('app')
+        ? []
+        : [
+            {
+              regex: '^(\\.\\./)+(app|features|tauri|stores)(/|$)',
+              message:
+                'editor-core must not import app, feature, Tauri or store modules. Inject them through editor options or services.',
+            },
+          ]),
+      ...(exempt.includes('ui')
+        ? []
+        : [
+            {
+              regex: '^(\\.\\./)+ui(/|$)',
+              message: 'editor-core must not import UI components or icons. Inject them through editor options or node views.',
+            },
+          ]),
+    ],
   },
 ]
 
@@ -131,19 +137,11 @@ export default tseslint.config(
     ignores: ['src/editor-core/**/__tests__/**', 'src/editor-core/**/*.test.ts'],
     rules: { 'no-restricted-imports': editorCoreImportRestrictions() },
   },
-  // Later blocks win, so each legacy file gets exactly the exemption it needs.
-  {
-    files: editorCoreLegacyVueImports,
-    rules: { 'no-restricted-imports': editorCoreImportRestrictions({ vue: false }) },
-  },
-  {
-    files: editorCoreLegacyAppImports,
-    rules: { 'no-restricted-imports': editorCoreImportRestrictions({ app: false }) },
-  },
-  {
-    files: editorCoreLegacyAppImports.filter((file) => editorCoreLegacyVueImports.includes(file)),
-    rules: { 'no-restricted-imports': editorCoreImportRestrictions({ vue: false, app: false }) },
-  },
+  // Later blocks win, so each legacy file gets exactly the exemptions it needs.
+  ...Object.entries(editorCoreLegacyImports).map(([file, exempt]) => ({
+    files: [file],
+    rules: { 'no-restricted-imports': editorCoreImportRestrictions(exempt) },
+  })),
   {
     // Test files use inline stub components and type casts that are fine in
     // tests but would otherwise trip component/any rules.

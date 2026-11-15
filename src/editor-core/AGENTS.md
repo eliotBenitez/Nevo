@@ -5,7 +5,7 @@ These rules apply to `src/editor-core/**` in addition to the repository root ins
 ## Boundaries and State
 
 - Keep this directory framework-agnostic. Do not import Vue, Pinia stores, or app components into editor-core.
-- ESLint enforces this: imports of `vue`, `pinia`, `app/`, `features/`, `tauri/`, and `stores/` fail outside tests. `editorCoreLegacyVueImports` and `editorCoreLegacyAppImports` in `eslint.config.js` list files that predate the rule; remove entries as they move to plain DOM or injected node views and services, and never add new ones.
+- ESLint enforces this: imports of `vue`, `pinia`, `app/`, `features/`, `tauri/`, `stores/`, and `ui/` fail outside tests. `editorCoreLegacyImports` in `eslint.config.js` maps files that predate the rule to the exemptions they still need; remove exemptions as code moves to plain DOM or injected node views and services, and never add new files or exemptions.
 - Express document changes as ProseMirror transactions and commands. Keep editor state out of Vue reactivity and Pinia.
 - Bridge UI or persistence through typed options, callbacks, commands, and serialization boundaries.
 - Decide the module split up front, not as a later refactor (see the root "Design Before Implementation"). Give each unit one concern: keep schema, commands/keymap, plugins, node views, and serializers in separate files, and put a node view's DOM/event/render logic in its own module instead of one large file. Treat roughly **500 lines** as a trigger to extract a submodule, not a cap to fill.
