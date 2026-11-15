@@ -89,7 +89,7 @@ export interface CoreNodeViewOptions {
    *  view still resolves once on mount either way. */
   onSubscribeNoteSaved?: (noteId: string, callback: () => void) => () => void
   codeLanguages?: string[]
-  t?: (key: string) => string
+  t?: (key: string, params?: Record<string, unknown>) => string
 }
 
 export function resolveNodePosition(getPos: NodeViewPosition): number | undefined {

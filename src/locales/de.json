@@ -932,6 +932,7 @@
         "changed": "geändert"
       },
       "fields": {
+        "label": "Felder",
         "title": "Titel",
         "icon": "Symbol",
         "cover": "Cover",
@@ -2725,7 +2726,51 @@
       "list": "Liste",
       "chart": "Diagramm",
       "cards": "Karten",
+      "timeline": "Zeitleiste",
       "renamePlaceholder": "Ansichtsname"
+    },
+    "timeline": {
+      "fields": {
+        "label": "Felder",
+        "start": "Startdatum",
+        "end": "Enddatum",
+        "group": "Gruppieren nach",
+        "title": "Titel",
+        "description": "Beschreibung",
+        "none": "Keine"
+      },
+      "scale": {
+        "label": "Maßstab",
+        "day": "Tag",
+        "week": "Woche",
+        "month": "Monat",
+        "year": "Jahr"
+      },
+      "order": {
+        "label": "Reihenfolge",
+        "asc": "Älteste zuerst",
+        "desc": "Neueste zuerst"
+      },
+      "gap": {
+        "day": { "one": "{n} Tag ohne Einträge", "few": "{n} Tage ohne Einträge", "many": "{n} Tage ohne Einträge", "other": "{n} Tage ohne Einträge" },
+        "week": { "one": "{n} Woche ohne Einträge", "few": "{n} Wochen ohne Einträge", "many": "{n} Wochen ohne Einträge", "other": "{n} Wochen ohne Einträge" },
+        "month": { "one": "{n} Monat ohne Einträge", "few": "{n} Monate ohne Einträge", "many": "{n} Monate ohne Einträge", "other": "{n} Monate ohne Einträge" },
+        "year": { "one": "{n} Jahr ohne Einträge", "few": "{n} Jahre ohne Einträge", "many": "{n} Jahre ohne Einträge", "other": "{n} Jahre ohne Einträge" }
+      },
+      "today": "Heute",
+      "undated": "Ohne Datum: {n}",
+      "noDateField": "Diese Zeitleiste benötigt ein Datumsfeld.",
+      "addDateField": "Datumsfeld hinzufügen",
+      "pickStart": "Wähle ein Datumsfeld, um Einträge auf der Zeitleiste zu platzieren.",
+      "empty": "Noch keine Einträge mit Datum",
+      "truncated": "Die ersten 500 Einträge mit Datum werden angezeigt",
+      "addAtDate": "Eintrag am {date} hinzufügen",
+      "focusGroup": "Gruppe {name} hervorheben",
+      "dragHint": "Ziehen, um das Datum zu ändern. Alt+Hoch/Runter verschiebt es, Alt+Umschalt+Hoch/Runter ändert das Ende.",
+      "dragEnd": "Ziehen, um das Enddatum zu ändern",
+      "overflow": "{n} weitere überlappende",
+      "editRecord": "Eintrag bearbeiten",
+      "years": "Zum Jahr springen"
     },
     "toolbar": {
       "addView": "Ansicht hinzufügen",

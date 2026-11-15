@@ -144,7 +144,7 @@ export function createCoreSlashItems(commands: Map<string, Command>): NevoSlashI
     { id: 'image', title: 'Image', category: 'media', keywords: ['photo', 'asset', 'picture'], ...listBlockCommand('core.image.insert') },
     { id: 'file', title: 'File Attachment', category: 'media', keywords: ['attach', 'upload', 'pdf', 'zip', 'document'], ...listBlockCommand('core.file.insert') },
     { id: 'table', title: 'Table', category: 'media', keywords: ['grid', 'cells'], ...listBlockCommand('core.table.insert') },
-    { id: 'database', title: 'Database', category: 'media', keywords: ['database', 'db', 'table', 'grid', 'chart', 'cards', 'list', 'csv', 'база', 'таблица'], ...listBlockCommand('core.database.insert') },
+    { id: 'database', title: 'Database', category: 'media', keywords: ['database', 'db', 'table', 'grid', 'chart', 'cards', 'list', 'csv', 'timeline', 'база', 'таблица', 'таймлайн'], ...listBlockCommand('core.database.insert') },
     { id: 'query', title: 'Query', category: 'media', keywords: ['query', 'dataview', 'notes', 'list', 'filter'], ...listBlockCommand('core.query.insert') },
     { id: 'mermaid', title: 'Mermaid Diagram', category: 'media', keywords: ['diagram', 'flowchart', 'chart', 'graph', 'sequence'], ...listBlockCommand('core.mermaid.insert') },
     { id: 'html', title: 'HTML', category: 'media', keywords: ['html', 'css', 'markup', 'web', 'embed'], ...listBlockCommand('core.html.insert') },

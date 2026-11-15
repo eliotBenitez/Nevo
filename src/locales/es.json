@@ -932,6 +932,7 @@
         "changed": "modificado"
       },
       "fields": {
+        "label": "Campos",
         "title": "Título",
         "icon": "Icono",
         "cover": "Portada",
@@ -2725,7 +2726,51 @@
       "list": "Lista",
       "chart": "Gráfico",
       "cards": "Tarjetas",
+      "timeline": "Cronología",
       "renamePlaceholder": "Nombre de la vista"
+    },
+    "timeline": {
+      "fields": {
+        "label": "Campos",
+        "start": "Fecha de inicio",
+        "end": "Fecha de fin",
+        "group": "Agrupar por",
+        "title": "Título",
+        "description": "Descripción",
+        "none": "Ninguno"
+      },
+      "scale": {
+        "label": "Escala",
+        "day": "Día",
+        "week": "Semana",
+        "month": "Mes",
+        "year": "Año"
+      },
+      "order": {
+        "label": "Orden",
+        "asc": "Más antiguos primero",
+        "desc": "Más recientes primero"
+      },
+      "gap": {
+        "day": { "one": "{n} día sin registros", "few": "{n} días sin registros", "many": "{n} días sin registros", "other": "{n} días sin registros" },
+        "week": { "one": "{n} semana sin registros", "few": "{n} semanas sin registros", "many": "{n} semanas sin registros", "other": "{n} semanas sin registros" },
+        "month": { "one": "{n} mes sin registros", "few": "{n} meses sin registros", "many": "{n} meses sin registros", "other": "{n} meses sin registros" },
+        "year": { "one": "{n} año sin registros", "few": "{n} años sin registros", "many": "{n} años sin registros", "other": "{n} años sin registros" }
+      },
+      "today": "Hoy",
+      "undated": "Sin fecha: {n}",
+      "noDateField": "Esta cronología necesita un campo de fecha.",
+      "addDateField": "Añadir campo de fecha",
+      "pickStart": "Elige un campo de fecha para colocar los registros en la cronología.",
+      "empty": "Aún no hay registros con fecha",
+      "truncated": "Mostrando los primeros 500 registros con fecha",
+      "addAtDate": "Añadir registro el {date}",
+      "focusGroup": "Resaltar el grupo {name}",
+      "dragHint": "Arrastra para cambiar la fecha. Alt+Arriba/Abajo la desplaza, Alt+Mayús+Arriba/Abajo cambia el final.",
+      "dragEnd": "Arrastra para cambiar la fecha de fin",
+      "overflow": "{n} más superpuestos",
+      "editRecord": "Editar registro",
+      "years": "Ir al año"
     },
     "toolbar": {
       "addView": "Añadir vista",

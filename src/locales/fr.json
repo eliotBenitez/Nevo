@@ -932,6 +932,7 @@
         "changed": "modifié"
       },
       "fields": {
+        "label": "Champs",
         "title": "Titre",
         "icon": "Icône",
         "cover": "Couverture",
@@ -2725,7 +2726,51 @@
       "list": "Liste",
       "chart": "Graphique",
       "cards": "Cartes",
+      "timeline": "Chronologie",
       "renamePlaceholder": "Nom de la vue"
+    },
+    "timeline": {
+      "fields": {
+        "label": "Champs",
+        "start": "Date de début",
+        "end": "Date de fin",
+        "group": "Grouper par",
+        "title": "Titre",
+        "description": "Description",
+        "none": "Aucun"
+      },
+      "scale": {
+        "label": "Échelle",
+        "day": "Jour",
+        "week": "Semaine",
+        "month": "Mois",
+        "year": "Année"
+      },
+      "order": {
+        "label": "Ordre",
+        "asc": "Plus anciens d’abord",
+        "desc": "Plus récents d’abord"
+      },
+      "gap": {
+        "day": { "one": "{n} jour sans enregistrement", "few": "{n} jours sans enregistrement", "many": "{n} jours sans enregistrement", "other": "{n} jours sans enregistrement" },
+        "week": { "one": "{n} semaine sans enregistrement", "few": "{n} semaines sans enregistrement", "many": "{n} semaines sans enregistrement", "other": "{n} semaines sans enregistrement" },
+        "month": { "one": "{n} mois sans enregistrement", "few": "{n} mois sans enregistrement", "many": "{n} mois sans enregistrement", "other": "{n} mois sans enregistrement" },
+        "year": { "one": "{n} an sans enregistrement", "few": "{n} ans sans enregistrement", "many": "{n} ans sans enregistrement", "other": "{n} ans sans enregistrement" }
+      },
+      "today": "Aujourd’hui",
+      "undated": "Sans date : {n}",
+      "noDateField": "Cette chronologie nécessite un champ de date.",
+      "addDateField": "Ajouter un champ de date",
+      "pickStart": "Choisissez un champ de date pour placer les enregistrements sur la chronologie.",
+      "empty": "Aucun enregistrement daté pour l’instant",
+      "truncated": "Affichage des 500 premiers enregistrements datés",
+      "addAtDate": "Ajouter un enregistrement le {date}",
+      "focusGroup": "Mettre en évidence le groupe {name}",
+      "dragHint": "Faites glisser pour changer la date. Alt+Haut/Bas la décale, Alt+Maj+Haut/Bas modifie la fin.",
+      "dragEnd": "Faites glisser pour changer la date de fin",
+      "overflow": "{n} autres qui se chevauchent",
+      "editRecord": "Modifier l’enregistrement",
+      "years": "Aller à l’année"
     },
     "toolbar": {
       "addView": "Ajouter une vue",

@@ -729,7 +729,7 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
         },
         onOpenBlockRefSource: (noteId) => callbacks.onOpenBlockRefSource?.(noteId),
         onSubscribeNoteSaved: callbacks.onSubscribeNoteSaved,
-        t: (key: string) => i18n.global.t(key),
+        t: (key: string, params?: Record<string, unknown>) => i18n.global.t(key, params ?? {}),
       },
       aiSlashItems,
       internalLinkExists: callbacks.internalLinkExists,

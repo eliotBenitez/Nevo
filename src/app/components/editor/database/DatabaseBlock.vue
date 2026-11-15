@@ -11,6 +11,7 @@ import {
   type DbFilterRule,
   type DbRecord,
   type DbSortRule,
+  type DbTimelineConfig,
   type DbView,
   type DbViewStyle,
   type DbViewType,
@@ -22,11 +23,13 @@ import DatabaseListView from './DatabaseListView.vue'
 import DatabaseCardsView from './DatabaseCardsView.vue'
 import DatabaseChartView from './DatabaseChartView.vue'
 import DatabaseCsvImport from './DatabaseCsvImport.vue'
+import DatabaseTimelineView from './DatabaseTimelineView.vue'
+import { defaultTimelineConfig, resolveTimelineConfig, TIMELINE_RECORD_LIMIT, timelineQuery, undatedQuery } from './timeline/timelineConfig'
 
 const props = defineProps<{
   data: DatabaseBlockData
   repository: DatabaseRepository
-  t: (key: string) => string
+  t: (key: string, params?: Record<string, unknown>) => string
   onChange: (next: DatabaseBlockData) => void
   onRequestDelete: () => void
 }>()
@@ -36,6 +39,9 @@ const model = ref<DatabaseBlockDataV2 | null>(null)
 const records = ref<DbRecord[]>([])
 const recordsOffset = ref(0)
 const rowCount = ref(0)
+const undatedRecords = ref<DbRecord[]>([])
+const undatedTotal = ref(0)
+const timelineTotal = ref(0)
 const loading = ref(true)
 const migrationError = ref(false)
 let loadGeneration = 0
@@ -59,6 +65,28 @@ async function loadRange(offset = 0) {
   loading.value = true
   try {
     const view = data.views.find(item => item.id === data.activeView)
+    if (view?.type === 'timeline') {
+      // rowCount is persisted, so the timeline's filtered queries must never overwrite it.
+      const cfg = resolveTimelineConfig(view.timeline, data.fields)
+      if (!cfg.startField) {
+        records.value = []
+        undatedRecords.value = []
+        undatedTotal.value = 0
+        timelineTotal.value = 0
+        return
+      }
+      const [dated, undated] = await Promise.all([
+        props.repository.queryRecords(data.databaseId, timelineQuery(view, data.fields, cfg)),
+        props.repository.queryRecords(data.databaseId, undatedQuery(view, data.fields, cfg)),
+      ])
+      if (generation !== loadGeneration) return
+      records.value = dated.records
+      recordsOffset.value = 0
+      timelineTotal.value = dated.total
+      undatedRecords.value = undated.records
+      undatedTotal.value = undated.total
+      return
+    }
     const result = await props.repository.queryRecords(data.databaseId, {
       offset: Math.max(0, offset),
       limit: PAGE_SIZE,
@@ -136,6 +164,7 @@ function pruneOrphanRules(data: DatabaseBlockDataV2) {
         fieldId,
       }))
     }
+    if (view.type === 'timeline') view.timeline = resolveTimelineConfig(view.timeline, data.fields)
   }
 }
 
@@ -149,9 +178,16 @@ async function updateCell(recordId: string, fieldId: string, value: DbCellValue,
   if (index >= 0) {
     records.value[index] = { ...records.value[index], cells: { ...records.value[index].cells, [fieldId]: value } }
   }
+  const undatedIndex = undatedRecords.value.findIndex(record => record.id === recordId)
+  if (undatedIndex >= 0) {
+    undatedRecords.value[undatedIndex] = { ...undatedRecords.value[undatedIndex], cells: { ...undatedRecords.value[undatedIndex].cells, [fieldId]: value } }
+  }
+  const view = activeView.value
+  const movesInTimeline = view?.type === 'timeline' && fieldId === resolveTimelineConfig(view.timeline, data.fields).startField
   const persist = async () => {
     try {
       await props.repository.applyOperations(data.databaseId, [{ type: 'updateCell', recordId, fieldId, value }])
+      if (movesInTimeline) void loadRange(0)
     } catch {
       const currentIndex = records.value.findIndex(record => record.id === recordId)
       if (currentIndex >= 0 && records.value[currentIndex].cells[fieldId] === value) {
@@ -190,12 +226,12 @@ function addField() {
 
 function resizeField(fieldId: string, width: number) { updateField(fieldId, { width }, true) }
 
-async function addRecord() {
+async function addRecord(cells: Record<string, DbCellValue> = {}) {
   const data = model.value
   if (!data) return
-  const count = await props.repository.applyOperations(data.databaseId, [{ type: 'insert', record: { id: createDbId('r'), cells: {} } }])
+  const count = await props.repository.applyOperations(data.databaseId, [{ type: 'insert', record: { id: createDbId('r'), cells } }])
   rowCount.value = count
-  await loadRange(Math.max(0, count - PAGE_SIZE))
+  await loadRange(activeView.value?.type === 'timeline' ? 0 : Math.max(0, count - PAGE_SIZE))
   commit()
 }
 
@@ -213,7 +249,9 @@ function addView(type: DbViewType) {
   if (!data) return
   const view: DbView = { id: createDbId('v'), name: '', type, filters: [], sorts: [], style: defaultViewStyle() }
   if (type === 'chart') view.chart = { kind: 'bar', xField: data.fields[0]?.id ?? '', yField: '', yFields: [], series: [], aggregate: 'count' }
+  if (type === 'timeline') view.timeline = defaultTimelineConfig(data.fields)
   data.views.push(view); data.activeView = view.id; commit()
+  if (type === 'timeline') void loadRange(0)
 }
 function deleteView(id: string) {
   const data = model.value
@@ -230,6 +268,17 @@ function updateSorts(rules: DbSortRule[]) { if (activeView.value) { activeView.v
 function updateStyle(style: DbViewStyle) { if (activeView.value) { activeView.value.style = style; commit() } }
 function updateViewName(name: string) { if (activeView.value) { activeView.value.name = name; commit(false) } }
 function updateChart(config: DbChartConfig) { if (activeView.value) { activeView.value.chart = config; commit() } }
+function updateTimeline(config: DbTimelineConfig) { if (activeView.value) { activeView.value.timeline = config; commit(); void loadRange(0) } }
+function addDateField() {
+  const data = model.value
+  const view = activeView.value
+  if (!data || !view) return
+  const field: DbField = { id: createDbId('f'), name: props.t('database.fieldTypes.date'), type: 'date', width: 150 }
+  data.fields.push(field)
+  view.timeline = { ...resolveTimelineConfig(view.timeline, data.fields), startField: field.id }
+  commit()
+  void loadRange(0)
+}
 function requestRange(offset: number) { if (offset !== recordsOffset.value) void loadRange(offset) }
 
 const showCsvImport = ref(false)
@@ -258,7 +307,8 @@ function applyCsvImport(payload: { fields: DbField[]; records: DbRecord[]; mode:
         <DatabaseTableView v-if="activeView.type === 'table'" :t="t" :fields="model.fields" :records="records" :record-offset="recordsOffset" :total-records="rowCount" :style="activeView.style ?? defaultViewStyle()" @request-range="requestRange" @update-cell="updateCell" @update-field="updateField" @delete-field="deleteField" @add-field="addField" @resize-field="resizeField" @add-record="addRecord" @delete-record="deleteRecord" />
         <DatabaseListView v-else-if="activeView.type === 'list'" :t="t" :fields="model.fields" :records="records" :record-offset="recordsOffset" :total-records="rowCount" @request-range="requestRange" />
         <DatabaseCardsView v-else-if="activeView.type === 'cards'" :t="t" :fields="model.fields" :records="records" :record-offset="recordsOffset" :total-records="rowCount" @request-range="requestRange" />
-        <DatabaseChartView v-else :t="t" :fields="model.fields" :records="records" :chart="activeView.chart" :on-open-csv-import="() => { showCsvImport = true }" @update:chart="updateChart" />
+        <DatabaseTimelineView v-else-if="activeView.type === 'timeline'" :t="t" :fields="model.fields" :records="records" :undated-records="undatedRecords" :undated-total="undatedTotal" :view="activeView" :truncated="timelineTotal > TIMELINE_RECORD_LIMIT" @update-cell="updateCell" @add-record="addRecord" @update:timeline="updateTimeline" @add-date-field="addDateField" />
+        <DatabaseChartView v-else-if="activeView.type === 'chart'" :t="t" :fields="model.fields" :records="records" :chart="activeView.chart" :on-open-csv-import="() => { showCsvImport = true }" @update:chart="updateChart" />
       </div>
     </template>
     <DatabaseCsvImport v-if="showCsvImport && model" :t="t" :existing-fields="model.fields" :existing-records="[]" @close="showCsvImport = false" @import="applyCsvImport" />

@@ -932,6 +932,7 @@
         "changed": "changed"
       },
       "fields": {
+        "label": "Fields",
         "title": "Title",
         "icon": "Icon",
         "cover": "Cover",
@@ -2725,7 +2726,51 @@
       "list": "List",
       "chart": "Chart",
       "cards": "Cards",
+      "timeline": "Timeline",
       "renamePlaceholder": "View name"
+    },
+    "timeline": {
+      "fields": {
+        "label": "Fields",
+        "start": "Start date",
+        "end": "End date",
+        "group": "Group by",
+        "title": "Title",
+        "description": "Description",
+        "none": "None"
+      },
+      "scale": {
+        "label": "Scale",
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "year": "Year"
+      },
+      "order": {
+        "label": "Order",
+        "asc": "Oldest first",
+        "desc": "Newest first"
+      },
+      "gap": {
+        "day": { "one": "{n} day without records", "few": "{n} days without records", "many": "{n} days without records", "other": "{n} days without records" },
+        "week": { "one": "{n} week without records", "few": "{n} weeks without records", "many": "{n} weeks without records", "other": "{n} weeks without records" },
+        "month": { "one": "{n} month without records", "few": "{n} months without records", "many": "{n} months without records", "other": "{n} months without records" },
+        "year": { "one": "{n} year without records", "few": "{n} years without records", "many": "{n} years without records", "other": "{n} years without records" }
+      },
+      "today": "Today",
+      "undated": "No date: {n}",
+      "noDateField": "This timeline needs a date field.",
+      "addDateField": "Add date field",
+      "pickStart": "Choose a date field to place records on the timeline.",
+      "empty": "No dated records yet",
+      "truncated": "Showing the first 500 dated records",
+      "addAtDate": "Add record on {date}",
+      "focusGroup": "Highlight group {name}",
+      "dragHint": "Drag to change the date. Alt+Up/Down shifts it, Alt+Shift+Up/Down changes the end.",
+      "dragEnd": "Drag to change the end date",
+      "overflow": "{n} more overlapping",
+      "editRecord": "Edit record",
+      "years": "Jump to year"
     },
     "toolbar": {
       "addView": "Add view",

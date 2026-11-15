@@ -4,7 +4,7 @@ export type DbChartKind = 'bar' | 'line' | 'area' | 'pie'
 
 export type DbAggregate = 'sum' | 'count' | 'avg' | 'min' | 'max'
 
-export type DbViewType = 'table' | 'list' | 'chart' | 'cards'
+export type DbViewType = 'table' | 'list' | 'chart' | 'cards' | 'timeline'
 
 export type DbTableColorScheme = 'neutral' | 'blue' | 'green' | 'amber' | 'lavender'
 
@@ -88,6 +88,18 @@ export interface DbViewStyle {
   rowColorScheme: DbTableColorScheme
 }
 
+export type DbTimelineScale = 'day' | 'week' | 'month' | 'year'
+
+export interface DbTimelineConfig {
+  startField: string
+  endField?: string
+  groupField?: string
+  titleField?: string
+  descriptionField?: string
+  order: DbSortDirection
+  scale: DbTimelineScale
+}
+
 export interface DbView {
   id: string
   name: string
@@ -96,6 +108,7 @@ export interface DbView {
   sorts: DbSortRule[]
   chart?: DbChartConfig
   style?: DbViewStyle
+  timeline?: DbTimelineConfig
 }
 
 /** Legacy in-document representation. It is kept only so existing notes can be
@@ -202,7 +215,7 @@ function coerceRecord(raw: unknown): DbRecord | null {
 function coerceView(raw: unknown): DbView | null {
   if (!raw || typeof raw !== 'object') return null
   const obj = raw as Record<string, unknown>
-  const allowed: DbViewType[] = ['table', 'list', 'chart', 'cards']
+  const allowed: DbViewType[] = ['table', 'list', 'chart', 'cards', 'timeline']
   if (typeof obj.id !== 'string' || !allowed.includes(obj.type as DbViewType)) return null
   const view: DbView = {
     id: obj.id,
@@ -250,6 +263,20 @@ function coerceView(raw: unknown): DbView | null {
       ...style,
       rowColorScheme: schemes.includes(style.rowColorScheme as DbTableColorScheme) ? style.rowColorScheme as DbTableColorScheme : 'neutral',
     }
+  }
+  if (obj.timeline && typeof obj.timeline === 'object') {
+    const tl = obj.timeline as Record<string, unknown>
+    const scales: DbTimelineScale[] = ['day', 'week', 'month', 'year']
+    const config: DbTimelineConfig = {
+      startField: typeof tl.startField === 'string' ? tl.startField : '',
+      order: tl.order === 'desc' ? 'desc' : 'asc',
+      scale: scales.includes(tl.scale as DbTimelineScale) ? tl.scale as DbTimelineScale : 'month',
+    }
+    for (const key of ['endField', 'groupField', 'titleField', 'descriptionField'] as const) {
+      const value = tl[key]
+      if (typeof value === 'string' && value) config[key] = value
+    }
+    view.timeline = config
   }
   return view
 }
