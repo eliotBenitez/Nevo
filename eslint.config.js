@@ -6,6 +6,25 @@ import globals from 'globals'
 // Flat config for the Nevo frontend. Enables the recommended TypeScript + Vue
 // rule sets as guardrails. Purely-stylistic Vue template formatting rules are
 // disabled so the linter reports real issues, not whitespace.
+
+const lucideImportRestriction = {
+  name: '@lucide/vue',
+  message: "Import icons from the 'ui/icons' module (src/ui/icons) so the selected icon set applies.",
+}
+
+// editor-core files that still reach into the app layer. Shrink this list as
+// they move to injected node views/services; never add to it.
+const editorCoreLegacyAppImports = [
+  'src/editor-core/commands/index.ts',
+  'src/editor-core/commands/query.ts',
+  'src/editor-core/commands/types.ts',
+  'src/editor-core/node-views/database.ts',
+  'src/editor-core/node-views/embed.ts',
+  'src/editor-core/node-views/query.ts',
+  'src/editor-core/node-views/utils.ts',
+  'src/editor-core/schema/nodes-content.ts',
+]
+
 export default tseslint.config(
   {
     ignores: [
@@ -68,13 +87,24 @@ export default tseslint.config(
       'src/ui/primitives/NvNoteIcon.vue',
     ],
     rules: {
+      'no-restricted-imports': ['error', { paths: [lucideImportRestriction] }],
+    },
+  },
+  {
+    // editor-core stays independent of the app shell so it can become a
+    // standalone package. Flat config replaces the rule, so keep the icon path.
+    files: ['src/editor-core/**/*.{ts,vue}'],
+    ignores: ['src/editor-core/**/__tests__/**', 'src/editor-core/**/*.test.ts', ...editorCoreLegacyAppImports],
+    rules: {
       'no-restricted-imports': [
         'error',
         {
-          paths: [
+          paths: [lucideImportRestriction, { name: 'pinia', message: 'editor-core must not use Pinia stores.' }],
+          patterns: [
             {
-              name: '@lucide/vue',
-              message: "Import icons from the 'ui/icons' module (src/ui/icons) so the selected icon set applies.",
+              regex: '^(\\.\\./)+(app|features|tauri|stores)(/|$)',
+              message:
+                'editor-core must not import app, feature, Tauri or store modules. Inject them through editor options or services.',
             },
           ],
         },
