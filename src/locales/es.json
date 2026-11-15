@@ -2766,7 +2766,7 @@
       "truncated": "Mostrando los primeros 500 registros con fecha",
       "addAtDate": "Añadir registro el {date}",
       "focusGroup": "Resaltar el grupo {name}",
-      "dragHint": "Arrastra para cambiar la fecha. Alt+Arriba/Abajo la desplaza, Alt+Mayús+Arriba/Abajo cambia el final.",
+      "dragHint": "Arrastra para cambiar la fecha. Alt+Arriba/Abajo la desplaza, Alt+Mayús+Arriba/Abajo cambia el final. En pantallas táctiles, mantén pulsado para arrastrar.",
       "dragEnd": "Arrastra para cambiar la fecha de fin",
       "overflow": "{n} más superpuestos",
       "editRecord": "Editar registro",

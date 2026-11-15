@@ -2766,7 +2766,7 @@
       "truncated": "Affichage des 500 premiers enregistrements datés",
       "addAtDate": "Ajouter un enregistrement le {date}",
       "focusGroup": "Mettre en évidence le groupe {name}",
-      "dragHint": "Faites glisser pour changer la date. Alt+Haut/Bas la décale, Alt+Maj+Haut/Bas modifie la fin.",
+      "dragHint": "Faites glisser pour changer la date. Alt+Haut/Bas la décale, Alt+Maj+Haut/Bas modifie la fin. Sur écran tactile, appuyez longuement pour faire glisser.",
       "dragEnd": "Faites glisser pour changer la date de fin",
       "overflow": "{n} autres qui se chevauchent",
       "editRecord": "Modifier l’enregistrement",

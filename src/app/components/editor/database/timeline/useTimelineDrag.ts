@@ -24,6 +24,8 @@ export interface TimelineDragOptions {
 }
 
 const CLICK_SLOP = 4
+const LONG_PRESS_MS = 400
+const LONG_PRESS_SLOP = 8
 
 /** Pointer-event drag (no HTML5 DnD: unreliable on WebKitGTK) plus Alt+Arrow keyboard shifting. */
 export function useTimelineDrag(options: TimelineDragOptions) {
@@ -38,6 +40,13 @@ export function useTimelineDrag(options: TimelineDragOptions) {
     const dayForY = options.layout().dayForY
     const grabDay = dayForY(options.toLayoutY(event.clientY))
     const startY = event.clientY
+    const startX = event.clientX
+    // Touch cards need a long press so a plain swipe keeps scrolling the page.
+    const pending = event.pointerType === 'touch' && mode === 'move'
+    const target = event.currentTarget as Element | null
+    let lastY = startY
+    let active = !pending
+    let timer: ReturnType<typeof setTimeout> | null = null
     const base = mode === 'end' ? item.endDay ?? item.startDay : item.startDay
     let moved = false
     wasDragged = false
@@ -55,7 +64,28 @@ export function useTimelineDrag(options: TimelineDragOptions) {
         previewEndDay: item.endDay === null ? null : item.endDay + delta, pointerY: options.toLayoutY(clientY),
       }
     }
+    const capture = () => {
+      try {
+        target?.setPointerCapture?.(event.pointerId)
+      } catch { /* synthetic or already released pointers cannot be captured */ }
+    }
+    const activate = () => {
+      timer = null
+      active = true
+      moved = true
+      capture()
+      dragState.value = preview(lastY)
+      const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!reduced) {
+        try { navigator.vibrate?.(10) } catch { /* haptics are optional */ }
+      }
+    }
     const onMove = (e: PointerEvent) => {
+      lastY = e.clientY
+      if (!active) {
+        if (Math.abs(e.clientY - startY) > LONG_PRESS_SLOP || Math.abs(e.clientX - startX) > LONG_PRESS_SLOP) stop?.()
+        return
+      }
       if (!moved && Math.abs(e.clientY - startY) < CLICK_SLOP) return
       moved = true
       dragState.value = preview(e.clientY)
@@ -81,16 +111,24 @@ export function useTimelineDrag(options: TimelineDragOptions) {
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onCancel)
     window.addEventListener('keydown', onKey, true)
+    const onTouchMove = (e: TouchEvent) => { if (active && e.cancelable) e.preventDefault() }
+    const onContextMenu = (e: Event) => e.preventDefault()
+    if (pending) {
+      window.addEventListener('touchmove', onTouchMove, { passive: false })
+      window.addEventListener('contextmenu', onContextMenu)
+      timer = setTimeout(activate, LONG_PRESS_MS)
+    }
     stop = () => {
+      if (timer) clearTimeout(timer)
+      window.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('contextmenu', onContextMenu)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onCancel)
       window.removeEventListener('keydown', onKey, true)
       stop = null
     }
-    try {
-      (event.currentTarget as Element | null)?.setPointerCapture?.(event.pointerId)
-    } catch { /* synthetic or already released pointers cannot be captured */ }
+    if (!pending) capture()
   }
 
   /** True once after a drag so the trailing click does not also open the record. */

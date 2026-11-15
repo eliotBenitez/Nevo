@@ -2766,7 +2766,7 @@
       "truncated": "Showing the first 500 dated records",
       "addAtDate": "Add record on {date}",
       "focusGroup": "Highlight group {name}",
-      "dragHint": "Drag to change the date. Alt+Up/Down shifts it, Alt+Shift+Up/Down changes the end.",
+      "dragHint": "Drag to change the date. Alt+Up/Down shifts it, Alt+Shift+Up/Down changes the end. On touch, long-press to drag.",
       "dragEnd": "Drag to change the end date",
       "overflow": "{n} more overlapping",
       "editRecord": "Edit record",

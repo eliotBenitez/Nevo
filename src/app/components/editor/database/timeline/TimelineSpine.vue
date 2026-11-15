@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Plus } from '../../../../../ui/icons'
 import type { DbField, DbTimelineConfig } from '../../../../../types/database-block'
 import { optionChipColor } from '../dbColorPalette'
@@ -98,6 +98,72 @@ const dragLabel = computed(() => {
 
 const hoverDay = computed(() => (hoverY.value === null ? null : props.layout.dayForY(hoverY.value)))
 
+let touchTap = false
+
+function onAxisDown(event: PointerEvent) {
+  touchTap = event.pointerType === 'touch'
+}
+
+// Pinned on click, not pointerup: the "+" appears under the finger and would otherwise receive this same tap's click.
+function onAxisClick(event: MouseEvent) {
+  if (!touchTap || props.dragState) return
+  touchTap = false
+  const rect = rootRef.value?.getBoundingClientRect()
+  if (rect) hoverY.value = event.clientY - rect.top
+}
+
+function onAddLeave(event: PointerEvent) {
+  if (event.pointerType !== 'touch') hoverY.value = null
+}
+
+function createAtHover() {
+  if (hoverDay.value === null) return
+  emit('create', hoverDay.value)
+  hoverY.value = null
+}
+
+function onDocPointerDown(event: PointerEvent) {
+  if (hoverY.value === null || event.pointerType !== 'touch') return
+  const target = event.target as Element | null
+  if (target?.closest('[data-timeline-add]') || target?.closest('[data-timeline-axis-hit]')) return
+  hoverY.value = null
+}
+function onDocKeydown(event: KeyboardEvent) { if (event.key === 'Escape') hoverY.value = null }
+
+function findScroller(el: HTMLElement | null): HTMLElement | Document {
+  for (let node = el?.parentElement ?? null; node; node = node.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node
+  }
+  return document
+}
+let scroller: HTMLElement | Document | null = null
+const clearHover = () => { hoverY.value = null }
+
+// On Android a long-press starts a native drag of the draggable database node (an ancestor, so its
+// dragstart never passes through the spine); a texture that tall exceeds the GPU limit and the app ANRs.
+let pressInSpine = false
+const markPress = (event: PointerEvent) => { pressInSpine = !!rootRef.value?.contains(event.target as Node) }
+const clearPress = () => { pressInSpine = false }
+const blockNativeDrag = (event: DragEvent) => { if (pressInSpine) event.preventDefault() }
+
+onMounted(() => {
+  scroller = findScroller(rootRef.value)
+  scroller.addEventListener('scroll', clearHover, { passive: true })
+  document.addEventListener('pointerdown', onDocPointerDown, true)
+  document.addEventListener('pointerdown', markPress, true)
+  window.addEventListener('pointerup', clearPress, true)
+  window.addEventListener('dragstart', blockNativeDrag, true)
+  document.addEventListener('keydown', onDocKeydown)
+})
+onBeforeUnmount(() => {
+  scroller?.removeEventListener('scroll', clearHover)
+  document.removeEventListener('pointerdown', onDocPointerDown, true)
+  document.removeEventListener('pointerdown', markPress, true)
+  window.removeEventListener('pointerup', clearPress, true)
+  window.removeEventListener('dragstart', blockNativeDrag, true)
+  document.removeEventListener('keydown', onDocKeydown)
+})
+
 function onAxisMove(event: PointerEvent) {
   if (props.dragState || event.pointerType === 'touch') return
   const rect = rootRef.value?.getBoundingClientRect()
@@ -128,7 +194,8 @@ const lanesWidth = TIMELINE_METRICS.maxLanes * LANE_STEP
 </script>
 
 <template>
-  <div ref="rootRef" class="tw:relative tw:min-w-0 tw:[--axis-x:112px] tw:@max-[479px]:[--axis-x:88px]" :style="{ height: `${layout.height}px` }">
+  <div ref="rootRef" class="tw:relative tw:min-w-0 tw:[--axis-x:112px] tw:@max-[479px]:[--axis-x:88px]" :style="{ height: `${layout.height}px` }" @touchmove="e => { if (dragState && e.cancelable) e.preventDefault() }">
+    <!-- touchmove: Android decides scrolling at touchstart, so only a non-passive listener bound here in advance can stop the pan once a long-press drag is active. -->
     <div class="tw:absolute tw:inset-y-0 tw:left-(--axis-x) tw:w-px tw:bg-(--border-default) tw:opacity-60" aria-hidden="true" />
 
     <div class="tw:absolute tw:inset-y-0 tw:left-0 tw:w-14 tw:@max-[479px]:w-11 tw:pointer-events-none" aria-hidden="true">
@@ -143,16 +210,17 @@ const lanesWidth = TIMELINE_METRICS.maxLanes * LANE_STEP
       <span class="tw:absolute tw:right-0 tw:-top-4 tw:font-nv-mono tw:text-[10px] tw:text-accent">{{ t('database.timeline.today') }}</span>
     </div>
 
-    <div class="tw:absolute tw:inset-y-0 tw:left-[calc(var(--axis-x)-12px)] tw:w-6" aria-hidden="true" @pointermove="onAxisMove" @pointerleave="hoverY = null" />
+    <div class="tw:absolute tw:inset-y-0 tw:left-[calc(var(--axis-x)-12px)] tw:w-6 tw:[@media(pointer:coarse)]:left-[calc(var(--axis-x)-22px)] tw:[@media(pointer:coarse)]:w-11" data-timeline-axis-hit aria-hidden="true" @pointermove="onAxisMove" @pointerleave="onAddLeave" @pointerdown="onAxisDown" @click="onAxisClick" />
     <button
       v-if="hoverY !== null && hoverDay !== null && !dragState"
       type="button"
+      data-timeline-add
       class="tw:absolute tw:left-[calc(var(--axis-x)-10px)] tw:-mt-2.5 tw:size-5 tw:inline-flex tw:items-center tw:justify-center tw:p-0 tw:border tw:border-solid tw:border-transparent tw:rounded-full tw:bg-surface-raised tw:text-content-muted tw:cursor-pointer tw:z-[3] tw:hover:text-content-primary tw:focus-visible:outline-2 tw:focus-visible:outline-offset-1 tw:focus-visible:outline-(--accent) tw:[@media(pointer:coarse)]:min-h-11 tw:[@media(pointer:coarse)]:min-w-11"
       :style="{ top: `${hoverY}px` }"
       :aria-label="t('database.timeline.addAtDate', { date: formatDay(hoverDay) })"
       :title="t('database.timeline.addAtDate', { date: formatDay(hoverDay) })"
-      @pointerleave="hoverY = null"
-      @click="emit('create', hoverDay!)"
+      @pointerleave="onAddLeave"
+      @click="createAtHover"
     ><Plus :size="12" /></button>
 
     <template v-for="row in rangeRows" :key="`r-${row.item.recordId}`">
@@ -187,7 +255,7 @@ const lanesWidth = TIMELINE_METRICS.maxLanes * LANE_STEP
         <span class="tw:absolute tw:left-[calc(var(--axis-x)-4px)] tw:-top-1 tw:size-[9px] tw:rounded-full tw:bg-(--hue) tw:shadow-[0_0_0_2px_var(--db-surface)]" :style="{ '--hue': hue(item) }" aria-hidden="true" />
         <button
           type="button"
-          class="tw:pointer-events-auto tw:absolute tw:left-[calc(var(--axis-x)+16px)] tw:right-0 tw:-top-3 tw:max-w-[420px] tw:flex tw:flex-col tw:gap-px tw:min-h-10 tw:px-2 tw:py-1 tw:border tw:border-solid tw:border-transparent tw:rounded-[8px] tw:text-left tw:text-content-primary tw:touch-pan-y tw:select-none tw:focus-visible:outline-2 tw:focus-visible:outline-offset-1 tw:focus-visible:outline-(--accent) tw:[@media(pointer:coarse)]:min-h-11"
+          class="tw:pointer-events-auto tw:absolute tw:left-[calc(var(--axis-x)+16px)] tw:right-0 tw:-top-3 tw:max-w-[420px] tw:flex tw:flex-col tw:gap-px tw:min-h-10 tw:px-2 tw:py-1 tw:border tw:border-solid tw:border-transparent tw:rounded-[8px] tw:text-left tw:text-content-primary tw:touch-pan-y tw:select-none tw:[-webkit-touch-callout:none] tw:focus-visible:outline-2 tw:focus-visible:outline-offset-1 tw:focus-visible:outline-(--accent) tw:[@media(pointer:coarse)]:min-h-11"
           :class="isDragging(item) ? 'tw:cursor-grabbing tw:bg-surface-raised tw:shadow-[0_8px_22px_rgb(15_23_42/18%)] tw:z-[4]' : 'tw:cursor-grab tw:bg-(--db-subtle) tw:hover:bg-[color-mix(in_oklab,var(--db-subtle)_70%,var(--hover-strong,var(--surface-overlay)))]'"
           data-timeline-card
           :data-record-id="item.recordId"

@@ -2766,7 +2766,7 @@
       "truncated": "Die ersten 500 Einträge mit Datum werden angezeigt",
       "addAtDate": "Eintrag am {date} hinzufügen",
       "focusGroup": "Gruppe {name} hervorheben",
-      "dragHint": "Ziehen, um das Datum zu ändern. Alt+Hoch/Runter verschiebt es, Alt+Umschalt+Hoch/Runter ändert das Ende.",
+      "dragHint": "Ziehen, um das Datum zu ändern. Alt+Hoch/Runter verschiebt es, Alt+Umschalt+Hoch/Runter ändert das Ende. Auf Touchscreens zum Ziehen lange drücken.",
       "dragEnd": "Ziehen, um das Enddatum zu ändern",
       "overflow": "{n} weitere überlappende",
       "editRecord": "Eintrag bearbeiten",
