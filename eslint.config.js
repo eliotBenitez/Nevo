@@ -2,6 +2,7 @@ import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import vue from 'eslint-plugin-vue'
 import globals from 'globals'
+import nevoRules from './build-tools/eslint-no-restricted-reexports.mjs'
 
 // Flat config for the Nevo frontend. Enables the recommended TypeScript + Vue
 // rule sets as guardrails. Purely-stylistic Vue template formatting rules are
@@ -135,16 +136,16 @@ export default tseslint.config(
     // standalone package. Flat config replaces the rule, so keep the icon path.
     files: ['src/editor-core/**/*.{ts,vue}'],
     ignores: ['src/editor-core/**/__tests__/**', 'src/editor-core/**/*.test.ts'],
+    plugins: { nevo: nevoRules },
     rules: {
       'no-restricted-imports': editorCoreImportRestrictions(),
-      // Applies to legacy files too, so an exempt import cannot be re-exported
-      // to the rest of editor-core. esquery regexes cannot contain '/', hence \x2F.
-      'no-restricted-syntax': [
+      // Applies to legacy files too, so an exempt import cannot be passed on
+      // to the rest of editor-core, directly or via import + export.
+      'nevo/no-restricted-reexports': [
         'error',
         {
-          selector:
-            ":matches(ExportNamedDeclaration, ExportAllDeclaration)[source.value=/^((\\.\\.\\x2F)+(app|features|tauri|stores|ui)(\\x2F|$)|vue$|pinia$)/]",
-          message: 'editor-core must not re-export app, feature, Tauri, store, UI, Vue or Pinia modules.',
+          source: '^((\\.\\./)+(app|features|tauri|stores|ui)(/|$)|vue$|pinia$)',
+          message: 'editor-core must not expose app, feature, Tauri, store, UI, Vue or Pinia modules.',
         },
       ],
     },
