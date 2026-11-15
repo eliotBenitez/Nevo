@@ -31,25 +31,6 @@ describe('TimelineSpine', () => {
     expect(wrapper.emitted('toggle-gap')?.[0]).toEqual([layout.gaps[0].id])
   })
 
-  it('blocks the native drag of the database node only while a press started in the spine', () => {
-    const layout = layoutTimeline({ records: [{ id: 'a', cells: { start: '2020-01-01', title: 'Alpha' } }], fields, config })
-    const wrapper = mount(TimelineSpine, {
-      attachTo: document.body,
-      props: { t: (key: string) => key, layout, config, fields, focusGroup: null, dragState: null },
-    })
-    const drag = () => {
-      const event = new Event('dragstart', { bubbles: true, cancelable: true })
-      document.body.dispatchEvent(event)
-      return event.defaultPrevented
-    }
-    expect(drag()).toBe(false)
-    wrapper.element.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
-    expect(drag()).toBe(true)
-    window.dispatchEvent(new MouseEvent('pointerup'))
-    expect(drag()).toBe(false)
-    wrapper.unmount()
-  })
-
   it('pins the add button on a touch tap and creates on click', async () => {
     const layout = layoutTimeline({
       records: [{ id: 'a', cells: { start: '2020-01-01', title: 'Alpha' } }],

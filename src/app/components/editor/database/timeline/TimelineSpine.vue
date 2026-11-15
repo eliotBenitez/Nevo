@@ -139,28 +139,15 @@ function findScroller(el: HTMLElement | null): HTMLElement | Document {
 let scroller: HTMLElement | Document | null = null
 const clearHover = () => { hoverY.value = null }
 
-// On Android a long-press starts a native drag of the draggable database node (an ancestor, so its
-// dragstart never passes through the spine); a texture that tall exceeds the GPU limit and the app ANRs.
-let pressInSpine = false
-const markPress = (event: PointerEvent) => { pressInSpine = !!rootRef.value?.contains(event.target as Node) }
-const clearPress = () => { pressInSpine = false }
-const blockNativeDrag = (event: DragEvent) => { if (pressInSpine) event.preventDefault() }
-
 onMounted(() => {
   scroller = findScroller(rootRef.value)
   scroller.addEventListener('scroll', clearHover, { passive: true })
   document.addEventListener('pointerdown', onDocPointerDown, true)
-  document.addEventListener('pointerdown', markPress, true)
-  window.addEventListener('pointerup', clearPress, true)
-  window.addEventListener('dragstart', blockNativeDrag, true)
   document.addEventListener('keydown', onDocKeydown)
 })
 onBeforeUnmount(() => {
   scroller?.removeEventListener('scroll', clearHover)
   document.removeEventListener('pointerdown', onDocPointerDown, true)
-  document.removeEventListener('pointerdown', markPress, true)
-  window.removeEventListener('pointerup', clearPress, true)
-  window.removeEventListener('dragstart', blockNativeDrag, true)
   document.removeEventListener('keydown', onDocKeydown)
 })
 

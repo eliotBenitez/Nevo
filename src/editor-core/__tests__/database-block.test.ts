@@ -1,3 +1,5 @@
+import type { EditorView } from 'prosemirror-view'
+import { createDatabaseNodeView } from '../node-views/database'
 import { describe, expect, it } from 'vitest'
 import { EditorState, TextSelection } from 'prosemirror-state'
 import type { Command } from 'prosemirror-state'
@@ -152,5 +154,15 @@ describe('core.database.insert command', () => {
     if (data.version === 2) expect(data.rowCount).toBe(0)
     expect(Array.isArray(data.views)).toBe(true)
     expect(data.views.some(v => v.id === data.activeView)).toBe(true)
+  })
+})
+
+describe('database node view', () => {
+  it('cancels a native drag that starts inside the block', () => {
+    const dom = createDatabaseNodeView(nevoBaseSchema.nodes.database_block.create({}), {} as EditorView, () => 0).dom as HTMLElement
+    // A long press on Android would otherwise drag the whole (possibly very tall) block.
+    const drag = new Event('dragstart', { bubbles: true, cancelable: true })
+    dom.dispatchEvent(drag)
+    expect(drag.defaultPrevented).toBe(true)
   })
 })

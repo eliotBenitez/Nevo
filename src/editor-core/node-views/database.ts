@@ -26,6 +26,14 @@ export function createDatabaseNodeView(
   const t = options?.t || ((key: string) => key)
   const dom = document.createElement('div')
   dom.className = 'nv-database-block'
+  // The node is `draggable: true` but moves only via the pointer-based block handle, so any native
+  // drag starting inside is unwanted. On Android a long press would otherwise drag the whole block,
+  // and a tall table or timeline exceeds the GPU texture limit, so the app stops responding.
+  const onDragStart = (event: DragEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  dom.addEventListener('dragstart', onDragStart)
 
   let currentNode = node
   let viewportController: ViewportRenderController | null = null
@@ -78,6 +86,7 @@ export function createDatabaseNodeView(
       return true
     },
     destroy() {
+      dom.removeEventListener('dragstart', onDragStart)
       viewportController?.destroy()
       render(null, dom)
     },
