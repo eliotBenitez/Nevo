@@ -9,10 +9,6 @@ import {
 } from '../plugin-host/sandboxProtocol'
 import type { NevoEditorPluginManifest } from '../types/editorPlugin'
 
-vi.mock('../../utils/workspaceAssetUrl', () => ({
-  workspaceAssetUrl: (path: string) => `nevoasset://${path}`,
-}))
-
 function manifest(): NevoEditorPluginManifest {
   return {
     id: 'plugin.i18n',

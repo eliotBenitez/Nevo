@@ -4,7 +4,7 @@ import type { Node as PMNode } from 'prosemirror-model'
 /**
  * Generates a fresh stable block id. Mirrors the `crypto.randomUUID`-with-
  * fallback convention already used elsewhere in the codebase (see
- * `utils/draw/drawEngine.ts` `generateDrawId`, `types/database-block.ts`
+ * `draw/drawEngine.ts` `generateDrawId`, `types/databaseBlock.ts`
  * `createDbId`) rather than importing one of those domain-specific
  * generators into editor-core's block-reference foundation.
  */

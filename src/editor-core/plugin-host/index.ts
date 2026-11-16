@@ -19,7 +19,6 @@ import type {
 } from '../types/editorPlugin'
 import { sanitizePluginPath, normalizeErrorMessage, validateManifest, type EditorPluginHostOptions } from './utils'
 import { buildPluginContext } from './context'
-import { workspaceAssetUrl } from '../../utils/workspaceAssetUrl'
 import { loadSandboxedPluginDefinition, type SandboxedPluginSession } from './sandbox'
 import { SandboxContributionRegistry } from './sandboxContributionRegistry'
 import { SandboxEditorBridge } from './sandboxEditorBridge'
@@ -32,6 +31,7 @@ export class EditorPluginHost {
   private readonly nevoVersion: string
   private readonly runtime: EditorPluginHostOptions['runtime']
   private readonly workerFactory: EditorPluginHostOptions['workerFactory']
+  private readonly resolveAssetUrl: (path: string) => string
   private readonly listeners = new Map<keyof NevoEditorEventMap, Set<(payload: unknown) => void>>()
   private readonly storage = new Map<string, Map<string, unknown>>()
   private readonly runtimePlugins = new Map<string, NevoEditorRuntimePlugin>()
@@ -86,6 +86,8 @@ export class EditorPluginHost {
     this.nevoVersion = options.nevoVersion
     this.runtime = options.runtime
     this.workerFactory = options.workerFactory
+    // Absent resolver: workspace-relative path is used as-is (tests, headless hosts).
+    this.resolveAssetUrl = options.resolveAssetUrl ?? ((path) => path)
     const getSession = (pluginId: string) => this.sandboxedSessions.get(pluginId)
     this.sandboxBroker = new SandboxHostBroker({
       runtime: this.runtime,
@@ -422,7 +424,7 @@ export class EditorPluginHost {
       throw new Error('No workspace path available for plugin loading')
     }
     const pluginPath = sanitizePluginPath(`.nevo/plugins/${manifest.id}/${manifest.entryPoint}`)
-    return `${workspaceAssetUrl(pluginPath)}?v=${encodeURIComponent(manifest.version)}`
+    return `${this.resolveAssetUrl(pluginPath)}?v=${encodeURIComponent(manifest.version)}`
   }
 
   private async loadAndRegisterSandboxed(manifest: NevoEditorPluginManifest): Promise<void> {

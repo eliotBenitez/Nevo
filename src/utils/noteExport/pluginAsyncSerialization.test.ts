@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { setActivePluginSerialization } from '../plugin-host/active-serialization'
-import type { NevoEditorRegistries } from '../types/editorPlugin'
+import { setActivePluginSerialization } from '../../editor-core/plugin-host/active-serialization'
+import type { NevoEditorRegistries } from '../../editor-core/types/editorPlugin'
 import type { NoteDocument } from '../../types/note'
-import { serializeNoteToMarkdownAsync } from '../../utils/noteExport/markdownSerializer'
-import { serializeNoteToHtml } from '../../utils/noteExport/htmlSerializer'
-import { serializeNoteToTypstAsync } from '../../utils/noteExport/typstSerializer'
-import { parseMarkdownToBlockNodeAsync } from '../../utils/noteImport/markdownParser'
+import { serializeNoteToMarkdownAsync } from './markdownSerializer'
+import { serializeNoteToHtml } from './htmlSerializer'
+import { serializeNoteToTypstAsync } from './typstSerializer'
+import { parseMarkdownToBlockNodeAsync } from '../noteImport/markdownParser'
 
 function registries(): NevoEditorRegistries {
   return {

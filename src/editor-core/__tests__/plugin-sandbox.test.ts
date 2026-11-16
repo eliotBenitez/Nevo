@@ -24,10 +24,6 @@ import type {
   NevoSlashCommandContext,
 } from '../types/editorPlugin'
 
-vi.mock('../../utils/workspaceAssetUrl', () => ({
-  workspaceAssetUrl: (path: string) => `nevoasset://${path}`,
-}))
-
 function manifest(patch: Partial<NevoEditorPluginManifest> = {}): NevoEditorPluginManifest {
   return {
     id: 'plugin.sandbox',
@@ -186,6 +182,7 @@ describe('sandboxed plugin host', () => {
       manifests: [manifest()],
       nevoVersion: '1.0.0',
       workerFactory: () => worker as unknown as Worker,
+      resolveAssetUrl: (path) => `nevoasset://${path}`,
     })
 
     await host.initialize()

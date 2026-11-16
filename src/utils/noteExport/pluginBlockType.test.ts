@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Schema } from 'prosemirror-model'
-import { buildPluginContext } from '../plugin-host/context'
-import { setActivePluginSerialization } from '../plugin-host/active-serialization'
-import { serializeNoteToMarkdown } from '../../utils/noteExport/markdownSerializer'
-import { parseMarkdownToBlockNode } from '../../utils/noteImport/markdownParser'
+import { buildPluginContext } from '../../editor-core/plugin-host/context'
+import { setActivePluginSerialization } from '../../editor-core/plugin-host/active-serialization'
+import { serializeNoteToMarkdown } from './markdownSerializer'
+import { parseMarkdownToBlockNode } from '../noteImport/markdownParser'
 import type {
   NevoBlockTypeConfig,
   NevoEditorCapability,
   NevoEditorRegistries,
-} from '../types/editorPlugin'
+} from '../../editor-core/types/editorPlugin'
 import type { NoteDocument } from '../../types/note'
 
 function makeRegistries(): NevoEditorRegistries {

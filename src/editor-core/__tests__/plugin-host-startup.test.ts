@@ -46,10 +46,6 @@ function createHost(manifests: NevoEditorPluginManifest[], activate: (id: string
   return { host, registered }
 }
 
-vi.mock('../../utils/workspaceAssetUrl', () => ({
-  workspaceAssetUrl: (path: string) => `nevoasset://${path}`,
-}))
-
 afterEach(() => vi.restoreAllMocks())
 
 describe('plugin host startup', () => {

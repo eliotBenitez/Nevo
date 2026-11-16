@@ -2,7 +2,7 @@ import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from
 import { NodeSelection, TextSelection } from 'prosemirror-state'
 import type { Plugin } from 'prosemirror-state'
 import { Fragment, type MarkType, type Node as PMNode, type NodeType, type Schema } from 'prosemirror-model'
-import { generateDrawId } from '../utils/draw/drawEngine'
+import { generateDrawId } from './draw/drawEngine'
 
 function markInputRule(regexp: RegExp, markType: MarkType, attrs?: Record<string, unknown>): InputRule {
   return new InputRule(regexp, (state, match, start, end) => {

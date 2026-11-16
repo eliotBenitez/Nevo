@@ -50,6 +50,7 @@ export interface EditorPluginHostOptions {
   manifests: NevoEditorPluginManifest[]
   nevoVersion: string
   workerFactory?: SandboxWorkerFactory
+  resolveAssetUrl?: (path: string) => string
   runtime?: {
     invoke?: <T = unknown>(commandId: string, args?: Record<string, unknown>) => Promise<T>
     openRoute?: (route: string) => void

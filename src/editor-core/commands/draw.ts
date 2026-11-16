@@ -1,6 +1,6 @@
 import type { NodeType } from 'prosemirror-model'
 import { NodeSelection, type Command } from 'prosemirror-state'
-import { generateDrawId } from '../../utils/draw/drawEngine'
+import { generateDrawId } from '../draw/drawEngine'
 import { insertBlockAndSelect } from './utils'
 
 /** Insert an empty draw_block. When `drawId` is empty a fresh one is generated

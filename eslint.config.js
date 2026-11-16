@@ -2,7 +2,12 @@ import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import vue from 'eslint-plugin-vue'
 import globals from 'globals'
-import nevoRules from './build-tools/eslint-no-restricted-reexports.mjs'
+import { noRestrictedReexports } from './build-tools/eslint-no-restricted-reexports.mjs'
+import { noImportOutside } from './build-tools/eslint-no-import-outside.mjs'
+
+const nevoRules = {
+  rules: { 'no-restricted-reexports': noRestrictedReexports, 'no-import-outside': noImportOutside },
+}
 
 // Flat config for the Nevo frontend. Enables the recommended TypeScript + Vue
 // rule sets as guardrails. Purely-stylistic Vue template formatting rules are
@@ -13,8 +18,9 @@ const lucideImportRestriction = {
   message: "Import icons from the 'ui/icons' module (src/ui/icons) so the selected icon set applies.",
 }
 
-// editor-core must not reach into the app shell. UI, Tauri and feature
-// services are injected through node view options (see node-views/uiHost.ts).
+// editor-core imports nothing from src/ outside itself (only npm packages), so
+// it can move to packages/editor. App UI, Tauri and feature services are
+// injected through node view and plugin host options (see node-views/uiHost.ts).
 const editorCoreImportRestrictions = [
   'error',
   {
@@ -22,16 +28,6 @@ const editorCoreImportRestrictions = [
       lucideImportRestriction,
       { name: 'pinia', message: 'editor-core must not use Pinia stores.' },
       { name: 'vue', message: 'editor-core must stay framework-agnostic. Render through plain DOM or an injected node view.' },
-    ],
-    patterns: [
-      {
-        regex: '^(\\.\\./)+(app|features|tauri|stores)(/|$)',
-        message: 'editor-core must not import app, feature, Tauri or store modules. Inject them through editor options or services.',
-      },
-      {
-        regex: '^(\\.\\./)+ui(/|$)',
-        message: 'editor-core must not import UI components or icons. Inject them through editor options or node views.',
-      },
     ],
   },
 ]
@@ -109,14 +105,19 @@ export default tseslint.config(
     plugins: { nevo: nevoRules },
     rules: {
       'no-restricted-imports': editorCoreImportRestrictions,
-      // Keeps restricted modules from being passed on to the rest of
-      // editor-core, directly or via import + export.
-      'nevo/no-restricted-reexports': [
+      // Resolves each relative path: editor-core/types is inside, src/types is not.
+      'nevo/no-import-outside': [
         'error',
         {
-          source: '^((\\.\\./)+(app|features|tauri|stores|ui)(/|$)|vue$|pinia$)',
-          message: 'editor-core must not expose app, feature, Tauri, store, UI, Vue or Pinia modules.',
+          root: 'src/editor-core',
+          message: 'Move editor-owned code into editor-core, or inject app services through editor options.',
         },
+      ],
+      // Keeps an eslint-disabled Vue/Pinia import from being passed on to the
+      // rest of editor-core, directly or via import + export.
+      'nevo/no-restricted-reexports': [
+        'error',
+        { source: '^(vue|pinia)$', message: 'editor-core must not expose Vue or Pinia.' },
       ],
     },
   },

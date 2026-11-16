@@ -1,4 +1,5 @@
 import { EditorView } from 'prosemirror-view'
+import { workspaceAssetUrl } from '../../../utils/workspaceAssetUrl'
 import { AllSelection, NodeSelection, TextSelection, type Command, type EditorState, type Transaction } from 'prosemirror-state'
 import { Slice, type Node } from 'prosemirror-model'
 import { cellAround, CellSelection } from 'prosemirror-tables'
@@ -550,6 +551,7 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
       workspacePath: pluginPath,
       manifests,
       nevoVersion: '1.0.0',
+      resolveAssetUrl: workspaceAssetUrl,
       runtime: buildPluginRuntime(pluginPath, workspaceStore),
     })
     host.setNodeEditRequestHandler((_view, position, nodeName, anchorRect) =>
