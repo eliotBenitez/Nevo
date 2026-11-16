@@ -1,7 +1,7 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import type { NodeView } from 'prosemirror-view'
 import type { SandboxedPluginSession } from './sandbox'
-import { sanitizeSvg } from '../../utils/sanitizeSvg'
+import { sanitizeSvg } from '../utils/sanitizeSvg'
 
 const RENDER_DEBOUNCE_MS = 120
 const MAX_RENDER_SVG_BYTES = 512 * 1024

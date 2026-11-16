@@ -1,7 +1,7 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
 import { resolveNodePosition, getStringAttr, selectNodeAt, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
-import { sanitizeSvg } from '../../utils/sanitizeSvg'
+import { sanitizeSvg } from '../utils/sanitizeSvg'
 import {
   createViewportRenderController,
   type ViewportRenderController,

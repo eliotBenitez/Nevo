@@ -1,8 +1,8 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView } from 'prosemirror-view'
-import { formatAudioTime } from '../../core/media/audioBookmarks'
-import { readAudioTranscript, type AudioTranscriptSegment } from '../../core/media/audioTranscript'
-import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '../../core/media/transcriptionLanguage'
+import { formatAudioTime } from '../media/audioBookmarks'
+import { readAudioTranscript, type AudioTranscriptSegment } from '../media/audioTranscript'
+import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '../media/transcriptionLanguage'
 import type { NodeViewPosition } from './utils'
 import type { EditorSelectProps, EditorUiHost, MountedWidget } from './uiHost'
 

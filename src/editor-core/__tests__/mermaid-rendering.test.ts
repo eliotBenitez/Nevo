@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorView } from 'prosemirror-view'
 import { nevoBaseSchema } from '../schema'
 import { createMermaidNodeView } from '../node-views/mermaid'
-import { sanitizeMermaidSvg } from '../../utils/sanitizeMermaidSvg'
+import { sanitizeMermaidSvg } from '../utils/sanitizeMermaidSvg'
 
 const { mermaidRender, mermaidInitialize } = vi.hoisted(() => ({
   mermaidRender: vi.fn(async () => ({

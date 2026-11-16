@@ -1,7 +1,7 @@
 import { Plugin, PluginKey } from 'prosemirror-state'
 import type { EditorState, Transaction } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { dateMentionSuggestions, documentLocale, type DateMentionSuggestion } from '../utils/dateMention'
+import { dateMentionSuggestions, documentLocale, type DateMentionSuggestion } from './utils/dateMention'
 import { createReplaceRangeWithDateMentionCommand } from './commands/dateMention'
 
 export interface DateSuggestRange {

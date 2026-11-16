@@ -3,8 +3,8 @@ import { EditorView } from 'prosemirror-view'
 import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
 import type { BlockNode } from '../types/content'
-import type { AudioTranscriptSegment } from '../../core/media/audioTranscript'
-import type { TranscriptionLanguage } from '../../core/media/transcriptionLanguage'
+import type { AudioTranscriptSegment } from '../media/audioTranscript'
+import type { TranscriptionLanguage } from '../media/transcriptionLanguage'
 import { createEditorUiHost } from '../../app/components/editor/editorUiHost'
 
 function createMediaEditor(

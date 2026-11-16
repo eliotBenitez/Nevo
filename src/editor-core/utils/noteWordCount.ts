@@ -1,4 +1,4 @@
-import type { BlockNode } from '../types/note'
+import type { BlockNode } from '../types/content'
 
 const INLINE_TEXT_CONTAINER_TYPES = new Set([
   'paragraph',

@@ -1,4 +1,4 @@
-import type { BlockNode } from '../types/note'
+import type { BlockNode } from '../types/content'
 
 function collectInlineText(node: BlockNode): string {
   if (node.type === 'text') return node.text ?? ''

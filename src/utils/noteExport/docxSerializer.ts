@@ -51,8 +51,8 @@ import { normalizeDatabaseData, type DatabaseBlockData } from '../../types/datab
 import { databaseBlockRecords, formatDbCellValue } from './databaseBlockExport'
 import { normalizeQueryBlockData } from '../../editor-core/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
-import { formatAudioTime, readAudioBookmarks } from '../../core/media/audioBookmarks'
-import { readAudioTranscript } from '../../core/media/audioTranscript'
+import { formatAudioTime, readAudioBookmarks } from '../../editor-core/media/audioBookmarks'
+import { readAudioTranscript } from '../../editor-core/media/audioTranscript'
 import { htmlBlockAsCodeNode } from './htmlBlockCode'
 
 /** Raster image type accepted by docx's ImageRun (excludes SVG; we rasterize). */

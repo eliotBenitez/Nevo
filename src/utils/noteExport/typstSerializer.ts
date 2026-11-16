@@ -14,10 +14,10 @@ import { normalizeDatabaseData, type DatabaseBlockData, type DbCellValue, type D
 import { visibleRecords } from '../../editor-core/databaseFilterSort'
 import { normalizeQueryBlockData } from '../../editor-core/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
-import { formatAudioTime, readAudioBookmarks } from '../../core/media/audioBookmarks'
-import { readAudioTranscript } from '../../core/media/audioTranscript'
+import { formatAudioTime, readAudioBookmarks } from '../../editor-core/media/audioBookmarks'
+import { readAudioTranscript } from '../../editor-core/media/audioTranscript'
 import { htmlBlockAsCodeNode } from './htmlBlockCode'
-import { formatDateOnly } from '../dateOnly'
+import { formatDateOnly } from '../../editor-core/utils/dateOnly'
 
 export interface TypstImageAsset {
   /** Filename referenced inside the Typst source via `image("name")`. */

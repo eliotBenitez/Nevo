@@ -11,7 +11,7 @@ import {
   createViewportRenderController,
   type ViewportRenderController,
 } from './viewportRenderController'
-import { sanitizeMermaidSvg } from '../../utils/sanitizeMermaidSvg'
+import { sanitizeMermaidSvg } from '../utils/sanitizeMermaidSvg'
 import { MAX_EMBED_SOURCE_CHARS } from './embedLimits'
 import { getMermaidTheme, onMermaidThemeChange } from './mermaidTheme'
 

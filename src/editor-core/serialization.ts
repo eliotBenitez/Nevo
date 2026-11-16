@@ -1,6 +1,6 @@
 import { Node as PMNode, Schema } from 'prosemirror-model'
 import type { BlockNode } from './types/content'
-import { plainTextToNoteContent } from '../utils/noteContent'
+import { plainTextToNoteContent } from './utils/noteContent'
 
 function fallbackDocFromUnknown(content: unknown): BlockNode {
   if (typeof content === 'string') {

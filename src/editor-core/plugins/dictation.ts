@@ -1,7 +1,7 @@
 import { Plugin, PluginKey, TextSelection, type EditorState } from 'prosemirror-state'
 import { canSplit } from 'prosemirror-transform'
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view'
-import { joinDictatedText, splitSpokenCommands } from '../../core/dictation/dictatedText'
+import { joinDictatedText, splitSpokenCommands } from '../media/dictatedText'
 
 export interface DictationState {
   active: boolean

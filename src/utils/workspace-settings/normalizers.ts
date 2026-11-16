@@ -1,5 +1,5 @@
 import type { AppConfig, CaretAnimationMode, FirstStepId, FirstUseHintId, HotkeyBinding, HotkeyScope, OnboardingState, ProductTourStatus, RecentWorkspace, ThemeSchedule, WorkspaceHomeFavorite, WorkspaceSettings, WorkspaceView } from '../../types/workspace'
-import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '../../core/media/transcriptionLanguage'
+import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '../../editor-core/media/transcriptionLanguage'
 import { normalizeNotebookPalette } from '../../core/notebook/palette'
 import { normalizeNotebookToolPreferences } from '../../core/notebook/toolPreferences'
 import { normalizeHotkeyChord } from '../hotkey-chords'

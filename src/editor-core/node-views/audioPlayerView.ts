@@ -1,5 +1,5 @@
 import type { Node as PMNode } from 'prosemirror-model'
-import { formatAudioTime } from '../../core/media/audioBookmarks'
+import { formatAudioTime } from '../media/audioBookmarks'
 import { loadAudioPeaks } from './audioWaveform'
 import { createAudioIcons } from './audioIcons'
 import type { EditorSelectProps, EditorUiHost, MountedWidget } from './uiHost'

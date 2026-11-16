@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Node as ProseMirrorNode } from 'prosemirror-model'
 import { nevoBaseSchema } from '../schema'
-import { countWordsInText } from '../../utils/noteWordCount'
+import { countWordsInText } from '../utils/noteWordCount'
 import { computeDocStats } from '../docStats'
 
 /**

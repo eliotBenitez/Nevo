@@ -1,5 +1,5 @@
 import type { Node as ProseMirrorNode } from 'prosemirror-model'
-import { createWordCounter } from '../utils/noteWordCount'
+import { createWordCounter } from './utils/noteWordCount'
 
 export interface DocStats {
   chars: number

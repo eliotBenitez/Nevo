@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { i18n } from '../../../i18n'
-import { resolveDictationLanguage, type TranscriptionLanguage } from '../../../core/media/transcriptionLanguage'
+import { resolveDictationLanguage, type TranscriptionLanguage } from '../../../editor-core/media/transcriptionLanguage'
 import { clearActiveRecording, hasActiveRecording, setActiveRecording } from '../../../core/voice-recording/activeRecording'
 import {
   commitDictatedText,

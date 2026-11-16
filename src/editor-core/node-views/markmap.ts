@@ -12,7 +12,7 @@ import {
   type ViewportRenderController,
 } from './viewportRenderController'
 
-import { transformMarkmap, type MarkmapInstance } from '../../utils/markmap/markmapCore'
+import { transformMarkmap, type MarkmapInstance } from '../utils/markmapCore'
 import { MAX_EMBED_SOURCE_CHARS } from './embedLimits'
 
 const BASE_OPTIONS = { autoFit: true, duration: 200, maxWidth: 320, fitRatio: 0.92 }

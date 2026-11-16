@@ -9,7 +9,7 @@ import SettingsSectionHeader from './ui/SettingsSectionHeader.vue'
 import SettingsGroup from './ui/SettingsGroup.vue'
 import SettingsRow from './ui/SettingsRow.vue'
 import SpeechModelSettings from './SpeechModelSettings.vue'
-import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '../../../core/media/transcriptionLanguage'
+import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '../../../editor-core/media/transcriptionLanguage'
 import { isDictationSupported } from '../../../tauri/dictation'
 import { useEditorFontOptions } from '../../composables/useEditorFontOptions'
 

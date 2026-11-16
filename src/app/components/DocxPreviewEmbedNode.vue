@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatAudioTime, readAudioBookmarks } from '../../core/media/audioBookmarks'
-import { readAudioTranscript } from '../../core/media/audioTranscript'
+import { formatAudioTime, readAudioBookmarks } from '../../editor-core/media/audioBookmarks'
+import { readAudioTranscript } from '../../editor-core/media/audioTranscript'
 import { normalizeQueryBlockData } from '../../editor-core/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
 import { normalizeDatabaseData } from '../../types/database-block'

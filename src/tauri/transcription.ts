@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { AudioTranscriptSegment } from '../core/media/audioTranscript'
-import type { TranscriptionLanguage } from '../core/media/transcriptionLanguage'
+import type { AudioTranscriptSegment } from '../editor-core/media/audioTranscript'
+import type { TranscriptionLanguage } from '../editor-core/media/transcriptionLanguage'
 import { appLogger } from '../utils/logger'
 
 export function isTranscriptionSupported(): boolean {

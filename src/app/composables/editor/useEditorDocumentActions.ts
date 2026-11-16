@@ -5,7 +5,7 @@ import type { NoteDocument } from '../../../types/note'
 import type { WorkspaceBlockNavigationTarget } from '../../../types/search'
 import type { TemplateDocument, TemplateFieldValues } from '../../../types/template'
 import { resolveTemplateContent } from '../../../utils/templates'
-import { sanitizeSvg } from '../../../utils/sanitizeSvg'
+import { sanitizeSvg } from '../../../editor-core/utils/sanitizeSvg'
 import { focusBlockSearchTarget } from '../../components/editor/blockNavigation'
 
 export interface DrawBlockUpdate {

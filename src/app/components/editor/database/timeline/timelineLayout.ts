@@ -1,5 +1,5 @@
 import type { DbCellValue, DbField, DbRecord, DbTimelineConfig, DbTimelineScale } from '../../../../../types/database-block'
-import { formatDateOnly, parseDateOnly } from '../../../../../utils/dateOnly'
+import { formatDateOnly, parseDateOnly } from '../../../../../editor-core/utils/dateOnly'
 
 export const TIMELINE_METRICS = {
   cardMinGap: 64,

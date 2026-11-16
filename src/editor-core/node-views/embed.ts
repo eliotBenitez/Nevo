@@ -2,7 +2,7 @@ import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
 import { resolveNodePosition, getStringAttr, addClickHandler, renderNodeOverflowMenu, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
 import type { EditorPopupMenuProps, MountedWidget } from './uiHost'
-import { extractYouTubeVideoId } from '../../utils/oembed'
+import { extractYouTubeVideoId } from '../utils/oembed'
 import {
   createViewportRenderController,
   type ViewportRenderController,

@@ -1,6 +1,6 @@
 import type { NodeType } from 'prosemirror-model'
 import { NodeSelection, TextSelection, type Command } from 'prosemirror-state'
-import { formatDateOnly } from '../../utils/dateOnly'
+import { formatDateOnly } from '../utils/dateOnly'
 
 export function createInsertDateMentionCommand(nodeType: NodeType, date?: string): Command {
   return (state, dispatch) => {

@@ -1,6 +1,6 @@
 import type { FolderMeta, NoteMeta } from './note'
 import type { IconSet } from '../ui/icons/iconSet'
-import type { TranscriptionLanguage } from '../core/media/transcriptionLanguage'
+import type { TranscriptionLanguage } from '../editor-core/media/transcriptionLanguage'
 import type {
   NevoEditorCapability,
   NevoPluginCapability,

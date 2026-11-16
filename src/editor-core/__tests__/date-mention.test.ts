@@ -6,7 +6,7 @@ import { nevoBaseSchema } from '../schema'
 import { createCoreCommands } from '../commands'
 import { createDateSuggestPlugin, acceptDateSuggestion, getDateSuggestState } from '../date-suggest'
 import { parseNoteContentToDoc, serializeDocToNoteContent } from '../serialization'
-import { formatDateOnly } from '../../utils/dateOnly'
+import { formatDateOnly } from '../utils/dateOnly'
 
 const schema = nevoBaseSchema
 const commands = createCoreCommands(schema)

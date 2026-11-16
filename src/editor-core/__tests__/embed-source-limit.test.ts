@@ -20,7 +20,7 @@ vi.mock('mermaid', () => ({
   default: { initialize: vi.fn(), render: mermaidRender },
 }))
 vi.mock('vega-embed', () => ({ default: vegaEmbed }))
-vi.mock('../../utils/markmap/markmapCore', () => ({ transformMarkmap }))
+vi.mock('../utils/markmapCore', () => ({ transformMarkmap }))
 
 // No IntersectionObserver in this environment: createViewportRenderController
 // falls back to activating (and rendering) on the next microtask.

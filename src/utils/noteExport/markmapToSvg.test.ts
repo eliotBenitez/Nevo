@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../markmap/markmapCore', () => ({
+vi.mock('../../editor-core/utils/markmapCore', () => ({
   transformMarkmap: vi.fn(async () => ({
     root: {},
     options: {},

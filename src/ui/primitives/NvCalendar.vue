@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight } from '../icons'
-import { formatDateOnly, parseDateOnly } from '../../utils/dateOnly'
+import { formatDateOnly, parseDateOnly } from '../../editor-core/utils/dateOnly'
 import { i18n } from '../../i18n'
 
 const props = defineProps<{ modelValue: string | null }>()

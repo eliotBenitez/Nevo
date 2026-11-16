@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BlockNode } from '../types/note'
+import type { BlockNode } from '../types/content'
 import { countWordsInNoteContent, countWordsInText, noteContentToWordCountText } from './noteWordCount'
 
 function note(content: BlockNode[]): BlockNode {

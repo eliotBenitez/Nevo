@@ -1,6 +1,6 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import { isKatexLoaded, loadKatex, renderKatexToString } from '../../utils/katex'
+import { isKatexLoaded, loadKatex, renderKatexToString } from '../utils/katex'
 import {
   resolveNodePosition,
   getStringAttr,

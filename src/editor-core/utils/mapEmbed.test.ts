@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addressMapUrl, mapEmbedUrl } from './mapEmbed'
 import { detectEmbedProvider, generateEmbedHtml, resolveEmbed } from './oembed'
-import { extractEmbedIframeAttrs } from '../editor-core/node-views/embed'
+import { extractEmbedIframeAttrs } from '../node-views/embed'
 
 describe('mapEmbedUrl', () => {
   it('rewrites Google Maps place links with coordinates and zoom', () => {

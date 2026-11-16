@@ -1,5 +1,5 @@
 import type { NevoDocxBlock, NevoDocxFragment, NevoDocxInline } from '../../types/editor-plugin'
-import { sanitizeSvg } from '../sanitizeSvg'
+import { sanitizeSvg } from '../../editor-core/utils/sanitizeSvg'
 
 const MAX_BLOCKS = 500
 const MAX_INLINES = 50_000

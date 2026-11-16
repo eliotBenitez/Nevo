@@ -3,7 +3,7 @@ import type { EditorView } from 'prosemirror-view'
 import { nevoBaseSchema } from '../schema'
 import { createMathNodeView } from '../node-views/math'
 
-vi.mock('../../utils/katex', () => ({
+vi.mock('../utils/katex', () => ({
   isKatexLoaded: () => true,
   loadKatex: vi.fn(),
   renderKatexToString: (latex: string) => `<span data-latex="${latex}">${latex}</span>`,

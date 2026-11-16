@@ -1,6 +1,6 @@
 import { useWorkspaceStore } from '../../../stores/workspace'
 import { useNoteStore } from '../../../stores/note'
-import { sanitizeSvg } from '../../../utils/sanitizeSvg'
+import { sanitizeSvg } from '../../../editor-core/utils/sanitizeSvg'
 import { patchDrawBlockInContent } from '../../../editor-core/content/drawBlockPatch'
 
 export interface DrawNoteSyncOptions {

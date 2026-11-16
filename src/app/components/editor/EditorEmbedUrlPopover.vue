@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { resolveEmbed, type EmbedResult } from '../../../utils/oembed'
-import { addressMapUrl } from '../../../utils/mapEmbed'
+import { resolveEmbed, type EmbedResult } from '../../../editor-core/utils/oembed'
+import { addressMapUrl } from '../../../editor-core/utils/mapEmbed'
 import type { EmbedUrlMode } from '../../composables/editor/useEmbedUrlPopover'
 
 const props = defineProps<{
