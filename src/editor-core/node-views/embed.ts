@@ -1,11 +1,7 @@
-import { h, markRaw, render } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import { ExternalLink, Link, Trash2 } from '../../ui/icons'
-import NvPopupMenu from '../../ui/primitives/NvPopupMenu.vue'
-import { resolveNodePosition, getStringAttr, addClickHandler, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
-import { ensureMediaServer, youTubeEmbedUrl } from '../../tauri/mediaServer'
-import { systemCommands } from '../../tauri/commands'
+import { resolveNodePosition, getStringAttr, addClickHandler, renderNodeOverflowMenu, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
+import type { EditorPopupMenuProps, MountedWidget } from './uiHost'
 import { extractYouTubeVideoId } from '../../utils/oembed'
 import {
   createViewportRenderController,
@@ -109,11 +105,12 @@ export function createEmbedNodeView(
   let iframeEl: HTMLIFrameElement | null = null
   let mediaServerPrefetching = false
   let viewportController: ViewportRenderController | null = null
+  let overflowMenu: MountedWidget<EditorPopupMenuProps> | null = null
 
   const prefetchMediaServer = () => {
-    if (mediaServerPrefetching) return
+    if (mediaServerPrefetching || !options?.prepareEmbedProxy) return
     mediaServerPrefetching = true
-    void ensureMediaServer().then(() => {
+    void options.prepareEmbedProxy().then(() => {
       if (getStringAttr(currentNode, 'embedType') === 'youtube') {
         viewportController?.requestRender()
       }
@@ -165,7 +162,7 @@ export function createEmbedNodeView(
     const cardInner = document.createElement('div')
     cardInner.className = 'nv-embed-generic-card'
     cardInner.style.cursor = 'pointer'
-    cardInner.addEventListener('click', () => { void systemCommands.openExternalUrl(url) })
+    cardInner.addEventListener('click', () => { options?.onOpenExternalUrl?.(url) })
 
     if (thumbnailUrl) {
       const img = document.createElement('div')
@@ -199,7 +196,7 @@ export function createEmbedNodeView(
   const onOpen = () => {
     const url = getStringAttr(currentNode, 'url')
     if (!url) return
-    void systemCommands.openExternalUrl(url)
+    options?.onOpenExternalUrl?.(url)
   }
 
   const onRemove = () => {
@@ -222,7 +219,8 @@ export function createEmbedNodeView(
     if (!hasEmbed) {
       placeholder.style.display = ''
       card.style.display = 'none'
-      render(null, moreBtnContainer)
+      overflowMenu?.destroy()
+      overflowMenu = null
       return
     }
 
@@ -235,7 +233,7 @@ export function createEmbedNodeView(
     if (embedType === 'youtube' && url) {
       prefetchMediaServer()
       const videoId = extractYouTubeVideoId(url)
-      const proxyUrl = videoId ? youTubeEmbedUrl(videoId) : null
+      const proxyUrl = videoId ? options?.youTubeEmbedUrl?.(videoId) ?? null : null
       if (proxyUrl) {
         renderPreview(`<iframe src="${proxyUrl}" allow="${DEFAULT_EMBED_ALLOW}" allowfullscreen style="width:100%;height:100%;border:none;position:absolute;top:0;left:0;"></iframe>`)
       } else {
@@ -248,54 +246,12 @@ export function createEmbedNodeView(
       renderGenericCard(url, title, thumbnailUrl)
     }
 
-    // Render Popup Menu
-    const menuVNode = h(NvPopupMenu, {
-      items: [
-        {
-          label: t('embed.changeUrl'),
-          icon: markRaw(Link),
-          action: onPick,
-        },
-        {
-          label: t('embed.open'),
-          icon: markRaw(ExternalLink),
-          action: onOpen,
-          disabled: !url,
-        },
-        {
-          type: 'separator',
-        },
-        {
-          label: t('embed.remove'),
-          icon: markRaw(Trash2),
-          danger: true,
-          action: onRemove,
-        },
-      ],
-      placement: 'bottom-end',
-    }, {
-      trigger: () => h('button', {
-        type: 'button',
-        className: 'nv-embed-more-btn',
-      }, [
-        h('svg', {
-          xmlns: 'http://www.w3.org/2000/svg',
-          width: '16',
-          height: '16',
-          viewBox: '0 0 24 24',
-          fill: 'none',
-          stroke: 'currentColor',
-          'stroke-width': '2',
-          'stroke-linecap': 'round',
-          'stroke-linejoin': 'round',
-        }, [
-          h('circle', { cx: '12', cy: '12', r: '1' }),
-          h('circle', { cx: '12', cy: '5', r: '1' }),
-          h('circle', { cx: '12', cy: '19', r: '1' }),
-        ]),
-      ]),
-    })
-    render(menuVNode, moreBtnContainer)
+    overflowMenu = renderNodeOverflowMenu(options?.ui, overflowMenu, moreBtnContainer, [
+      { label: t('embed.changeUrl'), icon: 'Link', action: onPick },
+      { label: t('embed.open'), icon: 'ExternalLink', action: onOpen, disabled: !url },
+      { type: 'separator' },
+      { label: t('embed.remove'), icon: 'Trash2', danger: true, action: onRemove },
+    ], 'nv-embed-more-btn')
   }
 
   const onPick = () => {
@@ -316,7 +272,8 @@ export function createEmbedNodeView(
       iframeEl?.remove()
       iframeEl = null
       previewEl.replaceChildren()
-      render(null, moreBtnContainer)
+      overflowMenu?.destroy()
+      overflowMenu = null
     },
     initialPlaceholderHeight: 260,
   })
@@ -333,7 +290,8 @@ export function createEmbedNodeView(
     destroy() {
       viewportController?.destroy()
       cleanupPlaceholderBtn()
-      render(null, moreBtnContainer)
+      overflowMenu?.destroy()
+      overflowMenu = null
     },
   }
 }

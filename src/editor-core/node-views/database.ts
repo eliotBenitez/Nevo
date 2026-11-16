@@ -1,7 +1,5 @@
-import { h, render, markRaw } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import DatabaseBlock from '../../app/components/editor/database/DatabaseBlock.vue'
 import {
   normalizeDatabaseData,
   type DatabaseBlockData,
@@ -11,7 +9,7 @@ import {
   type CoreNodeViewOptions,
   type NodeViewPosition,
 } from './utils'
-import { createDatabaseRepository } from '../../features/database/databaseRepository'
+import type { EditorDatabaseBlockProps, MountedWidget } from './uiHost'
 import {
   createViewportRenderController,
   type ViewportRenderController,
@@ -37,6 +35,7 @@ export function createDatabaseNodeView(
 
   let currentNode = node
   let viewportController: ViewportRenderController | null = null
+  let widget: MountedWidget<EditorDatabaseBlockProps> | null = null
 
   const readData = (source: PMNode): DatabaseBlockData => normalizeDatabaseData(source.attrs.data)
 
@@ -53,21 +52,25 @@ export function createDatabaseNodeView(
   }
 
   const mount = (): void => {
-    render(
-      h(DatabaseBlock, {
-        data: readData(currentNode),
-        repository: options?.databaseRepository ?? createDatabaseRepository(null),
-        t: markRaw(t),
-        onChange: writeData,
-        onRequestDelete: removeSelf,
-      }),
-      dom,
-    )
+    if (!options?.ui) return
+    const props: EditorDatabaseBlockProps = {
+      data: readData(currentNode),
+      t,
+      onChange: writeData,
+      onRequestDelete: removeSelf,
+    }
+    if (widget) widget.update(props)
+    else widget = options.ui.databaseBlock(dom, props)
+  }
+
+  const unmount = (): void => {
+    widget?.destroy()
+    widget = null
   }
 
   viewportController = createViewportRenderController(dom, {
     render: mount,
-    suspend: () => render(null, dom),
+    suspend: unmount,
     initialPlaceholderHeight: 220,
   })
 
@@ -88,7 +91,7 @@ export function createDatabaseNodeView(
     destroy() {
       dom.removeEventListener('dragstart', onDragStart)
       viewportController?.destroy()
-      render(null, dom)
+      unmount()
     },
   }
 }

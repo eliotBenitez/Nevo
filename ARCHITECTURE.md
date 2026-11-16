@@ -278,7 +278,7 @@ separate native platform boundaries.
 | Layer | Owns | Must never own |
 | --- | --- | --- |
 | `src/stores/*` (Pinia) | Shared app/workspace/note *metadata* state: active note's JSON snapshot (`note.ts`), workspace manifest/settings/plugins (`workspace.ts`), theme, tree, kanban board lists | Live ProseMirror editor state (`EditorState`/`EditorView`) — see `src/editor-core/AGENTS.md` |
-| `src/editor-core/**` | Framework-agnostic ProseMirror schema, commands, plugins, node views, serialization, plugin-host sandboxing | Vue reactivity, Pinia, app components |
+| `src/editor-core/**` | Framework-agnostic ProseMirror schema, commands, plugins, node views, serialization, plugin-host sandboxing. App widgets arrive through the injected `EditorUiHost` (`node-views/uiHost.ts`, implemented in `src/app/components/editor/editorUiHost.ts`), native services through `CoreNodeViewOptions` callbacks; ESLint forbids direct imports | Vue reactivity, Pinia, app components, `ui/` primitives, Tauri wrappers |
 | `src/app/composables/**` | Stateful UI logic bridging editor-core and the Vue app (editor lifecycle, paste handling, plugin runtime wiring) | Framework-agnostic algorithms that belong in `src/core`/`src/utils`; ProseMirror state itself (holds a reference via `EditorCore`, does not own the document) |
 | `src/core/**` | Framework-agnostic services: the workspace backend adapter (`src/core/workspace-backend/`, currently only `LocalBackend`), canvas/draw data model (`src/core/canvas/`), legacy-Yjs migration (`src/core/legacy-yjs/`), asset limits, block-ref resolution | Vue components, Pinia stores |
 | `src/features/**` | Route-level product features (onboarding, graph, drawing, kanban/databases, query) — components + feature-scoped composables/state | Shared cross-feature state (put that in `src/stores`) |
@@ -345,7 +345,7 @@ change stored note icons.
   on open; `player` collapses the grid to a single column.
   Mutations use ProseMirror transactions; playback position remains transient UI state.
   `audioPlayerView.ts` owns native playback, an accessible seek control, and the playback
-  speed rendered through the shared `NvSelect` primitive. Because the `media_block` node view
+  speed rendered through the UI host's select (the shared `NvSelect` primitive). Because the `media_block` node view
   is `draggable: true`, `media.ts` cancels a native `dragstart` that begins on an audio range
   input so the slider keeps pointer capture for the whole gesture. The waveform
   uses `audioWaveform.ts` to fetch the existing CORS-enabled workspace asset URL, while

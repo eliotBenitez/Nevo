@@ -1,3 +1,7 @@
+import type { DatabaseBlockData } from '../../types/database-block'
+import type { NoteQueryRequest, NoteRow } from '../../types/note-query'
+import type { QueryBlockData } from '../schema/queryBlockData'
+
 /** Widget contract that lets editor-core node views use app UI without importing it. */
 export interface MountedWidget<P> {
   update(props: P): void
@@ -55,9 +59,26 @@ export interface EditorPopupMenuProps {
   triggerClassName: string
 }
 
+export interface EditorDatabaseBlockProps {
+  data: DatabaseBlockData
+  t: (key: string, params?: Record<string, unknown>) => string
+  onChange: (next: DatabaseBlockData) => void
+  onRequestDelete: () => void
+}
+
+export interface EditorQueryBlockProps {
+  data: QueryBlockData
+  t: (key: string) => string
+  onQueryNotes?: (request: NoteQueryRequest) => Promise<NoteRow[]>
+  onOpenNote?: (noteId: string) => void
+  onEditRequest: (event?: MouseEvent) => void
+}
+
 export interface EditorUiHost {
   /** Mounts an icon into `target`; returns its cleanup. */
   icon(target: HTMLElement, name: EditorIconName, size?: number): () => void
   select: WidgetMount<EditorSelectProps>
   popupMenu: WidgetMount<EditorPopupMenuProps>
+  databaseBlock: WidgetMount<EditorDatabaseBlockProps>
+  queryBlock: WidgetMount<EditorQueryBlockProps>
 }

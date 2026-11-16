@@ -8,7 +8,6 @@ import 'highlight.js/styles/github-dark.css'
 import type { Node as PMNode } from 'prosemirror-model'
 import { NodeSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import type { DatabaseRepository } from '../../features/database/databaseRepository'
 import type { NoteQueryRequest, NoteRow } from '../../types/note-query'
 import type { BlockRefResolution, BlockRefTarget } from '../../core/blockRef/resolveBlockRef'
 import type { AudioTranscriptSegment } from '../../core/media/audioTranscript'
@@ -26,7 +25,6 @@ export interface CodeHighlightResult {
 export interface CoreNodeViewOptions {
   /** App-provided widgets (icons, selects, menus); node views skip them when absent. */
   ui?: EditorUiHost
-  databaseRepository?: DatabaseRepository
   onRequestCalloutIconPick?: (ctx: {
     view: EditorView
     position: number
@@ -73,6 +71,12 @@ export interface CoreNodeViewOptions {
   }) => void
   onRequestMediaAsset?: (ctx: { view: EditorView; position: number; kind: 'audio' | 'video'; attrs: Record<string, unknown> }) => void
   /** App-side native IPC; editor-core stays independent of Tauri and workspaces. */
+  /** Opens a URL in the system browser; embed cards are inert without it. */
+  onOpenExternalUrl?: (url: string) => void
+  /** Warms the local media proxy that YouTube embeds play through; skipped when absent. */
+  prepareEmbedProxy?: () => Promise<unknown>
+  /** Proxy URL for a YouTube video id, or null while the proxy is unavailable. */
+  youTubeEmbedUrl?: (videoId: string) => string | null
   onTranscribeAudio?: (src: string, language: TranscriptionLanguage) => Promise<AudioTranscriptSegment[]>
   onRequestEmbedUrl?: (ctx: { view: EditorView; position: number; anchorRect: DOMRect }) => void
   /** Resolves a `block_embed`'s target against the workspace backend. Absent

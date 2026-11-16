@@ -29,6 +29,8 @@ import {
 } from '../../../editor-core'
 import { registerEditorPersistence } from '../../../core/document-session/editorSessionRegistry'
 import { createEditorUiHost } from '../../components/editor/editorUiHost'
+import { systemCommands } from '../../../tauri/commands'
+import { ensureMediaServer, youTubeEmbedUrl } from '../../../tauri/mediaServer'
 import type { VoiceRecordingEditorBindings } from './useVoiceRecording'
 import type { DictationEditorBindings } from './useDictation'
 import { useToast } from '../../../ui/composables/useToast'
@@ -715,8 +717,10 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
       pluginHost: core.pluginHost ?? undefined,
       preParsedDoc: options.preParsedDoc,
       nodeViewOptions: {
-        ui: createEditorUiHost(),
-        databaseRepository,
+        ui: createEditorUiHost({ databaseRepository }),
+        onOpenExternalUrl: (url) => { void systemCommands.openExternalUrl(url) },
+        prepareEmbedProxy: ensureMediaServer,
+        youTubeEmbedUrl,
         onRequestCalloutIconPick: ({ position, node, anchorRect }) => {
           callbacks.onCalloutIconPickRequest(position, anchorRect, typeof node.attrs.icon === 'string' ? node.attrs.icon : '💡')
         },

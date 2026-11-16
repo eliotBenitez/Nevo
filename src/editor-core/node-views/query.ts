@@ -1,9 +1,8 @@
-import { h, render, markRaw } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import QueryBlock from '../../app/components/editor/query/QueryBlock.vue'
 import { normalizeQueryBlockData, type QueryBlockData } from '../schema/queryBlockData'
 import { resolveNodePosition, selectNodeAt, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
+import type { EditorQueryBlockProps, MountedWidget } from './uiHost'
 import {
   createViewportRenderController,
   type ViewportRenderController,
@@ -21,6 +20,7 @@ export function createQueryNodeView(
 
   let currentNode = node
   let viewportController: ViewportRenderController | null = null
+  let widget: MountedWidget<EditorQueryBlockProps> | null = null
 
   const readData = (source: PMNode): QueryBlockData => normalizeQueryBlockData(source.attrs.data)
 
@@ -39,21 +39,26 @@ export function createQueryNodeView(
   }
 
   const mount = (): void => {
-    render(
-      h(QueryBlock, {
-        data: readData(currentNode),
-        t: markRaw(t),
-        onQueryNotes: options?.onQueryNotes,
-        onOpenNote: options?.onNoteEmbedOpen,
-        onEditRequest: requestEdit,
-      }),
-      dom,
-    )
+    if (!options?.ui) return
+    const props: EditorQueryBlockProps = {
+      data: readData(currentNode),
+      t,
+      onQueryNotes: options.onQueryNotes,
+      onOpenNote: options.onNoteEmbedOpen,
+      onEditRequest: requestEdit,
+    }
+    if (widget) widget.update(props)
+    else widget = options.ui.queryBlock(dom, props)
+  }
+
+  const unmount = (): void => {
+    widget?.destroy()
+    widget = null
   }
 
   viewportController = createViewportRenderController(dom, {
     render: mount,
-    suspend: () => render(null, dom),
+    suspend: unmount,
     initialPlaceholderHeight: 180,
   })
 
@@ -73,7 +78,7 @@ export function createQueryNodeView(
     },
     destroy() {
       viewportController?.destroy()
-      render(null, dom)
+      unmount()
     },
   }
 }

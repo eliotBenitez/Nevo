@@ -1,10 +1,13 @@
 import { h, markRaw, render, type Component, type VNodeChild } from 'vue'
-import type { EditorIconName, EditorMenuItem, EditorPopupMenuProps, EditorSelectProps, EditorUiHost, MountedWidget, WidgetMount } from '../../../editor-core/node-views/uiHost'
+import type { EditorDatabaseBlockProps, EditorIconName, EditorMenuItem, EditorPopupMenuProps, EditorQueryBlockProps, EditorSelectProps, EditorUiHost, MountedWidget, WidgetMount } from '../../../editor-core/node-views/uiHost'
+import { createDatabaseRepository, type DatabaseRepository } from '../../../features/database/databaseRepository'
 import * as icons from '../../../ui/icons'
 import { mountIcon } from '../../../ui/icons/dom'
 import NvPopupMenu from '../../../ui/primitives/NvPopupMenu.vue'
 import NvSelect from '../../../ui/primitives/NvSelect.vue'
 import type { NvMenuItemDef } from '../../../ui/primitives/menu-types'
+import DatabaseBlock from './database/DatabaseBlock.vue'
+import QueryBlock from './query/QueryBlock.vue'
 
 // A missing icon is a type error here.
 const iconComponents: Record<EditorIconName, Component> = icons
@@ -51,7 +54,7 @@ const triggerButton = (className: string) => h('button', { type: 'button', class
   ]),
 ])
 
-export function createEditorUiHost(): EditorUiHost {
+export function createEditorUiHost({ databaseRepository }: { databaseRepository?: DatabaseRepository } = {}): EditorUiHost {
   return {
     icon: (target, name, size) => mountIcon(name, target, size),
     select: mountVue<EditorSelectProps>(NvSelect, ({ value, onChange, ...rest }) => ({
@@ -64,5 +67,11 @@ export function createEditorUiHost(): EditorUiHost {
       ({ items, placement }) => ({ items: toMenuItems(items), placement }),
       ({ triggerClassName }) => ({ trigger: () => triggerButton(triggerClassName) }),
     ),
+    databaseBlock: mountVue<EditorDatabaseBlockProps>(DatabaseBlock, (props) => ({
+      ...props,
+      t: markRaw(props.t),
+      repository: databaseRepository ?? createDatabaseRepository(null),
+    })),
+    queryBlock: mountVue<EditorQueryBlockProps>(QueryBlock, (props) => ({ ...props, t: markRaw(props.t) })),
   }
 }

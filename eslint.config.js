@@ -13,44 +13,25 @@ const lucideImportRestriction = {
   message: "Import icons from the 'ui/icons' module (src/ui/icons) so the selected icon set applies.",
 }
 
-// editor-core files that predate its import boundary, with the restrictions
-// each one still breaks. Shrink entries as code moves to plain DOM or injected
-// node views/services; never add new files or exemptions.
-const editorCoreLegacyImports = {
-  'src/editor-core/node-views/database.ts': ['vue', 'app'],
-  'src/editor-core/node-views/embed.ts': ['vue', 'app', 'ui'],
-  'src/editor-core/node-views/query.ts': ['vue', 'app'],
-  'src/editor-core/node-views/utils.ts': ['app'],
-}
-
-const editorCoreImportRestrictions = (exempt = []) => [
+// editor-core must not reach into the app shell. UI, Tauri and feature
+// services are injected through node view options (see node-views/uiHost.ts).
+const editorCoreImportRestrictions = [
   'error',
   {
     paths: [
       lucideImportRestriction,
       { name: 'pinia', message: 'editor-core must not use Pinia stores.' },
-      ...(exempt.includes('vue')
-        ? []
-        : [{ name: 'vue', message: 'editor-core must stay framework-agnostic. Render through plain DOM or an injected node view.' }]),
+      { name: 'vue', message: 'editor-core must stay framework-agnostic. Render through plain DOM or an injected node view.' },
     ],
     patterns: [
-      ...(exempt.includes('app')
-        ? []
-        : [
-            {
-              regex: '^(\\.\\./)+(app|features|tauri|stores)(/|$)',
-              message:
-                'editor-core must not import app, feature, Tauri or store modules. Inject them through editor options or services.',
-            },
-          ]),
-      ...(exempt.includes('ui')
-        ? []
-        : [
-            {
-              regex: '^(\\.\\./)+ui(/|$)',
-              message: 'editor-core must not import UI components or icons. Inject them through editor options or node views.',
-            },
-          ]),
+      {
+        regex: '^(\\.\\./)+(app|features|tauri|stores)(/|$)',
+        message: 'editor-core must not import app, feature, Tauri or store modules. Inject them through editor options or services.',
+      },
+      {
+        regex: '^(\\.\\./)+ui(/|$)',
+        message: 'editor-core must not import UI components or icons. Inject them through editor options or node views.',
+      },
     ],
   },
 ]
@@ -127,9 +108,9 @@ export default tseslint.config(
     ignores: ['src/editor-core/**/__tests__/**', 'src/editor-core/**/*.test.ts'],
     plugins: { nevo: nevoRules },
     rules: {
-      'no-restricted-imports': editorCoreImportRestrictions(),
-      // Applies to legacy files too, so an exempt import cannot be passed on
-      // to the rest of editor-core, directly or via import + export.
+      'no-restricted-imports': editorCoreImportRestrictions,
+      // Keeps restricted modules from being passed on to the rest of
+      // editor-core, directly or via import + export.
       'nevo/no-restricted-reexports': [
         'error',
         {
@@ -139,11 +120,6 @@ export default tseslint.config(
       ],
     },
   },
-  // Later blocks win, so each legacy file gets exactly the exemptions it needs.
-  ...Object.entries(editorCoreLegacyImports).map(([file, exempt]) => ({
-    files: [file],
-    rules: { 'no-restricted-imports': editorCoreImportRestrictions(exempt) },
-  })),
   {
     // Test files use inline stub components and type casts that are fine in
     // tests but would otherwise trip component/any rules.
