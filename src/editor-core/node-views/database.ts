@@ -3,7 +3,7 @@ import type { EditorView, NodeView } from 'prosemirror-view'
 import {
   normalizeDatabaseData,
   type DatabaseBlockData,
-} from '../../types/database-block'
+} from '../types/databaseBlock'
 import {
   resolveNodePosition,
   type CoreNodeViewOptions,

@@ -3,7 +3,7 @@ import { EditorState, TextSelection } from 'prosemirror-state'
 import { history, undo } from 'prosemirror-history'
 import { nevoBaseSchema } from '../schema'
 import { createNevoEditorState } from '../state'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 import {
   createVoiceRecordingPlaceholderPlugin,
   getVoiceRecordingPlaceholder,

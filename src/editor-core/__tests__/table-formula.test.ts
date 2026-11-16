@@ -7,7 +7,7 @@ import {
   computeTableValues,
   computeBlockTableValues,
 } from '../tableFormula'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 function cell(text: string, formula?: string): BlockNode {
   return {

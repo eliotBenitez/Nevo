@@ -7,7 +7,7 @@ import {
   type DbFilterRule,
   type DbRecord,
   type DbSortRule,
-} from '../types/database-block'
+} from './types/databaseBlock'
 
 export function operatorsForType(type: DbFieldType): DbFilterOperator[] {
   switch (type) {

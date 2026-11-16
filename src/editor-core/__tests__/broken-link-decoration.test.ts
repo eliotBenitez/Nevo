@@ -4,7 +4,7 @@ import { EditorView } from 'prosemirror-view'
 import { createBrokenLinkDecorationPlugin, brokenLinkPluginKey } from '../plugins/broken-link-decoration'
 import { nevoBaseSchema } from '../schema'
 import { parseNoteContentToDoc } from '../serialization'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 function docWithLinks(links: { noteId: string; text: string }[]): BlockNode {
   return {

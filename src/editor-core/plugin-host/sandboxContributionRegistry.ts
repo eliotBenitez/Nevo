@@ -7,7 +7,7 @@ import type {
   NevoEditorRegistries,
   NevoSandboxContribution,
   NevoSandboxPluginDefinition,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 import { nevoBaseSchema } from '../schema'
 import { pluginCodeUrl } from './pluginFrameUrl'
 import { manifestCapabilities, type SandboxedPluginSession } from './sandbox'

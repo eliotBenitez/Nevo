@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { nevoBaseSchema } from '../schema'
 import { parseNoteContentToDoc } from '../serialization'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 import { buildFindRegExp, collectTextRuns, findMatchesInDoc, findMatchesInRuns, type FindQuery } from './findMatches'
 
 function query(text: string, overrides: Partial<FindQuery> = {}): FindQuery {

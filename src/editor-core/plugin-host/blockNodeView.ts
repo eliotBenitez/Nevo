@@ -6,7 +6,7 @@ import type {
   NevoBlockTypeConfig,
   NevoEditorContext,
   NevoSerializableNode,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 
 function toSerializable(node: PMNode): NevoSerializableNode {
   return node.toJSON() as NevoSerializableNode

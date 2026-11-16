@@ -22,7 +22,7 @@ import type {
   NevoEditorPluginManifest,
   NevoSandboxPluginDefinition,
   NevoSlashCommandContext,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 
 vi.mock('../../utils/workspaceAssetUrl', () => ({
   workspaceAssetUrl: (path: string) => `nevoasset://${path}`,

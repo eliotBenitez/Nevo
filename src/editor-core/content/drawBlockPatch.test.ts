@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { patchDrawBlockInContent } from './drawBlockPatch'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 const drawBlock = (drawId: string, src = '', svgPreview = ''): BlockNode => ({
   type: 'draw_block',

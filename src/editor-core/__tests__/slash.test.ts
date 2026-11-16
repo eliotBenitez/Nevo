@@ -6,7 +6,7 @@ import { nevoBaseSchema } from '../schema'
 import { createCoreCommands } from '../commands'
 import { createCoreSlashItems } from '../state'
 import { createSlashCommandPlugin, executeSlashItem, getSlashMenuState, nevoSlashPluginKey } from '../slash'
-import type { NevoSlashItem } from '../../types/editor-plugin'
+import type { NevoSlashItem } from '../types/editorPlugin'
 
 function createSlashState(text: string): EditorState {
   const schema = nevoBaseSchema

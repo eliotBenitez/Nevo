@@ -1,5 +1,5 @@
-import type { DatabaseBlockData } from '../../types/database-block'
-import type { NoteQueryRequest, NoteRow } from '../../types/note-query'
+import type { DatabaseBlockData } from '../types/databaseBlock'
+import type { NoteQueryRequest, NoteRow } from '../types/noteQuery'
 import type { QueryBlockData } from '../schema/queryBlockData'
 
 /** Widget contract that lets editor-core node views use app UI without importing it. */

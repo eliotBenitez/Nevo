@@ -1,5 +1,5 @@
 import type { NodeSpec } from 'prosemirror-model'
-import { normalizeDatabaseData, serializeDatabaseData, type DatabaseBlockData } from '../../types/database-block'
+import { normalizeDatabaseData, serializeDatabaseData, type DatabaseBlockData } from '../types/databaseBlock'
 import { readBlockIdAttr, withBlockIdAttr } from './blockIdAttr'
 
 function readData(value: unknown): DatabaseBlockData | null {

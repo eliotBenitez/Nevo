@@ -3,7 +3,7 @@ import { AllSelection, TextSelection } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 interface TextBlockPosition {
   contentFrom: number

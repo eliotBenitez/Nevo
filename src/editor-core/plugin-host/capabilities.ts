@@ -1,4 +1,4 @@
-import type { NevoEditorPluginManifest, NevoWorkspaceCapability } from '../../types/editor-plugin'
+import type { NevoEditorPluginManifest, NevoWorkspaceCapability } from '../types/editorPlugin'
 
 const WORKSPACE_COMMAND_CAPABILITIES: Readonly<Record<string, NevoWorkspaceCapability>> = {
   template_list: 'template.read',

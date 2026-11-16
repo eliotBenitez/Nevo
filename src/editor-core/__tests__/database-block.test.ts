@@ -5,7 +5,7 @@ import { EditorState, TextSelection } from 'prosemirror-state'
 import type { Command } from 'prosemirror-state'
 import { nevoBaseSchema } from '../schema'
 import { createCoreCommands } from '../commands'
-import { createDefaultDatabaseData, normalizeDatabaseData, type DatabaseBlockData } from '../../types/database-block'
+import { createDefaultDatabaseData, normalizeDatabaseData, type DatabaseBlockData } from '../types/databaseBlock'
 
 function runCommand(state: EditorState, command: Command): { applied: boolean; state: EditorState } {
   let nextState = state

@@ -1,7 +1,7 @@
 import { DOMSerializer } from 'prosemirror-model'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 import { getStringAttr, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
 
 // Inline lucide "link-2" / "link-2-off" glyphs (matches the icon set used

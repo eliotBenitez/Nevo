@@ -1,4 +1,4 @@
-import type { NevoEditorPluginManifest } from '../../types/editor-plugin'
+import type { NevoEditorPluginManifest } from '../types/editorPlugin'
 import { assertWorkspaceCommandCapability } from './capabilities'
 import { manifestCapabilities, type SandboxedPluginSession } from './sandbox'
 import type { EditorPluginHostOptions } from './utils'

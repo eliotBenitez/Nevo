@@ -1,4 +1,4 @@
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 export interface DrawBlockPatchAttrs {
   src: string

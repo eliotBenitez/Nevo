@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Selection } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { createNevoEditorState, createSchemaWithPluginExtensions, executeSlashItem, getSlashMenuState, serializeDocToNoteContent } from '..'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 const schema = createSchemaWithPluginExtensions()
 

@@ -4,7 +4,7 @@ import type {
   NevoSandboxEditorSnapshot,
   NevoSandboxPluginDefinition,
   NevoTransactionIntent,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 
 export const SANDBOX_PROTOCOL_VERSION = '2.0' as const
 export const MAX_SANDBOX_MESSAGE_BYTES = 1024 * 1024

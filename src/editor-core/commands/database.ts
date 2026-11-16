@@ -1,6 +1,6 @@
 import type { NodeType } from 'prosemirror-model'
 import type { Command } from 'prosemirror-state'
-import { createDefaultDatabaseData, type DatabaseBlockData } from '../../types/database-block'
+import { createDefaultDatabaseData, type DatabaseBlockData } from '../types/databaseBlock'
 import { createInsertBlockCommand, createSetNodeAttrsCommand } from './utils'
 
 export function createInsertDatabaseCommand(databaseBlock: NodeType): Command {

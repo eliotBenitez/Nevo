@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EditorView } from 'prosemirror-view'
 import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 describe('image viewport rendering', () => {
   it('defers image loading and decoding to the browser', () => {

@@ -6,7 +6,7 @@ import type {
   NevoSandboxContribution,
   NevoSandboxEditorSnapshot,
   NevoSandboxPluginDefinition,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 import {
   MAX_SANDBOX_MESSAGE_BYTES,
   SANDBOX_HANDLER_TIMEOUT_MS,

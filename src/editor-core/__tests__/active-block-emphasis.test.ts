@@ -5,7 +5,7 @@ import { EditorView } from 'prosemirror-view'
 import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
 import { parseNoteContentToDoc } from '../serialization'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 interface TextBlockPosition {
   from: number

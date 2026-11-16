@@ -1,6 +1,6 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import type { Transaction } from 'prosemirror-state'
-import { normalizeDatabaseData } from '../types/database-block'
+import { normalizeDatabaseData } from './types/databaseBlock'
 
 function databaseIdOf(node: PMNode): string | null {
   if (node.type.name !== 'database_block') return null

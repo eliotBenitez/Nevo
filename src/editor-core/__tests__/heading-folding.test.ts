@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Decoration } from 'prosemirror-view'
 import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 import { headingFoldingKey } from '../plugins/heading-folding'
 import { createTestView } from '../../test-utils/editorView'
 

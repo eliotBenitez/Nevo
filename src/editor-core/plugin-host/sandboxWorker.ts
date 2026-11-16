@@ -7,7 +7,7 @@ import type {
   NevoSandboxContribution,
   NevoSandboxContributionKind,
   NevoSandboxPluginDefinition,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 import {
   MAX_SANDBOX_ERROR_LENGTH,
   SANDBOX_PROTOCOL_VERSION,

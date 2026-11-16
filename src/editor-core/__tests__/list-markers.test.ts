@@ -4,7 +4,7 @@ import { TextSelection } from 'prosemirror-state'
 import type { Node as PMNode } from 'prosemirror-model'
 import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 function findTextBlockContentPos(doc: PMNode, text: string): number {
   let found: number | null = null

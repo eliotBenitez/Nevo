@@ -3,7 +3,7 @@ import { EditorView } from 'prosemirror-view'
 import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
 import type { CoreNodeViewOptions } from '../node-views'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 import { createEditorUiHost } from '../../app/components/editor/editorUiHost'
 import { extractEmbedIframeAttrs } from '../node-views/embed'
 

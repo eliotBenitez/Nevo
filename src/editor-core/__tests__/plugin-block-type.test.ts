@@ -8,7 +8,7 @@ import type {
   NevoBlockTypeConfig,
   NevoEditorCapability,
   NevoEditorRegistries,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 import type { NoteDocument } from '../../types/note'
 
 function makeRegistries(): NevoEditorRegistries {

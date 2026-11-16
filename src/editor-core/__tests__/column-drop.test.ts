@@ -4,7 +4,7 @@ import { EditorView } from 'prosemirror-view'
 import { createColumnDropPlugin } from '../plugins/column-drop'
 import { nevoBaseSchema } from '../schema'
 import { parseNoteContentToDoc } from '../serialization'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 function twoColumnDoc(): BlockNode {
   return {

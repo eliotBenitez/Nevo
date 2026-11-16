@@ -1,7 +1,7 @@
 import type { Transaction } from 'prosemirror-state'
 import type { EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import type { NevoEditorPluginManifest } from '../../types/editor-plugin'
+import type { NevoEditorPluginManifest } from '../types/editorPlugin'
 import { assertJsonValue, manifestCapabilities, type SandboxedPluginSession } from './sandbox'
 import { applyTransactionIntent, createEditorSnapshot, validateTransactionIntent } from './sandboxTransactions'
 import type { EditorPluginHostOptions } from './utils'

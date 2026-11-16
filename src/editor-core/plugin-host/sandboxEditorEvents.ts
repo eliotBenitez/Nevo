@@ -1,5 +1,5 @@
 import type { EditorState } from 'prosemirror-state'
-import type { NevoEditorPluginManifest } from '../../types/editor-plugin'
+import type { NevoEditorPluginManifest } from '../types/editorPlugin'
 import { manifestCapabilities, type SandboxedPluginSession } from './sandbox'
 import { createEditorSnapshot } from './sandboxTransactions'
 import type { EditorPluginHostOptions } from './utils'

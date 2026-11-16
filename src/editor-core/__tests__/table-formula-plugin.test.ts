@@ -5,7 +5,7 @@ import { createTableFormulaPlugin, tableFormulaKey } from '../plugins/table-form
 import { loadHyperformula } from '../tableFormula'
 import { nevoBaseSchema } from '../schema'
 import { parseNoteContentToDoc } from '../serialization'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 function cell(text: string, formula?: string): BlockNode {
   return {

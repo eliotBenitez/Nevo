@@ -7,7 +7,7 @@ import {
   type SandboxWorkerRequest,
   type SandboxWorkerResponse,
 } from '../plugin-host/sandboxProtocol'
-import type { NevoEditorPluginManifest } from '../../types/editor-plugin'
+import type { NevoEditorPluginManifest } from '../types/editorPlugin'
 
 vi.mock('../../utils/workspaceAssetUrl', () => ({
   workspaceAssetUrl: (path: string) => `nevoasset://${path}`,

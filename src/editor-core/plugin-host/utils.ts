@@ -4,8 +4,8 @@ import type {
   NevoPluginExecutionMode,
   NevoUiCapability,
   NevoWorkspaceCapability,
-} from '../../types/editor-plugin'
-import { NEVO_EDITOR_SDK_VERSION, NEVO_SANDBOX_SDK_VERSION } from '../../types/editor-plugin'
+} from '../types/editorPlugin'
+import { NEVO_EDITOR_SDK_VERSION, NEVO_SANDBOX_SDK_VERSION } from '../types/editorPlugin'
 import type { SandboxWorkerFactory } from './sandbox'
 
 export const VALID_EDITOR_CAPABILITIES: Set<NevoEditorCapability> = new Set([

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, render } from 'vue'
 import QueryBlock from './QueryBlock.vue'
 import { emptyQueryBlockData } from '../../../../editor-core/schema/queryBlockData'
-import type { NoteRow } from '../../../../types/note-query'
+import type { NoteRow } from '../../../../editor-core/types/noteQuery'
 
 const ROW: NoteRow = {
   noteId: 'n1',

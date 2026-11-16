@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { nevoBaseSchema } from '../schema'
 import { parseNoteContentToDoc, parseNoteContentToDocSafe, serializeDocToNoteContent } from '../serialization'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 import { DOMParser as ProseMirrorDOMParser, DOMSerializer } from 'prosemirror-model'
 
 describe('serialization compatibility', () => {

@@ -5,8 +5,8 @@ import { buildPluginContext } from '../plugin-host/context'
 import { validateManifest } from '../plugin-host/utils'
 import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
-import type { NevoEditorPluginManifest, NevoEditorRegistries } from '../../types/editor-plugin'
-import type { BlockNode } from '../../types/note'
+import type { NevoEditorPluginManifest, NevoEditorRegistries } from '../types/editorPlugin'
+import type { BlockNode } from '../types/content'
 
 const emptyContent: BlockNode = {
   type: 'doc',

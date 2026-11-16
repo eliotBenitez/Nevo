@@ -5,7 +5,7 @@ import { nevoBaseSchema } from '../schema'
 import { parseNoteContentToDoc, serializeDocToNoteContent } from '../serialization'
 import { createBlockIdRekeyPlugin } from '../plugins/blockIds'
 import { ensureBlockId, ensureTopLevelBlockIds } from '../commands/blockId'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 function mount(doc: BlockNode) {
   const parsed = parseNoteContentToDoc(nevoBaseSchema, doc)

@@ -7,7 +7,7 @@ import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
 import { parseNoteContentToDoc, serializeDocToNoteContent, stripNullBlockIds } from '../serialization'
 import { createCoreKeymap } from '../keymap'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 // These assertions verify editor content/behavior, not raw PM internals, so
 // the canonical shape to compare against is the persisted one — lazily

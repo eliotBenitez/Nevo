@@ -1,7 +1,7 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import { TableMap } from 'prosemirror-tables'
 import type { HyperFormula as HyperFormulaClass } from 'hyperformula'
-import type { BlockNode } from '../types/note'
+import type { BlockNode } from './types/content'
 
 // hyperformula (~heavy parser/engine) is loaded lazily on first use so it stays
 // out of the initial bundle. Callers that compute synchronously (recalc plugin,

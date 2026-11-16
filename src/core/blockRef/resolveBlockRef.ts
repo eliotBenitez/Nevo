@@ -12,17 +12,10 @@
 // EditorView. Assigned block ids are never null, so they always survive the
 // `stripNullBlockIds` pass that strips only unset ones.
 import type { WorkspaceBackend } from '../workspace-backend/types'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../../editor-core/types/content'
+import type { BlockRefTarget, BlockRefResolution } from '../../editor-core/types/blockRef'
 
-export interface BlockRefTarget {
-  noteId: string
-  blockId: string
-}
-
-export type BlockRefResolution =
-  | { status: 'ok'; node: BlockNode; sourceTitle: string }
-  | { status: 'note-missing' }
-  | { status: 'block-missing'; sourceTitle: string }
+export type { BlockRefTarget, BlockRefResolution }
 
 const BLOCK_REF_SCHEME = 'nevo://block/'
 

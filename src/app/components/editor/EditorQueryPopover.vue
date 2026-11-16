@@ -13,7 +13,7 @@ import NvMenuLabel from '../../../ui/primitives/NvMenuLabel.vue'
 import type { QueryBlockData, QueryBlockView } from '../../../editor-core/schema/queryBlockData'
 import { collectQueryFolderPaths } from '../../../features/query/queryFolderPaths'
 import { useWorkspaceStore } from '../../../stores/workspace'
-import type { NoteSortDirection, NoteSortField, NoteSortRule } from '../../../types/note-query'
+import type { NoteSortDirection, NoteSortField, NoteSortRule } from '../../../editor-core/types/noteQuery'
 
 const props = defineProps<{
   open: boolean

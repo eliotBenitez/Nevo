@@ -5,7 +5,7 @@ import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
 import { parseNoteContentToDoc, serializeDocToNoteContent } from '../serialization'
 import { executeSlashItem, getSlashMenuState } from '../slash'
-import type { BlockNode } from '../../types/note'
+import type { BlockNode } from '../types/content'
 
 interface TopLevelPosition {
   from: number

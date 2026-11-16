@@ -3,7 +3,9 @@
 // with the serde `camelCase` structs there. Consumed by the Query/Dataview block
 // via the workspace backend (`queryNotes`).
 
-import type { NoteType, NoteStatus } from './note'
+export type NoteType = 'note' | 'task' | 'idea' | 'meeting' | 'project' | 'research'
+
+export type NoteStatus = 'none' | 'draft' | 'active' | 'waiting' | 'done'
 
 /** One note as returned by the `query_notes` command. */
 export interface NoteRow {

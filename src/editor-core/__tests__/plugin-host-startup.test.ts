@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EditorPluginHost } from '../plugin-host'
 import * as sandbox from '../plugin-host/sandbox'
-import type { NevoEditorPluginManifest, NevoEditorPluginModule } from '../../types/editor-plugin'
+import type { NevoEditorPluginManifest, NevoEditorPluginModule } from '../types/editorPlugin'
 
 function deferred() {
   let resolve!: () => void

@@ -6,7 +6,7 @@ import {
   operatorsForType,
   visibleRecords,
 } from '../databaseFilterSort'
-import type { DbField, DbFilterRule, DbRecord, DbSortRule } from '../../types/database-block'
+import type { DbField, DbFilterRule, DbRecord, DbSortRule } from '../types/databaseBlock'
 
 function field(overrides: Partial<DbField> & Pick<DbField, 'id' | 'type'>): DbField {
   return { name: overrides.id, ...overrides }

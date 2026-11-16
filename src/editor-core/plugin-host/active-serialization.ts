@@ -1,4 +1,4 @@
-import type { NevoEditorRegistries, NevoNodeImporter, NevoNodeSerializer } from '../../types/editor-plugin'
+import type { NevoEditorRegistries, NevoNodeImporter, NevoNodeSerializer } from '../types/editorPlugin'
 
 /**
  * Реестр сериализаторов/импортёров активного набора плагинов. Плагины

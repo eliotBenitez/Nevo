@@ -6,7 +6,7 @@ import type {
   NevoTransactionIntent,
   NevoTransactionOperation,
   NevoTransactionPosition,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 
 const MAX_OPERATIONS = 100
 const MAX_INSERT_TEXT = 256 * 1024

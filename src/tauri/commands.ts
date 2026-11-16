@@ -14,7 +14,7 @@ import type {
 import type { FolderMeta, ImportedImageAsset, NoteDocument, NoteSnapshotMeta, NoteSnapshotsEntry, PickedImportedAsset, RestoreNoteSnapshotResult, SidebarNotePreview, VaultManifest } from '../types/note'
 import type { WorkspaceBlockSearchItem } from '../types/search'
 import type { BacklinkRef, GraphEdge } from '../types/graph'
-import type { NoteQueryRequest, NoteRow } from '../types/note-query'
+import type { NoteQueryRequest, NoteRow } from '../editor-core/types/noteQuery'
 import type { KanbanBoard, KanbanCard } from '../types/kanban'
 import type { TemplateDocument, TemplateFieldValues } from '../types/template'
 import type { NotionAssetImportResult, NotionExportManifest } from '../types/notion-import'

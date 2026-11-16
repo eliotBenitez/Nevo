@@ -1,7 +1,7 @@
 import { Plugin, PluginKey, TextSelection } from 'prosemirror-state'
 import type { EditorState, Transaction } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import type { NevoSlashItem, NevoSlashListContext, NevoSlashMenuState } from '../types/editor-plugin'
+import type { NevoSlashItem, NevoSlashListContext, NevoSlashMenuState } from './types/editorPlugin'
 import { resolveSlashGridMove, type SlashGridKey } from './slash-navigation'
 
 interface SlashMetaMove {

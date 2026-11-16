@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EditorState } from 'prosemirror-state'
 import { nevoBaseSchema } from '../schema'
 import { collectRemovedDatabaseIds, collectDatabaseIds } from '../databaseCleanup'
-import { createDefaultDatabaseData } from '../../types/database-block'
+import { createDefaultDatabaseData } from '../types/databaseBlock'
 
 describe('collectRemovedDatabaseIds', () => {
   it('returns the removed database even when another database moves into its position', () => {

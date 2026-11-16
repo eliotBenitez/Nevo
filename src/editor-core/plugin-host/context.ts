@@ -9,7 +9,7 @@ import type {
   NevoPluginCapability,
   NevoEditorRegistries,
   NevoUiCapability,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 import { makeBlockNodeView } from './blockNodeView'
 import { assertWorkspaceCommandCapability } from './capabilities'
 

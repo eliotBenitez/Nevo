@@ -1,6 +1,6 @@
 import type { NodeType } from 'prosemirror-model'
 import type { Command } from 'prosemirror-state'
-import type { BlockRefTarget } from '../../core/blockRef/resolveBlockRef'
+import type { BlockRefTarget } from '../types/blockRef'
 import { createInsertBlockCommand, findSelectedNode } from './utils'
 
 export type BlockEmbedAttrs = BlockRefTarget

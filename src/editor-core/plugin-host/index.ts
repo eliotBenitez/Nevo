@@ -16,7 +16,7 @@ import type {
   NevoSandboxUiContributionSnapshot,
   NevoSlashItem,
   NevoToolbarAction,
-} from '../../types/editor-plugin'
+} from '../types/editorPlugin'
 import { sanitizePluginPath, normalizeErrorMessage, validateManifest, type EditorPluginHostOptions } from './utils'
 import { buildPluginContext } from './context'
 import { workspaceAssetUrl } from '../../utils/workspaceAssetUrl'
