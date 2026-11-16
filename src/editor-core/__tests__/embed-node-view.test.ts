@@ -5,6 +5,7 @@ import { nevoBaseSchema } from '../schema'
 import type { CoreNodeViewOptions } from '../node-views'
 import type { BlockNode } from '../../types/note'
 import { createEditorUiHost } from '../../app/components/editor/editorUiHost'
+import { extractEmbedIframeAttrs } from '../node-views/embed'
 
 function createEmbedEditor(attrs: Record<string, unknown>, nodeViewOptions: CoreNodeViewOptions = {}) {
   const setup = createNevoEditorState({
@@ -29,6 +30,22 @@ const generic = { url: 'https://example.com/page', embedType: 'generic', title: 
 const youtube = { url: 'https://www.youtube.com/watch?v=abcdefghijk', embedType: 'youtube', title: 'Video' }
 
 describe('embed node view', () => {
+  it('extracts iframe attrs for direct provider rendering', () => {
+    const attrs = extractEmbedIframeAttrs('<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allow="autoplay; web-share; fullscreen" title="Video" referrerpolicy="strict-origin-when-cross-origin"></iframe>')
+
+    expect(attrs).toEqual({
+      src: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+      title: 'Video',
+      allow: 'autoplay; web-share; fullscreen',
+      referrerPolicy: 'strict-origin-when-cross-origin',
+    })
+  })
+
+  it('rejects non-http iframe sources', () => {
+    expect(extractEmbedIframeAttrs('<iframe src="javascript:alert(1)"></iframe>')).toBeNull()
+    expect(extractEmbedIframeAttrs('<iframe src="/local/embed"></iframe>')).toBeNull()
+  })
+
   it('renders the overflow trigger through the UI host and removes it on destroy', async () => {
     const editor = createEmbedEditor(generic, { ui: createEditorUiHost() })
     await tick()
