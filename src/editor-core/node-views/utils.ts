@@ -1,4 +1,3 @@
-import { h, render } from 'vue'
 import hljs from 'highlight.js/lib/common'
 // Base theme for `.hljs-*` token classes; Nevo's own light/dark rules in
 // prose-code.css have higher selector specificity and always win over it, so
@@ -9,14 +8,13 @@ import 'highlight.js/styles/github-dark.css'
 import type { Node as PMNode } from 'prosemirror-model'
 import { NodeSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import NvPopupMenu from '../../ui/primitives/NvPopupMenu.vue'
-import type { NvMenuItemDef } from '../../ui/primitives/menu-types'
 import type { DatabaseRepository } from '../../features/database/databaseRepository'
 import type { NoteQueryRequest, NoteRow } from '../../types/note-query'
 import type { BlockRefResolution, BlockRefTarget } from '../../core/blockRef/resolveBlockRef'
 import type { AudioTranscriptSegment } from '../../core/media/audioTranscript'
 import type { TranscriptionLanguage } from '../../core/media/transcriptionLanguage'
 import { isElementWithinViewportMargin } from './viewportVisibility'
+import type { EditorMenuItem, EditorPopupMenuProps, EditorUiHost, MountedWidget } from './uiHost'
 
 export type NodeViewPosition = (() => number | undefined) | boolean
 
@@ -26,6 +24,8 @@ export interface CodeHighlightResult {
 }
 
 export interface CoreNodeViewOptions {
+  /** App-provided widgets (icons, selects, menus); node views skip them when absent. */
+  ui?: EditorUiHost
   databaseRepository?: DatabaseRepository
   onRequestCalloutIconPick?: (ctx: {
     view: EditorView
@@ -212,42 +212,24 @@ export function selectNodeAt(view: EditorView, position: number): void {
 }
 
 /**
- * Renders (or re-renders) a "three dots" overflow menu button into `container`,
- * mounting an `NvPopupMenu` with the given items. Used by node views that expose
- * a per-block overflow menu (media, note embed) so the trigger button/icon markup
- * and popup wiring aren't duplicated per node view.
+ * Renders (or re-renders) a "three dots" overflow menu button into `container`.
+ * Pass the previous widget back in to update it in place; returns the live
+ * widget (null without a UI host) so the caller can destroy it.
  */
 export function renderNodeOverflowMenu(
+  ui: EditorUiHost | undefined,
+  widget: MountedWidget<EditorPopupMenuProps> | null,
   container: HTMLElement,
-  items: NvMenuItemDef[],
+  items: EditorMenuItem[],
   triggerClassName: string,
-): void {
-  const menuVNode = h(NvPopupMenu, {
-    items,
-    placement: 'bottom-end',
-  }, {
-    trigger: () => h('button', {
-      type: 'button',
-      className: triggerClassName,
-    }, [
-      h('svg', {
-        xmlns: 'http://www.w3.org/2000/svg',
-        width: '16',
-        height: '16',
-        viewBox: '0 0 24 24',
-        fill: 'none',
-        stroke: 'currentColor',
-        'stroke-width': '2',
-        'stroke-linecap': 'round',
-        'stroke-linejoin': 'round',
-      }, [
-        h('circle', { cx: '12', cy: '12', r: '1' }),
-        h('circle', { cx: '12', cy: '5', r: '1' }),
-        h('circle', { cx: '12', cy: '19', r: '1' }),
-      ]),
-    ]),
-  })
-  render(menuVNode, container)
+): MountedWidget<EditorPopupMenuProps> | null {
+  if (!ui) return null
+  const props: EditorPopupMenuProps = { items, placement: 'bottom-end', triggerClassName }
+  if (widget) {
+    widget.update(props)
+    return widget
+  }
+  return ui.popupMenu(container, props)
 }
 
 export function addClickHandler(

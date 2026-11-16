@@ -1,10 +1,11 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView } from 'prosemirror-view'
-import { clearIcon, mountIcon, type UiIconName } from '../../ui/icons/dom'
 import { formatAudioTime, readAudioBookmarks, type AudioBookmark } from '../../core/media/audioBookmarks'
 import { resolveAudioLayout, type ResolvedAudioLayout } from '../../core/media/audioLayout'
 import type { NodeViewPosition } from './utils'
 import { createAudioPlayerView } from './audioPlayerView'
+import { createAudioIcons } from './audioIcons'
+import type { EditorUiHost } from './uiHost'
 
 export interface AudioBookmarksViewOptions {
   view: EditorView
@@ -12,23 +13,13 @@ export interface AudioBookmarksViewOptions {
   t: (key: string) => string
   resolveMediaSrc: (relativeSrc: string) => string | null
   resolveWaveformSrc: (relativeSrc: string) => string
-}
-
-function iconButton(label: string, icon: UiIconName, className: string) {
-  const button = document.createElement('button')
-  button.type = 'button'
-  button.className = className
-  button.setAttribute('aria-label', label)
-  const mount = document.createElement('span')
-  mount.setAttribute('aria-hidden', 'true')
-  button.append(mount)
-  mountIcon(icon, mount)
-  return button
+  ui?: EditorUiHost
 }
 
 /** Bookmark list and inline editing, composed with the independent audio player. */
 export function createAudioBookmarksView(node: PMNode, options: AudioBookmarksViewOptions) {
   const { view, getPos, t } = options
+  const { button: iconButton, clear: clearIcon } = createAudioIcons(options.ui)
   const root = document.createElement('div')
   root.className = 'nv-audio-layout'
   const player = createAudioPlayerView(node, options)

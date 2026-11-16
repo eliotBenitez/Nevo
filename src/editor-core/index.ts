@@ -46,4 +46,14 @@ export {
   replaceAllMatches,
 } from './commands/findReplace'
 export type { CoreNodeViewOptions } from './node-views'
+export type {
+  EditorIconName,
+  EditorMenuItem,
+  EditorPopupMenuProps,
+  EditorSelectOption,
+  EditorSelectProps,
+  EditorUiHost,
+  MountedWidget,
+  WidgetMount,
+} from './node-views/uiHost'
 export type { NevoTableMenuContext } from './tableContext'

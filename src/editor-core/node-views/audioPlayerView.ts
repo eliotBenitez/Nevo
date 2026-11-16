@@ -1,36 +1,26 @@
-import { h, render } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
-import { clearIcon, mountIcon, type UiIconName } from '../../ui/icons/dom'
-import NvSelect from '../../ui/primitives/NvSelect.vue'
 import { formatAudioTime } from '../../core/media/audioBookmarks'
 import { loadAudioPeaks } from './audioWaveform'
+import { createAudioIcons } from './audioIcons'
+import type { EditorSelectProps, EditorUiHost, MountedWidget } from './uiHost'
 
 export interface AudioPlayerViewOptions {
   t: (key: string) => string
   resolveMediaSrc: (src: string) => string | null
   resolveWaveformSrc: (src: string) => string
+  ui?: EditorUiHost
 }
 
 const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5, 2] as const
 
-function iconButton(label: string, icon: UiIconName, className: string) {
-  const button = document.createElement('button')
-  button.type = 'button'
-  button.className = className
-  button.setAttribute('aria-label', label)
-  const mount = document.createElement('span')
-  mount.setAttribute('aria-hidden', 'true')
-  button.append(mount)
-  mountIcon(icon, mount)
-  return button
-}
-function setButtonIcon(button: HTMLButtonElement, name: UiIconName) {
-  const mount = button.querySelector<HTMLElement>('span')
-  if (mount) mountIcon(name, mount)
-}
-
 export function createAudioPlayerView(node: PMNode, options: AudioPlayerViewOptions) {
-  const { t, resolveMediaSrc, resolveWaveformSrc } = options
+  const { t, resolveMediaSrc, resolveWaveformSrc, ui } = options
+  const icons = createAudioIcons(ui)
+  const iconButton = icons.button
+  function setButtonIcon(button: HTMLButtonElement, name: Parameters<typeof icons.set>[1]) {
+    const mount = button.querySelector<HTMLElement>('span')
+    if (mount) icons.set(mount, name)
+  }
   const root = document.createElement('section')
   root.className = 'nv-audio-player'
   root.setAttribute('aria-label', t('media.audioPlayer'))
@@ -71,21 +61,25 @@ export function createAudioPlayerView(node: PMNode, options: AudioPlayerViewOpti
   speedContainer.className = 'nv-audio-speed'
   const speedOptions = PLAYBACK_RATES.map((rate) => ({ value: String(rate), label: `${rate}×` }))
   let playbackRate = 1
+  let speedSelect: MountedWidget<EditorSelectProps> | null = null
   const renderSpeed = () => {
-    render(h(NvSelect, {
-      modelValue: String(playbackRate),
+    if (!ui) return
+    const props: EditorSelectProps = {
+      value: String(playbackRate),
       options: speedOptions,
       placeholder: '1×',
       minWidth: 0,
       ariaLabel: t('media.playbackSpeed'),
-      'onUpdate:modelValue': (value: string) => {
+      onChange: (value) => {
         const rate = Number(value)
         if (!Number.isFinite(rate) || rate <= 0) return
         playbackRate = rate
         audio.playbackRate = rate
         renderSpeed()
       },
-    }), speedContainer)
+    }
+    if (speedSelect) speedSelect.update(props)
+    else speedSelect = ui.select(speedContainer, props)
   }
   const volume = document.createElement('input')
   volume.type = 'range'
@@ -317,10 +311,12 @@ export function createAudioPlayerView(node: PMNode, options: AudioPlayerViewOpti
       audio.removeEventListener('error', showError)
       audio.removeEventListener('play', onPlay)
       audio.removeEventListener('pause', onPause)
-      if (play.querySelector('span')) clearIcon(play.querySelector('span')!)
-      if (back.querySelector('span')) clearIcon(back.querySelector('span')!)
-      if (forward.querySelector('span')) clearIcon(forward.querySelector('span')!)
-      render(null, speedContainer)
+      for (const button of [play, back, forward]) {
+        const mount = button.querySelector<HTMLElement>('span')
+        if (mount) icons.clear(mount)
+      }
+      speedSelect?.destroy()
+      speedSelect = null
       timeListeners.clear()
     },
     stopEvent(target: Node) { return root.contains(target) },

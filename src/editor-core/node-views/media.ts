@@ -1,7 +1,5 @@
-import { markRaw, render } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import { FolderOpen, Trash2 } from '../../ui/icons'
 import {
   resolveNodePosition,
   getStringAttr,
@@ -10,6 +8,7 @@ import {
   type CoreNodeViewOptions,
   type NodeViewPosition,
 } from './utils'
+import type { EditorPopupMenuProps, MountedWidget } from './uiHost'
 import { createAudioBookmarksView } from './audioBookmarksView'
 import { createAudioTranscriptView } from './audioTranscriptView'
 import { createViewportRenderController, type ViewportRenderController } from './viewportRenderController'
@@ -58,17 +57,20 @@ export function createMediaNodeView(
   let videoRetry: ReturnType<typeof setTimeout> | null = null
   let destroyed = false
   let controller: ViewportRenderController | null = null
+  let overflowMenu: MountedWidget<EditorPopupMenuProps> | null = null
   const audioUi = createAudioBookmarksView(node, {
     view,
     getPos,
     t,
     resolveMediaSrc: (src) => options?.resolveMediaSrc?.(src) ?? null,
     resolveWaveformSrc: (src) => options?.resolveAssetSrc?.(src) ?? src,
+    ui: options?.ui,
   })
   const transcriptUi = createAudioTranscriptView(node, {
     view, getPos, t,
     seekTo: audioUi.seekTo,
     transcribe: options?.onTranscribeAudio,
+    ui: options?.ui,
   })
   audioHost.append(audioUi.dom, transcriptUi.dom)
   // The layout switcher lives in the shared block header (next to the overflow
@@ -157,10 +159,10 @@ export function createMediaNodeView(
       videoMeta.style.display = ''
       setVideoSource(src)
     }
-    renderNodeOverflowMenu(menu, [
-      { label: t('media.replace'), icon: markRaw(FolderOpen), action: onPick },
+    overflowMenu = renderNodeOverflowMenu(options?.ui, overflowMenu, menu, [
+      { label: t('media.replace'), icon: 'FolderOpen', action: onPick },
       { type: 'separator' },
-      { label: t('media.remove'), icon: markRaw(Trash2), danger: true, action: onRemove },
+      { label: t('media.remove'), icon: 'Trash2', danger: true, action: onRemove },
     ], 'nv-media-more-btn')
   }
 
@@ -185,7 +187,8 @@ export function createMediaNodeView(
     suspend: () => {
       audioUi.suspend()
       clearVideoSource()
-      render(null, menu)
+      overflowMenu?.destroy()
+      overflowMenu = null
     },
     canSuspend: () => video.paused && audioUi.isPaused(),
     initialPlaceholderHeight: 180,
@@ -215,7 +218,8 @@ export function createMediaNodeView(
       cleanupPick()
       dom.removeEventListener('pointerdown', onPointerDown, true)
       dom.removeEventListener('dragstart', onDragStart)
-      render(null, menu)
+      overflowMenu?.destroy()
+      overflowMenu = null
     },
   }
 }

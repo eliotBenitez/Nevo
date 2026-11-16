@@ -5,16 +5,18 @@ import { nevoBaseSchema } from '../schema'
 import type { BlockNode } from '../../types/note'
 import type { AudioTranscriptSegment } from '../../core/media/audioTranscript'
 import type { TranscriptionLanguage } from '../../core/media/transcriptionLanguage'
+import { createEditorUiHost } from '../../app/components/editor/editorUiHost'
 
 function createMediaEditor(
   attrs: Record<string, unknown>,
   resolveMediaSrc: (src: string) => string | null,
   onTranscribeAudio?: (src: string, language: TranscriptionLanguage) => Promise<AudioTranscriptSegment[]>,
+  ui: ReturnType<typeof createEditorUiHost> | null = createEditorUiHost(),
 ) {
   const setup = createNevoEditorState({
     schema: nevoBaseSchema,
     content: { type: 'doc', content: [{ type: 'media_block', attrs }] } as BlockNode,
-    nodeViewOptions: { resolveMediaSrc, onTranscribeAudio },
+    nodeViewOptions: { resolveMediaSrc, onTranscribeAudio, ui: ui ?? undefined },
   })
   const mount = document.createElement('div')
   document.body.appendChild(mount)
@@ -234,6 +236,17 @@ describe('media node view source lifecycle', () => {
       expect(editor.mount.querySelector<HTMLElement>('.nv-audio-mode')!.hidden).toBe(true)
     } finally {
       editor.destroy()
+    }
+  })
+
+  it('renders and destroys without a UI host', async () => {
+    const editor = createMediaEditor({ kind: 'audio', src: 'audio-ready' }, () => null, undefined, null)
+    try {
+      await tick()
+      expect(editor.mount.querySelector('.nv-audio-player')).not.toBeNull()
+      expect(editor.mount.querySelector('.nv-select__trigger')).toBeNull()
+    } finally {
+      expect(() => editor.destroy()).not.toThrow()
     }
   })
 

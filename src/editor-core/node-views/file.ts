@@ -1,9 +1,7 @@
-import { h, markRaw, render } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import { Eye, EyeOff, FolderOpen, Trash2 } from '../../ui/icons'
-import NvPopupMenu from '../../ui/primitives/NvPopupMenu.vue'
-import { resolveNodePosition, getStringAttr, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
+import { resolveNodePosition, getStringAttr, renderNodeOverflowMenu, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
+import type { EditorPopupMenuProps, MountedWidget } from './uiHost'
 
 function getMimeCategory(mime: string): string {
   if (mime === 'application/pdf') return 'pdf'
@@ -97,6 +95,7 @@ export function createFileNodeView(
     if (previewEl.getAttribute('src') !== url) previewEl.src = url
   }
 
+  let overflowMenu: MountedWidget<EditorPopupMenuProps> | null = null
   const sync = () => {
     const src = getStringAttr(currentNode, 'src')
     const filename = getStringAttr(currentNode, 'filename')
@@ -117,57 +116,21 @@ export function createFileNodeView(
     syncPreview(src, showPreview)
 
     if (src) {
-      // Render Popup Menu
-      const menuVNode = h(NvPopupMenu, {
-        items: [
-          ...(canPreview
-            ? [{
-                label: t(showPreview ? 'media.hidePreview' : 'media.showPreview'),
-                icon: markRaw(showPreview ? EyeOff : Eye),
-                action: onTogglePreview,
-              }]
-            : []),
-          {
-            label: t('media.replace'),
-            icon: markRaw(FolderOpen),
-            action: onPick,
-          },
-          {
-            type: 'separator',
-          },
-          {
-            label: t('media.remove'),
-            icon: markRaw(Trash2),
-            danger: true,
-            action: onRemove,
-          },
-        ],
-        placement: 'bottom-end',
-      }, {
-        trigger: () => h('button', {
-          type: 'button',
-          className: 'nv-file-more-btn',
-        }, [
-          h('svg', {
-            xmlns: 'http://www.w3.org/2000/svg',
-            width: '16',
-            height: '16',
-            viewBox: '0 0 24 24',
-            fill: 'none',
-            stroke: 'currentColor',
-            'stroke-width': '2',
-            'stroke-linecap': 'round',
-            'stroke-linejoin': 'round',
-          }, [
-            h('circle', { cx: '12', cy: '12', r: '1' }),
-            h('circle', { cx: '12', cy: '5', r: '1' }),
-            h('circle', { cx: '12', cy: '19', r: '1' }),
-          ]),
-        ]),
-      })
-      render(menuVNode, moreBtnContainer)
+      overflowMenu = renderNodeOverflowMenu(options?.ui, overflowMenu, moreBtnContainer, [
+        ...(canPreview
+          ? [{
+              label: t(showPreview ? 'media.hidePreview' : 'media.showPreview'),
+              icon: showPreview ? 'EyeOff' as const : 'Eye' as const,
+              action: onTogglePreview,
+            }]
+          : []),
+        { label: t('media.replace'), icon: 'FolderOpen', action: onPick },
+        { type: 'separator' },
+        { label: t('media.remove'), icon: 'Trash2', danger: true, action: onRemove },
+      ], 'nv-file-more-btn')
     } else {
-      render(null, moreBtnContainer)
+      overflowMenu?.destroy()
+      overflowMenu = null
     }
   }
 
@@ -238,7 +201,8 @@ export function createFileNodeView(
       card.removeEventListener('mousedown', onCardMouseDown)
       card.removeEventListener('click', onCardClick)
       clearPreviewRetry()
-      render(null, moreBtnContainer)
+      overflowMenu?.destroy()
+      overflowMenu = null
     },
   }
 }

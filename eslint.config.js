@@ -17,17 +17,10 @@ const lucideImportRestriction = {
 // each one still breaks. Shrink entries as code moves to plain DOM or injected
 // node views/services; never add new files or exemptions.
 const editorCoreLegacyImports = {
-  'src/editor-core/node-views/audioBookmarksView.ts': ['ui'],
-  'src/editor-core/node-views/audioPlayerView.ts': ['vue', 'ui'],
-  'src/editor-core/node-views/audioTranscriptView.ts': ['vue', 'ui'],
-  'src/editor-core/node-views/code-block.ts': ['vue', 'ui'],
   'src/editor-core/node-views/database.ts': ['vue', 'app'],
   'src/editor-core/node-views/embed.ts': ['vue', 'app', 'ui'],
-  'src/editor-core/node-views/file.ts': ['vue', 'ui'],
-  'src/editor-core/node-views/media.ts': ['vue', 'ui'],
-  'src/editor-core/node-views/note-embed.ts': ['vue', 'ui'],
   'src/editor-core/node-views/query.ts': ['vue', 'app'],
-  'src/editor-core/node-views/utils.ts': ['vue', 'app', 'ui'],
+  'src/editor-core/node-views/utils.ts': ['app'],
 }
 
 const editorCoreImportRestrictions = (exempt = []) => [

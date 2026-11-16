@@ -1,7 +1,6 @@
-import { markRaw, render } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import { ExternalLink, Link, Trash2 } from '../../ui/icons'
+import type { EditorPopupMenuProps, MountedWidget } from './uiHost'
 import { resolveNodePosition, getStringAttr, renderNodeOverflowMenu, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
 import {
   createViewportRenderController,
@@ -176,19 +175,20 @@ export function createNoteEmbedNodeView(
     }
   }
 
+  let overflowMenu: MountedWidget<EditorPopupMenuProps> | null = null
   const renderPopupMenu = () => {
     const noteId = getStringAttr(currentNode, 'noteId')
 
     // Render Popup Menu
-    renderNodeOverflowMenu(moreBtnContainer, [
+    overflowMenu = renderNodeOverflowMenu(options?.ui, overflowMenu, moreBtnContainer, [
       {
         label: noteId ? t('noteEmbed.change') : t('noteEmbed.pickNote'),
-        icon: markRaw(Link),
+        icon: 'Link',
         action: onPick,
       },
       {
         label: t('noteEmbed.open'),
-        icon: markRaw(ExternalLink),
+        icon: 'ExternalLink',
         action: onOpen,
         disabled: !noteId,
       },
@@ -197,7 +197,7 @@ export function createNoteEmbedNodeView(
       },
       {
         label: t('noteEmbed.remove'),
-        icon: markRaw(Trash2),
+        icon: 'Trash2',
         danger: true,
         action: onRemove,
       },
@@ -223,7 +223,8 @@ export function createNoteEmbedNodeView(
       contentEl.replaceChildren()
       contentEl.style.display = 'none'
       loadingEl.style.display = 'none'
-      render(null, moreBtnContainer)
+      overflowMenu?.destroy()
+      overflowMenu = null
     },
     initialPlaceholderHeight: 160,
   })
@@ -240,7 +241,8 @@ export function createNoteEmbedNodeView(
     destroy() {
       viewportController?.destroy()
       loadGeneration++
-      render(null, moreBtnContainer)
+      overflowMenu?.destroy()
+      overflowMenu = null
     },
   }
 }

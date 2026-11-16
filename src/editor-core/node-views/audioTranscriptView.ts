@@ -1,11 +1,10 @@
-import { h, render as renderVNode } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView } from 'prosemirror-view'
-import NvSelect from '../../ui/primitives/NvSelect.vue'
 import { formatAudioTime } from '../../core/media/audioBookmarks'
 import { readAudioTranscript, type AudioTranscriptSegment } from '../../core/media/audioTranscript'
 import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '../../core/media/transcriptionLanguage'
 import type { NodeViewPosition } from './utils'
+import type { EditorSelectProps, EditorUiHost, MountedWidget } from './uiHost'
 
 interface AudioTranscriptViewOptions {
   view: EditorView
@@ -13,6 +12,7 @@ interface AudioTranscriptViewOptions {
   t: (key: string) => string
   seekTo: (time: number) => void
   transcribe?: (src: string, language: TranscriptionLanguage) => Promise<AudioTranscriptSegment[]>
+  ui?: EditorUiHost
 }
 
 /** DOM and async lifecycle for the transcript panel; persistence uses the live editor transaction. */
@@ -85,18 +85,22 @@ export function createAudioTranscriptView(node: PMNode, options: AudioTranscript
     snapshot = JSON.stringify(currentNode.attrs.transcript ?? [])
   }
 
+  let languageSelect: MountedWidget<EditorSelectProps> | null = null
   function renderLanguageSelect() {
-    renderVNode(h(NvSelect, {
-      modelValue: language,
+    if (!options.ui) return
+    const props: EditorSelectProps = {
+      value: language,
       options: languageOptions,
       disabled: busy,
       minWidth: 0,
       ariaLabel: t('media.transcriptLanguage'),
-      'onUpdate:modelValue': (value: string) => {
+      onChange: (value) => {
         language = TRANSCRIPTION_LANGUAGES.find(candidate => candidate === value) ?? 'auto'
         renderLanguageSelect()
       },
-    }), languageContainer)
+    }
+    if (languageSelect) languageSelect.update(props)
+    else languageSelect = options.ui.select(languageContainer, props)
   }
 
   button.addEventListener('click', async () => {
@@ -161,7 +165,8 @@ export function createAudioTranscriptView(node: PMNode, options: AudioTranscript
     destroy() {
       // No generation bump: a pending transcription must still reach the recreated block.
       destroyed = true
-      renderVNode(null, languageContainer)
+      languageSelect?.destroy()
+      languageSelect = null
     },
   }
 }

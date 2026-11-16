@@ -1,7 +1,6 @@
-import { h, render } from 'vue'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import NvSelect from '../../ui/primitives/NvSelect.vue'
+import type { EditorSelectProps, MountedWidget } from './uiHost'
 import {
   resolveNodePosition,
   getStringAttr,
@@ -54,22 +53,24 @@ export function createCodeBlockNodeView(node: PMNode, view: EditorView, getPos: 
     ...selectableLanguages.map((lang) => ({ value: lang, label: formatLanguageLabel(lang) })),
   ]
 
+  let select: MountedWidget<EditorSelectProps> | null = null
   const updateSelect = () => {
-    const currentLang = getStringAttr(currentNode, 'language')
-    const vnode = h(NvSelect, {
-      modelValue: currentLang || '',
+    if (!options?.ui) return
+    const props: EditorSelectProps = {
+      value: getStringAttr(currentNode, 'language') || '',
       options: languageOptions,
       placeholder: 'Auto',
       minWidth: 0,
-      'onUpdate:modelValue': (val: string) => {
+      onChange: (val) => {
         const nextLanguage = val || null
         const position = resolveNodePosition(getPos)
         if (typeof position === 'number') {
           view.dispatch(view.state.tr.setNodeMarkup(position, undefined, { ...currentNode.attrs, language: nextLanguage }))
         }
       },
-    })
-    render(vnode, selectContainer)
+    }
+    if (select) select.update(props)
+    else select = options.ui.select(selectContainer, props)
   }
 
   const updateWrapState = () => {
@@ -157,7 +158,8 @@ export function createCodeBlockNodeView(node: PMNode, view: EditorView, getPos: 
       return mutation.type !== 'selection' && !contentDOM.contains(mutation.target)
     },
     destroy() {
-      render(null, selectContainer)
+      select?.destroy()
+      select = null
       editorPre.removeEventListener('mousedown', onEditorMouseDown)
       editorPre.removeEventListener('scroll', onEditorScroll)
       editorPre.removeEventListener('focusin', onEditorFocusIn)
