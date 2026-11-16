@@ -91,6 +91,12 @@ creates `.nevo/plugins/`, installs bundled system plugins
    has already migrated forward. An older `schema_version` than current still opens
    unmodified; there is no migration ladder yet (see `docs/data-model.md` §2 for where one
    would go).
+   **Process lock**: still before any write, `workspace::lock::claim` takes an exclusive OS
+   lock on `.nevo/lock`. If another process holds it, the open fails with
+   `workspace-locked`. Reopening the workspace this process already holds is allowed. A
+   filesystem that cannot lock opens unguarded with a warning. The claim is committed after
+   step 4, which releases the previous workspace's lock; a failed open keeps the old one.
+   `create_workspace` claims the same way before writing its manifest.
 3. Only once the manifest is accepted: roll forward any interrupted snapshot restore
    (`restore_journal::recover_pending_restores`, never fails the open), install bundled
    system plugins, and prune trash entries older than `settings.files.trash_retention_days`.

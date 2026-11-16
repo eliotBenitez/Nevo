@@ -1,3 +1,4 @@
+mod lock;
 mod maintenance;
 mod manifest;
 mod marketplace;
