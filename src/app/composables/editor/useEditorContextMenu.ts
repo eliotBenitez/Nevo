@@ -6,7 +6,7 @@ import { Copy, Scissors, Clipboard, Trash2, Pilcrow, Heading1, Heading2, Heading
 import type { NvMenuItemDef } from '../../../ui/primitives/menu-types'
 import type { EditorCore } from './useEditorCore'
 import { runGuardedCommand } from './prosemirrorErrors'
-import { ensureBlockId } from '../../../editor-core/commands/blockId'
+import { ensureBlockId } from '@nevo/editor/commands/blockId'
 import { encodeBlockRef } from '../../../core/blockRef/resolveBlockRef'
 import { resolveTurnIntoSelectionPos, createDeleteBlockTransaction } from './blockHandlePosition'
 

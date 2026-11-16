@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { BlockNode } from '../types/note'
 import { resolveTemplateContent, validateTemplateFieldValues } from './templates'
 import type { TemplateDocument } from '../types/template'
-import { nevoBaseSchema } from '../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 
 function doc(text: string): BlockNode {
   return {

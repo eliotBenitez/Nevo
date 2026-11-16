@@ -12,7 +12,7 @@ import {
   setVoiceRecordingPlaceholderPhase,
   showVoiceRecordingPlaceholder,
 } from '../plugins/voice-recording-placeholder'
-import { createTestView } from '../../test-utils/editorView'
+import { createTestView } from '../test-utils/editorView'
 
 const schema = nevoBaseSchema
 

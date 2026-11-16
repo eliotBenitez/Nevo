@@ -3,7 +3,7 @@ import { editorPopupInputClass } from './editorPopupClasses'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EditorPopupPanel from './EditorPopupPanel.vue'
-import { HTML_BLOCK_MAX_HEIGHT, HTML_BLOCK_MIN_HEIGHT } from '../../../editor-core/schema/htmlBlock'
+import { HTML_BLOCK_MAX_HEIGHT, HTML_BLOCK_MIN_HEIGHT } from '@nevo/editor/schema/htmlBlock'
 
 // Shared source popover: mermaid diagrams and raw HTML blocks.
 const props = withDefaults(defineProps<{

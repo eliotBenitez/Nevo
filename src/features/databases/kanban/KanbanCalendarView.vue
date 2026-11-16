@@ -6,7 +6,7 @@ import type { KanbanBoard, KanbanCard } from '../../../types/kanban'
 import NvSelect from '../../../ui/primitives/NvSelect.vue'
 import { cloneCardFields, findCardField, getBoardStatusProperty, getCardFieldDescriptors, getCardStatusValue } from './kanbanFields'
 import { resolveCalendarDateField } from './calendarDateField'
-import { formatDateOnly } from '../../../editor-core/utils/dateOnly'
+import { formatDateOnly } from '@nevo/editor/utils/dateOnly'
 import { trackPointerDrag } from '../../../utils/pointerDrag'
 import { useKanbanStore } from '../../../stores/kanban'
 

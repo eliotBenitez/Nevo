@@ -1,5 +1,5 @@
 import type { DatabaseBlockData, DbCellValue, DbField } from '../../types/database-block'
-import { visibleRecords } from '../../editor-core/databaseFilterSort'
+import { visibleRecords } from '@nevo/editor/databaseFilterSort'
 
 export function formatDbCellValue(value: DbCellValue, field: DbField): string {
   if (value === null || value === undefined) return ''

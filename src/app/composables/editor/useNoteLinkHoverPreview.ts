@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { sanitizeEmbedHtml } from '../../../editor-core/node-views/note-embed'
+import { sanitizeEmbedHtml } from '@nevo/editor/node-views/note-embed'
 
 export type NoteLinkPreviewStatus = 'loading' | 'ready' | 'empty' | 'error'
 

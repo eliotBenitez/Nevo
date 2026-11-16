@@ -6,7 +6,7 @@ import {
   setVoiceRecordingPlaceholderPhase,
   showVoiceRecordingPlaceholder,
   type VoiceRecordingPlaceholderOptions,
-} from '../../../editor-core/plugins/voice-recording-placeholder'
+} from '@nevo/editor/plugins/voice-recording-placeholder'
 import { clearActiveRecording, hasActiveRecording, setActiveRecording } from '../../../core/voice-recording/activeRecording'
 import {
   cancelVoiceRecording,

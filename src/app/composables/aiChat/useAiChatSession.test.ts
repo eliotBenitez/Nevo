@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { EditorState, TextSelection } from 'prosemirror-state'
-import { nevoBaseSchema } from '../../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import type { AiGenerateOptions } from '../../../composables/useAiCompletion'
 
 const search = vi.fn()

@@ -4,7 +4,7 @@ import { createNevoEditorState } from '../state'
 import { nevoBaseSchema } from '../schema'
 import type { BlockNode } from '../types/content'
 import { headingFoldingKey } from '../plugins/heading-folding'
-import { createTestView } from '../../test-utils/editorView'
+import { createTestView } from '../test-utils/editorView'
 
 describe('heading folding', () => {
   it('hides content between collapsed heading and next same/higher level heading', () => {

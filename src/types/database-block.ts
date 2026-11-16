@@ -1,1 +1,1 @@
-export * from '../editor-core/types/databaseBlock'
+export * from '@nevo/editor/types/databaseBlock'

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EditorView } from 'prosemirror-view'
-import { createNevoEditorState } from '../../../editor-core/state'
-import { nevoBaseSchema } from '../../../editor-core/schema'
+import { createNevoEditorState } from '@nevo/editor/state'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import type { BlockNode } from '../../../types/note'
 import { createEditorUiHost } from './editorUiHost'
 

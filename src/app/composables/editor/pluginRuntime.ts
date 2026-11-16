@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { EditorPluginHostOptions } from '../../../editor-core/plugin-host/utils'
+import type { EditorPluginHostOptions } from '@nevo/editor/plugin-host/utils'
 import { workspaceCommands } from '../../../tauri/commands'
 import { pluginSecretKey, secureStore } from '../../../tauri/secureStore'
 import { i18n } from '../../../i18n'

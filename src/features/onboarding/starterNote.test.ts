@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nevoBaseSchema } from '../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import { buildStarterNoteContent, STARTER_NOTE_ICON } from './starterNote'
 
 describe('buildStarterNoteContent', () => {

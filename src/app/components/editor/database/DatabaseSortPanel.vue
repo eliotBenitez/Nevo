@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Plus, Trash2, ArrowUp, ArrowDown, ArrowUpDown } from '../../../../ui/icons'
 import NvSelect from '../../../../ui/primitives/NvSelect.vue'
 import type { DbField, DbSortRule } from '../../../../types/database-block'
-import { createSortRule } from '../../../../editor-core/databaseFilterSort'
+import { createSortRule } from '@nevo/editor/databaseFilterSort'
 
 const props = defineProps<{
   fields: DbField[]

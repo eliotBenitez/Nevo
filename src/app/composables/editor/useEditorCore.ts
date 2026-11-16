@@ -3,7 +3,7 @@ import { workspaceAssetUrl } from '../../../utils/workspaceAssetUrl'
 import { AllSelection, NodeSelection, TextSelection, type Command, type EditorState, type Transaction } from 'prosemirror-state'
 import { Slice, type Node } from 'prosemirror-model'
 import { cellAround, CellSelection } from 'prosemirror-tables'
-import type { NevoCoreCommands } from '../../../editor-core/commands'
+import type { NevoCoreCommands } from '@nevo/editor/commands/index'
 import type { PluginManifest, WorkspaceSettings } from '../../../types/workspace'
 import type {
   NevoEditorPluginManifest,
@@ -27,7 +27,7 @@ import {
   parseNoteContentToDocSafe,
   serializeDocToNoteContent,
   setActivePluginSerialization,
-} from '../../../editor-core'
+} from '@nevo/editor'
 import { registerEditorPersistence } from '../../../core/document-session/editorSessionRegistry'
 import { createEditorUiHost } from '../../components/editor/editorUiHost'
 import { systemCommands } from '../../../tauri/commands'

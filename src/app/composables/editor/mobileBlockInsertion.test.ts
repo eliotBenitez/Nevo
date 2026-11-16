@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state'
-import { nevoBaseSchema } from '../../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import { createMobileBlockMenuTransaction } from './mobileBlockInsertion'
 
 describe('createMobileBlockMenuTransaction', () => {

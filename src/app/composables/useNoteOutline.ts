@@ -1,5 +1,5 @@
 import type { BlockNode } from '../../types/note'
-import { countWordsInNoteContent } from '../../editor-core/utils/noteWordCount'
+import { countWordsInNoteContent } from '@nevo/editor/utils/noteWordCount'
 
 export interface OutlineItem {
   level: 1 | 2 | 3 | 4 | 5 | 6

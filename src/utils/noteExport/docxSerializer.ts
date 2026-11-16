@@ -43,16 +43,16 @@ import {
   type DocxTextStyle,
 } from './docxTypography'
 import type { BlockNode, NoteDocument } from '../../types/note'
-import { computeBlockTableValues } from '../../editor-core/tableFormula'
+import { computeBlockTableValues } from '@nevo/editor/tableFormula'
 import { mathBlockLatex, renderBlockSvg } from './blockSvg'
 import { renderMathToSvg } from './mathToSvg'
 import type { RasterPng } from './svgRaster'
 import { normalizeDatabaseData, type DatabaseBlockData } from '../../types/database-block'
 import { databaseBlockRecords, formatDbCellValue } from './databaseBlockExport'
-import { normalizeQueryBlockData } from '../../editor-core/schema/queryBlockData'
+import { normalizeQueryBlockData } from '@nevo/editor/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
-import { formatAudioTime, readAudioBookmarks } from '../../editor-core/media/audioBookmarks'
-import { readAudioTranscript } from '../../editor-core/media/audioTranscript'
+import { formatAudioTime, readAudioBookmarks } from '@nevo/editor/media/audioBookmarks'
+import { readAudioTranscript } from '@nevo/editor/media/audioTranscript'
 import { htmlBlockAsCodeNode } from './htmlBlockCode'
 
 /** Raster image type accepted by docx's ImageRun (excludes SVG; we rasterize). */

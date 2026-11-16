@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EditorState } from 'prosemirror-state'
-import { nevoBaseSchema } from '../../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 
 const createNoteMock = vi.fn()
 vi.mock('../../../stores/tree', () => ({

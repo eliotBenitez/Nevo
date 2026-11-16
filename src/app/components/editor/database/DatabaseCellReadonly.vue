@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { DbCellValue, DbField } from '../../../../types/database-block'
 import { optionChipColor } from './dbColorPalette'
 import { formatCellValue } from './dbCellFormat'
-import { parseDateOnly } from '../../../../editor-core/utils/dateOnly'
+import { parseDateOnly } from '@nevo/editor/utils/dateOnly'
 import { i18n } from '../../../../i18n'
 
 // Static rendering of a cell for read-only tables (query block results):

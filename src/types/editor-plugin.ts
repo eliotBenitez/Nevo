@@ -1,1 +1,1 @@
-export * from '../editor-core/types/editorPlugin'
+export * from '@nevo/editor/types/editorPlugin'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { X, Calendar } from '../icons'
-import { parseDateOnly } from '../../editor-core/utils/dateOnly'
+import { parseDateOnly } from '@nevo/editor/utils/dateOnly'
 import NvCalendar from './NvCalendar.vue'
 import { i18n } from '../../i18n'
 

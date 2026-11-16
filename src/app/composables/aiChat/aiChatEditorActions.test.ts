@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EditorState, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { nevoBaseSchema } from '../../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import { insertAnswer, replaceSelection, SelectionChangedError } from './aiChatEditorActions'
 import { createTestView } from '../../../test-utils/editorView'
 

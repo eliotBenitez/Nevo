@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { setActivePluginSerialization } from '../../editor-core/plugin-host/active-serialization'
-import type { NevoEditorRegistries } from '../../editor-core/types/editorPlugin'
+import { setActivePluginSerialization } from '@nevo/editor/plugin-host/active-serialization'
+import type { NevoEditorRegistries } from '@nevo/editor/types/editorPlugin'
 import type { NoteDocument } from '../../types/note'
 import { serializeNoteToMarkdownAsync } from './markdownSerializer'
 import { serializeNoteToHtml } from './htmlSerializer'

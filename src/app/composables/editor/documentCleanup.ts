@@ -1,6 +1,6 @@
 import type { Node } from 'prosemirror-model'
 import type { Transaction } from 'prosemirror-state'
-import { collectRemovedDatabaseIds, collectDatabaseIds } from '../../../editor-core/databaseCleanup'
+import { collectRemovedDatabaseIds, collectDatabaseIds } from '@nevo/editor/databaseCleanup'
 import type { DatabaseRepository } from '../../../features/database/databaseRepository'
 import { appLogger } from '../../../utils/logger'
 

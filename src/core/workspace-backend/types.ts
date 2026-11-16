@@ -14,7 +14,7 @@ import type { TemplateDocument, TemplateFieldValues } from '../../types/template
 import type { KanbanBoard, KanbanCard, KanbanPropertyDef, KanbanCardField, KanbanLink } from '../../types/kanban'
 import type { WorkspaceBlockSearchItem } from '../../types/search'
 import type { BacklinkRef, GraphEdge } from '../../types/graph'
-import type { NoteQueryRequest, NoteRow } from '../../editor-core/types/noteQuery'
+import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { NotebookPaperKind } from '../notebook/types'
 import type { DatabaseRepository } from '../../features/database/databaseRepository'
 

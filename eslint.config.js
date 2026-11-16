@@ -100,8 +100,8 @@ export default tseslint.config(
   {
     // editor-core stays independent of the app shell so it can become a
     // standalone package. Flat config replaces the rule, so keep the icon path.
-    files: ['src/editor-core/**/*.{ts,vue}'],
-    ignores: ['src/editor-core/**/__tests__/**', 'src/editor-core/**/*.test.ts'],
+    files: ['packages/editor/src/**/*.{ts,vue}'],
+    ignores: ['packages/editor/src/**/__tests__/**', 'packages/editor/src/**/*.test.ts'],
     plugins: { nevo: nevoRules },
     rules: {
       'no-restricted-imports': editorCoreImportRestrictions,
@@ -109,7 +109,7 @@ export default tseslint.config(
       'nevo/no-import-outside': [
         'error',
         {
-          root: 'src/editor-core',
+          root: 'packages/editor/src',
           message: 'Move editor-owned code into editor-core, or inject app services through editor options.',
         },
       ],

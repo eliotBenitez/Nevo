@@ -8,7 +8,7 @@ import { primeNotebookSave, saveNotebookNote } from '../../tauri/notebookSave'
 import type { KanbanBoard, KanbanCard, KanbanPropertyDef } from '../../types/kanban'
 import type { WorkspaceBlockSearchItem } from '../../types/search'
 import type { BacklinkRef, GraphEdge } from '../../types/graph'
-import type { NoteQueryRequest, NoteRow } from '../../editor-core/types/noteQuery'
+import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { KanbanBoardUpdate, KanbanCardUpdate } from './types'
 import type {
   WorkspaceManifest, WorkspaceSettings, WorkspaceDiagnostics, WorkspaceCleanupReport, PluginManifest, MarketplaceCatalog,

@@ -1,6 +1,6 @@
 import type { NevoDocxBlock, NevoDocxFragment, NevoDocxInline } from '../../types/editor-plugin'
 import type { BlockNode, NoteDocument } from '../../types/note'
-import { getPluginNodeSerializer } from '../../editor-core/plugin-host/active-serialization'
+import { getPluginNodeSerializer } from '@nevo/editor/plugin-host/active-serialization'
 import { normalizeDocxFragment } from './docxFragment'
 
 export { normalizeDocxFragment }

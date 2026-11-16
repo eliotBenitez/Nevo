@@ -1,6 +1,6 @@
 import { NodeSelection } from 'prosemirror-state'
 import { nextTick, watch } from 'vue'
-import { clampHtmlBlockHeight } from '../../../editor-core/schema/htmlBlock'
+import { clampHtmlBlockHeight } from '@nevo/editor/schema/htmlBlock'
 import type { EditorCore } from './useEditorCore'
 import type { MermaidPopoverState } from './useEditorOverlays'
 import { getEditorOverlayBoundaryRect, placeEditorPopoverNearAnchor, type ClampOverlayPosition } from './editorPopoverPosition'

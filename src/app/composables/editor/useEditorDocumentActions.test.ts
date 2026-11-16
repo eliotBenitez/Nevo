@@ -12,7 +12,7 @@ const linkPickerState = vi.hoisted(() => ({
   range: { from: 2, to: 8 },
 }))
 
-vi.mock('../../../editor-core', () => ({
+vi.mock('@nevo/editor', () => ({
   getLinkPickerState: () => linkPickerState,
   parseWikiQuery: () => ({ anchor: 'heading', alias: 'Alias' }),
 }))

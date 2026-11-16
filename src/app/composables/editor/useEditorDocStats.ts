@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import type { EditorCore } from './useEditorCore'
 import type { WorkspaceSettings } from '../../../types/workspace'
-import { computeDocStats, type DocStats } from '../../../editor-core/docStats'
+import { computeDocStats, type DocStats } from '@nevo/editor/docStats'
 import { createIdleTaskScheduler } from './idleTaskScheduler'
 
 const STATS_UPDATE_DELAY_MS = 200

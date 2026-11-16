@@ -1,5 +1,5 @@
 import { invoke, Channel } from '@tauri-apps/api/core'
-import type { TranscriptionLanguage } from '../editor-core/media/transcriptionLanguage'
+import type { TranscriptionLanguage } from '@nevo/editor/media/transcriptionLanguage'
 import { appLogger } from '../utils/logger'
 
 export type DictationEvent =

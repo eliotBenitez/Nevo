@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EditorView } from 'prosemirror-view'
-import { createNevoEditorState } from '../state'
-import { nevoBaseSchema } from '../schema'
-import type { BlockNode } from '../types/content'
-import type { AudioTranscriptSegment } from '../media/audioTranscript'
-import type { TranscriptionLanguage } from '../media/transcriptionLanguage'
-import { createEditorUiHost } from '../../app/components/editor/editorUiHost'
+import { createNevoEditorState } from '@nevo/editor/state'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
+import type { BlockNode } from '@nevo/editor/types/content'
+import type { AudioTranscriptSegment } from '@nevo/editor/media/audioTranscript'
+import type { TranscriptionLanguage } from '@nevo/editor/media/transcriptionLanguage'
+import { createEditorUiHost } from './editorUiHost'
 
 function createMediaEditor(
   attrs: Record<string, unknown>,

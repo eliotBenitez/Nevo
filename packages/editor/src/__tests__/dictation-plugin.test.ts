@@ -12,7 +12,7 @@ import {
   startDictationUi,
   stopDictationUi,
 } from '../plugins/dictation'
-import { createTestView } from '../../test-utils/editorView'
+import { createTestView } from '../test-utils/editorView'
 
 const schema = nevoBaseSchema
 

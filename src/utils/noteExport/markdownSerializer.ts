@@ -1,15 +1,15 @@
 import type { BlockNode, NoteDocument } from '../../types/note'
-import { getPluginNodeSerializer } from '../../editor-core/plugin-host/active-serialization'
-import { computeBlockTableValues, type FormulaCellResult } from '../../editor-core/tableFormula'
+import { getPluginNodeSerializer } from '@nevo/editor/plugin-host/active-serialization'
+import { computeBlockTableValues, type FormulaCellResult } from '@nevo/editor/tableFormula'
 import type { NevoSerializableNode } from '../../types/editor-plugin'
 import { normalizeDatabaseData, type DatabaseBlockData, type DbCellValue, type DbField } from '../../types/database-block'
-import { visibleRecords } from '../../editor-core/databaseFilterSort'
-import { normalizeQueryBlockData } from '../../editor-core/schema/queryBlockData'
+import { visibleRecords } from '@nevo/editor/databaseFilterSort'
+import { normalizeQueryBlockData } from '@nevo/editor/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
-import { formatAudioTime, readAudioBookmarks } from '../../editor-core/media/audioBookmarks'
-import { readAudioTranscript } from '../../editor-core/media/audioTranscript'
+import { formatAudioTime, readAudioBookmarks } from '@nevo/editor/media/audioBookmarks'
+import { readAudioTranscript } from '@nevo/editor/media/audioTranscript'
 import { assetBasename } from './assetBasename'
-import { clampHtmlBlockHeight, HTML_BLOCK_MD_META } from '../../editor-core/schema/htmlBlock'
+import { clampHtmlBlockHeight, HTML_BLOCK_MD_META } from '@nevo/editor/schema/htmlBlock'
 
 export interface MarkdownSerializeResult {
   markdown: string

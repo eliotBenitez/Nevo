@@ -1,6 +1,6 @@
 import type { BlockNode, NoteDocument } from '../../types/note'
-import { getPluginNodeSerializer } from '../../editor-core/plugin-host/active-serialization'
-import { computeBlockTableValues } from '../../editor-core/tableFormula'
+import { getPluginNodeSerializer } from '@nevo/editor/plugin-host/active-serialization'
+import { computeBlockTableValues } from '@nevo/editor/tableFormula'
 import type { NevoSerializableNode } from '../../types/editor-plugin'
 import {
   DEFAULT_PDF_OPTIONS,
@@ -11,13 +11,13 @@ import {
 } from './pdfOptions'
 import { latexToTypstMath } from './latexToTypstMath'
 import { normalizeDatabaseData, type DatabaseBlockData, type DbCellValue, type DbField } from '../../types/database-block'
-import { visibleRecords } from '../../editor-core/databaseFilterSort'
-import { normalizeQueryBlockData } from '../../editor-core/schema/queryBlockData'
+import { visibleRecords } from '@nevo/editor/databaseFilterSort'
+import { normalizeQueryBlockData } from '@nevo/editor/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
-import { formatAudioTime, readAudioBookmarks } from '../../editor-core/media/audioBookmarks'
-import { readAudioTranscript } from '../../editor-core/media/audioTranscript'
+import { formatAudioTime, readAudioBookmarks } from '@nevo/editor/media/audioBookmarks'
+import { readAudioTranscript } from '@nevo/editor/media/audioTranscript'
 import { htmlBlockAsCodeNode } from './htmlBlockCode'
-import { formatDateOnly } from '../../editor-core/utils/dateOnly'
+import { formatDateOnly } from '@nevo/editor/utils/dateOnly'
 
 export interface TypstImageAsset {
   /** Filename referenced inside the Typst source via `image("name")`. */

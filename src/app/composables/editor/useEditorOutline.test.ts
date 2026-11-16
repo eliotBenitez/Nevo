@@ -3,7 +3,7 @@ import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { Node as ProseMirrorNode } from 'prosemirror-model'
 import type { EditorView } from 'prosemirror-view'
-import { nevoBaseSchema as schema } from '../../../editor-core/schema'
+import { nevoBaseSchema as schema } from '@nevo/editor/schema/index'
 import { useEditorOutline } from './useEditorOutline'
 
 const heading = (text: string) => schema.node('heading', { level: 2 }, [schema.text(text)])

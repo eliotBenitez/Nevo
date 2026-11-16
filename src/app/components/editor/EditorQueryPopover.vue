@@ -10,10 +10,10 @@ import NvTextInput from '../../../ui/primitives/NvTextInput.vue'
 import NvMenuItem from '../../../ui/primitives/NvMenuItem.vue'
 import NvMenuSeparator from '../../../ui/primitives/NvMenuSeparator.vue'
 import NvMenuLabel from '../../../ui/primitives/NvMenuLabel.vue'
-import type { QueryBlockData, QueryBlockView } from '../../../editor-core/schema/queryBlockData'
+import type { QueryBlockData, QueryBlockView } from '@nevo/editor/schema/queryBlockData'
 import { collectQueryFolderPaths } from '../../../features/query/queryFolderPaths'
 import { useWorkspaceStore } from '../../../stores/workspace'
-import type { NoteSortDirection, NoteSortField, NoteSortRule } from '../../../editor-core/types/noteQuery'
+import type { NoteSortDirection, NoteSortField, NoteSortRule } from '@nevo/editor/types/noteQuery'
 
 const props = defineProps<{
   open: boolean

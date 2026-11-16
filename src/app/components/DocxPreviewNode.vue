@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { sanitizeSvg } from '../../editor-core/utils/sanitizeSvg'
+import { sanitizeSvg } from '@nevo/editor/utils/sanitizeSvg'
 import { workspaceAssetUrl } from '../../utils/workspaceAssetUrl'
 import type { ProcessedNode } from '../../utils/noteExport/docxPagination'
 import DocxPreviewDiagram from './DocxPreviewDiagram.vue'

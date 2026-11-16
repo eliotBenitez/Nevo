@@ -2,7 +2,7 @@ import type { EditorView } from 'prosemirror-view'
 import type { WorkspaceSettings } from '../../../types/workspace'
 import { hasSemanticHtml, looksLikeMarkdown, parseMarkdownToSlice } from './markdownPaste'
 import { decodeBlockRef } from '../../../core/blockRef/resolveBlockRef'
-import { createInsertBlockEmbedCommand } from '../../../editor-core/commands/blockEmbed'
+import { createInsertBlockEmbedCommand } from '@nevo/editor/commands/blockEmbed'
 
 export interface PasteHandlerOptions {
   /** Read at paste time (not captured) so it tracks the live editor settings,

@@ -1,8 +1,8 @@
 import type { CanvasSnapshotV1 } from '../core/canvas'
 import type { NotebookSnapshotV1 } from '../core/notebook/types'
 
-import type { BlockNode } from '../editor-core/types/content'
-import type { NoteType, NoteStatus } from '../editor-core/types/noteQuery'
+import type { BlockNode } from '@nevo/editor/types/content'
+import type { NoteType, NoteStatus } from '@nevo/editor/types/noteQuery'
 
 export type { BlockNode, NoteType, NoteStatus }
 

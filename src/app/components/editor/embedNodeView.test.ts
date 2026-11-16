@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { EditorView } from 'prosemirror-view'
-import { createNevoEditorState } from '../state'
-import { nevoBaseSchema } from '../schema'
-import type { CoreNodeViewOptions } from '../node-views'
-import type { BlockNode } from '../types/content'
-import { createEditorUiHost } from '../../app/components/editor/editorUiHost'
-import { extractEmbedIframeAttrs } from '../node-views/embed'
+import { createNevoEditorState } from '@nevo/editor/state'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
+import type { CoreNodeViewOptions } from '@nevo/editor/node-views/index'
+import type { BlockNode } from '@nevo/editor/types/content'
+import { createEditorUiHost } from './editorUiHost'
+import { extractEmbedIframeAttrs } from '@nevo/editor/node-views/embed'
 
 function createEmbedEditor(attrs: Record<string, unknown>, nodeViewOptions: CoreNodeViewOptions = {}) {
   const setup = createNevoEditorState({

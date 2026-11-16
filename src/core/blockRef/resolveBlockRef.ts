@@ -12,8 +12,8 @@
 // EditorView. Assigned block ids are never null, so they always survive the
 // `stripNullBlockIds` pass that strips only unset ones.
 import type { WorkspaceBackend } from '../workspace-backend/types'
-import type { BlockNode } from '../../editor-core/types/content'
-import type { BlockRefTarget, BlockRefResolution } from '../../editor-core/types/blockRef'
+import type { BlockNode } from '@nevo/editor/types/content'
+import type { BlockRefTarget, BlockRefResolution } from '@nevo/editor/types/blockRef'
 
 export type { BlockRefTarget, BlockRefResolution }
 

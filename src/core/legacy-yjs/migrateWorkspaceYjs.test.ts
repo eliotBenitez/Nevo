@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import * as Y from 'yjs'
 import { prosemirrorJSONToYDoc } from 'y-prosemirror'
-import { nevoBaseSchema } from '../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import type { NoteDocument } from '../../types/note'
 import type { CanvasConnector, CanvasDocumentFrame, CanvasElement } from '../canvas/types'
 import { emptyCanvasSnapshot } from '../canvas/normalize'

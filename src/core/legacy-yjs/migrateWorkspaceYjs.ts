@@ -1,5 +1,5 @@
 import { yDocToProsemirrorJSON } from 'y-prosemirror'
-import { nevoBaseSchema } from '../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import { canvasSnapshotsEqual, jsonEqual } from '../canvas/equality'
 import { appLogger } from '../../utils/logger'
 import type { NoteDocument } from '../../types/note'

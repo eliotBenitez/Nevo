@@ -10,7 +10,7 @@ import {
   setFindQuery,
   type FindMatchesOutcomeReason,
   type FindQuery,
-} from '../../../editor-core'
+} from '@nevo/editor'
 
 const MAX_SEEDED_SELECTION_LENGTH = 200
 /** Approximate height of the floating find bar plus a little breathing room,

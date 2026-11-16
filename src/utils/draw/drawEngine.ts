@@ -1,1 +1,1 @@
-export * from '../../editor-core/draw/drawEngine'
+export * from '@nevo/editor/draw/drawEngine'

@@ -7,7 +7,7 @@ import {
   QUERY_FIELD_TAGS,
   QUERY_FIELD_TITLE,
 } from './noteQueryProjection'
-import type { NoteRow } from '../../editor-core/types/noteQuery'
+import type { NoteRow } from '@nevo/editor/types/noteQuery'
 
 const t = (key: string) => key
 

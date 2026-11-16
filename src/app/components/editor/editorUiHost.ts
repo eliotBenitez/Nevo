@@ -1,5 +1,5 @@
 import { h, markRaw, render, type Component, type VNodeChild } from 'vue'
-import type { EditorDatabaseBlockProps, EditorIconName, EditorMenuItem, EditorPopupMenuProps, EditorQueryBlockProps, EditorSelectProps, EditorUiHost, MountedWidget, WidgetMount } from '../../../editor-core/node-views/uiHost'
+import type { EditorDatabaseBlockProps, EditorIconName, EditorMenuItem, EditorPopupMenuProps, EditorQueryBlockProps, EditorSelectProps, EditorUiHost, MountedWidget, WidgetMount } from '@nevo/editor/node-views/uiHost'
 import { createDatabaseRepository, type DatabaseRepository } from '../../../features/database/databaseRepository'
 import * as icons from '../../../ui/icons'
 import { mountIcon } from '../../../ui/icons/dom'

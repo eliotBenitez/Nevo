@@ -7,7 +7,7 @@ import { useWorkspaceStore } from '../../../stores/workspace'
 import { createDefaultWorkspaceSettings } from '../../../utils/workspace-settings'
 import { appLogger } from '../../../utils/logger'
 import { i18n } from '../../../i18n'
-import { getSlashMenuState } from '../../../editor-core'
+import { getSlashMenuState } from '@nevo/editor'
 import { createEditorCore, useEditorCore } from './useEditorCore'
 
 vi.mock('../../../tauri/commands', () => ({

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { DateMentionSuggestion } from '../../../editor-core/utils/dateMention'
+import type { DateMentionSuggestion } from '@nevo/editor/utils/dateMention'
 import { Calendar } from '../../../ui/icons'
 
 defineProps<{
