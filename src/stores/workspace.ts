@@ -271,6 +271,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   async function openWorkspace(rawPath: string) {
     // Store an absolute path so asset:// URLs stay within the protocol scope.
     const path = await expandHomePath(rawPath)
+    const previousHandle = activeHandle.value
+    let opened = false
     try {
       if (backend.value && activePath.value !== path) {
         await (await import('./workspaceSwitchGuard')).flushBeforeWorkspaceSwitch()
@@ -278,6 +280,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       await flushPendingLastContext()
       _setHandle({ kind: 'local', path })
       const loadedManifest = await backend.value!.open()
+      opened = true
       manifest.value = loadedManifest
       await migrateLegacyYjsState(path, loadedManifest)
       await hydrateWorkspaceState()
@@ -292,6 +295,22 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         workspacePath: path,
         error,
       })
+      // The handle is switched before `open()`; a rejected open (e.g. `workspace-locked`)
+      // must not leave the store pointing at a workspace whose manifest never loaded.
+      if (!opened && previousHandle && previousHandle.path !== activeHandle.value?.path) {
+        _setHandle(previousHandle)
+        try {
+          await hydrateWorkspaceState()
+        } catch (restoreError) {
+          await appLogger.error({
+            source: 'frontend.workspace',
+            event: 'open_workspace_restore',
+            message: 'Failed to restore the previous workspace after a failed open',
+            workspacePath: previousHandle.path,
+            error: restoreError,
+          })
+        }
+      }
       throw error
     }
   }

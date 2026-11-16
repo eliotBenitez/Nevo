@@ -1038,7 +1038,8 @@
       "noticeMessage": "Migrated {migrated} notes to the new format. Skipped {skipped}, failed {failed} — see the app log for details."
     },
     "errors": {
-      "schemaTooNew": "This workspace was created by a newer version of Nevo. Update Nevo to open it."
+      "schemaTooNew": "This workspace was created by a newer version of Nevo. Update Nevo to open it.",
+      "locked": "This workspace is already open in another Nevo window or app. Close it there and try again."
     }
   },
   "templates": {

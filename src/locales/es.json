@@ -1038,7 +1038,8 @@
       "noticeMessage": "Se migraron {migrated} notas al nuevo formato. Omitidas: {skipped}, fallidas: {failed} — consulta el registro de la aplicación para más detalles."
     },
     "errors": {
-      "schemaTooNew": "Este espacio de trabajo fue creado por una versión más reciente de Nevo. Actualiza Nevo para abrirlo."
+      "schemaTooNew": "Este espacio de trabajo fue creado por una versión más reciente de Nevo. Actualiza Nevo para abrirlo.",
+      "locked": "Este espacio de trabajo ya está abierto en otra ventana o aplicación de Nevo. Ciérralo allí e inténtalo de nuevo."
     }
   },
   "templates": {

@@ -177,6 +177,17 @@ describe('useWorkspaceStore.restoreLastWorkspace', () => {
     expect(store.activePath).toBe('/tmp/current')
   })
 
+  it('keeps the previous workspace active when switching to a locked workspace fails', async () => {
+    const store = useWorkspaceStore()
+    await store.openWorkspace('/tmp/first')
+    firstBackend.open.mockRejectedValueOnce('workspace-locked')
+
+    await expect(store.openWorkspace('/tmp/second')).rejects.toBe('workspace-locked')
+
+    expect(store.activePath).toBe('/tmp/first')
+    expect(store.manifest?.name).toBe('First workspace')
+  })
+
   it('refreshes an existing recent count with root and nested notes when opening', async () => {
     const loaded = manifest('First workspace')
     loaded.rootNotes = [{ id: 'root', title: 'Root', icon: '', folderId: null, updatedAt: '' }]

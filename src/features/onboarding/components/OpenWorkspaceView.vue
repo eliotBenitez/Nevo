@@ -15,7 +15,7 @@ import { useWindowKeydown } from '../../../composables/useWindowKeydown'
 import { formatModShortcut, isModShortcut, usesCommandKey } from '../../../utils/modShortcut'
 import type { RecentWorkspace } from '../../../types/workspace'
 import { systemCommands } from '../../../tauri/commands'
-import { isWorkspaceSchemaTooNewError } from '../../../utils/workspaceSchemaError'
+import { workspaceOpenErrorMessageKey } from '../../../utils/workspaceSchemaError'
 
 const emit = defineEmits<{
   back: []
@@ -82,8 +82,9 @@ async function browseFolder() {
       emit('done')
     }
   } catch (error) {
-    if (isWorkspaceSchemaTooNewError(error)) {
-      await alertDialog(t('workspace.errors.schemaTooNew'))
+    const key = workspaceOpenErrorMessageKey(error)
+    if (key) {
+      await alertDialog(t(key))
       return
     }
     // dev/web fallback
@@ -112,8 +113,9 @@ async function openWorkspace(id: string) {
     await workspaceStore.openWorkspace(ws.path)
     emit('done')
   } catch (error) {
-    if (isWorkspaceSchemaTooNewError(error)) {
-      await alertDialog(t('workspace.errors.schemaTooNew'))
+    const key = workspaceOpenErrorMessageKey(error)
+    if (key) {
+      await alertDialog(t(key))
       return
     }
     throw error
@@ -179,8 +181,9 @@ async function onDrop(e: DragEvent) {
       await workspaceStore.openWorkspace(path)
       emit('done')
     } catch (error) {
-      if (isWorkspaceSchemaTooNewError(error)) {
-        await alertDialog(t('workspace.errors.schemaTooNew'))
+      const key = workspaceOpenErrorMessageKey(error)
+      if (key) {
+        await alertDialog(t(key))
         return
       }
       // path is not a valid nevo workspace — ignore

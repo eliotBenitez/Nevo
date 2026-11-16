@@ -1038,7 +1038,8 @@
       "noticeMessage": "{migrated} Notizen wurden in das neue Format migriert. Übersprungen: {skipped}, fehlgeschlagen: {failed} — Details im App-Protokoll."
     },
     "errors": {
-      "schemaTooNew": "Dieser Arbeitsbereich wurde mit einer neueren Version von Nevo erstellt. Aktualisieren Sie Nevo, um ihn zu öffnen."
+      "schemaTooNew": "Dieser Arbeitsbereich wurde mit einer neueren Version von Nevo erstellt. Aktualisieren Sie Nevo, um ihn zu öffnen.",
+      "locked": "Dieser Arbeitsbereich ist bereits in einem anderen Nevo-Fenster oder einer anderen Nevo-App geöffnet. Schließen Sie ihn dort und versuchen Sie es erneut."
     }
   },
   "templates": {

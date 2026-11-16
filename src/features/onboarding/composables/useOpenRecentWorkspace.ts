@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isTauri } from '@tauri-apps/api/core'
 import { useWorkspaceStore } from '../../../stores/workspace'
-import { isWorkspaceSchemaTooNewError } from '../../../utils/workspaceSchemaError'
+import { workspaceOpenErrorMessageKey } from '../../../utils/workspaceSchemaError'
 
 /**
  * Opens a recent workspace by path and surfaces the schema-too-new error the
@@ -34,8 +34,9 @@ export function useOpenRecentWorkspace(onOpened: () => void) {
       await workspaceStore.openWorkspace(path)
       onOpened()
     } catch (error) {
-      if (isWorkspaceSchemaTooNewError(error)) {
-        await alertDialog(t('workspace.errors.schemaTooNew'))
+      const key = workspaceOpenErrorMessageKey(error)
+      if (key) {
+        await alertDialog(t(key))
         return
       }
       throw error
