@@ -1,6 +1,6 @@
 ---
 name: nevo-verify-change
-description: Select and run verification checks for Nevo from the current Git diff. Use after implementing, fixing, or refactoring project files; before reporting completion; when deciding which frontend, editor-core, localization, UI, Tauri, Rust, build, or full-suite checks are required; or when the repository has unrelated baseline failures and changed-file checks are needed.
+description: Select and run verification checks for Nevo from the current Git diff. Use after implementing, fixing, or refactoring project files; before reporting completion; when deciding which frontend, editor (`packages/editor`), localization, UI, Tauri, Rust, build, or full-suite checks are required; or when the repository has unrelated baseline failures and changed-file checks are needed.
 ---
 
 # Verify a Nevo Change

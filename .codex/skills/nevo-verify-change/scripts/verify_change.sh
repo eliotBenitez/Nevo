@@ -90,7 +90,7 @@ for path in "${paths[@]}"; do
       ;;
   esac
   case "$path" in
-    src/editor-core/*.ts) editor=true ;;
+    packages/editor/src/*.ts) editor=true; frontend=true ;;
     src/locales/*.json|src/locales/*.ts|src/i18n.ts|src/i18n.test.ts|src/types/workspace.ts) locales=true ;;
     src/ui/*.ts|src/ui/*.vue|src/styles/*.css) ui=true ;;
     src/tauri/*.ts) tauri_frontend=true ;;
@@ -116,7 +116,7 @@ if $frontend; then
   elif ((${#changed_lint_files[@]})); then
     echo "  - pnpm exec eslint <${#changed_lint_files[@]} changed TS/Vue files>"
   fi
-  $editor && echo '  - pnpm exec vitest run src/editor-core'
+  $editor && echo '  - pnpm exec vitest run packages/editor'
   $locales && echo '  - pnpm exec vitest run src/locales/locales.test.ts src/i18n.test.ts'
   $ui && echo '  - pnpm exec vitest run src/ui'
   $tauri_frontend && echo '  - pnpm exec vitest run src/tauri'
@@ -147,7 +147,7 @@ if $frontend; then
   elif ((${#changed_lint_files[@]})); then
     pnpm exec eslint "${changed_lint_files[@]}"
   fi
-  $editor && pnpm exec vitest run src/editor-core
+  $editor && pnpm exec vitest run packages/editor
   $locales && pnpm exec vitest run src/locales/locales.test.ts src/i18n.test.ts
   $ui && pnpm exec vitest run src/ui
   $tauri_frontend && pnpm exec vitest run src/tauri

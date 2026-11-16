@@ -226,7 +226,7 @@ Only required for `pnpm tauri build` when packaging an **AppImage** (`bundleMedi
 Nevo follows strict architectural boundaries to stay maintainable:
 
 - `src/app/` — core application shell and layouts.
-- `src/editor-core/` — isolated ProseMirror logic (schema, plugins, commands).
+- `packages/editor/` (`@nevo/editor`) — isolated ProseMirror logic (schema, plugins, commands).
 - `src/features/` — modular features (graphs, databases, onboarding).
 - `src/ui/` — reusable interface primitives and animations.
 - `src-tauri/` — Rust source for the desktop backend.

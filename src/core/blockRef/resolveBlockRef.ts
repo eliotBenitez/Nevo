@@ -1,13 +1,13 @@
 // Cross-note block reference resolution (Phase 3b/3c of block references).
 //
 // A block reference points at a specific block inside a specific note via a
-// stable `attrs.id` (see `src/editor-core/schema/blockIdAttr.ts` and
+// stable `attrs.id` (see `packages/editor/src/schema/blockIdAttr.ts` and
 // `commands/blockId.ts` `ensureBlockId`). Resolving one means: load the
 // target note's current content and walk it for the block carrying that id.
 //
 // `note.content` is the correct read target here: it is a note's source of
 // truth, and a note's live editor content is periodically flushed into it
-// via `serializeDocToNoteContent` (see `src/editor-core/serialization.ts`),
+// via `serializeDocToNoteContent` (see `packages/editor/src/serialization.ts`),
 // and `backend.loadNote` is the only read path available outside a live
 // EditorView. Assigned block ids are never null, so they always survive the
 // `stripNullBlockIds` pass that strips only unset ones.

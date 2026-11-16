@@ -4,7 +4,7 @@ import DatabaseBlock from './DatabaseBlock.vue'
 import { createDefaultDatabaseData, type DatabaseBlockData, type DbRecord } from '../../../../types/database-block'
 import { MemoryDatabaseRepository, type DatabaseOperation } from '../../../../features/database/databaseRepository'
 
-// Mirrors exactly how src/editor-core/node-views/database.ts mounts the component:
+// Mirrors exactly how packages/editor/src/node-views/database.ts mounts the component:
 // via render(h(...)) with NO Vue app context (no i18n/pinia plugins available).
 function mount(
   data: DatabaseBlockData,

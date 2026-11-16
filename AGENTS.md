@@ -30,7 +30,7 @@ Decide the shape of the code before writing it. Decomposition and layering are d
 - **Decompose during planning, not cleanup.** Before writing code, decide the file/module/component breakdown and name each unit and its single responsibility. A monolithic first draft "to split later" is not acceptable; the split is part of the plan and part of the initial implementation.
 - **One concern per file.** When a task spans multiple concerns — rendering, stateful logic, IO/serialization, framework-agnostic algorithms — separate them from the first commit along the existing boundaries: presentational component (`src/app`, `src/ui`) → composable (`src/composables`, `src/app/composables`) → framework-agnostic service/helper (`src/core`, `src/utils`) → shared state (`src/stores`). In Rust, split command handlers by domain under `src-tauri/src/commands/<domain>`.
 - **Size is a design signal.** Treat roughly **500 lines** — for Vue/TS files and Rust modules alike — as a trigger to stop and extract, not a target to fill. This applies while authoring, not only in review. A new file already approaching 500 lines at creation time means the boundaries were drawn wrong; redesign them. The number is a prompt to reconsider boundaries, not a mechanical cap — one concern per file is the actual rule.
-- **State ownership and data flow up front.** Before coding, state where each piece of state lives, who mutates it, and where side effects happen. Respect layering: components render, composables hold stateful UI logic, `src/core` and `src/utils` stay framework-agnostic, and `src/stores` holds shared state — never ProseMirror editor state (see `src/editor-core/AGENTS.md`). Cross boundaries only through typed props, callbacks, commands, and serialization edges.
+- **State ownership and data flow up front.** Before coding, state where each piece of state lives, who mutates it, and where side effects happen. Respect layering: components render, composables hold stateful UI logic, `src/core` and `src/utils` stay framework-agnostic, and `src/stores` holds shared state — never ProseMirror editor state (see `packages/editor/AGENTS.md`). Cross boundaries only through typed props, callbacks, commands, and serialization edges.
 - **Reuse before adding.** Search existing primitives, composables, and utils for a fit before introducing new units.
 
 ## Definition of Done
@@ -65,7 +65,7 @@ Record only changes directly related to the application in `changes.md`, such as
 The active Vue/TypeScript application lives in `src/`. Entry points are `src/main.ts`, `src/App.vue`, and `src/router/index.ts`.
 
 - `src/app/`: workspace shell, core product components, settings, editor wrappers, and app-level composables.
-- `src/editor-core/`: framework-isolated ProseMirror schema, commands, plugins, node views, serialization, and the sandboxed plugin host. Follow `src/editor-core/AGENTS.md`.
+- `packages/editor/` (`@nevo/editor` workspace package, source-only: `exports` map `./src/*.ts`, no build step): framework-isolated ProseMirror schema, commands, plugins, node views, serialization, and the sandboxed plugin host. It imports nothing from the app (`nevo/no-import-outside`); the app imports it as `@nevo/editor/<path>`. Follow `packages/editor/AGENTS.md`.
 - `src/features/`: route and product features, including onboarding, graph, drawing, kanban, and databases.
 - `src/stores/`: shared Pinia state. Do not place ProseMirror editor state here.
 - On local workspaces, editor content lives in `note.json` (`content` + `canvas`), which is a note's sole source of truth. To change a node's attributes from outside the editor: while the note is open, dispatch a ProseMirror transaction on the live `EditorView` — mutating `noteStore.setContent` while the editor is mounted is ignored and clobbered on the next autosave; while the note is not open, go through `noteStore.setContent` followed by a save.
@@ -113,7 +113,7 @@ Use `pnpm` because the repository includes `pnpm-lock.yaml`. CI uses Node 22 and
 | --- | --- |
 | Documentation or agent instructions only | `git diff --check` and direct content review |
 | `src/**/*.ts`, `src/**/*.vue`, frontend config | Focused Vitest tests, ESLint on changed TS/Vue files, and `pnpm build` when types or public component contracts changed |
-| `src/editor-core/**` | Relevant editor test plus `src/editor-core/__tests__/serialization.test.ts` and `regression.test.ts` when schema/serialization behavior is affected |
+| `packages/editor/**` | Relevant editor test plus `packages/editor/src/__tests__/serialization.test.ts` and `regression.test.ts` when schema/serialization behavior is affected |
 | `src/locales/**`, `src/i18n.ts`, locale types | `pnpm exec vitest run src/locales/locales.test.ts src/i18n.test.ts` |
 | `src/styles/**`, `src/ui/**`, visual Vue changes | Focused tests and a visual review of the real app for light/dark, relevant responsive sizes, and keyboard focus: Linux `pnpm qa` (Tauri/WebKitGTK; `.codex/skills/nevo-visual-qa`), Windows `.codex/skills/nevo-windows-qa` (Tauri/WebView2), Android phone/tablet `.codex/skills/nevo-android-qa` (Android WebView emulators) for mobile or touch changes; report platform-specific gaps separately |
 | `src/tauri/**` | Relevant frontend wrapper tests; verify command names and payload casing against Rust |
@@ -228,11 +228,11 @@ These are navigation hints, not a substitute for reading the current implementat
 | Boot, routing, app lifecycle | `src/main.ts`, `src/App.vue`, `src/router/index.ts` | `src/stores/workspace.ts`, shell components in `src/app/`, `ARCHITECTURE.md` |
 | Workspace and note state | `src/stores/`, `src/core/` | Backend adapters, typed wrappers in `src/tauri/`, Rust workspace/note commands, `docs/data-model.md` |
 | Mounted editor, autosave, navigation flush | `src/app/composables/editor/` | `useEditorCore` modules, live `EditorView` transactions, note-store save paths, `useEditorCore.persistence.test.ts` |
-| Editor schema, commands, node views | `src/editor-core/AGENTS.md`, `src/editor-core/schema/`, `src/editor-core/commands/` | `keymap.ts`, plugins, node views, `serialization.ts`, serialization and regression tests |
+| Editor schema, commands, node views | `packages/editor/AGENTS.md`, `packages/editor/src/schema/`, `packages/editor/src/commands/` | `keymap.ts`, plugins, node views, `serialization.ts`, serialization and regression tests |
 | Shared UI and visual styling | `src/ui/AGENTS.md`, `src/ui/primitives/`, `src/styles/tokens.css` | Consumers in `src/app/` and `src/features/`, design reference, style tests, platform QA |
 | Translated UI text | `src/i18n.ts`, `src/locales/AGENTS.md`, `src/locales/en.json` | All registered locale catalogs, key consumers, locale parity and locale-switch tests |
 | Tauri IPC and native behavior | `src/tauri/commands.ts`, `src-tauri/AGENTS.md` | Domain handlers in `src-tauri/src/commands/`, registration in `src-tauri/src/lib.rs`, capabilities, payload types, platform gates |
-| Plugin SDK and sandbox | `docs/plugins.md`, `docs/plugin-capabilities.md`, `docs/plugin-security.md` | `src/editor-core/plugin-host/`, `src-tauri/src/commands/workspace/plugin_sdk/` (code, storage, assets, registry, network), Rust marketplace commands, manifest/capability registration, conformance tests |
+| Plugin SDK and sandbox | `docs/plugins.md`, `docs/plugin-capabilities.md`, `docs/plugin-security.md` | `packages/editor/src/plugin-host/`, `src-tauri/src/commands/workspace/plugin_sdk/` (code, storage, assets, registry, network), Rust marketplace commands, manifest/capability registration, conformance tests |
 | MCP bridge and external agents | `docs/mcp-bridge.md`, `src/tauri/mcp.ts` | `packages/mcp-server/`, frontend bridge consumers, Rust MCP handlers and registration, permission checks |
 | Feature-specific behavior | `src/features/`, related shell components in `src/app/` | Feature composables, shared stores/services, nearby tests, route and menu entry points |
 | Build, verification, automation | `package.json`, `docs/testing.md`, `.codex/skills/nevo-verify-change/` | `vite.config.ts`, `build-tools/`, `tools/visual-qa/`, CI workflows, Rust build configuration |
@@ -246,7 +246,7 @@ git status --short
 git diff --stat
 git diff --cached --stat
 rg --files src/app src/features src/composables src/stores
-rg -n -F 'useEditorCore' src
+rg -n -F 'useEditorCore' src packages/editor
 rg -n -F 'save_note' src src-tauri packages
 rg -n -F 'generate_handler!' src-tauri/src/lib.rs
 rg --files src src-tauri packages -g '*test*' -g '*spec*'

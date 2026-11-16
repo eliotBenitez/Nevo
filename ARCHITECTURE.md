@@ -283,8 +283,8 @@ separate native platform boundaries.
 
 | Layer | Owns | Must never own |
 | --- | --- | --- |
-| `src/stores/*` (Pinia) | Shared app/workspace/note *metadata* state: active note's JSON snapshot (`note.ts`), workspace manifest/settings/plugins (`workspace.ts`), theme, tree, kanban board lists | Live ProseMirror editor state (`EditorState`/`EditorView`) — see `src/editor-core/AGENTS.md` |
-| `src/editor-core/**` | Framework-agnostic ProseMirror schema, commands, plugins, node views, serialization, plugin-host sandboxing. App widgets arrive through the injected `EditorUiHost` (`node-views/uiHost.ts`, implemented in `src/app/components/editor/editorUiHost.ts`), native services through `CoreNodeViewOptions` callbacks. Imports nothing from `src/` outside itself (ESLint `nevo/no-import-outside`), so it can become `packages/editor` | Vue reactivity, Pinia, app components, `ui/` primitives, Tauri wrappers |
+| `src/stores/*` (Pinia) | Shared app/workspace/note *metadata* state: active note's JSON snapshot (`note.ts`), workspace manifest/settings/plugins (`workspace.ts`), theme, tree, kanban board lists | Live ProseMirror editor state (`EditorState`/`EditorView`) — see `packages/editor/AGENTS.md` |
+| `packages/editor/**` (`@nevo/editor`) | Framework-agnostic ProseMirror schema, commands, plugins, node views, serialization, plugin-host sandboxing. App widgets arrive through the injected `EditorUiHost` (`node-views/uiHost.ts`, implemented in `src/app/components/editor/editorUiHost.ts`), native services through `CoreNodeViewOptions` callbacks. A source-only workspace package (`exports` map `./src/*.ts`, no build step) that imports nothing from the app (ESLint `nevo/no-import-outside`); the app imports it as `@nevo/editor/<path>` | Vue reactivity, Pinia, app components, `ui/` primitives, Tauri wrappers |
 | `src/app/composables/**` | Stateful UI logic bridging editor-core and the Vue app (editor lifecycle, paste handling, plugin runtime wiring) | Framework-agnostic algorithms that belong in `src/core`/`src/utils`; ProseMirror state itself (holds a reference via `EditorCore`, does not own the document) |
 | `src/core/**` | Framework-agnostic services: the workspace backend adapter (`src/core/workspace-backend/`, currently only `LocalBackend`), canvas/draw data model (`src/core/canvas/`), legacy-Yjs migration (`src/core/legacy-yjs/`), asset limits, block-ref resolution | Vue components, Pinia stores |
 | `src/features/**` | Route-level product features (onboarding, graph, drawing, kanban/databases, query) — components + feature-scoped composables/state | Shared cross-feature state (put that in `src/stores`) |
@@ -302,13 +302,13 @@ change stored note icons.
 
 ## 6. Feature subsystems
 
-- **Editor core + plugin host** — `src/editor-core/index.ts` re-exports the schema
+- **Editor core + plugin host** — `packages/editor/src/index.ts` (`@nevo/editor`) re-exports the schema
   (`schema/index.ts`), state factory (`state.ts`), serialization (`serialization.ts`), and
   the plugin host (`plugin-host/`, entry `plugin-host/index.ts`). Sandboxed plugins run in
   a Web Worker (`plugin-host/sandboxWorker.ts`) behind a capability-checked message
   protocol (`plugin-host/sandboxProtocol.ts`); host calls from the sandbox are
   capability-checked in `plugin-host/sandboxHostBroker.ts`.
-- **Mermaid previews** — `src/editor-core/node-views/mermaid.ts` lazily renders
+- **Mermaid previews** — `packages/editor/src/node-views/mermaid.ts` lazily renders
   diagrams with strict security and native SVG text labels. The framework-agnostic
   `src/utils/sanitizeMermaidSvg.ts` adapter converts allowlisted presentation CSS
   into SVG attributes on a sanitized, detached diagram, then sanitizes again before
@@ -341,9 +341,9 @@ change stored note icons.
 - **Audio playback / bookmarks** — Bookmark records are stored additively on the existing
   `media_block` attrs as `{ id: string, time: number, label: string, ...unknown }`, where
   `time` is finite and non-negative seconds. The default is `[]`; schema and clipboard DOM
-  parsing/serialization are in `src/editor-core/schema/nodes-embeds.ts`. The media node view
-  in `src/editor-core/node-views/media.ts` mounts
-  `src/editor-core/node-views/audioBookmarksView.ts` for editing, and
+  parsing/serialization are in `packages/editor/src/schema/nodes-embeds.ts`. The media node view
+  in `packages/editor/src/node-views/media.ts` mounts
+  `packages/editor/src/node-views/audioBookmarksView.ts` for editing, and
   `src/core/media/audioBookmarks.ts` validates/sorts records and formats timestamps.
   A block-header switch persists the display preference in `audioLayout` (`auto` | `player`
   | `bookmarks`; schema default `auto`), resolved in `src/core/media/audioLayout.ts`, where
@@ -393,7 +393,7 @@ change stored note icons.
   (`partial`/`final`/`level`/`error`/`stopped`) stream over a `tauri::ipc::Channel`.
   A session holds the transcription busy guard and is mutually exclusive with voice
   recording. On the frontend `useDictation` (`src/app/composables/editor/`) owns the
-  session, and `src/editor-core/plugins/dictation.ts` shows the indicator and interim
+  session, and `packages/editor/src/plugins/dictation.ts` shows the indicator and interim
   text as a decoration and commits each final phrase as one undo step at an anchor that
   follows the caret. Entry points: hotkey `editor.dictation.toggle` (Ctrl+Shift+D,
   routed through `WorkspaceShell` → `WorkspaceNoteHost` → `WorkspaceEditorPane`), the

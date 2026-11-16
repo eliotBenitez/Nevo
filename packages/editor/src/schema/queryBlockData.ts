@@ -1,5 +1,5 @@
 // Data shape stored in the `query_block` node's `data` attr. Kept separate from
-// `src/editor-core/types/noteQuery.ts` (which mirrors the Rust `query_notes` request/response
+// `packages/editor/src/types/noteQuery.ts` (which mirrors the Rust `query_notes` request/response
 // contract exactly) because this also carries the block's own UI state (view type).
 
 import { emptyNoteQueryFilters, type NoteQueryFilters, type NoteSortField, type NoteSortDirection, type NoteSortRule } from '../types/noteQuery'

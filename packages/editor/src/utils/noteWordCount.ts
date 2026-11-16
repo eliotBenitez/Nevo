@@ -14,7 +14,7 @@ const INLINE_TEXT_CONTAINER_TYPES = new Set([
  * the segments `text.trim().split(/\s+/)` would produce on the concatenation
  * of every fed chunk — without ever concatenating them into one string. Used
  * by `countWordsInText` below and by the editor's streaming doc-stats walk
- * (`src/editor-core/docStats.ts`) so both paths share one definition of "word"
+ * (`packages/editor/src/docStats.ts`) so both paths share one definition of "word"
  * and cannot drift apart.
  */
 export function createWordCounter() {
