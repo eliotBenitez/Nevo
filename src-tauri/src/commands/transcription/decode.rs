@@ -39,7 +39,14 @@ pub(super) fn decode_audio(path: &Path) -> Result<Vec<f32>, String> {
         .find(|track| track.codec_params.codec != CODEC_TYPE_NULL)
         .ok_or_else(|| "audio_unsupported".to_string())?;
     if track.codec_params.codec == CODEC_TYPE_OPUS {
-        return super::opus_decode::decode_ogg_opus(path, MAX_AUDIO_SECONDS);
+        let track_id = track.id;
+        let codec_params = track.codec_params.clone();
+        return super::opus_decode::decode_opus_track(
+            format.as_mut(),
+            track_id,
+            &codec_params,
+            MAX_AUDIO_SECONDS,
+        );
     }
     let track_id = track.id;
     let sample_rate = track.codec_params.sample_rate.ok_or("audio_unsupported")?;

@@ -1,40 +1,25 @@
 //! Streaming mono PCM -> RFC 7845 Ogg/Opus writer for desktop voice capture.
 
-#[cfg(desktop)]
 use std::fs::File;
-#[cfg(desktop)]
 use std::io::{BufWriter, Write};
-#[cfg(desktop)]
 use std::path::Path;
 
-#[cfg(desktop)]
 use ogg::{PacketWriteEndInfo, PacketWriter};
-#[cfg(desktop)]
 use opus_codec::{Application, Bitrate, Channels, Encoder, SampleRate};
 
-#[cfg_attr(mobile, allow(dead_code))]
-pub const OPUS_SPEECH_BITRATE_BPS: i32 = 24_000;
-#[cfg_attr(mobile, allow(dead_code))]
-pub const OPUS_GRANULE_RATE: u32 = 48_000;
-#[cfg_attr(mobile, allow(dead_code))]
-pub const OPUS_FRAME_MS: u32 = 20;
-#[cfg_attr(mobile, allow(dead_code))]
-pub const OPUS_GRANULE_STEP: u64 = (OPUS_GRANULE_RATE / 1000 * OPUS_FRAME_MS) as u64;
-#[cfg_attr(mobile, allow(dead_code))]
-pub const OPUS_SUPPORTED_RATES: [u32; 5] = [16_000, 48_000, 24_000, 12_000, 8_000];
-#[cfg_attr(mobile, allow(dead_code))]
+const OPUS_SPEECH_BITRATE_BPS: i32 = 24_000;
+const OPUS_GRANULE_RATE: u32 = 48_000;
+const OPUS_FRAME_MS: u32 = 20;
+const OPUS_GRANULE_STEP: u64 = (OPUS_GRANULE_RATE / 1000 * OPUS_FRAME_MS) as u64;
+pub(crate) const OPUS_SUPPORTED_RATES: [u32; 5] = [16_000, 48_000, 24_000, 12_000, 8_000];
 const FALLBACK_ENCODER_RATE: u32 = 16_000;
-#[cfg_attr(mobile, allow(dead_code))]
 const DEFAULT_PRE_SKIP_48K: u16 = 312;
-#[cfg_attr(mobile, allow(dead_code))]
 const MAX_OPUS_PACKET_BYTES: usize = 4000;
 
-#[cfg_attr(mobile, allow(dead_code))]
-pub(crate) fn is_opus_rate(rate: u32) -> bool {
+fn is_opus_rate(rate: u32) -> bool {
     OPUS_SUPPORTED_RATES.contains(&rate)
 }
 
-#[cfg(desktop)]
 fn opus_sample_rate(rate: u32) -> Option<SampleRate> {
     match rate {
         8_000 => Some(SampleRate::Hz8000),
@@ -48,7 +33,6 @@ fn opus_sample_rate(rate: u32) -> Option<SampleRate> {
 
 /// Linear resampler used only when the capture device cannot run at an
 /// Opus-native sample rate (e.g. 44,100 Hz or 96,000 Hz).
-#[cfg_attr(mobile, allow(dead_code))]
 struct PcmResampler {
     input_rate: u32,
     target_rate: u32,
@@ -57,7 +41,6 @@ struct PcmResampler {
     previous: i16,
 }
 
-#[cfg_attr(mobile, allow(dead_code))]
 impl PcmResampler {
     fn new(input_rate: u32, target_rate: u32) -> Self {
         Self {
@@ -99,7 +82,6 @@ impl PcmResampler {
     }
 }
 
-#[cfg(desktop)]
 fn build_opus_head(channels: u8, pre_skip: u16, input_sample_rate: u32) -> Vec<u8> {
     let mut head = Vec::with_capacity(19);
     head.extend_from_slice(b"OpusHead");
@@ -112,7 +94,6 @@ fn build_opus_head(channels: u8, pre_skip: u16, input_sample_rate: u32) -> Vec<u
     head
 }
 
-#[cfg(desktop)]
 fn build_opus_tags(vendor: &str) -> Vec<u8> {
     let vendor_bytes = vendor.as_bytes();
     let mut tags = Vec::with_capacity(16 + vendor_bytes.len());
@@ -123,7 +104,6 @@ fn build_opus_tags(vendor: &str) -> Vec<u8> {
     tags
 }
 
-#[cfg(desktop)]
 pub struct OggOpusWriter {
     packet_writer: PacketWriter<'static, BufWriter<File>>,
     encoder: Encoder,
@@ -136,10 +116,8 @@ pub struct OggOpusWriter {
     pending: Vec<i16>,
     packet_buf: Vec<u8>,
     resampler: Option<PcmResampler>,
-    wrote_audio_packet: bool,
 }
 
-#[cfg(desktop)]
 impl OggOpusWriter {
     pub fn create(path: &Path, input_sample_rate: u32) -> Result<Self, String> {
         if input_sample_rate == 0 {
@@ -201,7 +179,6 @@ impl OggOpusWriter {
             pending: Vec::with_capacity(frame_samples * 2),
             packet_buf: vec![0u8; MAX_OPUS_PACKET_BYTES],
             resampler,
-            wrote_audio_packet: false,
         })
     }
 
@@ -232,7 +209,6 @@ impl OggOpusWriter {
                     self.encoded_granule,
                 )
                 .map_err(|e| format!("ogg write packet failed: {e}"))?;
-            self.wrote_audio_packet = true;
             offset += self.frame_samples;
         }
         if offset > 0 {
@@ -268,7 +244,6 @@ impl OggOpusWriter {
                 .map_err(|e| format!("opus encode tail failed: {e}"))?;
             tail_packets.push(self.packet_buf[..encoded_len].to_vec());
             self.encoded_granule += OPUS_GRANULE_STEP;
-            self.wrote_audio_packet = true;
 
             if self.pending.is_empty() && self.encoded_granule >= final_absgp {
                 break;
@@ -298,7 +273,7 @@ impl OggOpusWriter {
     }
 }
 
-#[cfg(all(test, desktop))]
+#[cfg(test)]
 mod tests {
     use super::*;
     use ogg::PacketReader;
@@ -309,6 +284,12 @@ mod tests {
             std::env::temp_dir().join(format!("nevo-opus-{}-{}", label, uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         dir.join("recording.ogg")
+    }
+
+    #[test]
+    fn rejects_zero_sample_rate() {
+        let path = scratch_ogg("zero_rate");
+        assert!(OggOpusWriter::create(&path, 0).is_err());
     }
 
     #[test]
@@ -343,6 +324,28 @@ mod tests {
         }
         assert!(audio_packets >= 50);
         assert!(last_eos);
+        assert_eq!(last_absgp, u64::from(pre_skip) + 48_000);
+    }
+
+    #[test]
+    fn encodes_native_48khz_without_resampling() {
+        let path = scratch_ogg("48k");
+        let mut writer = OggOpusWriter::create(&path, 48_000).unwrap();
+        let samples = vec![500i16; 48_000];
+        writer.write_samples(&samples).unwrap();
+        writer.finalize().unwrap();
+
+        let mut reader = PacketReader::new(File::open(&path).unwrap());
+        let head = reader.read_packet().unwrap().unwrap();
+        let pre_skip = u16::from_le_bytes([head.data[10], head.data[11]]);
+        let input_rate =
+            u32::from_le_bytes([head.data[12], head.data[13], head.data[14], head.data[15]]);
+        assert_eq!(input_rate, 48_000);
+        let _tags = reader.read_packet().unwrap().unwrap();
+        let mut last_absgp = 0u64;
+        while let Some(pkt) = reader.read_packet().unwrap() {
+            last_absgp = pkt.absgp_page();
+        }
         assert_eq!(last_absgp, u64::from(pre_skip) + 48_000);
     }
 
