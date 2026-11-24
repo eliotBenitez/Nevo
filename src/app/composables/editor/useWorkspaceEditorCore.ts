@@ -35,6 +35,7 @@ export interface WorkspaceEditorCoreOptions {
   onTransactionDoc: (doc: Node) => void
   markRemovedEditorAssets: RequiredCallback<'onAssetSrcsRemoved'>
   openInternalLink: RequiredCallback<'onInternalLinkOpen'>
+  openPdfLink?: RequiredCallback<'onPdfLinkOpen'>
   internalLinkExists: RequiredCallback<'internalLinkExists'>
   resolveWikiLink: RequiredCallback<'resolveWikiLink'>
   resolveAssetSrc: RequiredCallback<'resolveAssetSrc'>
@@ -47,7 +48,8 @@ export interface WorkspaceEditorCoreOptions {
   onContextMenuRequest?: EditorCoreCallbacks['onContextMenuRequest']
   pickAndInsertFile: (pos?: number) => Promise<unknown>
   requestFileInput: () => void
-  openFileAsset: (src: string) => Promise<unknown>
+  openFileAsset: (src: string, attrs?: Record<string, unknown>) => Promise<unknown> | void
+  openFileExternal?: (src: string) => Promise<unknown> | void
   requestMediaPicker: RequiredCallback<'onMediaPickerRequest'>
   voiceRecording?: VoiceRecordingEditorBindings
   dictation?: DictationEditorBindings
@@ -132,6 +134,7 @@ export function useWorkspaceEditorCore(options: WorkspaceEditorCoreOptions) {
     },
     onAssetSrcsRemoved: options.markRemovedEditorAssets,
     onInternalLinkOpen: options.openInternalLink,
+    onPdfLinkOpen: options.openPdfLink,
     internalLinkExists: options.internalLinkExists,
     resolveWikiLink: options.resolveWikiLink,
     resolveAssetSrc: options.resolveAssetSrc,
@@ -155,9 +158,12 @@ export function useWorkspaceEditorCore(options: WorkspaceEditorCoreOptions) {
         options.requestFileInput()
       }
     },
-    onFileOpenRequest: (src) => {
-      void options.openFileAsset(src)
+    onFileOpenRequest: (src, attrs) => {
+      void options.openFileAsset(src, attrs)
     },
+    onFileOpenExternalRequest: options.openFileExternal
+      ? (src) => { void options.openFileExternal?.(src) }
+      : undefined,
     onMediaPickerRequest: options.requestMediaPicker,
     voiceRecording: options.voiceRecording,
     dictation: options.dictation,

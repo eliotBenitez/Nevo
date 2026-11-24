@@ -7,6 +7,7 @@ import { collectWorkspaceEntitySearchItems, groupVisibleTitleBarResults } from '
 import type {
   TitleBarSearchResult,
   WorkspaceBlockSearchItem,
+  WorkspacePdfSearchItem,
   WorkspaceSettingSearchItem,
 } from '../../types/search'
 
@@ -28,6 +29,7 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
 
   const query = ref('')
   const blockResults = ref<WorkspaceBlockSearchItem[]>([])
+  const pdfResults = ref<WorkspacePdfSearchItem[]>([])
   const isLoadingBlocks = ref(false)
   const activeIndex = ref(-1)
 
@@ -38,6 +40,7 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
   const allResults = computed<TitleBarSearchResult[]>(() => [
     ...entityItems.value,
     ...blockResults.value,
+    ...pdfResults.value,
     ...opts.settingsItems.value,
   ])
   const visibleGroups = computed<SearchResultGroup[]>(() => {
@@ -54,6 +57,7 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
     latestSearchToken += 1
     isLoadingBlocks.value = false
     blockResults.value = []
+    pdfResults.value = []
   }
 
   async function runBlockSearch(queryText: string) {
@@ -61,6 +65,7 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
     // has no path but searches its own client-side index.
     if (!workspaceStore.backend || !queryText) {
       blockResults.value = []
+      pdfResults.value = []
       isLoadingBlocks.value = false
       return
     }
@@ -69,13 +74,23 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
     isLoadingBlocks.value = true
 
     try {
-      const results = await (workspaceStore.backend?.searchWorkspaceBlocks(queryText) ?? [])
+      const blocks = await workspaceStore.backend.searchWorkspaceBlocks(queryText)
       if (currentToken !== latestSearchToken) return
-      blockResults.value = results.map(result => ({
+      blockResults.value = blocks.map(result => ({
         ...result,
         type: 'block',
         id: result.id || `${result.noteId}:${result.blockIndex}`,
       }))
+      if (typeof workspaceStore.backend.searchWorkspacePdfs === 'function') {
+        const pdfs = await Promise.resolve(workspaceStore.backend.searchWorkspacePdfs(queryText)).catch(() => [])
+        if (currentToken !== latestSearchToken) return
+        if (Array.isArray(pdfs)) {
+          pdfResults.value = pdfs.map(result => ({
+            ...result,
+            type: 'pdf',
+          }))
+        }
+      }
     } catch (error) {
       if (currentToken !== latestSearchToken) return
       await appLogger.warn({
@@ -87,6 +102,7 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
         payload: { queryLength: queryText.length },
       })
       blockResults.value = []
+      pdfResults.value = []
     } finally {
       if (currentToken === latestSearchToken) {
         isLoadingBlocks.value = false

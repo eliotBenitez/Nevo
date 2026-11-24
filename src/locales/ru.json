@@ -866,8 +866,10 @@
       "groups": {
         "entities": "Заметки и папки",
         "blocks": "Блоки",
-        "settings": "Настройки"
-      }
+        "settings": "Настройки",
+        "pdfs": "PDF-документы"
+      },
+      "pdfPage": "Стр. {page}"
     },
     "searchOverlay": {
       "ariaLabel": "Поиск по пространству",
@@ -2668,7 +2670,8 @@
     "transcriptEmpty": "Речь не распознана.",
     "transcriptBusy": "Другая запись уже расшифровывается. Попробуйте чуть позже.",
     "transcriptFailed": "Не удалось расшифровать аудио. Проверьте файл и попробуйте ещё раз.",
-    "cancel": "Отмена"
+    "cancel": "Отмена",
+    "openExternal": "Открыть во внешнем приложении"
   },
   "voiceRecording": {
     "recording": "Запись",
@@ -3790,5 +3793,34 @@
       "months": "{n}мес",
       "years": "{n}г"
     }
+  },
+  "pdfViewer": {
+    "loading": "Загрузка PDF…",
+    "loadError": "Не удалось загрузить PDF",
+    "prevPage": "Предыдущая страница",
+    "nextPage": "Следующая страница",
+    "pageInputAria": "Текущая страница",
+    "zoomIn": "Увеличить",
+    "zoomOut": "Уменьшить",
+    "searchPlaceholder": "Поиск в PDF…",
+    "toggleAnnotations": "Панель аннотаций",
+    "selectionToolbar": "Действия с выделением в PDF",
+    "highlight": "Выделить",
+    "addNote": "Заметка",
+    "citeInNote": "В заметку",
+    "dragCite": "Перетащить",
+    "dragToTabHint": "Перетащите на вкладку заметки для вставки цитаты",
+    "dropOnNote": "Вставить в {title}",
+    "dragCitePage": "Цитата со стр. {page}",
+    "copyCitation": "Копировать цитату",
+    "citationCopied": "Цитата скопирована",
+    "citeInserted": "Цитата добавлена в {title}",
+    "citeInsertError": "Не удалось вставить цитату",
+    "annotationsTitle": "Аннотации",
+    "annotationsEmpty": "Выделите текст в PDF, чтобы добавить маркер или заметку.",
+    "pageLabel": "Стр. {page}",
+    "deleteAnnotation": "Удалить аннотацию",
+    "commentPlaceholder": "Добавить заметку…",
+    "addComment": "Добавить заметку…"
   }
 }

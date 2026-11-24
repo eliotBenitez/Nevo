@@ -866,8 +866,10 @@
       "groups": {
         "entities": "Notes & Dossiers",
         "blocks": "Blocs",
-        "settings": "Réglages"
-      }
+        "settings": "Réglages",
+        "pdfs": "PDF"
+      },
+      "pdfPage": "Page {page}"
     },
     "searchOverlay": {
       "ariaLabel": "Rechercher dans l'espace",
@@ -2668,7 +2670,8 @@
     "transcriptEmpty": "Aucune parole reconnue.",
     "transcriptBusy": "Un autre enregistrement est en cours de transcription. Réessayez plus tard.",
     "transcriptFailed": "Impossible de transcrire cet audio. Vérifiez le fichier et réessayez.",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "openExternal": "Ouvrir dans une application externe"
   },
   "voiceRecording": {
     "recording": "Enregistrement",
@@ -3790,5 +3793,34 @@
       "months": "{n}mois",
       "years": "{n}a"
     }
+  },
+  "pdfViewer": {
+    "loading": "Chargement du PDF…",
+    "loadError": "Échec du chargement du PDF",
+    "prevPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "pageInputAria": "Page actuelle",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "searchPlaceholder": "Rechercher dans le PDF…",
+    "toggleAnnotations": "Afficher/masquer les annotations",
+    "selectionToolbar": "Actions de sélection PDF",
+    "highlight": "Surligner",
+    "addNote": "Ajouter une note",
+    "citeInNote": "Citer dans la note",
+    "dragCite": "Glisser",
+    "dragToTabHint": "Glisser sur un onglet de note pour insérer une citation",
+    "dropOnNote": "Déposer dans {title}",
+    "dragCitePage": "Citation page {page}",
+    "copyCitation": "Copier la citation",
+    "citationCopied": "Citation copiée",
+    "citeInserted": "Citation insérée dans {title}",
+    "citeInsertError": "Impossible d’insérer la citation",
+    "annotationsTitle": "Annotations",
+    "annotationsEmpty": "Sélectionnez du texte dans le PDF pour surligner ou annoter.",
+    "pageLabel": "Page {page}",
+    "deleteAnnotation": "Supprimer l’annotation",
+    "commentPlaceholder": "Ajouter une note…",
+    "addComment": "Ajouter une note…"
   }
 }

@@ -23,6 +23,14 @@ vi.mock('../composables/useMobileBackButton', () => ({
   useMobileBackButton: (handler: () => void | Promise<void>) => { mobileBack.handlers.push(handler) },
 }))
 
+vi.mock('../tauri/pdf', () => ({
+  pdfCommands: {
+    loadAnnotations: vi.fn().mockResolvedValue({ version: 1, assetSrc: '', annotations: [] }),
+    saveAnnotations: vi.fn().mockResolvedValue(undefined),
+    searchWorkspacePdfs: vi.fn().mockResolvedValue([]),
+  },
+}))
+
 vi.mock('../tauri/commands', async () => {
   const actual = await vi.importActual<typeof import('../tauri/commands')>('../tauri/commands')
   return {

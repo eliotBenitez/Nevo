@@ -46,6 +46,7 @@ zip = { version = "9", default-features = false, features = ["deflate", "aes-cry
 reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
 rusqlite = { version = "0.42", features = ["bundled"] }
 percent-encoding = "2"
+pdf-extract = "0.7"
 
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
 keyring = { version = "4.1.6", features = ["apple-native-keyring-store"] }

@@ -45,7 +45,7 @@ function extractWorkspacePath(args: unknown): string | undefined {
   return undefined
 }
 
-async function invokeCommand<T>(command: string, args?: InvokeArgs, options?: InvokeOptions) {
+export async function invokeCommand<T>(command: string, args?: InvokeArgs, options?: InvokeOptions) {
   try {
     return await (options ? invoke<T>(command, args, options) : invoke<T>(command, args))
   } catch (error) {

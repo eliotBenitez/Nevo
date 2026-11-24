@@ -5,8 +5,9 @@
 import { workspaceCommands, noteCommands, folderCommands, templateCommands, kanbanCommands, graphCommands, noteQueryCommands } from '../../tauri/commands'
 import { createNotebook as createNotebookCommand } from '../../tauri/notebook'
 import { primeNotebookSave, saveNotebookNote } from '../../tauri/notebookSave'
+import { pdfCommands } from '../../tauri/pdf'
 import type { KanbanBoard, KanbanCard, KanbanPropertyDef } from '../../types/kanban'
-import type { WorkspaceBlockSearchItem } from '../../types/search'
+import type { WorkspaceBlockSearchItem, WorkspacePdfSearchItem } from '../../types/search'
 import type { BacklinkRef, GraphEdge } from '../../types/graph'
 import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { KanbanBoardUpdate, KanbanCardUpdate } from './types'
@@ -231,6 +232,9 @@ export class LocalBackend implements WorkspaceBackend {
 
   searchWorkspaceBlocks(query: string): Promise<WorkspaceBlockSearchItem[]> {
     return noteCommands.searchWorkspaceBlocks(this.path, query)
+  }
+  searchWorkspacePdfs(query: string): Promise<Omit<WorkspacePdfSearchItem, 'type'>[]> {
+    return pdfCommands.searchWorkspacePdfs(this.path, query)
   }
 
   graphGetBacklinks(noteId: string): Promise<BacklinkRef[]> {

@@ -2,13 +2,16 @@ use std::path::Path;
 
 use rusqlite::{params, Transaction};
 
+use super::pdf_index::{
+    prune_unreferenced_pdfs_tx, remove_note_pdf_links_tx, sync_note_pdf_links_tx,
+};
 use super::schema::{mark_backfilled, open_notes_index};
 use crate::commands::note::{NoteDocument, NoteStatus, NoteType};
 use crate::commands::workspace::FolderMeta;
 
 /// Writes/updates a single note's row and replaces its tag rows inside one
 /// transaction (delete-then-insert), mirroring `database::replace_records`.
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, dead_code)]
 pub fn upsert_note(
     workspace: &Path,
     note_id: &str,
@@ -60,8 +63,13 @@ pub fn upsert_note_document(
         .and_then(note_status_str);
     let date = properties.and_then(|p| p.date.clone());
 
-    upsert_note(
-        Path::new(workspace_path),
+    let workspace = Path::new(workspace_path);
+    let mut connection = open_notes_index(workspace)?;
+    let transaction = connection
+        .transaction()
+        .map_err(|error| error.to_string())?;
+    upsert_note_tx(
+        &transaction,
         &note.id,
         &note.title,
         note.folder_id.as_deref(),
@@ -72,7 +80,10 @@ pub fn upsert_note_document(
         &note.created_at,
         &note.updated_at,
         &tags,
-    )
+    )?;
+    sync_note_pdf_links_tx(&transaction, workspace, &note.id, &note.content)?;
+    prune_unreferenced_pdfs_tx(&transaction)?;
+    transaction.commit().map_err(|error| error.to_string())
 }
 
 /// Removes a note's index row and its tag rows. Safe to call for a note that
@@ -108,7 +119,9 @@ pub fn reindex_all(workspace_path: &str) -> Result<usize, String> {
         .transaction()
         .map_err(|error| error.to_string())?;
     transaction
-        .execute_batch("DELETE FROM notes_index; DELETE FROM note_tags;")
+        .execute_batch(
+            "DELETE FROM notes_index; DELETE FROM note_tags; DELETE FROM note_pdf_links;",
+        )
         .map_err(|error| error.to_string())?;
 
     let mut indexed = 0usize;
@@ -141,9 +154,11 @@ pub fn reindex_all(workspace_path: &str) -> Result<usize, String> {
             &note.updated_at,
             &tags,
         )?;
+        sync_note_pdf_links_tx(&transaction, workspace_root, &meta.id, &note.content)?;
         indexed += 1;
     }
 
+    prune_unreferenced_pdfs_tx(&transaction)?;
     transaction.commit().map_err(|error| error.to_string())?;
     Ok(indexed)
 }
@@ -270,6 +285,7 @@ fn remove_note_tx(transaction: &Transaction, note_id: &str) -> Result<(), String
     transaction
         .execute("DELETE FROM note_tags WHERE note_id = ?1", params![note_id])
         .map_err(|error| error.to_string())?;
+    remove_note_pdf_links_tx(transaction, note_id)?;
     Ok(())
 }
 

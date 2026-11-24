@@ -74,6 +74,10 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../app/WorkspaceShell.vue'),
   },
   {
+    path: '/workspace/pdf/:assetKey',
+    component: () => import('../app/WorkspaceShell.vue'),
+  },
+  {
     path: '/workspace/settings/:section?',
     component: () => import('../app/WorkspaceShell.vue'),
   },

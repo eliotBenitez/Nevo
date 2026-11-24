@@ -55,6 +55,7 @@ const emit = defineEmits<{
   'consumed-pending-target': []
   'consumed-draw-update': []
   'open-note': [noteId: string, anchor?: string | null]
+  'open-pdf': [payload: { assetSrc: string; page?: number; title?: string }]
   'open-folder': [folderId: string]
   'request-export': [format: 'markdown' | 'html' | 'docx' | 'typst' | 'pdf']
   'request-import-md': []
@@ -128,6 +129,10 @@ function forwardOpenNote(noteId: string, anchor?: string | null): void {
   emit('open-note', noteId, anchor)
 }
 
+function forwardOpenPdf(payload: { assetSrc: string; page?: number; title?: string }): void {
+  emit('open-pdf', payload)
+}
+
 function forwardOpenDraw(noteId: string, drawId: string): void {
   emit('open-draw', noteId, drawId)
 }
@@ -185,6 +190,7 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
     @consumed-pending-target="emit('consumed-pending-target')"
     @consumed-draw-update="emit('consumed-draw-update')"
     @open-note="forwardOpenNote"
+    @open-pdf="forwardOpenPdf"
     @open-folder="emit('open-folder', $event)"
     @request-export="emit('request-export', $event)"
     @request-import-md="emit('request-import-md')"

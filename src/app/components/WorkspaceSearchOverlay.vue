@@ -66,6 +66,7 @@ const activeOptionId = computed(() => activeResultKey.value ? resultOptionId(act
 function groupTitle(group: SearchResultGroup['id']): string {
   if (group === 'entities') return t('workspace.titlebarSearch.groups.entities')
   if (group === 'blocks') return t('workspace.titlebarSearch.groups.blocks')
+  if (group === 'pdfs') return t('workspace.titlebarSearch.groups.pdfs')
   return t('workspace.titlebarSearch.groups.settings')
 }
 
@@ -79,12 +80,22 @@ function resultSubtitle(result: TitleBarSearchResult): string {
   if (result.type === 'block') {
     return result.noteTitle
   }
+  if (result.type === 'pdf') {
+    return t('workspace.titlebarSearch.pdfPage', { page: result.pageNumber })
+  }
   return result.sectionLabel
 }
 
 function resultBody(result: TitleBarSearchResult): string {
   if (result.type === 'block') return result.snippet
+  if (result.type === 'pdf') return result.snippet
   if (result.type === 'setting') return result.description
+  return result.title
+}
+
+function resultTitle(result: TitleBarSearchResult): string {
+  if (result.type === 'block') return result.noteTitle
+  if (result.type === 'pdf') return result.filename
   return result.title
 }
 
@@ -188,7 +199,7 @@ watch(() => props.open, (open) => {
                 @click="selectResult(result)"
               >
                 <div class="search-overlay__result-head tw:flex tw:items-baseline tw:justify-between tw:gap-2.5">
-                  <span class="search-overlay__result-title tw:text-content-primary tw:text-[13px] tw:font-semibold">{{ result.type === 'block' ? result.noteTitle : result.title }}</span>
+                  <span class="search-overlay__result-title tw:text-content-primary tw:text-[13px] tw:font-semibold">{{ resultTitle(result) }}</span>
                   <span v-if="resultSubtitle(result)" class="search-overlay__result-subtitle tw:text-content-muted tw:text-[11px]">{{ resultSubtitle(result) }}</span>
                 </div>
                 <div class="search-overlay__result-body tw:text-content-muted tw:text-[11.5px] tw:leading-[1.45]">{{ resultBody(result) }}</div>

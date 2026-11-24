@@ -7,7 +7,7 @@ use rusqlite::{Connection, OptionalExtension};
 /// Guards the migration in `migrate` via `PRAGMA user_version` so an
 /// already-current database file skips the (idempotent, but non-free)
 /// `CREATE TABLE`/`CREATE INDEX` batch on every open.
-const SCHEMA_VERSION: i32 = 2;
+const SCHEMA_VERSION: i32 = 3;
 
 /// `index_meta` key marking that a full `reindex_all` backfill has run at
 /// least once for this workspace. See `is_backfilled`/`mark_backfilled`.
@@ -42,31 +42,59 @@ fn migrate(connection: &Connection) -> Result<(), String> {
     if version >= SCHEMA_VERSION {
         return Ok(());
     }
-    connection
-        .execute_batch(
-            "CREATE TABLE IF NOT EXISTS notes_index (
-               note_id TEXT PRIMARY KEY,
-               title TEXT NOT NULL DEFAULT '',
-               folder_id TEXT,
-               folder_path TEXT NOT NULL DEFAULT '',
-               note_type TEXT,
-               status TEXT,
-               date TEXT,
-               created_at TEXT NOT NULL DEFAULT '',
-               updated_at TEXT NOT NULL DEFAULT ''
-             );
-             CREATE TABLE IF NOT EXISTS note_tags (
-               note_id TEXT NOT NULL,
-               tag TEXT NOT NULL
-             );
-             CREATE INDEX IF NOT EXISTS note_tags_tag ON note_tags(tag);
-             CREATE INDEX IF NOT EXISTS note_tags_note_id ON note_tags(note_id);
-             CREATE TABLE IF NOT EXISTS index_meta (
-               key TEXT PRIMARY KEY,
-               value TEXT
-             );",
-        )
-        .map_err(|error| error.to_string())?;
+    if version < 2 {
+        connection
+            .execute_batch(
+                "CREATE TABLE IF NOT EXISTS notes_index (
+                   note_id TEXT PRIMARY KEY,
+                   title TEXT NOT NULL DEFAULT '',
+                   folder_id TEXT,
+                   folder_path TEXT NOT NULL DEFAULT '',
+                   note_type TEXT,
+                   status TEXT,
+                   date TEXT,
+                   created_at TEXT NOT NULL DEFAULT '',
+                   updated_at TEXT NOT NULL DEFAULT ''
+                 );
+                 CREATE TABLE IF NOT EXISTS note_tags (
+                   note_id TEXT NOT NULL,
+                   tag TEXT NOT NULL
+                 );
+                 CREATE INDEX IF NOT EXISTS note_tags_tag ON note_tags(tag);
+                 CREATE INDEX IF NOT EXISTS note_tags_note_id ON note_tags(note_id);
+                 CREATE TABLE IF NOT EXISTS index_meta (
+                   key TEXT PRIMARY KEY,
+                   value TEXT
+                 );",
+            )
+            .map_err(|error| error.to_string())?;
+    }
+    if version < 3 {
+        connection
+            .execute_batch(
+                "CREATE TABLE IF NOT EXISTS pdf_meta (
+                   asset_src TEXT PRIMARY KEY,
+                   filename TEXT NOT NULL DEFAULT '',
+                   page_count INTEGER NOT NULL DEFAULT 0,
+                   extracted_at TEXT NOT NULL DEFAULT ''
+                 );
+                 CREATE TABLE IF NOT EXISTS pdf_pages (
+                   asset_src TEXT NOT NULL,
+                   page_number INTEGER NOT NULL,
+                   content TEXT NOT NULL DEFAULT '',
+                   PRIMARY KEY (asset_src, page_number)
+                 );
+                 CREATE TABLE IF NOT EXISTS note_pdf_links (
+                   note_id TEXT NOT NULL,
+                   asset_src TEXT NOT NULL,
+                   filename TEXT NOT NULL DEFAULT '',
+                   PRIMARY KEY (note_id, asset_src)
+                 );
+                 CREATE INDEX IF NOT EXISTS note_pdf_links_asset ON note_pdf_links(asset_src);
+                 CREATE INDEX IF NOT EXISTS pdf_pages_asset ON pdf_pages(asset_src);",
+            )
+            .map_err(|error| error.to_string())?;
+    }
     connection
         .pragma_update(None, "user_version", SCHEMA_VERSION)
         .map_err(|error| error.to_string())?;
@@ -127,6 +155,60 @@ mod tests {
         assert_eq!(version, SCHEMA_VERSION);
 
         assert!(notes_index_path(&workspace).is_file());
+        let _ = std::fs::remove_dir_all(workspace);
+    }
+
+    #[test]
+    fn upgrades_v2_database_to_v3_preserving_existing_rows() {
+        let workspace = std::env::temp_dir().join(format!(
+            "nevo-note-index-v2-upgrade-{}",
+            uuid::Uuid::new_v4()
+        ));
+        std::fs::create_dir_all(workspace.join(".nevo")).expect("create .nevo");
+        let db_path = notes_index_path(&workspace);
+        {
+            let conn = Connection::open(&db_path).expect("create v2 db");
+            conn.execute_batch(
+                "CREATE TABLE notes_index (
+                   note_id TEXT PRIMARY KEY,
+                   title TEXT NOT NULL DEFAULT '',
+                   folder_id TEXT,
+                   folder_path TEXT NOT NULL DEFAULT '',
+                   note_type TEXT,
+                   status TEXT,
+                   date TEXT,
+                   created_at TEXT NOT NULL DEFAULT '',
+                   updated_at TEXT NOT NULL DEFAULT ''
+                 );
+                 CREATE TABLE note_tags (note_id TEXT NOT NULL, tag TEXT NOT NULL);
+                 CREATE TABLE index_meta (key TEXT PRIMARY KEY, value TEXT);
+                 INSERT INTO notes_index(note_id, title) VALUES ('n1', 'Legacy Note');
+                 INSERT INTO note_tags(note_id, tag) VALUES ('n1', 'research');
+                 PRAGMA user_version = 2;",
+            )
+            .expect("seed v2 schema");
+        }
+
+        let upgraded = open_notes_index(&workspace).expect("upgrade v2 to v3");
+        let version: i32 = upgraded
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
+            .expect("read upgraded version");
+        assert_eq!(version, SCHEMA_VERSION);
+
+        let title: String = upgraded
+            .query_row(
+                "SELECT title FROM notes_index WHERE note_id = 'n1'",
+                [],
+                |row| row.get(0),
+            )
+            .expect("existing note row preserved");
+        assert_eq!(title, "Legacy Note");
+
+        let pdf_count: i64 = upgraded
+            .query_row("SELECT COUNT(*) FROM pdf_meta", [], |row| row.get(0))
+            .expect("pdf_meta table created");
+        assert_eq!(pdf_count, 0);
+
         let _ = std::fs::remove_dir_all(workspace);
     }
 }

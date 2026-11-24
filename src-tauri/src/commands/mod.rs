@@ -21,6 +21,7 @@ pub mod note_index;
 pub mod notebook_export;
 pub mod notion_import;
 pub mod path_utils;
+pub mod pdf;
 #[cfg(desktop)]
 pub mod speech_models;
 #[cfg(desktop)]

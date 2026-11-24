@@ -33,6 +33,7 @@ export interface CoreNodeViewOptions {
   }) => void
   onRequestFileAsset?: (ctx: { view: EditorView; position: number; attrs: Record<string, unknown> }) => void
   onOpenFileAsset?: (ctx: { view: EditorView; position: number; attrs: Record<string, unknown>; src: string }) => void
+  onOpenFileExternal?: (ctx: { view: EditorView; position: number; attrs: Record<string, unknown>; src: string }) => void
   onRequestMathEdit?: (ctx: {
     view: EditorView
     position: number

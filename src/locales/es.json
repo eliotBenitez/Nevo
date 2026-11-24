@@ -866,8 +866,10 @@
       "groups": {
         "entities": "Notas y carpetas",
         "blocks": "Bloques",
-        "settings": "Ajustes"
-      }
+        "settings": "Ajustes",
+        "pdfs": "PDF"
+      },
+      "pdfPage": "Pág. {page}"
     },
     "searchOverlay": {
       "ariaLabel": "Buscar en el espacio de trabajo",
@@ -2668,7 +2670,8 @@
     "transcriptEmpty": "No se reconoció voz.",
     "transcriptBusy": "Ya se está transcribiendo otra grabación. Inténtalo más tarde.",
     "transcriptFailed": "No se pudo transcribir este audio. Comprueba el archivo e inténtalo de nuevo.",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "openExternal": "Abrir en aplicación externa"
   },
   "voiceRecording": {
     "recording": "Grabando",
@@ -3790,5 +3793,34 @@
       "months": "{n}mes",
       "years": "{n}a"
     }
+  },
+  "pdfViewer": {
+    "loading": "Cargando PDF…",
+    "loadError": "Error al cargar el PDF",
+    "prevPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "pageInputAria": "Página actual",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "searchPlaceholder": "Buscar en el PDF…",
+    "toggleAnnotations": "Mostrar u ocultar anotaciones",
+    "selectionToolbar": "Acciones de selección PDF",
+    "highlight": "Resaltar",
+    "addNote": "Añadir nota",
+    "citeInNote": "Citar en nota",
+    "dragCite": "Arrastrar",
+    "dragToTabHint": "Arrastra a una pestaña de nota para insertar la cita",
+    "dropOnNote": "Soltar en {title}",
+    "dragCitePage": "Cita pág. {page}",
+    "copyCitation": "Copiar cita",
+    "citationCopied": "Cita copiada",
+    "citeInserted": "Cita insertada en {title}",
+    "citeInsertError": "No se pudo insertar la cita",
+    "annotationsTitle": "Anotaciones",
+    "annotationsEmpty": "Selecciona texto en el PDF para resaltar o añadir una nota.",
+    "pageLabel": "Pág. {page}",
+    "deleteAnnotation": "Eliminar anotación",
+    "commentPlaceholder": "Añadir una nota…",
+    "addComment": "Añadir una nota…"
   }
 }

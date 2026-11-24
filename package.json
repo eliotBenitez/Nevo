@@ -55,6 +55,7 @@
     "markmap-lib": "^0.18.12",
     "markmap-view": "^0.18.12",
     "mermaid": "^12.2.0",
+    "pdfjs-dist": "^6.5.438",
     "perfect-freehand": "^1.2.3",
     "pinia": "^4.1.0",
     "prosemirror-commands": "^1.7.2",

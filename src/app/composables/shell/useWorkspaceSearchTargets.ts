@@ -13,6 +13,7 @@ export type DrawUpdatePayload = { drawId: string; svgPreview: string; src: strin
 
 export interface UseWorkspaceSearchTargetsOptions {
   openNote: (noteId: string) => void
+  openPdf: (assetSrc: string, options?: { page?: number; title?: string; sourceNoteId?: string | null }) => void
   openFolder: (folderId: string) => void
   openSettings: (section?: SettingsSectionId) => void
   setPendingReveal: (title: string) => void
@@ -24,7 +25,7 @@ export interface UseWorkspaceSearchTargetsOptions {
 // after a search/AI-source click (block target, draw update), and the settings
 // search index.
 export function useWorkspaceSearchTargets(options: UseWorkspaceSearchTargetsOptions) {
-  const { openNote, openFolder, openSettings, setPendingReveal, applyDrawUpdate } = options
+  const { openNote, openPdf, openFolder, openSettings, setPendingReveal, applyDrawUpdate } = options
   const { t } = useI18n()
   const themeStore = useThemeStore()
   const { manifest, settings, appConfig, plugins } = storeToRefs(useWorkspaceStore())
@@ -61,6 +62,14 @@ export function useWorkspaceSearchTargets(options: UseWorkspaceSearchTargetsOpti
   function handleTitleBarSearchSelect(result: TitleBarSearchResult) {
     if (result.type === 'note') { openNote(result.id); return }
     if (result.type === 'folder') { openFolder(result.id); return }
+    if (result.type === 'pdf') {
+      openPdf(result.assetSrc, {
+        page: result.pageNumber,
+        title: result.filename,
+        sourceNoteId: result.noteId || null,
+      })
+      return
+    }
     if (result.type === 'setting') {
       setPendingReveal(result.title)
       openSettings(result.section)

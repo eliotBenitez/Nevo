@@ -20,7 +20,7 @@ const { t } = useI18n()
 const menuOpen = ref(false)
 
 function onSelect(tab: TabEntry) {
-  emit('select', tab.noteId)
+  emit('select', tab.noteId || tab.id)
   menuOpen.value = false
 }
 

@@ -10,6 +10,7 @@
 //! backfill and `query::query_notes` for the lazy-backfill-on-empty path.
 
 pub(crate) mod index;
+pub(crate) mod pdf_index;
 mod query;
 mod schema;
 
@@ -21,4 +22,5 @@ mod schema;
 // `remove_note`, `folder_path_for_id`, `reindex_all`, and the request/row
 // types) for `note::crud`/`note::trash` and for other callers.
 pub use index::*;
+pub use pdf_index::*;
 pub use query::*;

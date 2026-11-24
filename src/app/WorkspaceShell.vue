@@ -41,6 +41,7 @@ const DrawView = defineAsyncComponent(() => import('../features/draw/DrawView.vu
 const HistoryView = defineAsyncComponent(() => import('../features/history/HistoryView.vue'))
 const HistoryNotePicker = defineAsyncComponent(() => import('../features/history/HistoryNotePicker.vue'))
 const FlashcardsView = defineAsyncComponent(() => import('../features/flashcards/FlashcardsView.vue'))
+const PdfViewerView = defineAsyncComponent(() => import('../features/pdf/PdfViewerView.vue'))
 import { useUiStore } from '../stores/ui'
 import { useAiChatStore } from '../stores/aiChat'
 import { useKanbanStore } from '../stores/kanban'
@@ -134,6 +135,7 @@ const {
   activeFolderId, activeNoteId, routeBoardId, routeDrawId, isGraphView, isWorkspaceHome,
   isMobileLibraryView, isMobileBoardsView, isMobileMoreView, isMobilePrimaryView, mobileActiveTab,
   isKanbanView, isDrawView, isHistoryView, isHistoryIndex, isFlashcardsView, noteViewMode, isSandboxPluginRoute,
+  routePdfAssetSrc, routePdfPage, routePdfTitle, routePdfSourceNoteId, isPdfView,
 } = routeState
 const workspaceNoteHostKey = computed(() => `${workspaceStore.backendKind ?? 'none'}:${workspaceStore.activePath ?? ''}:${activeNoteId.value ?? 'empty'}`)
 const isNotebookNote = computed(() => activeNote.value?.documentKind === 'notebook')
@@ -162,7 +164,7 @@ const openTrash = openArchive
 const toggleTrash = toggleArchive
 
 const {
-  reportHistorySaveFailure, openHistory, toggleHistory, routeForNote, openNote, changeNoteView,
+  reportHistorySaveFailure, openHistory, toggleHistory, routeForNote, openNote, openPdf, selectTab, changeNoteView,
   closeTab, closeNoteTab, openFolder, openWorkspaceHome, openGraph, openFlashcards, openBoard, openRoute,
   openDraw, backToOnboarding,
 } = useWorkspaceNavigation({ router, routeState, flushSave, mobileSidebarOpen, editorRootEl })
@@ -173,6 +175,7 @@ const {
   consumePendingBlockTarget, handleTitleBarSearchSelect, openAiChatSource,
 } = useWorkspaceSearchTargets({
   openNote,
+  openPdf,
   openFolder,
   openSettings,
   setPendingReveal,
@@ -313,7 +316,7 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
           <button v-if="useDrawerNavigation" type="button" class="nv-btn workspace-drawer-toggle tw:min-w-7 tw:px-2 tw:[-webkit-app-region:no-drag] tw:focus-visible:outline-none tw:focus-visible:shadow-[0_0_0_2px_var(--accent-soft),0_0_0_1px_var(--accent)]" :aria-label="t('workspace.openDrawer')" @click="mobileSidebarOpen = true"><Menu :size="15" /></button>
           <button v-if="!useDrawerNavigation" type="button" class="nv-btn workspace-sidebar-toggle tw:min-w-7 tw:px-2 tw:opacity-70 tw:transition-opacity tw:duration-150 tw:hover:opacity-100 tw:[-webkit-app-region:no-drag] tw:focus-visible:outline-none tw:focus-visible:shadow-[0_0_0_2px_var(--accent-soft),0_0_0_1px_var(--accent)]" :aria-label="t('workspace.toggleSidebar')" :class="{ 'workspace-sidebar-toggle--collapsed': sidebarLayout === 'floating' ? !floatingPinned : !sidebarOpen }" @click="toggleSidebarOrPin()"><PanelLeft :size="15" /></button>
         </div>
-        <TitleBarTabs :tabs="tabs" :active-tab-id="activeTabId" @select="openNote" @close="closeTab" @reorder="(from, to) => tabsStore.moveTab(from, to)" />
+        <TitleBarTabs :tabs="tabs" :active-tab-id="activeTabId" @select="selectTab" @close="closeTab" @reorder="(from, to) => tabsStore.moveTab(from, to)" />
       </div>
       <TitleBarSearch v-if="showTitleBarSearch" :search-shortcut="workspaceSearchShortcut" @open="runWorkspaceSearch()" />
       <div class="titlebar-trailing tw:flex tw:items-center tw:justify-self-end tw:gap-2 tw:min-w-0">
@@ -477,6 +480,15 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
       <div v-else-if="isHistoryView && !historyRouteReady" role="status" class="tw:m-auto tw:p-8 tw:text-sm tw:text-content-muted">{{ t('workspace.history.timeline.loading') }}</div>
       <HistoryView v-else-if="isHistoryView && activeNoteId" :note-id="activeNoteId" @open-note="openNote" @back="() => router.push('/workspace/history')" />
       <FlashcardsView v-else-if="flashcardsEnabled && isFlashcardsView" :workspace-path="workspaceStore.activePath" />
+      <PdfViewerView
+        v-else-if="isPdfView && routePdfAssetSrc"
+        :key="routePdfAssetSrc"
+        :workspace-path="workspaceStore.activePath"
+        :asset-src="routePdfAssetSrc"
+        :initial-page="routePdfPage"
+        :title="routePdfTitle"
+        :source-note-id="routePdfSourceNoteId"
+      />
       <WorkspaceSettingsView v-else-if="isSettingsView" :section="settingsSection" @back="leaveSystemView" />
       <WorkspaceArchiveView v-else-if="isArchiveView" @back="leaveSystemView" />
       <section
@@ -499,7 +511,7 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
         </div>
       </section>
       <div
-        v-if="isSandboxPluginRoute || (!isGraphView && !isKanbanView && !isDrawView && !isHistoryView && !isHistoryIndex && !(flashcardsEnabled && isFlashcardsView) && !isSettingsView && !isArchiveView)"
+        v-if="isSandboxPluginRoute || (!isGraphView && !isKanbanView && !isDrawView && !isHistoryView && !isHistoryIndex && !(flashcardsEnabled && isFlashcardsView) && !isPdfView && !isSettingsView && !isArchiveView)"
         v-show="!isSandboxPluginRoute && !isMobilePrimaryView && !mobileNoteDetailsOpen"
         class="workspace-editor-pane-shell"
       >
@@ -534,6 +546,7 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
           @consumed-pending-target="consumePendingBlockTarget"
           @consumed-draw-update="consumePendingDrawUpdate"
           @open-note="openNote"
+          @open-pdf="(payload) => openPdf(payload.assetSrc, { page: payload.page, title: payload.title, sourceNoteId: activeNoteId })"
           @open-folder="openFolder"
           @request-export="handleRequestExport"
           @request-import-md="() => activeNoteId && importMdIntoNote(activeNoteId)"
@@ -541,9 +554,9 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
           @plugin-contributions="updatePluginContributions"
         />
       </div>
-      <div class="workspace-right-panel-shell" :class="{ 'workspace-right-panel-shell--hidden': !rightPanelOpen || isMobilePrimaryView || isPhone || isHistoryView || isHistoryIndex || (flashcardsEnabled && isFlashcardsView) || isSettingsView || isArchiveView }">
+      <div class="workspace-right-panel-shell" :class="{ 'workspace-right-panel-shell--hidden': !rightPanelOpen || isMobilePrimaryView || isPhone || isHistoryView || isHistoryIndex || (flashcardsEnabled && isFlashcardsView) || isPdfView || isSettingsView || isArchiveView }">
         <WorkspaceRightPanel
-          v-if="rightPanelOpen && !isMobilePrimaryView && !isPhone && !isHistoryView && !isHistoryIndex && !(flashcardsEnabled && isFlashcardsView) && !isSettingsView && !isArchiveView"
+          v-if="rightPanelOpen && !isMobilePrimaryView && !isPhone && !isHistoryView && !isHistoryIndex && !(flashcardsEnabled && isFlashcardsView) && !isPdfView && !isSettingsView && !isArchiveView"
           :note="activeNote"
           :editor-root-el="editorRootEl"
           @close="uiStore.toggleRightPanel()"

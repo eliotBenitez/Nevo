@@ -122,7 +122,14 @@ export function createFileNodeView(
               label: t(showPreview ? 'media.hidePreview' : 'media.showPreview'),
               icon: showPreview ? 'EyeOff' as const : 'Eye' as const,
               action: onTogglePreview,
-            }]
+            },
+            ...(options?.onOpenFileExternal
+              ? [{
+                  label: t('media.openExternal'),
+                  icon: 'ExternalLink' as const,
+                  action: onOpenExternal,
+                }]
+              : [])]
           : []),
         { label: t('media.replace'), icon: 'FolderOpen', action: onPick },
         { type: 'separator' },
@@ -149,6 +156,14 @@ export function createFileNodeView(
     const position = resolveNodePosition(getPos)
     if (typeof position !== 'number') return
     options?.onOpenFileAsset?.({ view, position, attrs: currentNode.attrs, src })
+  }
+
+  const onOpenExternal = () => {
+    const src = getStringAttr(currentNode, 'src')
+    if (!src) return
+    const position = resolveNodePosition(getPos)
+    if (typeof position !== 'number') return
+    options?.onOpenFileExternal?.({ view, position, attrs: currentNode.attrs, src })
   }
 
   const onTogglePreview = () => {

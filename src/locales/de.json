@@ -866,8 +866,10 @@
       "groups": {
         "entities": "Notizen & Ordner",
         "blocks": "Blöcke",
-        "settings": "Einstellungen"
-      }
+        "settings": "Einstellungen",
+        "pdfs": "PDFs"
+      },
+      "pdfPage": "Seite {page}"
     },
     "searchOverlay": {
       "ariaLabel": "Arbeitsbereich durchsuchen",
@@ -2668,7 +2670,8 @@
     "transcriptEmpty": "Keine Sprache erkannt.",
     "transcriptBusy": "Eine andere Aufnahme wird bereits transkribiert. Bitte später erneut versuchen.",
     "transcriptFailed": "Audio konnte nicht transkribiert werden. Datei prüfen und erneut versuchen.",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "openExternal": "Extern öffnen"
   },
   "voiceRecording": {
     "recording": "Aufnahme",
@@ -3790,5 +3793,34 @@
       "months": "{n}Mon",
       "years": "{n}J"
     }
+  },
+  "pdfViewer": {
+    "loading": "PDF wird geladen…",
+    "loadError": "PDF konnte nicht geladen werden",
+    "prevPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "pageInputAria": "Aktuelle Seite",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "searchPlaceholder": "Im PDF suchen…",
+    "toggleAnnotations": "Anmerkungen ein-/ausblenden",
+    "selectionToolbar": "PDF-Auswahlaktionen",
+    "highlight": "Hervorheben",
+    "addNote": "Notiz hinzufügen",
+    "citeInNote": "In Notiz zitieren",
+    "dragCite": "Ziehen",
+    "dragToTabHint": "Auf einen Notiz-Tab ziehen, um ein Zitat einzufügen",
+    "dropOnNote": "In {title} ablegen",
+    "dragCitePage": "Zitat Seite {page}",
+    "copyCitation": "Zitat kopieren",
+    "citationCopied": "Zitat kopiert",
+    "citeInserted": "Zitat in {title} eingefügt",
+    "citeInsertError": "Zitat konnte nicht eingefügt werden",
+    "annotationsTitle": "Anmerkungen",
+    "annotationsEmpty": "Text im PDF markieren, um ihn hervorzuheben oder zu kommentieren.",
+    "pageLabel": "Seite {page}",
+    "deleteAnnotation": "Anmerkung löschen",
+    "commentPlaceholder": "Notiz hinzufügen…",
+    "addComment": "Notiz hinzufügen…"
   }
 }

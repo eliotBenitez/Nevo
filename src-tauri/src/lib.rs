@@ -8,8 +8,8 @@ mod mobile_lifecycle;
 
 use commands::{
     ai, ai_credentials, auth, config, database, dictation, folder, fonts, github_sync, graph,
-    kanban, kanban_ops, mcp, note, note_index, notebook_export, notion_import, system, templates,
-    typst_export, voice_recording, workspace, workspace_transfer,
+    kanban, kanban_ops, mcp, note, note_index, notebook_export, notion_import, pdf, system,
+    templates, typst_export, voice_recording, workspace, workspace_transfer,
 };
 #[cfg(desktop)]
 use commands::{speech_models, spellcheck, transcription};
@@ -385,6 +385,9 @@ pub fn run() {
             note::has_legacy_collab_dir,
             note_index::query_notes,
             note_index::reindex_notes,
+            note_index::search_workspace_pdfs,
+            pdf::load_pdf_annotations,
+            pdf::save_pdf_annotations,
             commands::flashcards::flashcards_get_summary,
             commands::flashcards::flashcards_list_cards,
             commands::flashcards::flashcards_create_deck,

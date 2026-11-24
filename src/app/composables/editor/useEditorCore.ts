@@ -1,5 +1,6 @@
 import { EditorView } from 'prosemirror-view'
 import { workspaceAssetUrl } from '../../../utils/workspaceAssetUrl'
+import { parsePdfCitationHref } from '../../../core/pdf/pdfLink'
 import { AllSelection, NodeSelection, TextSelection, type Command, type EditorState, type Transaction } from 'prosemirror-state'
 import { Slice, type Node } from 'prosemirror-model'
 import { cellAround, CellSelection } from 'prosemirror-tables'
@@ -128,6 +129,7 @@ export interface EditorCoreCallbacks {
   onContentUpdate: (content: NoteDocument['content']) => void
   onDocDirty?: () => void
   onInternalLinkOpen: (noteId: string, anchor: string | null) => void
+  onPdfLinkOpen?: (assetSrc: string, page: number) => void
   /** Existence check used to mark `internal_link` marks pointing at missing
    *  notes as broken. When omitted, no broken-link decoration is applied. */
   internalLinkExists?: (noteId: string) => boolean
@@ -152,7 +154,8 @@ export interface EditorCoreCallbacks {
     view: EditorView
   }) => void
   onFilePickerRequest: (pos: number) => void
-  onFileOpenRequest: (src: string) => void
+  onFileOpenRequest: (src: string, attrs?: Record<string, unknown>) => void
+  onFileOpenExternalRequest?: (src: string) => void
   onMediaPickerRequest: (pos: number, kind: 'audio' | 'video') => void
   onNoteEmbedPickRequest: (pos: number, anchorRect: DOMRect) => void
   onEmbedUrlRequest: (pos: number, anchorRect: DOMRect, mode?: EmbedUrlMode) => void
@@ -635,14 +638,27 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
     if (!(target instanceof Element)) return false
 
     const linkEl = target.closest('a[data-note-id]')
-    if (!linkEl || !view.dom.contains(linkEl)) return false
+    if (linkEl && view.dom.contains(linkEl)) {
+      const noteId = linkEl.getAttribute('data-note-id')?.trim() ?? ''
+      if (!noteId) return false
 
-    const noteId = linkEl.getAttribute('data-note-id')?.trim() ?? ''
-    if (!noteId) return false
+      event.preventDefault()
+      callbacks.onInternalLinkOpen(noteId, linkEl.getAttribute('data-anchor') || null)
+      return true
+    }
 
-    event.preventDefault()
-    callbacks.onInternalLinkOpen(noteId, linkEl.getAttribute('data-anchor') || null)
-    return true
+    const pdfAnchor = target.closest('a[href]')
+    if (pdfAnchor && view.dom.contains(pdfAnchor)) {
+      const href = pdfAnchor.getAttribute('href') ?? ''
+      const parsedPdf = parsePdfCitationHref(href)
+      if (parsedPdf && callbacks.onPdfLinkOpen) {
+        event.preventDefault()
+        callbacks.onPdfLinkOpen(parsedPdf.assetSrc, parsedPdf.page)
+        return true
+      }
+    }
+
+    return false
   }
 
   /**
@@ -733,7 +749,10 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
         onRequestImageAsset: ({ position }) => callbacks.onImagePickerRequest(position),
         onRequestImageContextMenu: (ctx) => callbacks.onImageContextMenuRequest(ctx),
         onRequestFileAsset: ({ position }) => callbacks.onFilePickerRequest(position),
-        onOpenFileAsset: ({ src }) => callbacks.onFileOpenRequest(src),
+        onOpenFileAsset: ({ src, attrs }) => callbacks.onFileOpenRequest(src, attrs),
+        onOpenFileExternal: callbacks.onFileOpenExternalRequest
+          ? ({ src }) => callbacks.onFileOpenExternalRequest?.(src)
+          : undefined,
         onRequestMathEdit: ({ position, anchorRect }) => callbacks.onMathEditRequest(position, anchorRect),
         onRequestDateMentionEdit: callbacks.onDateMentionEditRequest
           ? ({ position, anchorRect }) => callbacks.onDateMentionEditRequest?.(position, anchorRect)

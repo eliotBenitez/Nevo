@@ -866,8 +866,10 @@
       "groups": {
         "entities": "Notes & Folders",
         "blocks": "Blocks",
-        "settings": "Settings"
-      }
+        "settings": "Settings",
+        "pdfs": "PDFs"
+      },
+      "pdfPage": "Page {page}"
     },
     "searchOverlay": {
       "ariaLabel": "Search workspace",
@@ -2668,7 +2670,8 @@
     "transcriptEmpty": "No speech was recognized.",
     "transcriptBusy": "Another recording is being transcribed. Try again shortly.",
     "transcriptFailed": "Could not transcribe this audio. Check the file and try again.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "openExternal": "Open externally"
   },
   "voiceRecording": {
     "recording": "Recording",
@@ -3790,5 +3793,34 @@
       "months": "{n}mo",
       "years": "{n}y"
     }
+  },
+  "pdfViewer": {
+    "loading": "Loading PDF…",
+    "loadError": "Failed to load PDF",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageInputAria": "Current page",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "searchPlaceholder": "Search in PDF…",
+    "toggleAnnotations": "Toggle annotations",
+    "selectionToolbar": "PDF selection actions",
+    "highlight": "Highlight",
+    "addNote": "Add note",
+    "citeInNote": "Cite in note",
+    "dragCite": "Drag to note",
+    "dragToTabHint": "Drag onto a note tab to insert citation",
+    "dropOnNote": "Drop onto {title}",
+    "dragCitePage": "Cite page {page}",
+    "copyCitation": "Copy citation",
+    "citationCopied": "Citation copied",
+    "citeInserted": "Citation inserted into {title}",
+    "citeInsertError": "Failed to insert citation",
+    "annotationsTitle": "Annotations",
+    "annotationsEmpty": "Select text in the PDF to highlight or add a note.",
+    "pageLabel": "Page {page}",
+    "deleteAnnotation": "Delete annotation",
+    "commentPlaceholder": "Add a note…",
+    "addComment": "Add note…"
   }
 }

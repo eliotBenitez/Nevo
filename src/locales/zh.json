@@ -867,8 +867,10 @@
       "groups": {
         "entities": "笔记与文件夹",
         "blocks": "内容块",
-        "settings": "设置"
-      }
+        "settings": "设置",
+        "pdfs": "PDF 文档"
+      },
+      "pdfPage": "第 {page} 页"
     },
     "searchOverlay": {
       "ariaLabel": "搜索工作区",
@@ -2674,7 +2676,8 @@
     "transcriptEmpty": "未识别到语音。",
     "transcriptBusy": "另一段录音正在转写中，请稍后再试。",
     "transcriptFailed": "无法转写此音频。请检查文件后重试。",
-    "cancel": "取消"
+    "cancel": "取消",
+    "openExternal": "在外部应用中打开"
   },
   "voiceRecording": {
     "recording": "录音中",
@@ -3797,5 +3800,34 @@
       "months": "{n}个月",
       "years": "{n}年"
     }
+  },
+  "pdfViewer": {
+    "loading": "正在加载 PDF…",
+    "loadError": "加载 PDF 失败",
+    "prevPage": "上一页",
+    "nextPage": "下一页",
+    "pageInputAria": "当前页",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "searchPlaceholder": "在 PDF 中搜索…",
+    "toggleAnnotations": "切换批注面板",
+    "selectionToolbar": "PDF 选中操作",
+    "highlight": "高亮",
+    "addNote": "添加批注",
+    "citeInNote": "引用到笔记",
+    "dragCite": "拖拽引用",
+    "dragToTabHint": "拖拽到笔记标签页以插入引用",
+    "dropOnNote": "放入 {title}",
+    "dragCitePage": "第 {page} 页引用",
+    "copyCitation": "复制引用",
+    "citationCopied": "已复制引用",
+    "citeInserted": "已将引用插入 {title}",
+    "citeInsertError": "插入引用失败",
+    "annotationsTitle": "批注",
+    "annotationsEmpty": "在 PDF 中选择文本即可高亮或添加批注。",
+    "pageLabel": "第 {page} 页",
+    "deleteAnnotation": "删除批注",
+    "commentPlaceholder": "添加批注…",
+    "addComment": "添加批注…"
   }
 }

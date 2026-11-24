@@ -339,6 +339,15 @@ change stored note icons.
   `useAiCompletion`. Insert and replace-selection are single transactions on the live
   `EditorView` (`aiChatEditorActions.ts`); "save as note" reuses the MCP bridge path
   (`waitForActiveEditor` + `writeEditorMarkdown`). Design: `docs/superpowers/specs/2026-10-17-ai-chat-design.md`.
+- **Built-in PDF viewer & full-text PDF indexing** — Attached PDF `file_block` nodes open inside
+  an in-app `PdfViewerView` tab (`/workspace/pdf/:assetKey`, powered by `pdfjs-dist` loaded
+  lazily) via `mediaHttpUrl`. Highlights and margin notes persist per-asset in
+  `.nevo/pdf-annotations/<filename>.json` (`src-tauri/src/commands/pdf/annotations.rs`).
+  Selected fragments can be cited into open note tabs (via `trackPointerDrag` or the
+  selection toolbar) as a `blockquote` containing a `nevo-pdf://.nevo/assets/<file>#page=N`
+  link (`src/core/pdf/pdfLink.ts`), which opens the PDF directly at that page when clicked.
+  On note save and reindex, `src-tauri/src/commands/note_index/pdf_index.rs` extracts
+  per-page text via `pdf-extract` into `pdf_pages` in `.nevo/notes.sqlite` for global search.
 - **Voice recording** — `src-tauri/src/commands/voice_recording/` captures microphone input
   on desktop with `cpal` and encodes mono Ogg/Opus (`ogg` + `opus-codec`, 24 kbps VBR).
   The Rust commands return `unsupported` on Android and iOS, where the editor action is hidden. Recordings start

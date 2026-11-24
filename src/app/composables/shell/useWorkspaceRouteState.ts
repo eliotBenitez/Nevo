@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import type { MobileWorkspaceTab } from '../../components/mobile/MobileBottomNav.vue'
 import type { NoteViewMode } from '../../../features/canvas/canvasPreferences'
+import { pdfAssetSrcFromKey } from '../../../core/pdf/pdfLink'
 
 // Read-only view of the current route as the shell understands it: which
 // entity is addressed and which top-level view is showing.
@@ -37,6 +38,22 @@ export function useWorkspaceRouteState(route: RouteLocationNormalizedLoaded) {
   const routePluginId = computed(() => route.params.pluginId ? String(route.params.pluginId) : null)
   const routePluginViewId = computed(() => route.params.viewId ? String(route.params.viewId) : null)
   const isSandboxPluginRoute = computed(() => routePluginId.value !== null)
+  const routePdfAssetKey = computed(() => route.params.assetKey ? String(route.params.assetKey) : null)
+  const routePdfAssetSrc = computed(() => routePdfAssetKey.value ? pdfAssetSrcFromKey(routePdfAssetKey.value) : null)
+  const routePdfPage = computed(() => {
+    const raw = Array.isArray(route.query.page) ? route.query.page[0] : route.query.page
+    const parsed = typeof raw === 'string' ? Number.parseInt(raw, 10) : Number.NaN
+    return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1
+  })
+  const routePdfTitle = computed(() => {
+    const raw = Array.isArray(route.query.title) ? route.query.title[0] : route.query.title
+    return typeof raw === 'string' && raw.trim() ? raw : null
+  })
+  const routePdfSourceNoteId = computed(() => {
+    const raw = Array.isArray(route.query.sourceNoteId) ? route.query.sourceNoteId[0] : route.query.sourceNoteId
+    return typeof raw === 'string' && raw.trim() ? raw : null
+  })
+  const isPdfView = computed(() => route.path.startsWith('/workspace/pdf/') && !!routePdfAssetSrc.value)
 
   return {
     activeFolderId,
@@ -60,6 +77,12 @@ export function useWorkspaceRouteState(route: RouteLocationNormalizedLoaded) {
     routePluginId,
     routePluginViewId,
     isSandboxPluginRoute,
+    routePdfAssetKey,
+    routePdfAssetSrc,
+    routePdfPage,
+    routePdfTitle,
+    routePdfSourceNoteId,
+    isPdfView,
   }
 }
 

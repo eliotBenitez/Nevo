@@ -46,7 +46,7 @@ watch(
 )
 
 function onTabClick(tab: TabEntry) {
-  emit('select', tab.noteId)
+  emit('select', tab.noteId || tab.id)
 }
 
 function onClose(e: MouseEvent, tab: TabEntry) {
@@ -131,6 +131,8 @@ onBeforeUnmount(() => cancelDrag?.())
           :title="tab.title"
           :aria-selected="tab.id === activeTabId"
           :data-tab-id="tab.id"
+          :data-tab-kind="tab.kind ?? 'note'"
+          :data-note-id="(tab.kind ?? 'note') === 'note' ? tab.noteId : undefined"
           @click="onTabClick(tab)"
           @pointerdown="onTabPointerDown($event, tab)"
         >

@@ -56,6 +56,7 @@ import {
   useEditorOverlayInteractions,
   type EditorOverlayElements,
 } from '../composables/editor/useEditorOverlayInteractions'
+import { isPdfAsset } from '../../core/pdf/pdfLink'
 import { useWorkspaceEditorPresentation } from '../composables/editor/useWorkspaceEditorPresentation'
 import { useEditorToolbarActions } from '../composables/editor/useEditorToolbarActions'
 import { useWorkspaceEditorCore } from '../composables/editor/useWorkspaceEditorCore'
@@ -116,6 +117,7 @@ const emit = defineEmits<{
   'consumed-pending-target': []
   'consumed-draw-update': []
   'open-note': [noteId: string, anchor?: string | null]
+  'open-pdf': [payload: { assetSrc: string; page?: number; title?: string }]
   'open-folder': [folderId: string]
   'request-export': [format: 'markdown' | 'html' | 'docx' | 'typst' | 'pdf']
   'request-import-md': []
@@ -486,6 +488,9 @@ const {
     if (!treeStore.noteById.get(noteId)) return
     emit('open-note', noteId, anchor)
   },
+  openPdfLink: (assetSrc, page) => {
+    emit('open-pdf', { assetSrc, page })
+  },
   internalLinkExists: (noteId) => treeStore.noteById.has(noteId),
   resolveWikiLink: (title) => treeStore.resolveNoteIdByTitle(title),
   resolveAssetSrc: resolveEditorAssetSrc,
@@ -498,7 +503,16 @@ const {
   onContextMenuRequest: openEditorContextMenu,
   pickAndInsertFile: fileUpload.pickAndInsertFile,
   requestFileInput: () => fileInputRef.value?.click(),
-  openFileAsset,
+  openFileAsset: (src, attrs) => {
+    const mime = typeof attrs?.mime === 'string' ? attrs.mime : undefined
+    if (isPdfAsset(src, mime)) {
+      const title = typeof attrs?.filename === 'string' ? attrs.filename : undefined
+      emit('open-pdf', { assetSrc: src, title })
+      return
+    }
+    return openFileAsset(src)
+  },
+  openFileExternal: openFileAsset,
   requestMediaPicker: mediaUpload.requestMediaPicker,
   voiceRecording: isVoiceRecordingSupported() ? voiceRecording.bindings : undefined,
   dictation: isDictationSupported() ? dictation.bindings : undefined,
