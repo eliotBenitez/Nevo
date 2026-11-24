@@ -69,4 +69,10 @@ describe('Tailwind cascade contract', () => {
     const between = panels.slice(layerStart, ruleIndex)
     expect(between.split('{').length - between.split('}').length).toBeGreaterThan(0)
   })
+
+  it('does not force compositor layer promotion on .panel-body in settings-panels.css', () => {
+    const panels = readFileSync(join(STYLES_DIR, 'settings-panels.css'), 'utf-8')
+    const stripped = panels.replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(stripped).not.toMatch(/\.panel-body\s*\{[^}]*(will-change:\s*transform|contain:\s*paint)/)
+  })
 })
