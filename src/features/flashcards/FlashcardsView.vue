@@ -78,6 +78,7 @@ async function rescan() {
       :revealed="session.revealed.value"
       :completed="session.completed.value"
       :submitting="session.submitting.value"
+      :error="session.error.value"
       :progress-current="session.progressCurrent.value"
       :total-in-session="session.totalInSession.value"
       :reviewed-count="session.reviewedCount.value"
@@ -129,10 +130,10 @@ async function rescan() {
       </div>
 
       <div
-        v-if="error"
+        v-if="error || session.error.value"
         class="tw:rounded-[var(--radius-md)] tw:border tw:border-solid tw:border-(--danger-line) tw:bg-(--danger-soft) tw:px-4 tw:py-3 tw:text-[13px] tw:text-(--danger)"
       >
-        {{ error }}
+        {{ error || session.error.value }}
       </div>
 
       <div class="tw:grid tw:grid-cols-2 sm:tw:grid-cols-4 tw:gap-3">

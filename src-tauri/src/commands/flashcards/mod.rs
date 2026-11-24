@@ -1,19 +1,21 @@
 pub mod extract;
 pub mod fsrs;
+pub mod meta;
 pub mod queries;
 pub mod schema;
 pub mod sync;
 #[cfg(test)]
 mod tests;
+pub mod types;
 
 use crate::commands::path_utils::normalize_workspace_path;
 
-pub use queries::{
+pub use schema::checkpoint_flashcards;
+pub use sync::{deactivate_note_flashcards, purge_note_flashcards, sync_note_flashcards};
+pub use types::{
     FlashcardFilter, FlashcardReviewItem, FlashcardReviewResult, FlashcardsSummary,
     NoteFlashcardsStats,
 };
-pub use schema::checkpoint_flashcards;
-pub use sync::{deactivate_note_flashcards, purge_note_flashcards, sync_note_flashcards};
 
 #[tauri::command]
 pub async fn flashcards_get_summary(workspace_path: String) -> Result<FlashcardsSummary, String> {

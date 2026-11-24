@@ -96,12 +96,21 @@ export function useFlashcardsSession(options: UseFlashcardsSessionOptions) {
     submitting.value = true
     error.value = null
     try {
-      await flashcardsCommands.reviewCard(workspacePath, card.id, rating)
+      const result = await flashcardsCommands.reviewCard(workspacePath, card.id, rating)
       reviewedCount.value += 1
       if (rating === 1) {
         againCount.value += 1
-        // Re-queue missed card at the end of the current session (like Anki intra-day Again).
-        queue.value = [...queue.value, { ...card, lapses: card.lapses + 1 }]
+        // Re-queue missed card at the end of the current session with authoritative FSRS state & previews.
+        queue.value = [
+          ...queue.value,
+          {
+            ...card,
+            state: result.state,
+            lapses: result.lapses,
+            due: result.nextDue,
+            previews: result.previews,
+          },
+        ]
       }
       revealed.value = false
       currentIndex.value += 1

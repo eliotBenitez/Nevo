@@ -6,7 +6,7 @@ use rusqlite::{params, Connection};
 use serde_json::Value;
 
 use super::extract::{extract_cards_from_content, ExtractedCard};
-use super::schema::{is_backfilled, mark_backfilled, open_flashcards_db};
+use super::schema::{flashcards_db_path, is_backfilled, mark_backfilled, open_flashcards_db};
 use crate::commands::folder::load_manifest;
 use crate::commands::note::{note_path, NoteDocument};
 use crate::commands::workspace::FolderMeta;
@@ -99,6 +99,9 @@ pub fn sync_note_flashcards(
     note_id: &str,
     content: &Value,
 ) -> Result<(), String> {
+    if !flashcards_db_path(Path::new(workspace_path)).is_file() {
+        return Ok(());
+    }
     let mut conn = open_flashcards_db(Path::new(workspace_path))?;
     let cards = extract_cards_from_content(note_id, content);
     let now = Utc::now().to_rfc3339();
@@ -106,6 +109,9 @@ pub fn sync_note_flashcards(
 }
 
 pub fn deactivate_note_flashcards(workspace_path: &str, note_id: &str) -> Result<(), String> {
+    if !flashcards_db_path(Path::new(workspace_path)).is_file() {
+        return Ok(());
+    }
     let conn = open_flashcards_db(Path::new(workspace_path))?;
     let now = Utc::now().to_rfc3339();
     conn.execute(
@@ -117,6 +123,9 @@ pub fn deactivate_note_flashcards(workspace_path: &str, note_id: &str) -> Result
 }
 
 pub fn purge_note_flashcards(workspace_path: &str, note_id: &str) -> Result<(), String> {
+    if !flashcards_db_path(Path::new(workspace_path)).is_file() {
+        return Ok(());
+    }
     let conn = open_flashcards_db(Path::new(workspace_path))?;
     conn.execute("DELETE FROM flashcards WHERE note_id = ?1", [note_id])
         .map_err(|error| error.to_string())?;

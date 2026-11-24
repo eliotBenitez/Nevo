@@ -56,12 +56,14 @@ fn has_code_mark(text_node: &Value) -> bool {
         .any(|mark| mark.get("type").and_then(Value::as_str) == Some("code"))
 }
 
-fn collect_inline_text(node: &Value, out: &mut String) {
+fn collect_inline_text(node: &Value, out: &mut String, code_ranges: &mut Vec<(usize, usize)>) {
     match node_type(node) {
         "text" => {
-            if !has_code_mark(node) {
-                if let Some(text) = node.get("text").and_then(Value::as_str) {
-                    out.push_str(text);
+            if let Some(text) = node.get("text").and_then(Value::as_str) {
+                let start = out.len();
+                out.push_str(text);
+                if has_code_mark(node) && !text.is_empty() {
+                    code_ranges.push((start, out.len()));
                 }
             }
         }
@@ -130,18 +132,32 @@ fn parse_cloze_body(body: &str, auto_counter: &mut i32) -> Option<(i32, String, 
     Some((*auto_counter, trimmed.to_string(), String::new()))
 }
 
-fn find_cloze_spans(text: &str) -> Vec<ClozeSpan> {
+fn find_cloze_spans(text: &str, code_ranges: &[(usize, usize)]) -> Vec<ClozeSpan> {
     let mut spans = Vec::new();
     let mut cursor = 0usize;
     let mut auto_counter = 0i32;
 
     while let Some(rel_open) = text[cursor..].find("{{") {
         let open = cursor + rel_open;
+        if let Some(&(_, r_end)) = code_ranges
+            .iter()
+            .find(|&&(r_start, r_end)| open >= r_start && open < r_end)
+        {
+            cursor = r_end;
+            continue;
+        }
         let search_from = open + 2;
         let Some(rel_close) = text[search_from..].find("}}") else {
             break;
         };
         let close = search_from + rel_close;
+        if let Some(&(_, r_end)) = code_ranges
+            .iter()
+            .find(|&&(r_start, r_end)| open < r_end && close + 2 > r_start)
+        {
+            cursor = r_end.max(search_from);
+            continue;
+        }
         let body = &text[search_from..close];
         // Ignore nested braces
         if body.contains("{{") {
@@ -167,9 +183,10 @@ fn build_cloze_cards(
     note_id: &str,
     block_id: Option<&str>,
     text: &str,
+    code_ranges: &[(usize, usize)],
     out: &mut Vec<ExtractedCard>,
 ) {
-    let spans = find_cloze_spans(text);
+    let spans = find_cloze_spans(text, code_ranges);
     if spans.is_empty() {
         return;
     }
@@ -270,13 +287,14 @@ fn walk_node(note_id: &str, node: &Value, out: &mut Vec<ExtractedCard>) {
 
     if is_textblock_for_cloze(kind) {
         let mut text = String::new();
+        let mut code_ranges = Vec::new();
         if let Some(children) = node.get("content").and_then(Value::as_array) {
             for child in children {
-                collect_inline_text(child, &mut text);
+                collect_inline_text(child, &mut text, &mut code_ranges);
             }
         }
         if text.contains("{{") {
-            build_cloze_cards(note_id, attr_str(node, "id"), &text, out);
+            build_cloze_cards(note_id, attr_str(node, "id"), &text, &code_ranges, out);
         }
         return;
     }
@@ -404,6 +422,40 @@ mod tests {
 
         let cards = extract_cards_from_content("n1", &doc);
         assert!(cards.is_empty());
+    }
+
+    #[test]
+    fn preserves_inline_code_text_in_cloze_front_while_ignoring_braces_in_code() {
+        let doc = json!({
+            "type": "doc",
+            "content": [
+                {
+                    "type": "paragraph",
+                    "attrs": { "id": "mix-1" },
+                    "content": [
+                        { "type": "text", "text": "The " },
+                        { "type": "text", "text": "useEffect", "marks": [{ "type": "code" }] },
+                        { "type": "text", "text": " hook runs {{after render}}." }
+                    ]
+                },
+                {
+                    "type": "paragraph",
+                    "attrs": { "id": "mix-2" },
+                    "content": [
+                        { "type": "text", "text": "Use " },
+                        { "type": "text", "text": "{{", "marks": [{ "type": "code" }] },
+                        { "type": "text", "text": " for {{cloze}}." }
+                    ]
+                }
+            ]
+        });
+
+        let cards = extract_cards_from_content("n1", &doc);
+        assert_eq!(cards.len(), 2);
+        assert_eq!(cards[0].front, "The useEffect hook runs [...].");
+        assert_eq!(cards[0].back, "after render");
+        assert_eq!(cards[1].front, "Use {{ for [...].");
+        assert_eq!(cards[1].back, "cloze");
     }
 
     #[test]

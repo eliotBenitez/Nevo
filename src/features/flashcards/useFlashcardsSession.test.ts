@@ -40,8 +40,38 @@ const sampleCard = (id: string) => ({
 
 describe('useFlashcardsSession', () => {
   it('loads queue, reveals, re-queues Again, and completes session', async () => {
+    const againPreviews = {
+      againSecs: 60,
+      hardSecs: 600,
+      goodSecs: 86400,
+      easySecs: 432000,
+    }
     getDueQueueMock.mockResolvedValue([sampleCard('c1'), sampleCard('c2')])
-    reviewCardMock.mockResolvedValue({ cardId: 'c1', nextDue: '2026-11-25T00:00:00Z', scheduledDays: 1, state: 2 })
+    reviewCardMock
+      .mockResolvedValueOnce({
+        cardId: 'c1',
+        nextDue: '2026-11-25T00:00:00Z',
+        scheduledDays: 1,
+        state: 2,
+        lapses: 0,
+        previews: againPreviews,
+      })
+      .mockResolvedValueOnce({
+        cardId: 'c2',
+        nextDue: '2026-11-24T00:05:00Z',
+        scheduledDays: 0,
+        state: 3,
+        lapses: 1,
+        previews: againPreviews,
+      })
+      .mockResolvedValueOnce({
+        cardId: 'c2',
+        nextDue: '2026-11-25T00:00:00Z',
+        scheduledDays: 1,
+        state: 2,
+        lapses: 1,
+        previews: againPreviews,
+      })
     const onSessionChange = vi.fn()
 
     const session = useFlashcardsSession({
@@ -65,10 +95,13 @@ describe('useFlashcardsSession', () => {
     expect(session.currentCard.value?.id).toBe('c2')
     expect(session.revealed.value).toBe(false)
 
-    // Rating Again (1) re-queues c2 at the end of the session
+    // Rating Again (1) re-queues c2 at the end of the session with updated state & previews
     await session.rate(1)
     expect(session.completed.value).toBe(false)
     expect(session.currentCard.value?.id).toBe('c2')
+    expect(session.currentCard.value?.state).toBe(3)
+    expect(session.currentCard.value?.lapses).toBe(1)
+    expect(session.currentCard.value?.previews).toEqual(againPreviews)
     expect(session.againCount.value).toBe(1)
 
     await session.rate(3)

@@ -157,4 +157,34 @@ describe('flashcard_block & cloze decorations', () => {
     nv.destroy?.()
     view.destroy()
   })
+
+  it('re-keys duplicate flashcard_block cardId on paste/duplication', () => {
+    const { state } = createNevoEditorState({
+      schema: nevoBaseSchema,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'flashcard_block',
+            attrs: { cardId: 'dup-card-1', front: 'Q1', back: 'A1', reversed: false },
+          },
+          { type: 'paragraph' },
+        ],
+      },
+    })
+
+    const duplicateNode = nevoBaseSchema.nodes.flashcard_block!.create({
+      cardId: 'dup-card-1',
+      front: 'Q1 copy',
+      back: 'A1 copy',
+      reversed: false,
+    })
+    const nextState = state.apply(state.tr.insert(state.doc.content.size, duplicateNode))
+
+    expect(nextState.doc.child(0).attrs.cardId).toBe('dup-card-1')
+    const secondCardId = nextState.doc.child(2).attrs.cardId
+    expect(typeof secondCardId).toBe('string')
+    expect(secondCardId.length).toBeGreaterThan(0)
+    expect(secondCardId).not.toBe('dup-card-1')
+  })
 })

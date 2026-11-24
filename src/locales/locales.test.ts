@@ -26,7 +26,7 @@ function flattenKeys(value: unknown, prefix = ''): string[] {
 
 function compileAllMessages(
   locale: string,
-  messages: Record<string, unknown>,
+  messages: typeof en | typeof cloudEn,
   skipKeys: Set<string> = new Set(),
 ) {
   const i18n = createI18n({

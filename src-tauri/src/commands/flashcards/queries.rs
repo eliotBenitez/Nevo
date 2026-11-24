@@ -1,233 +1,16 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
-use std::time::Duration;
 
 use chrono::{DateTime, NaiveDate, TimeZone, Utc};
-use rusqlite::{params, Connection};
-use serde::{Deserialize, Serialize};
+use rusqlite::{params, params_from_iter, types::Value as SqlValue};
 
+use super::meta::load_note_meta_map;
+use super::types::{
+    FlashcardDeckSummary, FlashcardFilter, FlashcardIntervalPreviews, FlashcardReviewItem,
+    FlashcardReviewResult, FlashcardTagSummary, FlashcardsSummary, NoteFlashcardsStats,
+};
 use super::{fsrs, schema, sync};
-use crate::commands::folder::load_manifest;
-use crate::commands::note::{note_path, NoteDocument};
 use crate::commands::path_utils::{normalize_workspace_path, validate_id};
-use crate::commands::workspace::FolderMeta;
-
-#[derive(Debug, Serialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct FlashcardsSummary {
-    pub total_count: usize,
-    pub due_count: usize,
-    pub new_count: usize,
-    pub reviewed_today: usize,
-    pub decks: Vec<FlashcardDeckSummary>,
-    pub tags: Vec<FlashcardTagSummary>,
-}
-
-#[derive(Debug, Serialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct FlashcardDeckSummary {
-    pub folder_id: Option<String>,
-    pub folder_path: String,
-    pub total_count: usize,
-    pub due_count: usize,
-    pub new_count: usize,
-}
-
-#[derive(Debug, Serialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct FlashcardTagSummary {
-    pub tag: String,
-    pub total_count: usize,
-    pub due_count: usize,
-}
-
-#[derive(Debug, Deserialize, Default, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct FlashcardFilter {
-    pub folder_id: Option<String>,
-    pub tag: Option<String>,
-    pub note_id: Option<String>,
-    pub include_upcoming: Option<bool>,
-}
-
-#[derive(Debug, Serialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct FlashcardIntervalPreviews {
-    pub again_secs: i64,
-    pub hard_secs: i64,
-    pub good_secs: i64,
-    pub easy_secs: i64,
-}
-
-#[derive(Debug, Serialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct FlashcardReviewItem {
-    pub id: String,
-    pub note_id: String,
-    pub note_title: String,
-    pub note_icon: String,
-    pub folder_path: String,
-    pub card_kind: String,
-    pub front: String,
-    pub back: String,
-    pub hint: String,
-    pub state: i32,
-    pub reps: i32,
-    pub lapses: i32,
-    pub due: String,
-    pub previews: FlashcardIntervalPreviews,
-}
-
-#[derive(Debug, Serialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct FlashcardReviewResult {
-    pub card_id: String,
-    pub next_due: String,
-    pub scheduled_days: f64,
-    pub state: i32,
-}
-
-#[derive(Debug, Serialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct NoteFlashcardsStats {
-    pub note_id: String,
-    pub total_count: usize,
-    pub due_count: usize,
-    pub new_count: usize,
-}
-
-struct NoteMetaInfo {
-    title: String,
-    icon: String,
-    folder_id: Option<String>,
-    folder_path: String,
-    tags: Vec<String>,
-}
-
-fn collect_folder_notes(
-    folders: &[FolderMeta],
-    parents: &mut Vec<String>,
-    tags_by_note: &mut HashMap<String, Vec<String>>,
-    out: &mut HashMap<String, NoteMetaInfo>,
-) {
-    for folder in folders {
-        parents.push(folder.title.clone());
-        let folder_path = parents.join(" / ");
-        for meta in &folder.notes {
-            let tags = tags_by_note.remove(&meta.id).unwrap_or_default();
-            out.insert(
-                meta.id.clone(),
-                NoteMetaInfo {
-                    title: meta.title.clone(),
-                    icon: meta.icon.clone(),
-                    folder_id: Some(folder.id.clone()),
-                    folder_path: folder_path.clone(),
-                    tags,
-                },
-            );
-        }
-        collect_folder_notes(&folder.children, parents, tags_by_note, out);
-        parents.pop();
-    }
-}
-
-fn read_note_tags(workspace_path: &str, note_id: &str) -> Vec<String> {
-    let Ok(path) = note_path(workspace_path, note_id) else {
-        return Vec::new();
-    };
-    let Ok(raw) = std::fs::read_to_string(path) else {
-        return Vec::new();
-    };
-    let Ok(doc) = serde_json::from_str::<NoteDocument>(&raw) else {
-        return Vec::new();
-    };
-    doc.properties
-        .map(|p| p.tags)
-        .unwrap_or_default()
-        .into_iter()
-        .map(|t| t.trim().to_string())
-        .filter(|t| !t.is_empty())
-        .collect()
-}
-
-/// Loads tags in bulk from `.nevo/notes.sqlite` when available, falling back to
-/// reading individual `.nevo` files only for `active_note_ids` absent from the index.
-fn load_tags_for_active_notes(
-    workspace_path: &str,
-    active_note_ids: &HashSet<String>,
-) -> HashMap<String, Vec<String>> {
-    let mut tags_by_note: HashMap<String, Vec<String>> = HashMap::new();
-    if active_note_ids.is_empty() {
-        return tags_by_note;
-    }
-
-    let index_path = Path::new(workspace_path).join(".nevo").join("notes.sqlite");
-    let mut indexed_notes = HashSet::new();
-    if index_path.is_file() {
-        if let Ok(conn) = Connection::open(index_path) {
-            let _ = conn.busy_timeout(Duration::from_secs(2));
-            if let Ok(mut idx_stmt) = conn.prepare("SELECT note_id FROM notes_index") {
-                if let Ok(rows) = idx_stmt.query_map([], |row| row.get::<_, String>(0)) {
-                    for id in rows.flatten() {
-                        indexed_notes.insert(id);
-                    }
-                }
-            }
-            if let Ok(mut tag_stmt) = conn.prepare("SELECT note_id, tag FROM note_tags") {
-                if let Ok(rows) = tag_stmt.query_map([], |row| {
-                    Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-                }) {
-                    for (note_id, tag) in rows.flatten() {
-                        if active_note_ids.contains(&note_id) {
-                            let trimmed = tag.trim();
-                            if !trimmed.is_empty() {
-                                tags_by_note
-                                    .entry(note_id)
-                                    .or_default()
-                                    .push(trimmed.to_string());
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    for note_id in active_note_ids {
-        if !indexed_notes.contains(note_id) {
-            let tags = read_note_tags(workspace_path, note_id);
-            if !tags.is_empty() {
-                tags_by_note.insert(note_id.clone(), tags);
-            }
-        }
-    }
-
-    tags_by_note
-}
-
-fn load_note_meta_map(
-    workspace_path: &str,
-    active_note_ids: &HashSet<String>,
-) -> Result<HashMap<String, NoteMetaInfo>, String> {
-    let manifest = load_manifest(workspace_path)?;
-    let mut tags_by_note = load_tags_for_active_notes(workspace_path, active_note_ids);
-    let mut map = HashMap::new();
-    for meta in &manifest.root_notes {
-        let tags = tags_by_note.remove(&meta.id).unwrap_or_default();
-        map.insert(
-            meta.id.clone(),
-            NoteMetaInfo {
-                title: meta.title.clone(),
-                icon: meta.icon.clone(),
-                folder_id: None,
-                folder_path: String::new(),
-                tags,
-            },
-        );
-    }
-    collect_folder_notes(&manifest.tree, &mut Vec::new(), &mut tags_by_note, &mut map);
-    Ok(map)
-}
 
 fn parse_utc(raw: &str, fallback: DateTime<Utc>) -> DateTime<Utc> {
     DateTime::parse_from_rfc3339(raw)
@@ -238,6 +21,15 @@ fn parse_utc(raw: &str, fallback: DateTime<Utc>) -> DateTime<Utc> {
 fn start_of_utc_day(now: DateTime<Utc>) -> DateTime<Utc> {
     let date: NaiveDate = now.date_naive();
     Utc.from_utc_datetime(&date.and_hms_opt(0, 0, 0).expect("valid midnight"))
+}
+
+fn to_interval_previews(previews: fsrs::RatingPreviews) -> FlashcardIntervalPreviews {
+    FlashcardIntervalPreviews {
+        again_secs: previews.again_secs,
+        hard_secs: previews.hard_secs,
+        good_secs: previews.good_secs,
+        easy_secs: previews.easy_secs,
+    }
 }
 
 pub(crate) fn flashcards_get_summary_impl(
@@ -292,7 +84,8 @@ pub(crate) fn flashcards_get_summary_impl(
     let mut new_count = 0usize;
 
     let mut deck_acc: BTreeMap<(Option<String>, String), (usize, usize, usize)> = BTreeMap::new();
-    let mut tag_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    // Keyed by lowercase tag to match `eq_ignore_ascii_case` filtering in `get_due_queue`.
+    let mut tag_acc: BTreeMap<String, (String, usize, usize)> = BTreeMap::new();
 
     for (note_id, state, due) in card_rows {
         let Some(meta) = note_map.get(&note_id) else {
@@ -321,11 +114,16 @@ pub(crate) fn flashcards_get_summary_impl(
             deck_entry.2 += 1;
         }
 
+        let mut seen_tags = HashSet::new();
         for tag in &meta.tags {
-            let tag_entry = tag_acc.entry(tag.clone()).or_insert((0, 0));
-            tag_entry.0 += 1;
+            let key = tag.to_lowercase();
+            if !seen_tags.insert(key.clone()) {
+                continue;
+            }
+            let tag_entry = tag_acc.entry(key).or_insert_with(|| (tag.clone(), 0, 0));
+            tag_entry.1 += 1;
             if is_due {
-                tag_entry.1 += 1;
+                tag_entry.2 += 1;
             }
         }
     }
@@ -346,8 +144,8 @@ pub(crate) fn flashcards_get_summary_impl(
         .collect();
 
     let tags = tag_acc
-        .into_iter()
-        .map(|(tag, (total_count, due_count))| FlashcardTagSummary {
+        .into_values()
+        .map(|(tag, total_count, due_count)| FlashcardTagSummary {
             tag,
             total_count,
             due_count,
@@ -382,18 +180,26 @@ pub(crate) fn flashcards_get_due_queue_impl(
     let include_upcoming = filter.include_upcoming.unwrap_or(false);
     let max_items = limit.unwrap_or(50).clamp(1, 500) as usize;
 
-    let mut stmt = conn
-        .prepare(
-            "SELECT id, note_id, card_kind, front, back, hint, state, stability, difficulty,
-                    elapsed_days, scheduled_days, reps, lapses, due, last_review
-             FROM flashcards
-             WHERE active = 1 AND suspended = 0
-             ORDER BY due ASC, created_at ASC",
-        )
-        .map_err(|error| error.to_string())?;
+    let mut sql = String::from(
+        "SELECT id, note_id, card_kind, front, back, hint, state, stability, difficulty,
+                elapsed_days, scheduled_days, reps, lapses, due, last_review
+         FROM flashcards
+         WHERE active = 1 AND suspended = 0",
+    );
+    let mut sql_params: Vec<SqlValue> = Vec::new();
+    if !include_upcoming {
+        sql.push_str(" AND due <= ?");
+        sql_params.push(SqlValue::Text(now_iso));
+    }
+    if let Some(target_note) = filter.note_id.as_deref() {
+        sql.push_str(" AND note_id = ?");
+        sql_params.push(SqlValue::Text(target_note.to_string()));
+    }
+    sql.push_str(" ORDER BY due ASC, created_at ASC");
 
+    let mut stmt = conn.prepare(&sql).map_err(|error| error.to_string())?;
     let rows = stmt
-        .query_map([], |row| {
+        .query_map(params_from_iter(sql_params), |row| {
             Ok((
                 row.get::<_, String>(0)?,
                 row.get::<_, String>(1)?,
@@ -418,14 +224,6 @@ pub(crate) fn flashcards_get_due_queue_impl(
     let mut active_note_ids = HashSet::new();
     for row in rows {
         let item = row.map_err(|error| error.to_string())?;
-        if !include_upcoming && item.13 > now_iso {
-            continue;
-        }
-        if let Some(target_note) = filter.note_id.as_deref() {
-            if item.1 != target_note {
-                continue;
-            }
-        }
         active_note_ids.insert(item.1.clone());
         candidate_rows.push(item);
     }
@@ -496,12 +294,7 @@ pub(crate) fn flashcards_get_due_queue_impl(
             reps,
             lapses,
             due,
-            previews: FlashcardIntervalPreviews {
-                again_secs: previews.again_secs,
-                hard_secs: previews.hard_secs,
-                good_secs: previews.good_secs,
-                easy_secs: previews.easy_secs,
-            },
+            previews: to_interval_previews(previews),
         });
 
         if items.len() >= max_items {
@@ -575,6 +368,7 @@ pub(crate) fn flashcards_review_card_impl(
     let next = fsrs::schedule(&current, parsed_rating, now, fsrs::DEFAULT_RETENTION);
     let next_due_iso = next.due.to_rfc3339();
     let next_state = next.state as i32;
+    let previews = fsrs::preview_intervals(&next, now, fsrs::DEFAULT_RETENTION);
 
     tx.execute(
         "UPDATE flashcards SET
@@ -627,6 +421,8 @@ pub(crate) fn flashcards_review_card_impl(
         next_due: next_due_iso,
         scheduled_days: next.scheduled_days,
         state: next_state,
+        lapses: next.lapses,
+        previews: to_interval_previews(previews),
     })
 }
 

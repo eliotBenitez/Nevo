@@ -22,7 +22,7 @@ fn end_to_end_sync_review_edit_and_trash_preserves_fsrs_state() {
 
     let mut note = create_note_impl(ws.clone(), None, "Biology".to_string(), "🧬".to_string())
         .expect("create note");
-    note.properties.as_mut().unwrap().tags = vec!["biology".to_string()];
+    note.properties.as_mut().unwrap().tags = vec!["biology".to_string(), "Biology".to_string()];
     note.content = json!({
         "type": "doc",
         "content": [
@@ -44,24 +44,38 @@ fn end_to_end_sync_review_edit_and_trash_preserves_fsrs_state() {
     });
     save_note_impl(ws.clone(), note.clone()).expect("save note");
 
+    // Saving a note in a fresh workspace must not eagerly create flashcards.sqlite.
+    assert!(!super::schema::flashcards_db_path(&workspace).exists());
+
     let summary = flashcards_get_summary_impl(&ws).expect("summary");
+    assert!(super::schema::flashcards_db_path(&workspace).is_file());
     assert_eq!(summary.total_count, 2);
     assert_eq!(summary.due_count, 2);
     assert_eq!(summary.new_count, 2);
     assert_eq!(summary.tags.len(), 1);
     assert_eq!(summary.tags[0].tag, "biology");
+    assert_eq!(summary.tags[0].total_count, 2);
 
     let note_stats = flashcards_get_note_stats_impl(&ws, &note.id).expect("note stats");
     assert_eq!(note_stats.total_count, 2);
     assert_eq!(note_stats.due_count, 2);
 
-    let queue =
-        flashcards_get_due_queue_impl(&ws, &FlashcardFilter::default(), Some(10)).expect("queue");
+    let queue = flashcards_get_due_queue_impl(
+        &ws,
+        &super::types::FlashcardFilter {
+            note_id: Some(note.id.clone()),
+            ..Default::default()
+        },
+        Some(10),
+    )
+    .expect("queue");
     assert_eq!(queue.len(), 2);
 
     let first_id = queue[0].id.clone();
     let review_res = flashcards_review_card_impl(&ws, &first_id, 4).expect("review Easy");
     assert_eq!(review_res.state, 2);
+    assert_eq!(review_res.lapses, 0);
+    assert!(review_res.previews.easy_secs > review_res.previews.good_secs);
     assert!(review_res.scheduled_days >= 1.0);
 
     let summary_after = flashcards_get_summary_impl(&ws).expect("summary after review");

@@ -12,6 +12,7 @@ const props = defineProps<{
   revealed: boolean
   completed: boolean
   submitting: boolean
+  error?: string | null
   progressCurrent: number
   totalInSession: number
   reviewedCount: number
@@ -90,7 +91,13 @@ const ratingButtons = computed(() => {
     </header>
 
     <div class="tw:flex tw:flex-1 tw:flex-col tw:items-center tw:justify-center tw:px-6 tw:py-8">
-      <div class="tw:w-full tw:max-w-[680px]">
+      <div class="tw:flex tw:w-full tw:max-w-[680px] tw:flex-col tw:gap-4">
+        <div
+          v-if="props.error"
+          class="tw:rounded-[var(--radius-md)] tw:border tw:border-solid tw:border-(--danger-line) tw:bg-(--danger-soft) tw:px-4 tw:py-3 tw:text-[13px] tw:text-(--danger)"
+        >
+          {{ props.error }}
+        </div>
         <div
           v-if="completed"
           class="tw:flex tw:flex-col tw:items-center tw:gap-4 tw:rounded-[var(--radius-xl)] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-(--surface-panel) tw:p-10 tw:text-center tw:shadow-(--shadow-raised)"

@@ -59,6 +59,8 @@ export interface FlashcardReviewResult {
   nextDue: string
   scheduledDays: number
   state: number
+  lapses: number
+  previews: FlashcardIntervalPreviews
 }
 
 export interface NoteFlashcardsStats {
