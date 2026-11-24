@@ -17,6 +17,7 @@ import type { EditorView as PMView, NodeView } from 'prosemirror-view'
 import { findInNotePluginKey } from '../plugins/find-in-note'
 import type { EditorIconName, EditorSelectProps, MountedWidget } from './uiHost'
 import {
+  addClickHandler,
   getStringAttr,
   resolveNodePosition,
   type CoreNodeViewOptions,
@@ -151,9 +152,10 @@ export function createCodeBlockNodeView(
       ariaLabel: t('editor.codeBlock.languageAria'),
       disabled: !view.editable,
       onChange: (val) => {
+        if (!view.editable) return
         const nextLanguage = val || null
         const position = resolveNodePosition(getPos)
-        if (typeof position === 'number') {
+        if (typeof position === 'number' && view.state.doc.nodeAt(position)?.type === currentNode.type) {
           view.dispatch(
             view.state.tr.setNodeMarkup(position, undefined, { ...currentNode.attrs, language: nextLanguage }),
           )
@@ -240,11 +242,14 @@ export function createCodeBlockNodeView(
     cm.dispatch({ effects: languageCompartment.reconfigure(extension ? [extension] : []) })
   }
 
+  let lastFindSignature = ''
+
   const syncFindHighlights = () => {
     const findState = findInNotePluginKey.getState(view.state)
     const currentDecos = cm.state.field(findHighlightField)
 
     if (!findState || findState.matches.length === 0) {
+      lastFindSignature = ''
       if (currentDecos.size > 0) {
         cm.dispatch({ effects: setFindDecorations.of(Decoration.none) })
       }
@@ -258,24 +263,27 @@ export function createCodeBlockNodeView(
     const cmLength = cm.state.doc.length
 
     const ranges: Range<Decoration>[] = []
+    const sigParts: string[] = []
     findState.matches.forEach((match, index) => {
       if (match.to <= contentStart || match.from >= contentEnd) return
       const from = Math.max(0, Math.min(cmLength, match.from - contentStart))
       const to = Math.max(from, Math.min(cmLength, match.to - contentStart))
       if (from === to) return
+      const active = index === findState.activeIndex
+      sigParts.push(`${from}:${to}:${active ? 1 : 0}`)
       ranges.push(
         Decoration.mark({
-          class: index === findState.activeIndex ? 'nv-find-match nv-find-match--active' : 'nv-find-match',
+          class: active ? 'nv-find-match nv-find-match--active' : 'nv-find-match',
         }).range(from, to),
       )
     })
 
+    const signature = sigParts.join(',')
+    if (signature === lastFindSignature) return
+    lastFindSignature = signature
+
     if (ranges.length === 0 && currentDecos.size === 0) return
     cm.dispatch({ effects: setFindDecorations.of(Decoration.set(ranges, true)) })
-  }
-
-  const onCopyMouseDown = (event: MouseEvent) => {
-    event.preventDefault()
   }
 
   const onCopyClick = (event: MouseEvent) => {
@@ -300,8 +308,25 @@ export function createCodeBlockNodeView(
     }, 1800)
   }
 
-  copyBtn.addEventListener('mousedown', onCopyMouseDown)
-  copyBtn.addEventListener('click', onCopyClick)
+  const syncEditable = () => {
+    if (view.editable === lastEditable) return
+    lastEditable = view.editable
+    cm.dispatch({
+      effects: readOnlyCompartment.reconfigure([
+        EditorState.readOnly.of(!view.editable),
+        CMView.editable.of(view.editable),
+      ]),
+    })
+    updateSelect()
+  }
+
+  const onContainerInteractionCapture = () => {
+    syncEditable()
+  }
+
+  dom.addEventListener('focusin', onContainerInteractionCapture, true)
+  dom.addEventListener('mousedown', onContainerInteractionCapture, true)
+  const removeCopyHandler = addClickHandler(copyBtn, onCopyClick)
 
   updateLanguageAttribute()
   renderCopyButton(false)
@@ -331,25 +356,20 @@ export function createCodeBlockNodeView(
         updateSelect()
       }
 
-      if (view.editable !== lastEditable) {
-        lastEditable = view.editable
-        cm.dispatch({
-          effects: readOnlyCompartment.reconfigure([
-            EditorState.readOnly.of(!view.editable),
-            CMView.editable.of(view.editable),
-          ]),
-        })
-        updateSelect()
-      }
+      syncEditable()
 
       syncFindHighlights()
       return true
     },
     setSelection(anchor, head) {
+      syncEditable()
+      if (cm.composing) return
       const max = cm.state.doc.length
       const clampedAnchor = Math.max(0, Math.min(anchor, max))
       const clampedHead = Math.max(0, Math.min(head, max))
       if (!cm.hasFocus) cm.focus()
+      const current = cm.state.selection.main
+      if (current.anchor === clampedAnchor && current.head === clampedHead) return
       updating = true
       try {
         cm.dispatch({ selection: { anchor: clampedAnchor, head: clampedHead } })
@@ -376,8 +396,9 @@ export function createCodeBlockNodeView(
         window.clearTimeout(copyTimer)
         copyTimer = null
       }
-      copyBtn.removeEventListener('mousedown', onCopyMouseDown)
-      copyBtn.removeEventListener('click', onCopyClick)
+      dom.removeEventListener('focusin', onContainerInteractionCapture, true)
+      dom.removeEventListener('mousedown', onContainerInteractionCapture, true)
+      removeCopyHandler()
       copyIconCleanup?.()
       copyIconCleanup = null
       select?.destroy()

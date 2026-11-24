@@ -90,6 +90,7 @@ export function createProseMirrorBridge({
   }
 
   const forwardDocUpdate = (update: ViewUpdate) => {
+    if (!pmView.editable) return
     const pos = resolveNodePosition(getPos)
     if (typeof pos !== 'number') return
 
@@ -140,13 +141,17 @@ export function createProseMirrorBridge({
     const node = getNode()
     const targetPos = dir === -1 ? pos : pos + node.nodeSize
     const resolved = pmView.state.doc.resolve(targetPos)
-    const nextSelection = Selection.near(resolved, dir)
+    const nextSelection = Selection.findFrom(resolved, dir)
+    if (!nextSelection || (nextSelection.from >= pos && nextSelection.from < pos + node.nodeSize)) {
+      return false
+    }
     pmView.dispatch(pmView.state.tr.setSelection(nextSelection).scrollIntoView())
     pmView.focus()
     return true
   }
 
   const exitCodeBlock = (): boolean => {
+    if (!pmView.editable) return false
     const paragraph = pmView.state.schema.nodes.paragraph
     if (!paragraph) return false
     const pos = resolveNodePosition(getPos)
@@ -164,6 +169,7 @@ export function createProseMirrorBridge({
   }
 
   const deleteEmptyOnBackspace = (): boolean => {
+    if (!pmView.editable) return false
     const cm = getCm()
     const sel = cm.state.selection.main
     if (cm.state.doc.length !== 0 || !sel.empty || sel.head !== 0) return false
@@ -183,15 +189,26 @@ export function createProseMirrorBridge({
     return true
   }
 
+  const isSelectionInsideBlock = (): boolean => {
+    const pos = resolveNodePosition(getPos)
+    if (typeof pos !== 'number') return false
+    const node = pmView.state.doc.nodeAt(pos)
+    if (!node || node.type !== getNode().type) return false
+    const sel = pmView.state.selection
+    return sel.from > pos && sel.to < pos + node.nodeSize
+  }
+
   const forwardUndo = (): boolean => {
+    if (!pmView.editable) return false
     const handled = undo(pmView.state, pmView.dispatch)
-    if (handled) pmView.focus()
+    if (handled && !isSelectionInsideBlock()) pmView.focus()
     return handled
   }
 
   const forwardRedo = (): boolean => {
+    if (!pmView.editable) return false
     const handled = redo(pmView.state, pmView.dispatch)
-    if (handled) pmView.focus()
+    if (handled && !isSelectionInsideBlock()) pmView.focus()
     return handled
   }
 

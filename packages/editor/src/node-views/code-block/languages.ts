@@ -66,6 +66,10 @@ export function loadCodeMirrorLanguage(language: string | null | undefined): Pro
   const cached = languageCache.get(normalized)
   if (cached) return cached
 
+  if (!(normalized in LANGUAGE_LABELS)) {
+    return Promise.resolve(null)
+  }
+
   const loader = (async (): Promise<Extension | null> => {
     switch (normalized) {
       case 'javascript': {
@@ -111,7 +115,10 @@ export function loadCodeMirrorLanguage(language: string | null | undefined): Pro
       default:
         return null
     }
-  })().catch(() => null)
+  })().catch(() => {
+    languageCache.delete(normalized)
+    return null
+  })
 
   languageCache.set(normalized, loader)
   return loader

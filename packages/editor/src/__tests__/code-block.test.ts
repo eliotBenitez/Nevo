@@ -249,4 +249,36 @@ describe('code-block CodeMirror 6 node view', () => {
       expect(selectDestroy).toHaveBeenCalled()
     }
   })
+
+  it('does not blur CodeMirror on boundary escape and blocks mutations in read-only mode', () => {
+    const { view, mount, destroy } = mountEditor({
+      type: 'doc',
+      content: [{ type: 'code_block' }],
+    })
+
+    try {
+      const cm = getCmView(mount)
+      cm.focus()
+      const focusSpy = vi.spyOn(view, 'focus')
+
+      // At start/end of document with no neighbor blocks, ArrowUp/ArrowDown should not steal focus
+      cm.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }))
+      cm.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+      expect(focusSpy).not.toHaveBeenCalled()
+
+      // Switch to read-only via setProps({ editable }) without a doc change
+      view.setProps({ editable: () => false })
+      cm.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }))
+      cm.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }))
+      expect(view.state.doc.childCount).toBe(1)
+      expect(view.state.doc.firstChild?.type.name).toBe('code_block')
+
+      // setSelection with matching anchor/head does not dispatch a redundant CM transaction
+      const dispatchSpy = vi.spyOn(cm, 'dispatch')
+      view.dispatch(view.state.tr)
+      expect(dispatchSpy).not.toHaveBeenCalled()
+    } finally {
+      destroy()
+    }
+  })
 })
