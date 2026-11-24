@@ -281,4 +281,24 @@ describe('code-block CodeMirror 6 node view', () => {
       destroy()
     }
   })
+
+  it('scopes active-line and active-line-gutter highlights to focused CodeMirror views', () => {
+    const { mount, destroy } = mountEditor({
+      type: 'doc',
+      content: [{ type: 'code_block', content: [{ type: 'text', text: 'const a = 1' }] }],
+    })
+
+    try {
+      expect(mount.querySelector('.cm-editor')).not.toBeNull()
+      const styles = Array.from(document.querySelectorAll('style'))
+        .map((el) => el.textContent ?? '')
+        .join('\n')
+
+      expect(styles).toMatch(/\.cm-activeLine\s*\{[^}]*background-color:\s*transparent/i)
+      expect(styles).toMatch(/\.cm-focused\s+\.cm-activeLine\s*\{[^}]*color-mix\(in oklab,\s*var\(--accent\)\s+8%,\s*transparent\)/i)
+      expect(styles).toMatch(/\.cm-focused\s+\.cm-activeLineGutter\s*\{[^}]*color:\s*var\(--text-secondary\)/i)
+    } finally {
+      destroy()
+    }
+  })
 })

@@ -54,9 +54,16 @@ export const nevoCodeMirrorTheme = EditorView.theme({
     color: 'var(--text-primary)',
   },
   '.cm-activeLine': {
+    backgroundColor: 'transparent',
+  },
+  '&.cm-focused .cm-activeLine': {
     backgroundColor: 'color-mix(in oklab, var(--accent) 8%, transparent)',
   },
   '.cm-activeLineGutter': {
+    backgroundColor: 'transparent',
+    color: 'inherit',
+  },
+  '&.cm-focused .cm-activeLineGutter': {
     backgroundColor: 'transparent',
     color: 'var(--text-secondary)',
   },
