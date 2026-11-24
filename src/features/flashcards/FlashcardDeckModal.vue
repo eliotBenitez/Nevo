@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import NvButton from '../../ui/primitives/NvButton.vue'
 import NvModal from '../../ui/primitives/NvModal.vue'
 import NvTextInput from '../../ui/primitives/NvTextInput.vue'
 import type { FlashcardDeckSummary } from '../../types/flashcards'
@@ -78,23 +79,23 @@ function submit() {
           v-model="description"
           rows="2"
           :placeholder="t('flashcards.deckModal.descriptionPlaceholder')"
-          class="tw:w-full tw:resize-y tw:rounded-[var(--radius-md)] tw:border tw:border-solid tw:border-(--border-default) tw:bg-(--surface-panel) tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13px] tw:text-content-primary tw:outline-none focus:tw:border-(--accent)"
+          class="tw:w-full tw:resize-y tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:bg-[var(--input-bg)] tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13px] tw:text-content-primary tw:caret-accent tw:outline-none tw:transition-[background-color,box-shadow] tw:duration-[140ms] tw:placeholder:text-content-muted focus-visible:tw:bg-(--surface-raised) focus-visible:tw:shadow-[0_0_0_2px_var(--input-ring)]"
         />
       </label>
     </form>
 
     <template #footer>
-      <button type="button" class="nv-btn" @click="emit('close')">
+      <NvButton @click="emit('close')">
         {{ t('workspace.context.cancel') }}
-      </button>
-      <button
-        type="button"
-        class="nv-btn nv-btn--primary"
+      </NvButton>
+      <NvButton
+        variant="primary"
         :disabled="!canSave"
+        :loading="submitting"
         @click="submit"
       >
         {{ isEditing ? t('flashcards.actions.save') : t('flashcards.actions.create') }}
-      </button>
+      </NvButton>
     </template>
   </NvModal>
 </template>

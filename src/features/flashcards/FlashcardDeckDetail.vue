@@ -2,6 +2,9 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, Pause, Pencil, Play, Plus, Search, Trash2 } from '../../ui/icons'
+import NvButton from '../../ui/primitives/NvButton.vue'
+import NvCheckbox from '../../ui/primitives/NvCheckbox.vue'
+import NvTextInput from '../../ui/primitives/NvTextInput.vue'
 import type { FlashcardDeckSummary, FlashcardItem } from '../../types/flashcards'
 
 const props = defineProps<{
@@ -74,14 +77,14 @@ function cardStatusLabel(card: FlashcardItem): { label: string; toneClass: strin
   <div class="tw:mx-auto tw:flex tw:w-full tw:max-w-[900px] tw:flex-col tw:gap-5 tw:px-6 tw:py-8">
     <div class="tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-4">
       <div class="tw:flex tw:items-start tw:gap-3">
-        <button
-          type="button"
-          class="nv-btn nv-btn--icon tw:mt-0.5"
+        <NvButton
+          icon
+          class="tw:mt-0.5"
           :aria-label="t('flashcards.session.backToDecks')"
           @click="emit('back')"
         >
           <ArrowLeft :size="16" />
-        </button>
+        </NvButton>
         <div>
           <h1 class="tw:m-0 tw:text-[20px] tw:font-[620] tw:tracking-[-0.02em] tw:text-content-primary">
             {{ title }}
@@ -94,24 +97,23 @@ function cardStatusLabel(card: FlashcardItem): { label: string; toneClass: strin
 
       <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
         <template v-if="deck && deck.id !== 'default'">
-          <button type="button" class="nv-btn tw:inline-flex tw:items-center tw:gap-1.5" @click="emit('edit-deck')">
+          <NvButton class="tw:inline-flex tw:items-center tw:gap-1.5" @click="emit('edit-deck')">
             <Pencil :size="13" />
             <span>{{ t('flashcards.actions.editDeck') }}</span>
-          </button>
-          <button
-            type="button"
-            class="nv-btn tw:inline-flex tw:items-center tw:gap-1.5 tw:text-(--danger)"
+          </NvButton>
+          <NvButton
+            variant="danger"
+            class="tw:inline-flex tw:items-center tw:gap-1.5"
             @click="emit('delete-deck')"
           >
             <Trash2 :size="13" />
             <span>{{ t('flashcards.actions.deleteDeck') }}</span>
-          </button>
+          </NvButton>
         </template>
 
-        <button
+        <NvButton
           v-if="cards.length > 0"
-          type="button"
-          class="nv-btn tw:inline-flex tw:items-center tw:gap-1.5"
+          class="tw:inline-flex tw:items-center tw:gap-1.5"
           @click="emit('study', (deck?.dueCount ?? 0) === 0)"
         >
           <Play :size="13" />
@@ -122,34 +124,36 @@ function cardStatusLabel(card: FlashcardItem): { label: string; toneClass: strin
                 : t('flashcards.actions.practiceAhead')
             }}
           </span>
-        </button>
+        </NvButton>
 
-        <button
-          type="button"
-          class="nv-btn nv-btn--primary tw:inline-flex tw:items-center tw:gap-1.5"
+        <NvButton
+          variant="primary"
+          class="tw:inline-flex tw:items-center tw:gap-1.5"
           @click="emit('create-card')"
         >
           <Plus :size="14" />
           <span>{{ t('flashcards.actions.newCard') }}</span>
-        </button>
+        </NvButton>
       </div>
     </div>
 
     <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
       <div class="tw:relative tw:flex-1 tw:min-w-[220px]">
         <Search :size="14" class="tw:pointer-events-none tw:absolute tw:top-1/2 tw:left-3 tw:-translate-y-1/2 tw:text-content-muted" />
-        <input
+        <NvTextInput
           v-model="search"
-          type="text"
+          type="search"
+          size="md"
           :placeholder="t('flashcards.browser.searchPlaceholder')"
-          class="tw:w-full tw:rounded-[var(--radius-md)] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-(--surface-panel) tw:py-1.5 tw:pr-3 tw:pl-8 tw:font-nv-ui tw:text-[13px] tw:text-content-primary tw:outline-none focus:tw:border-(--accent)"
+          :aria-label="t('flashcards.browser.searchPlaceholder')"
+          class="tw:w-full tw:pl-8"
         />
       </div>
 
-      <label class="tw:inline-flex tw:items-center tw:gap-2 tw:text-[12.5px] tw:text-content-secondary tw:cursor-pointer">
-        <input v-model="showSuspended" type="checkbox" class="tw:accent-(--accent)" />
-        <span>{{ t('flashcards.browser.showSuspended') }}</span>
-      </label>
+      <NvCheckbox
+        v-model="showSuspended"
+        :label="t('flashcards.browser.showSuspended')"
+      />
     </div>
 
     <div
@@ -166,15 +170,15 @@ function cardStatusLabel(card: FlashcardItem): { label: string; toneClass: strin
       <div class="tw:text-[14px] tw:font-medium tw:text-content-primary">
         {{ cards.length === 0 ? t('flashcards.empty.noCardsInDeckTitle') : t('flashcards.browser.noMatches') }}
       </div>
-      <button
+      <NvButton
         v-if="cards.length === 0"
-        type="button"
-        class="nv-btn nv-btn--primary tw:inline-flex tw:items-center tw:gap-1.5"
+        variant="primary"
+        class="tw:inline-flex tw:items-center tw:gap-1.5"
         @click="emit('create-card')"
       >
         <Plus :size="14" />
         <span>{{ t('flashcards.actions.newCard') }}</span>
-      </button>
+      </NvButton>
     </div>
 
     <div v-else class="tw:flex tw:flex-col tw:gap-2">
@@ -213,34 +217,34 @@ function cardStatusLabel(card: FlashcardItem): { label: string; toneClass: strin
         </div>
 
         <div class="tw:flex tw:shrink-0 tw:items-center tw:gap-1">
-          <button
-            type="button"
-            class="nv-btn nv-btn--icon"
+          <NvButton
+            icon
+            variant="ghost"
             :title="card.suspended ? t('flashcards.actions.unsuspend') : t('flashcards.actions.suspend')"
             :aria-label="card.suspended ? t('flashcards.actions.unsuspend') : t('flashcards.actions.suspend')"
             @click="emit('toggle-suspend', card)"
           >
             <Pause v-if="!card.suspended" :size="14" />
             <Play v-else :size="14" />
-          </button>
-          <button
-            type="button"
-            class="nv-btn nv-btn--icon"
+          </NvButton>
+          <NvButton
+            icon
+            variant="ghost"
             :title="t('flashcards.actions.editCard')"
             :aria-label="t('flashcards.actions.editCard')"
             @click="emit('edit-card', card)"
           >
             <Pencil :size="14" />
-          </button>
-          <button
-            type="button"
-            class="nv-btn nv-btn--icon tw:text-(--danger)"
+          </NvButton>
+          <NvButton
+            icon
+            variant="danger"
             :title="t('flashcards.actions.deleteCard')"
             :aria-label="t('flashcards.actions.deleteCard')"
             @click="emit('delete-card', card)"
           >
             <Trash2 :size="14" />
-          </button>
+          </NvButton>
         </div>
       </div>
     </div>

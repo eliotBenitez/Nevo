@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { BookOpen, CheckCircle2, Folder, Layers, Pencil, Play, Plus, Tag, Trash2 } from '../../ui/icons'
+import NvButton from '../../ui/primitives/NvButton.vue'
 import { useConfirmDialog } from '../../ui/composables/useConfirmDialog'
 import { useFlashcardsStore } from '../../stores/flashcards'
 import { flashcardsCommands } from '../../tauri/flashcards'
@@ -296,33 +297,25 @@ async function handleToggleSuspend(card: FlashcardItem) {
         </div>
 
         <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
-          <button
-            type="button"
-            class="nv-btn tw:inline-flex tw:items-center tw:gap-1.5"
-            @click="openCreateDeck"
-          >
+          <NvButton class="tw:inline-flex tw:items-center tw:gap-1.5" @click="openCreateDeck">
             <Plus :size="14" />
             <span>{{ t('flashcards.actions.newDeck') }}</span>
-          </button>
+          </NvButton>
 
-          <button
-            type="button"
-            class="nv-btn tw:inline-flex tw:items-center tw:gap-1.5"
-            @click="openCreateCard"
-          >
+          <NvButton class="tw:inline-flex tw:items-center tw:gap-1.5" @click="openCreateCard">
             <Plus :size="14" />
             <span>{{ t('flashcards.actions.newCard') }}</span>
-          </button>
+          </NvButton>
 
-          <button
+          <NvButton
             v-if="(summary?.dueCount ?? 0) > 0"
-            type="button"
-            class="nv-btn nv-btn--primary tw:inline-flex tw:items-center tw:gap-1.5"
+            variant="primary"
+            class="tw:inline-flex tw:items-center tw:gap-1.5"
             @click="startDeck({})"
           >
             <Play :size="14" />
             <span>{{ t('flashcards.actions.studyAll', { n: summary?.dueCount ?? 0 }) }}</span>
-          </button>
+          </NvButton>
         </div>
       </div>
 
@@ -370,12 +363,12 @@ async function handleToggleSuspend(card: FlashcardItem) {
           {{ t('flashcards.empty.noCardsHint') }}
         </div>
         <div class="tw:mt-1 tw:flex tw:items-center tw:gap-2">
-          <button type="button" class="nv-btn" @click="openCreateDeck">
+          <NvButton @click="openCreateDeck">
             {{ t('flashcards.actions.newDeck') }}
-          </button>
-          <button type="button" class="nv-btn nv-btn--primary" @click="openCreateCard">
+          </NvButton>
+          <NvButton variant="primary" @click="openCreateCard">
             {{ t('flashcards.actions.newCard') }}
-          </button>
+          </NvButton>
         </div>
       </div>
 
@@ -389,13 +382,9 @@ async function handleToggleSuspend(card: FlashcardItem) {
         <div class="tw:text-[15px] tw:font-semibold tw:text-content-primary">
           {{ t('flashcards.empty.allCaughtUpTitle') }}
         </div>
-        <button
-          type="button"
-          class="nv-btn"
-          @click="startDeck({ includeUpcoming: true })"
-        >
+        <NvButton @click="startDeck({ includeUpcoming: true })">
           {{ t('flashcards.actions.practiceAhead') }}
-        </button>
+        </NvButton>
       </div>
 
       <div v-if="summary && summary.decks.length > 0" class="tw:flex tw:flex-col tw:gap-2.5">
@@ -443,36 +432,36 @@ async function handleToggleSuspend(card: FlashcardItem) {
               </span>
               <span class="tw:tabular-nums tw:text-content-muted">{{ deck.totalCount }}</span>
 
-              <button
+              <NvButton
                 v-if="deck.totalCount > 0"
-                type="button"
-                class="nv-btn nv-btn--icon"
+                icon
+                variant="ghost"
                 :title="t('flashcards.actions.studyDeck')"
                 :aria-label="t('flashcards.actions.studyDeck')"
                 @click="startDeck({ deckId: deck.id, includeUpcoming: deck.dueCount === 0 })"
               >
                 <Play :size="13" />
-              </button>
-              <button
+              </NvButton>
+              <NvButton
                 v-if="deck.id !== 'default'"
-                type="button"
-                class="nv-btn nv-btn--icon"
+                icon
+                variant="ghost"
                 :title="t('flashcards.actions.editDeck')"
                 :aria-label="t('flashcards.actions.editDeck')"
                 @click="openEditDeck(deck)"
               >
                 <Pencil :size="13" />
-              </button>
-              <button
+              </NvButton>
+              <NvButton
                 v-if="deck.id !== 'default'"
-                type="button"
-                class="nv-btn nv-btn--icon tw:text-(--danger)"
+                icon
+                variant="danger"
                 :title="t('flashcards.actions.deleteDeck')"
                 :aria-label="t('flashcards.actions.deleteDeck')"
                 @click="handleDeleteDeck(deck)"
               >
                 <Trash2 :size="13" />
-              </button>
+              </NvButton>
             </div>
           </div>
         </div>

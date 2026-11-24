@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import NvButton from '../../ui/primitives/NvButton.vue'
+import NvCheckbox from '../../ui/primitives/NvCheckbox.vue'
 import NvModal from '../../ui/primitives/NvModal.vue'
 import NvSelect from '../../ui/primitives/NvSelect.vue'
 import NvTextInput from '../../ui/primitives/NvTextInput.vue'
@@ -211,7 +213,7 @@ function submit(addAnother = false) {
             v-model="clozeRaw"
             rows="3"
             :placeholder="t('flashcards.cardModal.clozePlaceholder')"
-            class="tw:w-full tw:resize-y tw:rounded-[var(--radius-md)] tw:border tw:border-solid tw:border-(--border-default) tw:bg-(--surface-panel) tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13.5px] tw:text-content-primary tw:outline-none focus:tw:border-(--accent)"
+            class="tw:w-full tw:resize-y tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:bg-[var(--input-bg)] tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13px] tw:text-content-primary tw:caret-accent tw:outline-none tw:transition-[background-color,box-shadow] tw:duration-[140ms] tw:placeholder:text-content-muted focus-visible:tw:bg-(--surface-raised) focus-visible:tw:shadow-[0_0_0_2px_var(--input-ring)]"
           />
           <span class="tw:text-[11.5px] tw:text-content-muted">
             {{ t('flashcards.cardModal.clozeHint') }}
@@ -242,7 +244,7 @@ function submit(addAnother = false) {
             v-model="front"
             rows="3"
             :placeholder="t('editor.flashcard.frontPlaceholder')"
-            class="tw:w-full tw:resize-y tw:rounded-[var(--radius-md)] tw:border tw:border-solid tw:border-(--border-default) tw:bg-(--surface-panel) tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13.5px] tw:text-content-primary tw:outline-none focus:tw:border-(--accent)"
+            class="tw:w-full tw:resize-y tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:bg-[var(--input-bg)] tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13px] tw:text-content-primary tw:caret-accent tw:outline-none tw:transition-[background-color,box-shadow] tw:duration-[140ms] tw:placeholder:text-content-muted focus-visible:tw:bg-(--surface-raised) focus-visible:tw:shadow-[0_0_0_2px_var(--input-ring)]"
           />
         </label>
 
@@ -254,7 +256,7 @@ function submit(addAnother = false) {
             v-model="back"
             rows="3"
             :placeholder="t('editor.flashcard.backPlaceholder')"
-            class="tw:w-full tw:resize-y tw:rounded-[var(--radius-md)] tw:border tw:border-solid tw:border-(--border-default) tw:bg-(--surface-panel) tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13.5px] tw:text-content-primary tw:outline-none focus:tw:border-(--accent)"
+            class="tw:w-full tw:resize-y tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:bg-[var(--input-bg)] tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13px] tw:text-content-primary tw:caret-accent tw:outline-none tw:transition-[background-color,box-shadow] tw:duration-[140ms] tw:placeholder:text-content-muted focus-visible:tw:bg-(--surface-raised) focus-visible:tw:shadow-[0_0_0_2px_var(--input-ring)]"
           />
         </label>
 
@@ -268,10 +270,11 @@ function submit(addAnother = false) {
           />
         </label>
 
-        <label v-if="!isEditing" class="tw:inline-flex tw:items-center tw:gap-2 tw:text-[13px] tw:text-content-secondary tw:cursor-pointer">
-          <input v-model="reversed" type="checkbox" class="tw:accent-(--accent)" />
-          <span>{{ t('flashcards.cardModal.createReversed') }}</span>
-        </label>
+        <NvCheckbox
+          v-if="!isEditing"
+          v-model="reversed"
+          :label="t('flashcards.cardModal.createReversed')"
+        />
       </template>
 
       <label class="tw:flex tw:flex-col tw:gap-1.5">
@@ -286,26 +289,24 @@ function submit(addAnother = false) {
     </div>
 
     <template #footer>
-      <button type="button" class="nv-btn" @click="emit('close')">
+      <NvButton @click="emit('close')">
         {{ t('workspace.context.cancel') }}
-      </button>
-      <button
+      </NvButton>
+      <NvButton
         v-if="!isEditing"
-        type="button"
-        class="nv-btn"
         :disabled="!canSave"
         @click="submit(true)"
       >
         {{ t('flashcards.actions.saveAndAddAnother') }}
-      </button>
-      <button
-        type="button"
-        class="nv-btn nv-btn--primary"
+      </NvButton>
+      <NvButton
+        variant="primary"
         :disabled="!canSave"
+        :loading="submitting"
         @click="submit(false)"
       >
         {{ isEditing ? t('flashcards.actions.save') : t('flashcards.actions.create') }}
-      </button>
+      </NvButton>
     </template>
   </NvModal>
 </template>

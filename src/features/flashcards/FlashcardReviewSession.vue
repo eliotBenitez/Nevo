@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, CheckCircle2, Eye, Layers, Pause } from '../../ui/icons'
+import NvButton from '../../ui/primitives/NvButton.vue'
 import type { FlashcardReviewItem, FsrsRating } from '../../types/flashcards'
 import { formatInterval } from './useFlashcardsSession'
 import FlashcardCardFace from './FlashcardCardFace.vue'
@@ -68,14 +69,13 @@ const ratingButtons = computed(() => {
 <template>
   <div class="tw:flex tw:h-full tw:min-h-0 tw:flex-1 tw:flex-col">
     <header class="tw:flex tw:min-h-[50px] tw:shrink-0 tw:items-center tw:justify-between tw:gap-3 tw:border-0 tw:border-b tw:border-solid tw:border-b-(--border-subtle) tw:px-6 tw:py-2">
-      <button
-        type="button"
-        class="nv-btn tw:inline-flex tw:items-center tw:gap-1.5 tw:text-[12.5px] tw:text-content-secondary"
+      <NvButton
+        class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-[12.5px] tw:text-content-secondary"
         @click="emit('exit')"
       >
         <ArrowLeft :size="14" />
         <span>{{ t('flashcards.session.exit') }}</span>
-      </button>
+      </NvButton>
 
       <div v-if="totalInSession > 0" class="tw:flex tw:items-center tw:gap-3 tw:text-[12px] tw:font-medium tw:text-content-muted">
         <span class="tw:tabular-nums">{{ progressCurrent }} / {{ totalInSession }}</span>
@@ -109,9 +109,9 @@ const ratingButtons = computed(() => {
           <div class="tw:text-[13.5px] tw:text-content-muted">
             {{ t('flashcards.session.completedSummary', { reviewed: reviewedCount, again: againCount }) }}
           </div>
-          <button type="button" class="nv-btn nv-btn--primary tw:mt-2" @click="emit('exit')">
+          <NvButton variant="primary" class="tw:mt-2" @click="emit('exit')">
             {{ t('flashcards.session.backToDecks') }}
-          </button>
+          </NvButton>
         </div>
 
         <div
@@ -124,31 +124,31 @@ const ratingButtons = computed(() => {
               <span class="tw:max-w-[260px] tw:truncate">{{ card.deckName || t('flashcards.defaultDeck') }}</span>
             </span>
 
-            <button
-              type="button"
-              class="nv-btn tw:inline-flex tw:items-center tw:gap-1.5 tw:text-[11.5px] tw:text-content-muted"
+            <NvButton
+              class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-[11.5px] tw:text-content-muted"
               :title="t('flashcards.session.suspendTooltip')"
               :disabled="submitting"
               @click="emit('suspend')"
             >
               <Pause :size="12" />
               <span>{{ t('flashcards.session.suspend') }}</span>
-            </button>
+            </NvButton>
           </div>
 
           <FlashcardCardFace :card="card" :revealed="revealed" />
 
           <div class="tw:flex tw:items-center tw:justify-center tw:border-0 tw:border-t tw:border-solid tw:border-t-(--border-subtle) tw:pt-5">
-            <button
+            <NvButton
               v-if="!revealed"
-              type="button"
-              class="nv-btn nv-btn--primary tw:inline-flex tw:items-center tw:gap-2.5 tw:px-6 tw:py-2.5 tw:text-[13.5px] tw:font-medium"
+              variant="primary"
+              size="md"
+              class="tw:inline-flex tw:items-center tw:gap-2.5 tw:px-6 tw:py-2.5 tw:text-[13.5px] tw:font-medium"
               @click="emit('reveal')"
             >
               <Eye :size="15" />
               <span>{{ t('flashcards.session.showAnswer') }}</span>
               <span class="tw:rounded-[4px] tw:bg-black/15 tw:px-1.5 tw:py-0.5 tw:font-nv-mono tw:text-[10.5px] tw:leading-none">Space</span>
-            </button>
+            </NvButton>
 
             <div v-else class="tw:grid tw:w-full tw:grid-cols-2 sm:tw:grid-cols-4 tw:gap-2.5">
               <button
