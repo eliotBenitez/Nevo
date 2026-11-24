@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "model:prepare": "node build-tools/prepare-whisper-model.mjs",
+    "dict:prepare": "node build-tools/prepare-dictionaries.mjs",
     "build": "vue-tsc --noEmit && vite build && node build-tools/check-bundle-size.mjs",
     "bundle:check": "node build-tools/check-bundle-size.mjs",
     "test": "vitest",

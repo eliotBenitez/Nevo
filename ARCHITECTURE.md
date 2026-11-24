@@ -42,6 +42,13 @@ IPC — there is no other channel between them.
 - A window close is intercepted (`CloseGuard` + the `nevo://close-requested` event) so the
   frontend can flush pending saves before the process actually exits; `allow_app_close`
   re-issues the close once flushing is done.
+- **Desktop offline spellcheck** (`#[cfg(desktop)]`, `src-tauri/src/commands/spellcheck/`,
+  `src/tauri/spellcheck.ts`, `packages/editor/src/plugins/spellcheck.ts`): runs `spellbook`
+  (Hunspell `.aff`/`.dic`) in Rust over `spawn_blocking`, using bundled `en_US`/`ru_RU`
+  dictionaries, on-demand SHA-256-verified downloads, system Hunspell discovery, and
+  `<app_data_dir>/dictionaries/` (`enabled.json`, `personal.txt`), rendering underlines via
+  ProseMirror inline decorations while keeping `.nv-prosemirror` `spellcheck="false"` on desktop
+  (mobile keeps the native webview spellcheck fallback).
 
 ## 2. Startup sequence
 

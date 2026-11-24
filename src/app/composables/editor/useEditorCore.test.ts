@@ -6,7 +6,7 @@ import type { AppMetadata, PluginManifest } from '../../../types/workspace'
 import { useWorkspaceStore } from '../../../stores/workspace'
 import { createDefaultWorkspaceSettings } from '../../../utils/workspace-settings'
 import { appLogger } from '../../../utils/logger'
-import { i18n } from '../../../i18n'
+import { applyAppLocale, i18n } from '../../../i18n'
 import { getSlashMenuState } from '@nevo/editor'
 import { createEditorCore, useEditorCore } from './useEditorCore'
 
@@ -148,7 +148,7 @@ describe('useEditorCore localized slash search', () => {
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 5)))
       expect(getSlashMenuState(view.state).itemIds).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
 
-      i18n.global.locale.value = 'fr'
+      await applyAppLocale('fr')
       view.dispatch(view.state.tr.replaceWith(1, 5, view.state.schema.text('/заго')))
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 5)))
       expect(getSlashMenuState(view.state).itemIds).toEqual([])
@@ -157,12 +157,17 @@ describe('useEditorCore localized slash search', () => {
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 7)))
       expect(getSlashMenuState(view.state).itemIds).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
 
-      i18n.global.locale.value = 'de'
+      await applyAppLocale('de')
       view.dispatch(view.state.tr.replaceWith(1, 7, view.state.schema.text('/überschrift')))
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 13)))
       expect(getSlashMenuState(view.state).itemIds).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+
+      await applyAppLocale('zh')
+      view.dispatch(view.state.tr.replaceWith(1, 13, view.state.schema.text('/标题')))
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)))
+      expect(getSlashMenuState(view.state).itemIds).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
     } finally {
-      i18n.global.locale.value = originalLocale
+      await applyAppLocale(originalLocale)
       destroy()
     }
   })
@@ -243,6 +248,27 @@ describe('useEditorCore internal links', () => {
       expect(editorEl).toBeInstanceOf(HTMLElement)
       expect(editorEl?.getAttribute('spellcheck')).toBe('false')
     } finally {
+      destroy()
+    }
+  })
+
+  it('disables native webview spellcheck attribute on desktop when offline spellcheck is active', async () => {
+    document.documentElement.dataset.platform = 'linux'
+    const note = createNote({
+      type: 'doc',
+      content: [{ type: 'paragraph' }],
+    })
+    const spellcheckSettings = createDefaultWorkspaceSettings()
+    spellcheckSettings.editor.spellCheck = true
+
+    const { root, destroy } = await mountEditor(note, spellcheckSettings)
+
+    try {
+      const editorEl = root.querySelector('.ProseMirror')
+      expect(editorEl).toBeInstanceOf(HTMLElement)
+      expect(editorEl?.getAttribute('spellcheck')).toBe('false')
+    } finally {
+      delete document.documentElement.dataset.platform
       destroy()
     }
   })

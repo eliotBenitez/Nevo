@@ -1,0 +1,3711 @@
+{
+  "confirmDialog": {
+    "title": "确认操作",
+    "delete": "删除",
+    "discard": "放弃更改"
+  },
+  "closeGuard": {
+    "saveFailedTitle": "无法保存你的更改",
+    "saveFailedMessage": "Nevo 无法确认你最近的更改已保存。现在关闭可能会丢失最近的编辑。",
+    "closeAnyway": "仍然关闭",
+    "stay": "留下"
+  },
+  "updater": {
+    "availableTitle": "新版本 {version} 可用",
+    "whatsNew": "更新内容",
+    "update": "更新",
+    "later": "稍后",
+    "downloading": "正在下载… {percent}%",
+    "readyTitle": "更新已安装",
+    "readyBody": "重启应用以应用更新。",
+    "restart": "重启",
+    "upToDateTitle": "已是最新版本",
+    "upToDateBody": "你正在使用最新版本的 Nevo。",
+    "errorTitle": "更新失败",
+    "errorBody": "无法检查或安装更新，请稍后再试。",
+    "retry": "重试",
+    "close": "关闭",
+    "checking": "正在检查…"
+  },
+  "onboarding": {
+    "noteCount": "{count} 篇笔记 | {count} 篇笔记",
+    "welcome": {
+      "title": "欢迎使用",
+      "brand": "Nevo",
+      "subtitle": "一个安静、本地优先的工作区，用于思考、写作与连接想法。你的笔记始终保存在设备文件夹中。",
+      "createWorkspace": "创建工作区",
+      "createSub": "从头开始——选择文件夹并挑选模板。",
+      "openExisting": "打开现有工作区",
+      "openSub": "选择磁盘上的任意文件夹。",
+      "recent": "最近打开",
+      "localFirst": "本地优先 · 默认保存在此设备上",
+      "language": "语言：{language}"
+    },
+    "create": {
+      "titlebar": "创建工作区",
+      "title": "创建你的工作区",
+      "subtitle": "选择名称、颜色和保存位置。之后可以随时重命名或移动。",
+      "step": "第 {n} 步，共 {total} 步",
+      "next": "下一步",
+      "stepsLabel": "创建步骤",
+      "steps": {
+        "name": "名称与图标",
+        "location": "选择位置",
+        "template": "选择模板"
+      },
+      "sideTitle": "一方专属的思考空间。",
+      "sideBody": "工作区就是磁盘上的普通文件夹。你可以自由复制、通过 iCloud 或 Dropbox 同步，也可以用任何文本编辑器打开。",
+      "previewLabel": "预览",
+      "previewMeta": "{template} · 本地",
+      "nameLabel": "名称",
+      "nameHint": "将显示在侧边栏和应用各处",
+      "namePlaceholder": "我的工作区",
+      "iconLabel": "图标与颜色",
+      "iconHint": "可随时在工作区设置中更换",
+      "glyphLabel": "图标",
+      "colourLabel": "颜色",
+      "locationLabel": "位置",
+      "locationHint": "文件在设备上的保存位置。工作区是普通文件夹，可自由复制和同步。",
+      "locationBrowse": "浏览…",
+      "locationNote": {
+        "lead": "将创建：",
+        "and": "以及服务文件夹"
+      },
+      "templateLabel": "模板",
+      "templateHint": "可选——将添加几个初始页面",
+      "templates": {
+        "empty": {
+          "name": "空白",
+          "sub": "仅包含一个每日页面"
+        },
+        "researcher": {
+          "name": "研究者",
+          "sub": "文献笔记 + 来源",
+          "starter": {
+            "litReview": "文献综述",
+            "journals": "期刊笔记",
+            "ideas": "研究想法"
+          }
+        },
+        "pm": {
+          "name": "产品经理",
+          "sub": "路线图、OKR",
+          "starter": {
+            "roadmaps": "路线图",
+            "specs": "规格说明",
+            "notes": "会议记录"
+          }
+        },
+        "writer": {
+          "name": "写作者",
+          "sub": "草稿、日记",
+          "starter": {
+            "drafts": "草稿",
+            "characters": "人物设定",
+            "ideas": "情节构思"
+          }
+        }
+      },
+      "mobile": {
+        "titlebar": "新建工作区",
+        "identityTitle": "为你的工作区起个名字？",
+        "identitySubtitle": "设置名称和样式，之后随时都可以修改。",
+        "localWorkspace": "本地工作区",
+        "storageTitle": "数据保存在哪里？",
+        "storageSubtitle": "从本地开始，之后可以在设置中开启同步。",
+        "deviceTitle": "在此设备上",
+        "deviceSubtitle": "推荐 · 无需账号",
+        "privacyTitle": "你的笔记属于你自己",
+        "privacyBody": "本地工作区可离线使用，并保存在应用受保护的存储空间中。",
+        "storageInfoAction": "存储是如何工作的？",
+        "storageInfoTitle": "受保护的本地存储",
+        "storageInfoBody": "Nevo 将此工作区保存在应用的私有数据区域中。其他应用无法浏览，你也不需要手动管理文件系统路径。",
+        "templateTitle": "从哪里开始？",
+        "templateSubtitle": "选择一个初始结构，或先留空工作区。",
+        "summary": "设备上 · {template}",
+        "edit": "编辑",
+        "close": "关闭",
+        "continue": "继续",
+        "createNamed": "创建 {name}",
+        "createError": "无法创建工作区，请重试。"
+      },
+      "back": "返回",
+      "nameRequired": "请输入工作区名称",
+      "storageLocalHint": "本地：笔记将保存在你于本设备选择的文件夹中。",
+      "glyphOption": "图标 {n}",
+      "colourNames": {
+        "violet": "紫罗兰",
+        "coral": "珊瑚红",
+        "sage": "鼠尾草绿",
+        "amber": "琥珀金",
+        "slate": "石板灰",
+        "sky": "天空蓝"
+      },
+      "create": "创建工作区"
+    },
+    "open": {
+      "titlebar": "打开工作区",
+      "title": "打开工作区",
+      "subtitle": "从最近项目中选择、浏览文件夹，或直接将文件夹拖放到此窗口。",
+      "mobileSubtitle": "选择最近的工作区或选取其文件夹。",
+      "browse": "浏览文件夹",
+      "importArchive": "从归档导入",
+      "new": "新建工作区",
+      "filter": "筛选工作区…",
+      "recent": "最近打开",
+      "sortName": "名称",
+      "sortBy": "排序：{order}",
+      "dropHint": "将文件夹拖放到此窗口任意位置即可打开。",
+      "open": "打开",
+      "unread": "未读",
+      "dropTitle": "松开以作为工作区打开",
+      "moreOptions": "更多选项",
+      "removeRecent": "从最近列表中移除",
+      "removeRecentConfirm": "从最近列表中移除“{name}”？磁盘上的文件会保留。",
+      "deleteFailed": "无法删除存储，请重试。",
+      "emptyTitle": "暂无最近打开的工作区",
+      "emptySubtitle": "选择一个工作区文件夹以在此设备上打开。"
+    },
+    "starterNote": {
+      "title": "快速上手",
+      "intro": "这是一篇普通笔记——你可以编辑、移动或删除它。现在就可以在这里试试看。",
+      "callout": "在空行输入 / 可插入任务、表格、数据库、图表或公式。",
+      "checklistCheck": "勾选此任务",
+      "checklistLink": "输入 [[ 和笔记名称以链接笔记",
+      "checklistGraph": "在侧边栏中打开关联图谱",
+      "closing": "你可以随时在“设置 → 通用”中重新查看此导览。"
+    },
+    "tour": {
+      "step": "第 {n} 步，共 {total} 步",
+      "closeAria": "关闭导览",
+      "back": "上一步",
+      "next": "下一步",
+      "finish": "完成",
+      "liveStep": "第 {n} 步，共 {total} 步。{title}",
+      "welcome": {
+        "eyebrow": "初次导览",
+        "titleLead": "你的工作区已准备就绪。",
+        "titleEmphasis": "要四处看看吗？",
+        "text": "五个简短提示，大约只需一分钟。你也可以先跳过，之后在设置中再次打开。",
+        "listNewNote": "笔记、文件夹与搜索",
+        "listBlocks": "内容块与笔记间链接",
+        "listGraph": "关联图谱",
+        "keysHint": "使用方向键切换步骤，按 Esc 退出。",
+        "later": "稍后",
+        "start": "开始"
+      },
+      "done": {
+        "eyebrow": "完成",
+        "titleLead": "接下来——",
+        "titleEmphasis": "按你的节奏使用",
+        "text": "在完成或隐藏前，“新手入门”会一直保留在主页。你也可以随时在“设置 → 通用”中再次进行此导览。",
+        "close": "关闭",
+        "openStarter": "打开“快速上手”"
+      },
+      "steps": {
+        "newNote": {
+          "title": "新建笔记",
+          "text": "在当前文件夹中创建笔记，等同于 Ctrl+N。所有内容都会自动保存到磁盘文件夹。"
+        },
+        "tree": {
+          "title": "页面与文件夹",
+          "text": "拖动可调整顺序或嵌套层级。右键点击可重命名、移动或移入归档。"
+        },
+        "search": {
+          "title": "全局搜索整个工作区",
+          "text": "按 Ctrl+P 可查找笔记、文件夹和设置，在任何界面都能打开。"
+        },
+        "starter": {
+          "title": "在“快速上手”中试一试",
+          "text": "在空行输入 / 插入块，输入 [[ 链接其他笔记。"
+        },
+        "graph": {
+          "title": "关联会呈现在图谱中",
+          "text": "笔记之间的每条链接都会成为一条连线。当前笔记的局部图谱位于右侧面板。"
+        },
+        "mobileNotes": {
+          "title": "笔记始终触手可及",
+          "text": "工作区的所有页面和文件夹都在这里。"
+        },
+        "mobileSearch": {
+          "title": "搜索始终位于底部",
+          "text": "快速查找笔记、文件夹和工作区设置。"
+        },
+        "mobileBoards": {
+          "title": "看板近在手边",
+          "text": "轻点一下即可打开看板。"
+        }
+      }
+    },
+    "firstSteps": {
+      "title": "新手入门",
+      "progress": "{done} / {total}",
+      "progressAria": "已完成 {done} / {total}",
+      "hide": "隐藏“新手入门”",
+      "items": {
+        "createWorkspace": {
+          "label": "创建工作区"
+        },
+        "takeTour": {
+          "label": "体验界面导览",
+          "hint": "约一分钟"
+        },
+        "insertBlock": {
+          "label": "通过 / 插入内容块",
+          "hint": "任务、表格、数据库"
+        },
+        "openGraph": {
+          "label": "打开关联图谱",
+          "hint": "查看笔记间链接"
+        },
+        "chooseAppearance": {
+          "label": "选择主题与强调色",
+          "hint": "设置 → 外观"
+        }
+      }
+    },
+    "hints": {
+      "gotIt": "知道了",
+      "disable": "不再显示提示",
+      "editorCanvas": {
+        "title": "笔记也可以切换为画布",
+        "text": "切换到“画布”视图，即可在无限画板上自由排布内容块、图形和连线，笔记文本保持不变。"
+      },
+      "kanbanViews": {
+        "title": "一个看板，三种视图",
+        "text": "同一批卡片还可以切换为表格或按日期排列的日历视图。筛选与排序在所有视图中都适用。"
+      },
+      "graphFilters": {
+        "title": "只保留你关心的关联",
+        "text": "筛选器可分别显示链接、嵌入和提及。点击节点即可将图谱聚焦到该节点。"
+      },
+      "historyRestore": {
+        "title": "恢复或复制版本",
+        "text": "恢复会用此版本替换当前笔记内容。为避免覆盖当前内容，可选择“复制”——该版本将作为独立笔记打开。"
+      },
+      "canvasPresent": {
+        "title": "把画布用作演示文稿",
+        "text": "添加画框后点击此处，即可像幻灯片一样依次演示它们。"
+      }
+    }
+  },
+  "common": {
+    "notifications": "通知",
+    "undo": "撤销",
+    "datePicker": {
+      "placeholder": "选择日期",
+      "previousMonth": "上个月",
+      "nextMonth": "下个月",
+      "clear": "清除日期"
+    },
+    "decrease": "减少",
+    "increase": "增加",
+    "close": "关闭",
+    "back": "返回",
+    "loading": "加载中…",
+    "keyboard": {
+      "esc": "Esc",
+      "ctrlCmdEnter": "Ctrl/Cmd + Enter"
+    }
+  },
+  "workspace": {
+    "back": "工作区列表",
+    "localWorkspace": "本地工作区",
+    "sidebarSubtitle": "{notes} 篇笔记 · 本地 | {notes} 篇笔记 · 本地",
+    "sidebarSubtitleCloud": "{notes} 篇笔记 · 云端 | {notes} 篇笔记 · 云端",
+    "canvas": {
+      "document": "文档",
+      "canvas": "画布",
+      "viewSwitcher": "笔记视图",
+      "ariaLabel": "无边笔记画布",
+      "collapse": "折叠笔记",
+      "expand": "展开笔记",
+      "collapsedHint": "双击展开",
+      "toolbar": "画布工具",
+      "addText": "添加文本块",
+      "richNote": "富文本笔记",
+      "noteLink": "链接笔记",
+      "frame": "画框",
+      "mindMap": "思维导图",
+      "addShape": "添加形状",
+      "select": "选择",
+      "hand": "抓手平移",
+      "rectangle": "矩形",
+      "ellipse": "椭圆",
+      "diamond": "菱形",
+      "connector": "连接线",
+      "pen": "画笔",
+      "highlighter": "荧光笔",
+      "eraser": "橡皮擦",
+      "image": "图片",
+      "fullscreen": "全屏",
+      "present": "演示画框",
+      "presentation": "演示模式",
+      "previousFrame": "上一个画框",
+      "nextFrame": "下一个画框",
+      "exitPresentation": "退出演示",
+      "properties": "属性",
+      "fill": "填充",
+      "stroke": "描边",
+      "strokeWidth": "描边宽度",
+      "opacity": "不透明度",
+      "fontSize": "字号",
+      "textColor": "文字颜色",
+      "fontFamily": "字体",
+      "fontSans": "无衬线",
+      "fontSerif": "衬线",
+      "fontMono": "等宽",
+      "fontHandwriting": "手写体",
+      "rotation": "旋转角度",
+      "alt": "替代文本",
+      "routing": "走线方式",
+      "straight": "直线",
+      "orthogonal": "折线",
+      "bezier": "曲线",
+      "startCap": "起点",
+      "endCap": "终点",
+      "none": "无",
+      "arrow": "箭头",
+      "dot": "圆点",
+      "alignLeft": "左对齐",
+      "alignCenter": "水平居中",
+      "alignRight": "右对齐",
+      "alignTop": "顶部对齐",
+      "alignMiddle": "垂直居中",
+      "alignBottom": "底部对齐",
+      "distributeHorizontal": "水平分布",
+      "distributeVertical": "垂直分布",
+      "duplicate": "创建副本",
+      "bringFront": "置于顶层",
+      "bringForward": "上移一层",
+      "sendBackward": "下移一层",
+      "sendBack": "置于底层",
+      "group": "组合",
+      "ungroup": "取消组合",
+      "lock": "锁定",
+      "unlock": "解锁",
+      "rotate": "旋转所选内容",
+      "connectorFrom": "移动连线起点",
+      "connectorTo": "移动连线终点",
+      "connectAnchor": "拖动以连接",
+      "editText": "编辑画布文本",
+      "editRichText": "编辑富文本笔记",
+      "bold": "加粗",
+      "italic": "斜体",
+      "underline": "下划线",
+      "strike": "删除线",
+      "code": "代码",
+      "heading": "标题",
+      "bulletList": "无序列表",
+      "numberList": "有序列表",
+      "todo": "待办事项",
+      "quote": "引用",
+      "frameTitle": "画框标题",
+      "presentationOrder": "幻灯片顺序",
+      "openLinkedNote": "打开链接的笔记",
+      "addMindMapChild": "添加子节点",
+      "layoutMindMap": "重新排列导图",
+      "noteLinkPickerTitle": "链接一篇笔记",
+      "noteLinkSearch": "搜索笔记",
+      "noteLinkEmpty": "没有匹配的笔记。",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "fit": "适应全部",
+      "undo": "撤销",
+      "redo": "重做",
+      "export": "导出画布",
+      "exportTitle": "导出画布",
+      "exportScope": "范围",
+      "exportAll": "全部内容",
+      "exportSelection": "所选内容",
+      "exportViewport": "当前视口",
+      "exportFormat": "格式",
+      "exportAction": "导出",
+      "exporting": "正在导出…",
+      "exportSelectionEmpty": "请至少选择一个画布元素。",
+      "exportFailed": "画布导出失败。",
+      "cancel": "取消"
+    },
+    "toggleSidebar": "切换侧边栏",
+    "toggleRightPanel": "切换右侧面板",
+    "openDrawer": "打开侧边栏",
+    "closeDrawer": "关闭侧边栏",
+    "drawerLabel": "导航",
+    "createNote": "新建笔记",
+    "createFolder": "新建文件夹",
+    "importMd": "导入 .md",
+    "importObsidian": "导入 Obsidian 仓库",
+    "importNotion": "导入 Notion ZIP",
+    "importMenu": "导入",
+    "notionImport": {
+      "title": "导入 Notion 导出包",
+      "description": "选择一个 Notion Markdown 与 CSV ZIP 压缩包。页面、子页面、数据库、附件和内部链接将被复制到新文件夹中。",
+      "localOnly": "仅适用于本地桌面工作区。现有笔记不会被覆盖。",
+      "selectZip": "选择 Notion ZIP…",
+      "cancel": "取消",
+      "close": "关闭",
+      "phase": {
+        "scanning": "正在检查归档…",
+        "folders": "正在创建文件夹…",
+        "creating": "正在创建笔记…",
+        "assets": "正在复制附件…",
+        "writing": "正在导入页面和数据库…"
+      },
+      "progressCount": "已完成 {processed} / {total} 项",
+      "doneTitle": "Notion 导入完成",
+      "notesCreated": "已创建笔记",
+      "foldersCreated": "已创建文件夹",
+      "databasesCreated": "已创建数据库",
+      "assetsImported": "已导入附件",
+      "warnings": "警告",
+      "errors": "错误",
+      "issueDetails": "导入详情",
+      "errorTitle": "Notion 导入失败"
+    },
+    "obsidianImport": {
+      "title": "导入 Obsidian 仓库",
+      "description": "选择一个 Obsidian 仓库文件夹。其中的文件夹、笔记、[[链接]]、附件、标签和标注块将导入到当前工作区。",
+      "selectFolder": "选择仓库文件夹…",
+      "cancel": "取消",
+      "close": "关闭",
+      "phase": {
+        "reading": "正在读取仓库…",
+        "folders": "正在创建文件夹…",
+        "creating": "正在创建笔记…",
+        "writing": "正在导入内容…"
+      },
+      "progressCount": "已完成 {processed} / {total} 篇笔记",
+      "doneTitle": "导入完成",
+      "vaultName": "仓库",
+      "notesCreated": "已导入笔记",
+      "foldersCreated": "已创建文件夹",
+      "attachmentsImported": "已导入附件",
+      "tagsCollected": "已收集标签",
+      "notesWithFrontmatter": "含 Frontmatter 的笔记",
+      "unresolvedLinks": "未解析的链接",
+      "unresolvedEmbeds": "未解析的嵌入",
+      "skippedFiles": "已跳过文件",
+      "errorTitle": "导入失败"
+    },
+    "home": {
+      "eyebrow": "工作区主页",
+      "subtitle": "一个安静的起点，随时继续你的工作。",
+      "meta": "{notes} 篇笔记 · {size} | {notes} 篇笔记 · {size}",
+      "search": "搜索",
+      "searchShortcut": "Ctrl P",
+      "quickActions": "快捷操作",
+      "addToHome": "添加到主页",
+      "removeFromHome": "从主页移除",
+      "types": {
+        "note": "笔记",
+        "notebook": "笔记本",
+        "folder": "文件夹",
+        "board": "看板",
+        "graph": "图谱",
+        "pluginView": "插件视图"
+      },
+      "empty": {
+        "title": "你的工作区已准备就绪",
+        "subtitle": "创建第一篇笔记，然后围绕核心工作定制这个主页。",
+        "action": "创建第一篇笔记"
+      },
+      "favorites": {
+        "kicker": "置顶聚焦",
+        "title": "收藏夹",
+        "manage": "管理",
+        "emptyTitle": "打造专属主页",
+        "emptySubtitle": "置顶你最常访问的笔记、文件夹和视图。",
+        "choose": "选择收藏项",
+        "loadingPlugin": "正在加载插件视图…"
+      },
+      "recent": {
+        "kicker": "工作区最近动态",
+        "title": "最近访问"
+      },
+      "manager": {
+        "title": "管理主页收藏",
+        "subtitle": "最多选择八个常用入口，并按你喜欢的顺序排列。",
+        "current": "已在主页",
+        "library": "可用项目",
+        "search": "搜索项目…",
+        "filters": "按类型筛选",
+        "filter": {
+          "all": "全部",
+          "note": "笔记",
+          "folder": "文件夹",
+          "board": "看板",
+          "graph": "图谱",
+          "pluginView": "插件"
+        },
+        "unavailable": "不可用 — 请手动移除",
+        "noFavorites": "暂无收藏。",
+        "noResults": "没有匹配的项目。",
+        "keyboardHint": "在行上按 Alt + ↑ 或 Alt + ↓ 可调整顺序。",
+        "reorder": "调整 {title} 顺序",
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "remove": "将 {title} 从主页移除",
+        "add": "将 {title} 添加到主页",
+        "addShort": "添加",
+        "onHome": "已在主页",
+        "limit": "主页已满。请先移除一项再添加新项目。",
+        "added": "已将 {title} 添加到主页。",
+        "removed": "已将 {title} 从主页移除。",
+        "moved": "已将 {title} 移至第 {position} 位。",
+        "footer": "收藏项会随此工作区一同保存。",
+        "done": "完成"
+      }
+    },
+    "mobile": {
+      "navigation": {
+        "label": "工作区导航",
+        "home": "主页",
+        "notes": "笔记",
+        "search": "搜索",
+        "boards": "看板",
+        "more": "更多"
+      },
+      "editor": {
+        "export": "导出笔记",
+        "noteDetails": "笔记详情"
+      },
+      "noteDetails": {
+        "title": "笔记详情",
+        "done": "完成",
+        "navigation": "导航",
+        "sections": "{count} 个章节",
+        "localGraph": "局部图谱",
+        "document": "文档",
+        "readingTime": "阅读时长",
+        "export": "导出笔记"
+      },
+      "library": {
+        "title": "笔记",
+        "search": "查找笔记",
+        "filters": "打开搜索筛选",
+        "contentType": "内容类型",
+        "all": "全部",
+        "folders": "文件夹",
+        "tags": "标签",
+        "allNotes": "全部笔记",
+        "byDate": "按日期",
+        "noteCount": "{count} 篇笔记",
+        "noPreview": "暂无预览",
+        "noResults": "没有匹配的笔记",
+        "noTags": "暂无标签"
+      },
+      "boards": {
+        "updated": "更新于 {date}",
+        "unavailable": "看板不可用",
+        "unavailableDescription": "请启用看板系统插件以在移动端使用看板。"
+      },
+      "more": {
+        "title": "更多",
+        "workspace": "工作区",
+        "management": "管理",
+        "onDevice": "保存在此设备上",
+        "import": "导入",
+        "switchWorkspace": "切换工作区"
+      }
+    },
+    "pluginUi": {
+      "loading": "正在加载插件视图…",
+      "unavailable": "此插件视图不可用。",
+      "unsupportedMobile": "移动端暂不支持插件 iframe 视图。",
+      "closeModal": "关闭插件弹窗"
+    },
+    "actions": {
+      "new": "新建",
+      "newNote": "新建笔记",
+      "newFolder": "新建文件夹",
+      "newBoard": "新建看板",
+      "collapseAll": "全部折叠",
+      "expandAll": "全部展开",
+      "sort": "排序",
+      "sortManual": "手动",
+      "sortNameAsc": "名称 (A→Z)",
+      "sortNameDesc": "名称 (Z→A)",
+      "sortUpdated": "最近更新"
+    },
+    "rightPanel": {
+      "tabs": {
+        "label": "上下文面板分区",
+        "document": "文档",
+        "links": "链接",
+        "graph": "图谱"
+      },
+      "graphHint": "查看这篇笔记如何与工作区其他内容相连。",
+      "outline": "大纲",
+      "noHeadings": "暂无标题",
+      "backlinks": "反向链接",
+      "noBacklinks": "暂无反向链接",
+      "properties": {
+        "title": "属性",
+        "type": "类型",
+        "typeNone": "未设置",
+        "status": "状态",
+        "date": "日期",
+        "datePlaceholder": "无日期",
+        "tags": "标签",
+        "addTag": "添加标签",
+        "tagsPlaceholder": "标签…",
+        "removeTag": "移除标签 {tag}",
+        "types": {
+          "note": "笔记",
+          "task": "任务",
+          "idea": "想法",
+          "meeting": "会议",
+          "project": "项目",
+          "research": "研究"
+        },
+        "statuses": {
+          "none": "无状态",
+          "draft": "草稿",
+          "active": "进行中",
+          "waiting": "等待中",
+          "done": "已完成"
+        }
+      },
+      "metadata": "关于",
+      "words": "{n} 词",
+      "readTime": "预计阅读 {n} 分钟",
+      "created": "创建时间",
+      "updated": "更新时间",
+      "externalLinks": "外部链接",
+      "noExternalLinks": "暂无外部链接"
+    },
+    "noPages": "暂无页面",
+    "noWorkspace": "未选择工作区",
+    "noPath": "未设置路径",
+    "untitledNote": "无标题",
+    "newFolderPrompt": "文件夹名称",
+    "emptyTree": {
+      "title": "暂无页面",
+      "subtitle": "创建一篇笔记或文件夹来开启此工作区。"
+    },
+    "sidebarPreview": {
+      "notebookSummary": "笔记本 · {total} 页 | 笔记本 · {total} 页",
+      "tagsLabel": "笔记标签",
+      "allNotesTitle": "全部笔记",
+      "selectedTitle": "已选标签",
+      "clear": "清除",
+      "emptyPreview": "暂无文本预览",
+      "empty": {
+        "no-notes": {
+          "title": "暂无笔记",
+          "subtitle": "创建一篇笔记，它会显示在这里。"
+        },
+        "no-matches": {
+          "title": "无匹配项",
+          "subtitle": "请选择其他标签或清除筛选。"
+        }
+      }
+    },
+    "statusBar": {
+      "saved": "已保存",
+      "saving": "正在保存…",
+      "unsaved": "有未保存更改",
+      "error": "保存失败"
+    },
+    "tagsSection": {
+      "title": "标签",
+      "showAll": "显示全部标签"
+    },
+    "boards": {
+      "title": "看板",
+      "new": "新建看板",
+      "emptyTitle": "暂无看板",
+      "emptySubtitle": "创建一个看板来管理任务或项目。"
+    },
+    "tabs": {
+      "label": "已打开的笔记",
+      "close": "关闭 {title}",
+      "allTabs": "所有打开的标签页"
+    },
+    "createFolderModal": {
+      "title": "创建文件夹",
+      "description": "将相关的笔记和文件整理在同一处。",
+      "placeholder": "文件夹名称",
+      "submit": "创建",
+      "emptyName": "请输入文件夹名称。"
+    },
+    "emptyTitle": "从你的第一篇笔记开始",
+    "emptySubtitle": "创建一篇笔记或从侧边栏选择一篇开始写作。",
+    "emptyFolderTitle": "文件夹：{folder}",
+    "emptyFolderSubtitle": "此文件夹中还没有笔记，创建一篇以开始。",
+    "cover": "封面",
+    "removeCover": "移除封面",
+    "coverGradients": "渐变色",
+    "coverPastel": "柔和纯色",
+    "coverUpload": "上传图片",
+    "iconPicker": {
+      "tabs": {
+        "emoji": "表情符号",
+        "icons": "图标"
+      },
+      "searchEmoji": "搜索表情符号…",
+      "searchIcons": "搜索图标…",
+      "noResults": "无结果",
+      "categories": {
+        "smileys": "笑脸与情绪",
+        "people": "人物",
+        "nature": "自然",
+        "food": "食物",
+        "activities": "活动",
+        "travel": "旅行",
+        "objects": "物品",
+        "symbols": "符号"
+      }
+    },
+    "titlePlaceholder": "无标题",
+    "outline": {
+      "label": "大纲",
+      "emptyHeading": "无标题"
+    },
+    "contentPlaceholder": "在这里写下你的想法…",
+    "linkUrlLabel": "链接地址",
+    "linkPlaceholder": "https://example.com",
+    "linkApply": "应用链接",
+    "linkUpdate": "更新链接",
+    "linkRemove": "移除链接",
+    "linkInvalid": "请输入有效的网址",
+    "inlineMathLabel": "行内公式",
+    "mathBlockLabel": "公式块",
+    "mathPlaceholder": "\\frac{a}{b}",
+    "mathPopoverHint": "应用公式",
+    "mathApply": "应用公式",
+    "mathRemove": "移除公式",
+    "context": {
+      "noteArchived": "笔记已移入归档",
+      "noteRestoreFailed": "无法恢复笔记，请在归档中查找。",
+      "rename": "重命名",
+      "delete": "删除",
+      "search": "搜索",
+      "export": "导出",
+      "importIntoNote": "将 .md 导入到笔记",
+      "newSubfolder": "新建子文件夹",
+      "importAsNote": "将 .md 导入为笔记",
+      "renamePrompt": "新名称",
+      "deleteConfirm": "确定删除此项目？",
+      "searchPrompt": "按标题搜索",
+      "searchNoResults": "未找到任何内容",
+      "renameModalTitle": "重命名",
+      "openNoteMenu": "打开笔记菜单",
+      "renameModalPlaceholder": "输入新名称",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "cancel": "取消",
+      "confirm": "确认"
+    },
+    "drag": {
+      "moveToFolder": "移动到文件夹",
+      "reorderHint": "拖动以排序",
+      "manualSortRequired": "请切换到手动排序以启用拖动"
+    },
+    "system": {
+      "home": "主页",
+      "graph": "图谱",
+      "history": "历史",
+      "trash": "归档",
+      "plugins": "插件",
+      "settings": "设置"
+    },
+    "systemView": {
+      "backToWorkspace": "返回工作区"
+    },
+    "trash": {
+      "title": "归档",
+      "description": "恢复已删除的项目或将其永久删除。",
+      "countLabel": "归档中的项目数：{count}",
+      "searchLabel": "搜索归档",
+      "emptyAction": "清空归档",
+      "emptyTitle": "归档为空",
+      "emptyState": "已删除的笔记和文件夹会显示在这里。",
+      "noResultsTitle": "未找到任何内容",
+      "noResultsDescription": "请尝试其他标题或清除搜索词。",
+      "groups": {
+        "today": "今天",
+        "thisWeek": "本周",
+        "earlier": "更早"
+      },
+      "deletedAt": "删除于 {date}",
+      "purgeIn": "将在 {days} 天后永久删除",
+      "from": "来源：{place}",
+      "noUndoHint": "无法撤销",
+      "previewLabel": "预览 · 只读",
+      "previewMore": "还有 {count} 个块",
+      "previewUnavailable": "无法预览",
+      "folderPreview": "该文件夹将连同其内容一起恢复。",
+      "selectPrompt": "选择一个项目以进行预览",
+      "folderType": "文件夹",
+      "noteType": "笔记",
+      "itemActions": "{title} 的操作",
+      "restore": "恢复",
+      "restoreItem": "恢复 {title}",
+      "deletePermanently": "永久删除",
+      "deleteItem": "永久删除 {title}",
+      "deletePermanentlyConfirm": "确定要永久删除这篇笔记吗？此操作无法撤销。",
+      "emptyConfirm": "确定清空归档？所有项目都将被永久删除。",
+      "retentionDays": "保留 {days} 天后永久删除。",
+      "retentionForever": "一直保留直到你手动删除。",
+      "daysLeft": "{days} 天",
+      "deletedRelative": "删除于 {time}",
+      "rootFolder": "工作区根目录",
+      "emptyConfirmCount": "确定清空归档？将永久删除 {count} 个项目。"
+    },
+    "titlebarSearch": {
+      "placeholder": "搜索",
+      "rootLabel": "工作区根目录",
+      "loading": "正在搜索整个工作区的笔记内容…",
+      "loadingShort": "正在搜索笔记内容…",
+      "loadingTitle": "搜索中…",
+      "idleTitle": "全局工作区搜索",
+      "idleDescription": "在一个输入框中搜索笔记、文件夹、笔记块和设置。",
+      "emptyTitle": "未找到匹配项",
+      "emptyDescription": "尝试更短的关键词，或搜索笔记标题、块内容或设置名称。",
+      "groups": {
+        "entities": "笔记与文件夹",
+        "blocks": "内容块",
+        "settings": "设置"
+      }
+    },
+    "searchOverlay": {
+      "ariaLabel": "搜索工作区",
+      "close": "关闭搜索"
+    },
+    "history": {
+      "emptyWorkspace": "还没有任何笔记保存过版本。",
+      "pickerTitle": "版本历史",
+      "pickerSubtitle": "选择一篇笔记以查看其已保存的版本。",
+      "pickerLoading": "正在加载有历史版本的笔记…",
+      "pickerRailLabel": "已保存版本",
+      "pickerRailDescription": "每篇笔记都会保留最近的已保存版本。选择一个版本以对比或恢复。",
+      "pickerSearchLabel": "搜索笔记",
+      "pickerSearchPlaceholder": "按标题查找笔记",
+      "pickerClearSearch": "清除搜索",
+      "pickerListLabel": "笔记",
+      "pickerResultCount": "{count} 篇笔记",
+      "pickerNoSearchResults": "没有符合搜索条件的笔记。",
+      "pickerEmptyTitle": "暂无已保存版本",
+      "pickerEmpty": "还没有任何笔记有已保存的版本。",
+      "pickerErrorTitle": "无法加载历史记录",
+      "pickerError": "无法加载包含已保存版本的笔记。",
+      "pickerVersionCount": "{count} 个版本",
+      "backToHistoryList": "返回历史列表",
+      "saveBeforeHistoryError": "无法保存笔记，未打开历史记录，请重试。",
+      "currentNoteError": "无法加载当前笔记以进行对比。",
+      "subtitle": "版本历史",
+      "copy": "复制版本",
+      "copyShort": "复制",
+      "copying": "正在复制…",
+      "copyTitle": "{title} — 副本",
+      "copyErrorGeneric": "无法复制此版本。",
+      "copyErrorWithMessage": "无法复制此版本：{message}",
+      "restore": "恢复此版本",
+      "restoreShort": "恢复",
+      "restoreConfirm": "将此版本恢复到当前笔记？",
+      "restoring": "正在恢复…",
+      "restoreErrorGeneric": "无法恢复此版本。",
+      "restoreErrorWithMessage": "无法恢复此版本：{message}",
+      "timeline": {
+        "versions": "版本",
+        "today": "今天",
+        "yesterday": "昨天",
+        "comparingWithCurrent": "正在与当前笔记对比",
+        "footnote": "版本保存在此工作区的数据文件夹中。每篇笔记默认保留最近 {count} 个快照——可在“设置 → 文件”中更改。",
+        "empty": "这篇笔记还没有已保存的版本。",
+        "loading": "正在加载版本…",
+        "error": "加载版本失败。"
+      },
+      "tabs": {
+        "inline": "变更",
+        "sideBySide": "并排对比",
+        "asNote": "作为笔记"
+      },
+      "diffStat": {
+        "added": "新增 {count}",
+        "removed": "删除 {count}",
+        "changed": "修改 {count}",
+        "totalBlocks": "共 {count} 个块"
+      },
+      "row": {
+        "added": "新增",
+        "removed": "删除",
+        "changed": "修改"
+      },
+      "fields": {
+        "label": "字段",
+        "title": "标题",
+        "icon": "图标",
+        "cover": "封面",
+        "propertiesType": "类型",
+        "propertiesTags": "标签",
+        "propertiesDate": "日期",
+        "propertiesStatus": "状态",
+        "canvas": "画布"
+      },
+      "canvasSummary": "{elements} 个元素，{connectors} 条连接线",
+      "canvasNone": "无画布",
+      "canvasLayoutChanged": "布局已更改",
+      "change": {
+        "marks": "格式已更改",
+        "type": "块类型已更改：{from} → {to}",
+        "attrs": "设置已更改：{attrs}",
+        "structure": "嵌套内容已更改"
+      },
+      "preview": {
+        "unsupported": "{type} — 暂不支持预览",
+        "externalImage": "外部图片（未加载）",
+        "checklistItem": "待办事项"
+      },
+      "emptyBlock": "{type}（空）",
+      "blockType": {
+        "paragraph": "段落",
+        "heading": "标题",
+        "blockquote": "引用",
+        "code_block": "代码块",
+        "bullet_list": "无序列表",
+        "ordered_list": "有序列表",
+        "callout": "标注块",
+        "checklist_item": "待办事项",
+        "toggle": "折叠列表",
+        "divider": "分隔线",
+        "horizontal_rule": "分隔线",
+        "math_block": "公式块",
+        "image_block": "图片",
+        "file_block": "文件",
+        "mermaid_block": "Mermaid 图表",
+        "html_block": "HTML 块",
+        "draw_block": "绘图",
+        "markmap_block": "思维导图",
+        "vega_block": "图表",
+        "note_embed": "笔记嵌入",
+        "embed_block": "嵌入内容",
+        "block_embed": "块嵌入",
+        "media_block": "媒体",
+        "database_block": "数据库",
+        "query_block": "查询",
+        "column_list": "分栏",
+        "table": "表格"
+      },
+      "snapshotColumn": "版本",
+      "currentColumn": "当前",
+      "noSnapshotSelected": "选择一个版本以与当前笔记对比。",
+      "noDiff": "当前笔记与该版本没有差异。",
+      "emptySnapshot": "该版本为空。",
+      "loadingSnapshot": "正在加载版本…",
+      "errorLoadingSnapshot": "无法加载该版本。",
+      "restoreWarning": "已恢复。部分清理尚未完成，将在下次打开工作区时重试。",
+      "restoreSucceeded": "版本已恢复。之前的状态已保存为一个历史版本。",
+      "copyRollbackFailed": "复制此版本失败。留下了未完成的副本：{noteId}",
+      "recoveryBadge": "恢复前快照",
+      "retry": "重试",
+      "restoreConfirmAt": "恢复 {time} 的版本？当前笔记会先保存为一个版本。"
+    },
+    "status": {
+      "saved": "已保存",
+      "saving": "正在保存…",
+      "unsaved": "有未保存更改",
+      "error": "保存失败"
+    },
+    "relativeTime": {
+      "justNow": "刚刚",
+      "hourAgo": "1 小时前",
+      "hoursAgo": "{count} 小时前",
+      "yesterday": "昨天",
+      "daysAgo": "{count} 天前"
+    },
+    "blockMenu": {
+      "turnInto": "转换为",
+      "paragraph": "段落",
+      "heading1": "标题 1",
+      "heading2": "标题 2",
+      "heading3": "标题 3",
+      "heading4": "标题 4",
+      "heading5": "标题 5",
+      "heading6": "标题 6",
+      "bulletList": "无序列表",
+      "numberedList": "有序列表",
+      "codeBlock": "代码块",
+      "callout": "标注块",
+      "checklist": "待办清单",
+      "duplicate": "创建副本",
+      "insertAbove": "在上方插入块",
+      "insertBelow": "在下方插入块",
+      "copyRef": "复制块引用",
+      "delete": "删除"
+    },
+    "legacyMigration": {
+      "noticeTitle": "旧版笔记数据迁移",
+      "noticeMessage": "已将 {migrated} 篇笔记迁移到新格式。跳过 {skipped} 篇，失败 {failed} 篇——详情请查看应用日志。"
+    },
+    "errors": {
+      "schemaTooNew": "此工作区由较新版本的 Nevo 创建。请更新 Nevo 后再打开。",
+      "locked": "此工作区已在另一个 Nevo 窗口或应用中打开。请先在那边关闭后再试。"
+    }
+  },
+  "templates": {
+    "title": "模板",
+    "createTitle": "从模板新建笔记",
+    "insertTitle": "插入模板",
+    "subtitle": "选择内置或工作区模板，然后填写字段。",
+    "search": "搜索模板…",
+    "newTemplate": "新建模板",
+    "builtIn": "内置",
+    "empty": "未找到模板。",
+    "required": "必填",
+    "noFields": "此模板没有字段。",
+    "createNote": "创建笔记",
+    "insert": "插入",
+    "edit": "编辑",
+    "duplicateEdit": "复制并编辑",
+    "duplicate": "复制",
+    "copySuffix": "副本",
+    "delete": "删除",
+    "deleteConfirm": "确定删除模板“{name}”？",
+    "editorTitle": "模板编辑器",
+    "editorSubtitle": "模板文本支持日期、时间、笔记标题、工作区名称、自定义字段和光标标记。",
+    "name": "名称",
+    "id": "标识符",
+    "icon": "图标",
+    "description": "描述",
+    "content": "内容",
+    "contentPlaceholder": "编写模板内容…",
+    "fields": "字段",
+    "addField": "添加字段",
+    "fieldLabel": "标签",
+    "fieldId": "标识符",
+    "type": "类型",
+    "requiredShort": "必填",
+    "defaultValue": "默认值",
+    "options": "选项（每行一个）",
+    "save": "保存模板",
+    "fieldTypes": {
+      "text": "文本",
+      "multiline": "多行文本",
+      "date": "日期",
+      "select": "单选",
+      "checkbox": "复选框"
+    },
+    "errors": {
+      "nameRequired": "模板名称和标识符为必填项。",
+      "invalidId": "模板标识符中只能使用字母、数字、连字符和下划线。",
+      "templateNameRequired": "模板名称为必填项。",
+      "contentDoc": "模板内容必须为文档结构。",
+      "reservedId": "内置模板标识符已被保留。",
+      "builtInEdit": "无法编辑内置模板。",
+      "builtInDelete": "无法删除内置模板。",
+      "notFound": "未找到模板。",
+      "requiredFieldMissing": "缺少必填字段“{field}”。"
+    }
+  },
+  "settings": {
+    "title": "设置",
+    "sections": {
+      "cloud": "云同步",
+      "general": "通用",
+      "appearance": "外观",
+      "editor": "编辑器",
+      "workspace": "工作区",
+      "ai": "AI",
+      "plugins": "插件",
+      "mcp": "AI 代理",
+      "hotkeys": "快捷键",
+      "files": "文件与存储",
+      "backup": "备份与恢复",
+      "advanced": "高级",
+      "about": "关于"
+    },
+    "navigationLabel": "设置分区",
+    "mobile": {
+      "groups": {
+        "primary": "主要",
+        "system": "数据与系统"
+      },
+      "descriptions": {
+        "appearance": "主题、强调色和界面舒适度",
+        "editor": "文本、输入与编辑器行为",
+        "workspace": "工作区组织与偏好设置",
+        "ai": "本地模型与 AI 功能",
+        "files": "文件、附件与诊断信息",
+        "backup": "导出并恢复你的数据",
+        "plugins": "扩展与应用能力",
+        "about": "版本、平台与 Nevo 详情"
+      }
+    },
+    "search": {
+      "label": "搜索设置",
+      "placeholder": "搜索设置…",
+      "resultsTitle": "“{query}”的搜索结果",
+      "resultsCount": "匹配到 {count} 项设置。",
+      "openResult": "在{section}中打开{title}",
+      "emptyTitle": "没有匹配的设置。",
+      "emptyDescription": "尝试搜索“主题”、“插件”、“块”或“工作区”。"
+    },
+    "common": {
+      "desktop": "桌面端",
+      "resetToDefaults": "恢复默认设置",
+      "on": "开启",
+      "off": "关闭",
+      "enabled": "已启用",
+      "disabled": "已禁用"
+    },
+    "state": {
+      "functional": "可用",
+      "coming": "即将推出",
+      "info": "信息"
+    },
+    "options": {
+      "theme": {
+        "light": "浅色",
+        "dark": "深色",
+        "system": "跟随系统"
+      },
+      "editorFont": {
+        "ui": "UI 无衬线",
+        "serif": "衬线体",
+        "mono": "等宽体"
+      },
+      "accent": {
+        "mineral": "矿物灰",
+        "azure": "蔚蓝",
+        "violet": "静谧紫",
+        "ember": "余烬橙",
+        "sage": "鼠尾草绿",
+        "ocean": "海洋蓝",
+        "rose": "玫瑰粉"
+      },
+      "density": {
+        "compact": "紧凑",
+        "comfortable": "舒适"
+      },
+      "reducedMotion": {
+        "reduce": "减弱动效",
+        "full": "完整动效"
+      },
+      "lineWidth": {
+        "narrow": "较窄",
+        "medium": "适中",
+        "wide": "较宽"
+      },
+      "language": {
+        "ru": "俄语",
+        "en": "英语",
+        "fr": "法语",
+        "es": "西班牙语",
+        "de": "德语",
+        "zh": "简体中文"
+      },
+      "startupView": {
+        "editor": "编辑器（空白）",
+        "lastNote": "上次打开的文档",
+        "specificNote": "指定文档",
+        "graph": "笔记图谱",
+        "kanban": "看板"
+      },
+      "focusMode": {
+        "off": "关闭",
+        "soft": "柔和"
+      },
+      "caretAnimation": {
+        "system": "系统默认",
+        "steady": "常亮",
+        "blink": "闪烁",
+        "fade": "柔和闪烁",
+        "smooth": "平滑",
+        "sparkle": "魔法：星光",
+        "glow": "魔法：微光",
+        "comet": "魔法：彗星",
+        "jelly": "魔法：果冻"
+      },
+      "tabKeyBehavior": {
+        "indent": "缩进",
+        "focus": "切换焦点"
+      },
+      "autosavePolicy": {
+        "immediate": "即时保存",
+        "window-idle": "空闲时保存"
+      },
+      "pasteBehavior": {
+        "smart": "智能粘贴",
+        "plain-text": "纯文本"
+      },
+      "slashMenuLayout": {
+        "list": "列表",
+        "grid": "平铺",
+        "preview": "预览"
+      },
+      "editorStats": {
+        "off": "关闭",
+        "corner": "角落显示"
+      },
+      "typewriterPosition": {
+        "upper": "靠上",
+        "center": "居中",
+        "lower": "靠下"
+      },
+      "scrollbarVisibility": {
+        "hidden": "隐藏",
+        "thin": "细滚动条",
+        "system": "系统默认"
+      },
+      "roundness": {
+        "sharp": "直角",
+        "default": "默认",
+        "soft": "柔和圆角"
+      },
+      "contrastMode": {
+        "soft": "柔和",
+        "balanced": "均衡",
+        "high": "高对比度"
+      },
+      "sidebarLayout": {
+        "docked": "固定停靠",
+        "floating": "悬浮自动隐藏"
+      },
+      "workspaceType": {
+        "general": "通用",
+        "research": "研究",
+        "writing": "写作",
+        "product": "产品",
+        "knowledge-base": "知识库"
+      },
+      "workspaceStatus": {
+        "active": "活跃",
+        "archived": "已归档",
+        "draft": "草稿"
+      },
+      "sidebarDefaultState": {
+        "expanded": "展开",
+        "collapsed": "折叠"
+      },
+      "itemPlacement": {
+        "current-folder": "当前文件夹",
+        "root": "根目录"
+      },
+      "defaultChildSort": {
+        "manual": "手动",
+        "title-asc": "标题 A–Z",
+        "updated-desc": "最近修改"
+      },
+      "noteTitlePattern": {
+        "untitled": "无标题",
+        "date": "日期",
+        "date-time": "日期与时间"
+      },
+      "noteTemplate": {
+        "blank": "空白",
+        "meeting": "会议",
+        "daily": "每日笔记",
+        "research": "研究"
+      },
+      "starterStructure": {
+        "off": "关闭",
+        "light": "轻量",
+        "structured": "结构化"
+      },
+      "graphEntryMode": {
+        "global": "全局",
+        "from-current-note": "从当前笔记"
+      },
+      "graphScope": {
+        "workspace": "工作区",
+        "current-folder": "当前文件夹"
+      },
+      "searchScope": {
+        "workspace": "工作区",
+        "current-folder": "当前文件夹"
+      },
+      "historyRange": {
+        "7d": "最近 7 天",
+        "30d": "最近 30 天",
+        "all": "全部时间"
+      }
+    },
+    "general": {
+      "description": "工作区默认项与日常行为。",
+      "groups": {
+        "application": "应用",
+        "startup": "启动",
+        "onboarding": "引导"
+      },
+      "language": {
+        "title": "应用语言",
+        "description": "应用于引导界面、设置和工作区外壳的全局语言"
+      },
+      "startupView": {
+        "title": "启动视图",
+        "description": "选择打开工作区时的默认视图"
+      },
+      "startupNote": {
+        "title": "启动文档",
+        "description": "选择启动应用时自动打开的文档",
+        "placeholder": "选择文档…"
+      },
+      "restoreLastContext": {
+        "title": "恢复上次上下文",
+        "description": "重新打开此工作区上次访问的文件夹或笔记"
+      },
+      "deleteConfirmations": {
+        "title": "删除确认",
+        "description": "执行破坏性操作前需要确认提示",
+        "panelDescription": "在目录树执行破坏性操作前弹出确认提示"
+      },
+      "productTour": {
+        "title": "界面导览",
+        "description": "五个简短提示，约一分钟",
+        "takeAgain": "重新查看"
+      },
+      "firstStepsOnHome": {
+        "title": "在主页显示“新手入门”",
+        "description": "完成 5 项中的 5 项后会自动隐藏"
+      },
+      "firstUseHints": {
+        "title": "初次使用提示",
+        "description": "画布、看板、图谱、历史记录"
+      }
+    },
+    "appearance": {
+      "description": "界面外观偏好——全局应用设置与工作区风格。",
+      "groups": {
+        "application": "应用",
+        "comfort": "舒适度与辅助功能",
+        "workspaceStyle": "工作区风格"
+      },
+      "mode": {
+        "title": "外观模式",
+        "description": "保存在 AppConfig 中的全局应用偏好"
+      },
+      "themeSchedule": {
+        "title": "定时自动切换主题",
+        "description": "按时间在浅色与深色之间自动切换。启用时会覆盖上方的外观模式。",
+        "lightLabel": "浅色主题起始时间",
+        "darkLabel": "深色主题起始时间"
+      },
+      "accent": {
+        "title": "强调色",
+        "description": "用于选中状态、焦点环和链接"
+      },
+      "interfaceDensity": {
+        "title": "界面密度",
+        "description": "紧凑或舒适的界面间距"
+      },
+      "reducedMotion": {
+        "title": "动态效果",
+        "description": "控制整个应用界面的动画强度"
+      },
+      "scrollbarVisibility": {
+        "title": "滚动条",
+        "description": "滚动条在应用中的显示方式"
+      },
+      "contrastMode": {
+        "title": "对比度",
+        "description": "面板与文字的视觉区分强度"
+      },
+      "editorFont": {
+        "title": "编辑器字体",
+        "description": "写作区域使用的字体"
+      },
+      "interfaceZoom": {
+        "title": "界面缩放",
+        "description": "整体放大或缩小应用界面"
+      },
+      "interfaceRoundness": {
+        "title": "圆角风格",
+        "description": "面板、按钮和输入框的圆角程度"
+      },
+      "iconSet": {
+        "title": "图标集",
+        "description": "选择界面中使用的图标风格"
+      },
+      "showTitleBarSearch": {
+        "title": "标题栏搜索",
+        "description": "在窗口标题栏中显示快速搜索栏"
+      }
+    },
+    "editor": {
+      "description": "块行为、排版节奏与写作流程默认设置。",
+      "groups": {
+        "layout": "布局",
+        "focusFlow": "专注与心流",
+        "behaviour": "行为",
+        "workflow": "编辑工作流"
+      },
+      "preview": {
+        "label": "实时预览",
+        "heading": "小节标题示例",
+        "body": "长篇正文——居中的阅读栏是你大部分时间专注写作的地方。调整上方任一选项，此预览面板会实时反映真实的编辑器质感。"
+      },
+      "documentWidth": {
+        "title": "文档宽度",
+        "description": "居中阅读栏的宽度",
+        "panelDescription": "居中阅读栏的宽度"
+      },
+      "font": {
+        "title": "文档字体",
+        "description": "编辑器中笔记正文使用的字体"
+      },
+      "fontSize": {
+        "title": "编辑器字号",
+        "description": "写作区域使用的字体缩放比例",
+        "panelDescription": "页面中的当前正文字号比例"
+      },
+      "accentColoredHeadings": {
+        "title": "强调色标题",
+        "description": "使用工作区强调色显示标题（H1–H6）"
+      },
+      "spellcheck": {
+        "title": "拼写检查",
+        "description": "使用内置、已下载和系统 Hunspell 词典进行离线拼写检查"
+      },
+      "slashCommands": {
+        "title": "斜杠命令",
+        "description": "在编辑器中启用 / 命令建议",
+        "panelDescription": "输入 / 插入内容块"
+      },
+      "smoothScrolling": {
+        "title": "平滑滚动",
+        "description": "控制编辑器窗格的滚动行为",
+        "panelDescription": "控制编辑器窗格内文档的滚动效果"
+      },
+      "markdownShortcuts": {
+        "title": "Markdown 快捷语法",
+        "description": "自动将 Markdown 语法转换为富文本块"
+      },
+      "focusMode": {
+        "title": "专注模式",
+        "description": "柔和：写作时轻度淡化次要界面元素"
+      },
+      "typewriterScrolling": {
+        "title": "打字机滚动",
+        "description": "输入时将当前块保持在视口中央附近"
+      },
+      "dictationLanguage": {
+        "title": "听写语言",
+        "description": "语音听写使用的语言。默认跟随应用界面语言",
+        "interface": "界面语言"
+      },
+      "speechModel": {
+        "title": "语音识别模型",
+        "description": "用于听写和音频转写的模型。更大的模型更准确但速度较慢，且需要一次性下载",
+        "models": {
+          "base": "Base（内置）",
+          "small": "Small — 更准确",
+          "turbo": "Large v3 Turbo — 最高准确度"
+        },
+        "hints": {
+          "base": "速度快，基础准确度",
+          "small": "准确度更高，速度约慢 2–3 倍",
+          "turbo": "最高准确度，在 CPU 上较慢：每句话需数秒"
+        },
+        "active": "当前使用",
+        "download": "下载",
+        "cancel": "取消",
+        "use": "使用",
+        "delete": "删除",
+        "errors": {
+          "generic": "无法更改语音模型",
+          "busy": "语音识别正忙，请稍后再试",
+          "inProgress": "已有模型正在下载中",
+          "integrity": "下载的模型已损坏，请重试",
+          "download": "无法下载模型，请检查网络连接"
+        }
+      },
+      "activeBlockEmphasis": {
+        "title": "当前块突出显示",
+        "description": "略微淡化相邻块，使注意力聚焦在当前编辑块上"
+      },
+      "caretAnimation": {
+        "title": "光标动画",
+        "description": "控制编辑器内光标的闪烁和移动方式"
+      },
+      "tabKeyBehavior": {
+        "title": "Tab 键",
+        "description": "缩进：Tab 缩进列表或切换表格单元格。切换焦点：Tab 退出编辑器焦点"
+      },
+      "autosavePolicy": {
+        "title": "自动保存",
+        "description": "即时保存：每次更改后立即保存。空闲时保存：窗口失去焦点时保存"
+      },
+      "pasteBehavior": {
+        "title": "粘贴行为",
+        "description": "智能粘贴：保留富文本格式。纯文本：清除格式，仅保留换行"
+      },
+      "slashMenuLayout": {
+        "title": "斜杠菜单视图",
+        "description": "详细列表、按键平铺或块预览"
+      },
+      "slashMenuHints": {
+        "title": "斜杠菜单提示",
+        "description": "在斜杠命令菜单中显示分类和快捷键提示"
+      },
+      "editorStats": {
+        "title": "字数统计",
+        "description": "在编辑器右下角显示词数和字符数"
+      },
+      "typewriterPosition": {
+        "title": "光标位置",
+        "description": "启用打字机滚动时光标保持在视口的目标位置"
+      },
+      "spellcheckDictionaries": {
+        "title": "拼写检查词典",
+        "description": "启用需要同时检查的语言并管理已下载的词典",
+        "download": "下载",
+        "cancel": "取消",
+        "delete": "删除",
+        "personalTitle": "个人词典",
+        "removeWord": "从个人词典中移除“{word}”",
+        "sources": {
+          "bundled": "内置",
+          "system": "系统",
+          "downloaded": "已下载",
+          "missing": "未安装"
+        },
+        "languages": {
+          "en_US": "英语（美国）",
+          "ru_RU": "俄语",
+          "de_DE": "德语",
+          "es_ES": "西班牙语",
+          "fr_FR": "法语"
+        },
+        "errors": {
+          "integrity": "词典校验失败，请重试下载。",
+          "generic": "无法更新拼写检查词典。"
+        }
+      }
+    },
+    "workspace": {
+      "description": "工作区标识、结构与默认行为。",
+      "descriptionField": {
+        "title": "描述",
+        "description": "显示在工作区卡片上的简短摘要",
+        "placeholder": "描述此工作区…"
+      },
+      "groups": {
+        "identity": "标识",
+        "sidebarLayout": "侧边栏位置",
+        "navigation": "导航",
+        "structure": "结构",
+        "creationDefaults": "创建默认项",
+        "systemViews": "系统视图"
+      },
+      "identity": {
+        "title": "工作区标识",
+        "description": "重命名工作区并更新其图标或渐变色",
+        "panelDescription": "在创建后重命名工作区并更新其图标或渐变色",
+        "namePlaceholder": "工作区名称",
+        "preview": "当前工作区标识预览",
+        "glyphLabel": "选择图标",
+        "glyphPickerTitle": "工作区图标",
+        "save": "保存标识"
+      },
+      "sidebarLayout": {
+        "title": "侧边栏位置",
+        "description": "将侧边栏固定在内容旁，或悬浮并自动隐藏。",
+        "dockedDescription": "侧边栏固定停靠在内容旁。",
+        "floatingDescription": "侧边栏自动隐藏，鼠标悬停屏幕左边缘时滑出。"
+      },
+      "workspaceType": {
+        "title": "工作区类型",
+        "description": "按主要用途对工作区分类"
+      },
+      "workspaceStatus": {
+        "title": "状态",
+        "description": "活跃、已归档或草稿"
+      },
+      "tags": {
+        "title": "标签",
+        "description": "用于整理工作区的标签",
+        "placeholder": "添加标签…"
+      },
+      "customCss": {
+        "title": "自定义样式",
+        "description": "启用 custom.css 文件以自定义此工作区的外观"
+      },
+      "openLastVisitedSystemView": {
+        "title": "恢复上次系统视图",
+        "description": "启动时重新打开上次访问的系统视图（图谱、历史等）"
+      },
+      "rememberExpandedFolders": {
+        "title": "记住文件夹展开状态",
+        "description": "在会话之间保留文件夹的展开状态"
+      },
+      "sidebarDefaultState": {
+        "title": "侧边栏默认状态",
+        "description": "启动时侧边栏默认展开还是折叠"
+      },
+      "graphLabels": {
+        "title": "图谱标签",
+        "description": "默认在图谱节点上显示笔记标题标签",
+        "panelDescription": "配置已保存，图谱界面本身仍在完善中"
+      },
+      "rootNotesVisible": {
+        "title": "显示根目录笔记",
+        "description": "在侧边栏中显示位于工作区根目录下的笔记"
+      },
+      "newNotePlacement": {
+        "title": "新笔记位置",
+        "description": "新建笔记默认存放的位置"
+      },
+      "newFolderPlacement": {
+        "title": "新文件夹位置",
+        "description": "新建文件夹默认存放的位置"
+      },
+      "defaultChildSort": {
+        "title": "默认排序方式",
+        "description": "文件夹内项目的默认排序方式"
+      },
+      "showEmptyFolders": {
+        "title": "显示空文件夹",
+        "description": "在侧边栏中保留显示空文件夹"
+      },
+      "defaultNoteIcon": {
+        "title": "默认笔记图标",
+        "description": "新建笔记使用的表情或符号"
+      },
+      "defaultFolderIcon": {
+        "title": "默认文件夹图标",
+        "description": "新建文件夹使用的表情或符号"
+      },
+      "defaultNoteTitlePattern": {
+        "title": "默认笔记标题",
+        "description": "创建新笔记时应用的标题格式"
+      },
+      "newNoteTemplate": {
+        "title": "新笔记模板",
+        "description": "新建笔记的初始内容"
+      },
+      "newWorkspaceHomeNote": {
+        "title": "创建主页笔记",
+        "description": "新建工作区时自动创建主页笔记"
+      },
+      "autoCreateStarterStructure": {
+        "title": "初始结构",
+        "description": "为新工作区生成初始文件夹结构"
+      },
+      "graphEntryMode": {
+        "title": "图谱入口模式",
+        "description": "打开图谱视图时的起始视角"
+      },
+      "graphScopeDefault": {
+        "title": "图谱范围",
+        "description": "图谱视图的默认作用域"
+      },
+      "searchStartScope": {
+        "title": "搜索范围",
+        "description": "搜索默认开始的范围"
+      },
+      "historyDefaultRange": {
+        "title": "历史范围",
+        "description": "历史视图中默认显示的时间范围"
+      }
+    },
+    "ai": {
+      "description": "自带模型。除非你主动启用云端服务，否则一切都在本地运行。",
+      "status": "● 本地 · 就绪",
+      "groups": {
+        "provider": "模型提供方",
+        "inlineBehaviour": "行内行为"
+      },
+      "models": {
+        "llama3": {
+          "label": "本地 · llama3",
+          "description": "用于斜杠命令和行内操作的默认本地模型"
+        },
+        "mistral": {
+          "label": "本地 · mistral",
+          "description": "备选本地模型配置"
+        },
+        "cloudGpt": {
+          "label": "云端 · 占位项",
+          "description": "云端模型接入前的预留占位项"
+        }
+      },
+      "enabled": {
+        "title": "启用 AI",
+        "description": "开启本地 AI 功能"
+      },
+      "apiKind": {
+        "title": "API 类型",
+        "description": "本地服务器 API 协议",
+        "ollama": "Ollama",
+        "openai": "OpenAI 兼容（LM Studio、llama.cpp）",
+        "openrouter": "OpenRouter（免费模型）",
+        "openrouterNotice": "云端提供方：你的问题和笔记摘录将发送至 OpenRouter。免费模型有严格的每日限额，部分提供方可能会记录提示词。需要在 openrouter.ai/keys 获取免费 API 密钥。",
+        "openrouterPrivacy": "隐私模式已开启并阻止云端模型——请在下方关闭隐私模式后再使用 OpenRouter。"
+      },
+      "endpoint": {
+        "title": "Ollama 端点",
+        "description": "本地 Ollama 服务器地址",
+        "placeholder": "http://localhost:11434"
+      },
+      "testConnection": {
+        "button": "测试连接",
+        "checking": "正在检查…",
+        "success": "已连接 · {count} 个模型",
+        "error": "连接失败"
+      },
+      "maxTokens": {
+        "title": "单次请求最大 Token 数",
+        "description": "生成 Token 数量的上限"
+      },
+      "defaultModel": {
+        "title": "默认模型",
+        "description": "用于斜杠命令和行内操作"
+      },
+      "privacyMode": {
+        "title": "隐私模式",
+        "description": "阻止 AI 功能的所有出站网络请求"
+      },
+      "slashCommands": {
+        "title": "斜杠 AI 命令",
+        "description": "在斜杠菜单中显示 AI 命令"
+      },
+      "contextSuggestions": {
+        "title": "上下文建议",
+        "description": "在选中文本时显示上下文操作建议"
+      },
+      "streamingOutput": {
+        "title": "流式输出",
+        "description": "允许分段流式显示生成结果"
+      },
+      "apiKey": {
+        "title": "API 密钥",
+        "description": "OpenRouter 或 Groq 等 OpenAI 兼容云端提供方需要。保存在系统密钥链中，绝不会写入工作区设置",
+        "saved": "密钥已保存在系统密钥链中",
+        "error": "无法访问系统密钥链",
+        "placeholder": "粘贴 API 密钥",
+        "replacePlaceholder": "粘贴新密钥以替换",
+        "save": "保存",
+        "replace": "替换",
+        "clear": "清除"
+      }
+    },
+    "plugins": {
+      "description": "无需离开编辑器即可扩展 Nevo。第三方插件作为受信任代码运行并可访问应用。",
+      "trustWarningTitle": "信任此插件？",
+      "trustWarning": "{plugin} 是未经过沙箱隔离的第三方代码。它可以访问 Nevo 窗口及应用可用数据。请仅在信任其来源时安装。",
+      "permissionReviewTitle": "允许插件权限？",
+      "permissionReview": "{plugin} 请求以下权限：{capabilities}。网络域名：{domains}。",
+      "noDomains": "无网络访问权限",
+      "marketplace": "插件市场",
+      "rescan": "重新扫描插件",
+      "refreshCatalog": "刷新目录",
+      "systemLabel": "系统",
+      "builtIn": "内置",
+      "install": "安装",
+      "update": "更新",
+      "remove": "移除",
+      "openSource": "开源项目",
+      "cacheNotice": "缓存数据",
+      "catalogLoading": "正在加载目录…",
+      "catalogLoadingDescription": "正在获取插件市场元数据并与已安装插件对比。",
+      "catalogEmptyTitle": "插件市场为空。",
+      "catalogEmptyDescription": "插件市场仓库尚未包含 `plugins/<pluginId>` 目录，或当前无法访问。",
+      "installedVersion": "已安装 v{version}",
+      "summary": {
+        "label": "插件概览",
+        "installed": "已安装",
+        "enabled": "已启用",
+        "issues": "问题",
+        "catalog": "市场目录",
+        "cache": "缓存"
+      },
+      "kanban": {
+        "title": "看板",
+        "description": "启用看板视图。禁用后看板会被隐藏，但数据仍会保留。"
+      },
+      "templates": {
+        "title": "模板",
+        "description": "通过可复用的工作区模板创建笔记，并在编辑器中插入模板内容。"
+      },
+      "vega": {
+        "title": "Vega-Lite 图表",
+        "description": "直接在笔记中嵌入基于 Vega-Lite 规范的交互式数据图表。"
+      },
+      "markmap": {
+        "title": "思维导图",
+        "description": "直接将笔记中的 Markdown 大纲渲染为交互式思维导图。"
+      },
+      "githubSync": {
+        "title": "GitHub 同步",
+        "description": "将工作区备份到 GitHub 仓库。",
+        "fields": {
+          "repo": "仓库",
+          "branch": "分支",
+          "branchHint": "该分支将被工作区副本替换：不在工作区中的文件会从分支中删除（保留提交历史）。请使用专用分支或仓库。",
+          "token": "访问令牌",
+          "tokenHint": "具备 repo 权限的个人访问令牌",
+          "commitMessage": "提交信息",
+          "autoSync": "自动同步",
+          "intervalMinutes": "间隔（分钟）"
+        },
+        "actions": {
+          "test": "测试连接",
+          "syncNow": "立即同步"
+        },
+        "status": {
+          "testing": "正在检查…",
+          "syncing": "正在同步…",
+          "connectionOk": "连接成功",
+          "never": "从未同步",
+          "lastSynced": "上次同步：{time}",
+          "filesCount": "{count} 个文件",
+          "failed": "错误：{message}"
+        },
+        "toast": {
+          "successTitle": "GitHub 同步",
+          "success": "工作区已同步到 GitHub。",
+          "successDetail": "工作区已同步到 GitHub · {count} 个文件。",
+          "errorTitle": "GitHub 同步失败",
+          "error": "无法将工作区同步到 GitHub。"
+        }
+      },
+      "filters": {
+        "all": "全部 · {count}",
+        "enabled": "已启用 · {count}",
+        "manifestIssues": "清单问题 · {count}"
+      },
+      "tabs": {
+        "label": "插件分区",
+        "installed": "已安装 · {count}",
+        "catalog": "插件市场 · {count}"
+      },
+      "marketplaceStatus": {
+        "notInstalled": "未安装",
+        "installed": "已安装",
+        "updateAvailable": "有可用更新",
+        "disabled": "已禁用",
+        "invalid": "无效",
+        "conflict": "冲突"
+      },
+      "noDescription": "清单中未提供描述。",
+      "fallbackDescription": "工作区插件清单",
+      "permissions": "权限",
+      "noPermissions": "无特殊权限",
+      "source": "来源",
+      "execution": {
+        "sandboxed": "沙箱 Worker",
+        "trusted": "受信任 WebView"
+      },
+      "manifestIssue": "清单存在问题",
+      "manifestValid": "清单有效",
+      "unavailableOnDevice": "此设备上不可用",
+      "emptyTitle": "未找到插件。",
+      "emptyDescription": "将插件文件夹放入 `.nevo/plugins` 并重新扫描此工作区。",
+      "settings": {
+        "configure": "配置",
+        "secretSet": "已设置",
+        "secretPlaceholder": "输入值",
+        "saved": "已保存",
+        "modalTitle": "{plugin} 设置",
+        "done": "完成"
+      },
+      "page": {
+        "back": "全部插件",
+        "enabled": "已启用",
+        "readmeLoading": "正在加载 README…",
+        "readmeEmpty": "此插件没有 README。",
+        "readmeError": "无法加载 README。",
+        "retry": "重试",
+        "open": "打开 {plugin}",
+        "facts": {
+          "details": "详情",
+          "version": "版本",
+          "installedVersion": "已安装",
+          "source": "来源",
+          "execution": "运行环境",
+          "dataVersion": "数据版本",
+          "devices": "支持设备",
+          "permissions": "权限",
+          "network": "网络",
+          "methods": "方法"
+        },
+        "runtimes": {
+          "desktop": "桌面端",
+          "android": "Android",
+          "ios": "iOS",
+          "all": "所有设备"
+        }
+      }
+    },
+    "mcp": {
+      "description": "允许外部编程代理通过本地 MCP 桥接读取和编辑此工作区。",
+      "groups": {
+        "access": "访问权限",
+        "connect": "连接代理"
+      },
+      "modes": {
+        "off": "关闭",
+        "readOnly": "只读",
+        "ask": "每次更改前询问",
+        "auto": "允许更改"
+      },
+      "mode": {
+        "title": "代理访问",
+        "description": "关闭表示桥接完全不监听。仅支持本地工作区。"
+      },
+      "autoSnapshot": {
+        "title": "每次更改前保存快照",
+        "description": "在代理编辑笔记前自动保存快照，以便从笔记历史中回滚。"
+      },
+      "status": {
+        "title": "桥接状态",
+        "off": "未运行。",
+        "starting": "正在启动…",
+        "running": "正在监听 127.0.0.1:{port}。",
+        "unsupported": "仅适用于本地工作区。"
+      },
+      "connect": {
+        "title": "连接本地代理",
+        "description": "在已安装的代理中注册 Nevo。连接本身不会开启工作区访问权限；准备好后请在上方选择访问模式。"
+      },
+      "codeMode": {
+        "title": "代码模式",
+        "description": "使用沙箱化的 JS 执行接口替代 20 个独立工具以减少 Token 消耗。更改此设置后请重新连接并重启代理。"
+      },
+      "agents": {
+        "codex": "Codex",
+        "claudeCode": "Claude Code",
+        "claudeDesktop": "Claude Desktop",
+        "antigravityCli": "Antigravity CLI",
+        "antigravityDesktop": "Antigravity Desktop",
+        "desktopOnly": "仅在桌面应用中可用。",
+        "loading": "正在检查连接…",
+        "connect": "连接",
+        "reconnect": "重新连接",
+        "disconnect": "断开连接",
+        "confirmReplace": "替换现有条目？",
+        "replace": "替换条目",
+        "cancel": "取消",
+        "restartHint": "重启代理以应用此更改。",
+        "status": {
+          "notConfigured": "未连接",
+          "connected": "已连接",
+          "needsReconnect": "需要重新连接",
+          "conflict": "已存在另一个 Nevo 条目",
+          "error": "无法检查连接"
+        }
+      }
+    },
+    "hotkeys": {
+      "description": "可以在此处自定义 Nevo 的可编辑键盘命令。编辑器排版快捷键由编辑器引擎固定。",
+      "resetAll": "全部重置",
+      "resetOne": "重置 {command}",
+      "editable": "可编辑",
+      "conflictSummary": "冲突",
+      "searchLabel": "搜索快捷键",
+      "searchPlaceholder": "搜索快捷键…",
+      "matches": "{count} 个匹配项",
+      "conflicts": "与 {count} 个按键绑定冲突",
+      "pressKeys": "请按下快捷键…",
+      "fixed": "固定",
+      "table": {
+        "command": "命令",
+        "state": "状态",
+        "shortcut": "快捷键"
+      },
+      "scope": {
+        "workspace": "工作区",
+        "app": "应用"
+      },
+      "keys": {
+        "space": "空格"
+      },
+      "commands": {
+        "undo": "撤销",
+        "redo": "重做",
+        "bold": "加粗",
+        "italic": "斜体",
+        "strikethrough": "删除线",
+        "underline": "下划线",
+        "kbd": "键盘按键",
+        "tag": "标签",
+        "heading1": "标题 1",
+        "heading2": "标题 2",
+        "heading3": "标题 3",
+        "heading4": "标题 4",
+        "heading5": "标题 5",
+        "heading6": "标题 6",
+        "orderedList": "有序列表",
+        "bulletList": "无序列表",
+        "blockquote": "引用",
+        "appendBlockAtEnd": "在末尾新建块",
+        "inlineMath": "行内公式",
+        "findInNote": "在笔记中查找",
+        "replaceInNote": "查找并替换",
+        "toggleDictation": "切换听写",
+        "toggleAiChat": "切换 AI 对话",
+        "newNote": "新建笔记",
+        "newFolder": "新建文件夹",
+        "saveNote": "保存笔记",
+        "searchTitles": "全局搜索",
+        "toggleSidebar": "切换侧边栏",
+        "toggleRightPanel": "切换右侧面板",
+        "openGraph": "打开图谱",
+        "openHistory": "打开历史",
+        "openTrash": "打开归档",
+        "openSettings": "打开设置"
+      }
+    },
+    "files": {
+      "description": "工作区路径、清理操作与轻量本地诊断。",
+      "groups": {
+        "paths": "路径",
+        "retention": "保留策略",
+        "diagnostics": "诊断"
+      },
+      "paths": {
+        "title": "工作区路径",
+        "description": "直接跳转到工作区根目录和隐藏的 `.nevo` 存储目录",
+        "revealWorkspace": "打开工作区目录",
+        "openNotes": "打开笔记目录",
+        "openAssets": "打开附件目录",
+        "openNevo": "打开 .nevo"
+      },
+      "snapshotRetention": {
+        "title": "快照保留数量",
+        "searchDescription": "每篇笔记保留的快照数量",
+        "description": "每篇笔记保留 {count} 个快照",
+        "pruneNow": "立即清理"
+      },
+      "trashRetention": {
+        "title": "归档保留时间",
+        "description": "已删除项目在永久删除前保留的天数",
+        "7days": "7 天",
+        "30days": "30 天",
+        "90days": "90 天",
+        "never": "永久保留"
+      },
+      "orphanedAssets": {
+        "title": "孤立附件清理",
+        "description": "删除 `.nevo/assets` 中不再被任何笔记引用的文件",
+        "clean": "清理附件"
+      },
+      "diagnostics": {
+        "notes": "笔记",
+        "folders": "文件夹",
+        "plugins": "插件",
+        "snapshots": "快照",
+        "assets": "附件",
+        "workspaceSize": "工作区大小"
+      }
+    },
+    "advanced": {
+      "description": "按需精简：高级开关、原始配置文件和架构元数据。",
+      "groups": {
+        "diagnostics": "诊断"
+      },
+      "schemaMetadata": {
+        "title": "架构元数据",
+        "description": "当前工作区设置架构版本"
+      },
+      "experimentalGraphTools": {
+        "title": "实验性图谱工具",
+        "description": "无需单独设置页的高级图谱开关"
+      },
+      "cloudSync": {
+        "title": "云同步（实验性）",
+        "description": "通过你自己的 Nevo 服务器同步工作区。实验性功能。"
+      },
+      "developerLogging": {
+        "title": "扩展诊断日志",
+        "description": "将 warn、info 和 debug 诊断信息写入轮转日志（错误日志始终开启）"
+      },
+      "revealLogs": {
+        "title": "查看日志",
+        "description": "打开保存在应用数据目录中的轮转支持日志",
+        "action": "打开日志目录"
+      },
+      "rawSettings": {
+        "title": "打开原始设置 JSON",
+        "description": "直接在磁盘上显示工作区设置文件",
+        "reveal": "显示 settings.json"
+      },
+      "resetSettings": {
+        "title": "重置工作区设置",
+        "description": "将当前设置文件恢复为 v1 默认配置",
+        "action": "重置设置"
+      }
+    },
+    "about": {
+      "description": "基于 Tauri 构建。默认本地优先。",
+      "tagline": "一个安静、本地优先的工作区，承载内容块、页面及其之间的脉络。",
+      "notAvailable": "不可用",
+      "meta": {
+        "version": "版本",
+        "engine": "引擎",
+        "platform": "平台",
+        "workspace": "工作区"
+      },
+      "actions": {
+        "checkUpdates": "检查更新",
+        "revealConfig": "打开配置文件",
+        "openUserFolder": "打开用户文件夹",
+        "acknowledgements": "致谢"
+      },
+      "openSourceTitle": "基于开源技术构建",
+      "openSourceBody": "基于 Tauri、Rust、ProseMirror 以及你磁盘上的本地工作区文件。应用会检查更新并在你确认后安装。"
+    },
+    "feedback": {
+      "workspaceIdentitySaved": "工作区标识已保存。",
+      "snapshotCleanup": "已移除 {removedFiles} 个旧快照文件，释放了 {bytesFreed}。",
+      "assetCleanup": "已移除 {removedFiles} 个孤立附件，释放了 {bytesFreed}。",
+      "logsPathUnavailable": "日志路径尚不可用。",
+      "revealPathOpened": "已使用系统应用打开此路径。",
+      "revealPathFailed": "无法在系统文件管理器中显示此路径。",
+      "openFolderFailed": "无法在系统文件管理器中打开此文件夹。"
+    }
+  },
+  "editor": {
+    "toolbar": {
+      "bold": "加粗 (strong) Mod+B",
+      "italic": "斜体 (em) Mod+I",
+      "strikethrough": "删除线 (s) Mod+Shift+S",
+      "underline": "下划线 (u) Mod+U",
+      "code": "行内代码 (code)",
+      "kbd": "键盘按键 (kbd) Mod+E",
+      "tag": "标签 (span.nv-tag) Mod+Shift+T",
+      "link": "链接 (a)",
+      "superscript": "上标 (sup)",
+      "subscript": "下标 (sub)",
+      "highlight": "高亮 (mark)",
+      "textColor": "文字颜色",
+      "math": "行内公式",
+      "image": "插入图片",
+      "mobile": "编辑工具",
+      "insertBlock": "插入块",
+      "moreFormatting": "更多格式"
+    },
+    "dateMention": {
+      "remove": "移除日期",
+      "suggestHint": "选择日期或直接输入，例如 15.11",
+      "label": "日期"
+    },
+    "linkPreview": {
+      "loading": "正在加载预览…",
+      "empty": "此笔记为空",
+      "error": "无法加载预览"
+    },
+    "linkPicker": {
+      "createNote": "创建笔记“{title}”",
+      "anchorHint": "锚点：{anchor}",
+      "aliasHint": "别名：{alias}",
+      "aliasAnchorHint": "别名：{alias} · 锚点：{anchor}"
+    },
+    "blockHandle": {
+      "drag": "拖动以排序",
+      "options": "块选项",
+      "insertBelow": "在下方插入块"
+    },
+    "blockEmbed": {
+      "header": "嵌入块",
+      "notFound": "未找到引用的块",
+      "openSource": "打开源笔记",
+      "referencedFromPrefix": "引用自：",
+      "loading": "正在加载嵌入块…"
+    },
+    "colorPicker": {
+      "none": "无",
+      "color": "颜色",
+      "hue": "色相",
+      "picker": "取色器",
+      "presets": "预设颜色",
+      "hex": "HEX 颜色",
+      "sv": "饱和度与明度",
+      "custom": "自定义取色器"
+    },
+    "table": {
+      "title": "表格格式",
+      "selection": "已选 {rows}×{cols}",
+      "rowAddAbove": "上方插行",
+      "rowAddBelow": "下方插行",
+      "colAddLeft": "左侧插列",
+      "colAddRight": "右侧插列",
+      "formula": "公式",
+      "formulaLabel": "单元格公式",
+      "formulaHint": "Excel 风格，例如 =SUM(A1:A3)",
+      "formulaPlaceholder": "=SUM(A1:A3)",
+      "formulaApply": "应用",
+      "formulaRemove": "移除",
+      "mergeCells": "合并单元格",
+      "splitCell": "拆分单元格",
+      "toggleHeaderRow": "切换标题行",
+      "toggleHeaderCol": "切换标题列",
+      "alignLeft": "左对齐",
+      "alignCenter": "居中对齐",
+      "alignRight": "右对齐",
+      "clearAlignment": "清除对齐",
+      "bgWarm": "暖色背景",
+      "bgCool": "冷色背景",
+      "clearBackground": "清除背景",
+      "borderAccent": "强调色边框",
+      "textAccent": "强调色文字",
+      "padding16": "16px 内边距",
+      "deleteRow": "删除行",
+      "deleteCol": "删除列",
+      "deleteTable": "删除表格",
+      "sortAsc": "按列升序 A→Z",
+      "sortDesc": "按列降序 Z→A",
+      "sortUnavailable": "包含合并行或公式的表格无法排序",
+      "categories": {
+        "insert": "插入",
+        "cells": "单元格",
+        "alignment": "对齐",
+        "styling": "样式",
+        "actions": "操作",
+        "sort": "排序"
+      }
+    },
+    "assets": {
+      "tooLarge": "“{fileName}”超过了 {limit} 限制，未能添加"
+    },
+    "embeds": {
+      "sourceTooLarge": "此块的源码过大，无法渲染——请精简后再继续编辑"
+    },
+    "mermaid": {
+      "label": "Mermaid 图表",
+      "placeholder": "graph TD\n  A --> B",
+      "applyHint": "以应用",
+      "apply": "应用",
+      "delete": "删除"
+    },
+    "html": {
+      "label": "HTML 块",
+      "placeholder": "在此编写 HTML 和 CSS",
+      "applyHint": "以应用",
+      "apply": "应用",
+      "delete": "删除",
+      "height": "高度 (px)"
+    },
+    "queryBlock": {
+      "title": "查询",
+      "edit": "编辑查询",
+      "loading": "加载中…",
+      "noContext": "查询结果不可用",
+      "error": "无法加载查询结果",
+      "empty": "没有符合此查询的笔记",
+      "resultsLabel": "条结果",
+      "retry": "重试",
+      "label": "查询笔记",
+      "applyHint": "以应用",
+      "apply": "应用",
+      "delete": "删除",
+      "view": "视图",
+      "sort": "排序",
+      "views": {
+        "list": "列表",
+        "table": "表格",
+        "cards": "卡片"
+      },
+      "fields": {
+        "title": "标题",
+        "tags": "标签",
+        "status": "状态",
+        "type": "类型",
+        "date": "日期",
+        "folder": "文件夹"
+      },
+      "sortFields": {
+        "title": "标题",
+        "date": "日期",
+        "updatedAt": "更新时间",
+        "createdAt": "创建时间"
+      },
+      "filters": {
+        "any": "任意",
+        "tagsAny": "包含任一标签",
+        "tagsAll": "包含全部标签",
+        "tagsPlaceholder": "选择标签",
+        "noTags": "无标签",
+        "status": "状态",
+        "type": "类型",
+        "dateFrom": "起始日期",
+        "dateTo": "结束日期",
+        "folder": "文件夹",
+        "folderPlaceholder": "任意文件夹",
+        "includeSubtree": "包含子文件夹"
+      }
+    },
+    "vega": {
+      "label": "Vega-Lite 图表",
+      "placeholder": "{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"mark\": \"bar\",\n  \"data\": { \"values\": [{\"a\": \"A\", \"b\": 28}] },\n  \"encoding\": { \"x\": { \"field\": \"a\" }, \"y\": { \"field\": \"b\" } }\n}",
+      "applyHint": "以应用",
+      "apply": "应用",
+      "delete": "删除"
+    },
+    "markmap": {
+      "label": "思维导图",
+      "placeholder": "# 主题\n## 想法 A\n## 想法 B",
+      "applyHint": "以应用",
+      "apply": "应用",
+      "delete": "删除"
+    },
+    "pluginBlock": {
+      "applyHint": "以应用",
+      "apply": "应用",
+      "delete": "删除"
+    },
+    "draw": {
+      "label": "绘图",
+      "openCanvas": "打开画布",
+      "empty": "空白绘图——点击打开画布",
+      "settings": {
+        "title": "画布",
+        "bgColor": "背景颜色",
+        "gridType": "网格",
+        "gridNone": "无网格",
+        "gridSquare": "方格",
+        "gridLines": "横线",
+        "gridDots": "点阵",
+        "autoDetect": "自动识别图形"
+      },
+      "export": {
+        "title": "导出绘图",
+        "format": "格式",
+        "scope": "区域",
+        "scopeAll": "全部绘图",
+        "scopeViewport": "可见区域",
+        "scopeSelection": "所选内容",
+        "transparent": "透明背景",
+        "button": "导出",
+        "errorSelectionEmpty": "未选中任何内容！",
+        "exporting": "正在导出…"
+      },
+      "props": {
+        "stroke": "描边",
+        "fill": "填充",
+        "width": "线宽",
+        "lineStyle": "线型",
+        "sloppiness": "手绘感",
+        "opacity": "不透明度",
+        "none": "无",
+        "solid": "实线",
+        "dashed": "虚线",
+        "dotted": "点线",
+        "hachure": "斜线填充",
+        "fillSolid": "纯色填充",
+        "crossHatch": "交叉阴影",
+        "architect": "建筑师",
+        "artist": "艺术家",
+        "cartoonist": "漫画家",
+        "arrowShape": "箭头类型",
+        "arrowStraight": "直线",
+        "arrowElbow": "折线",
+        "arrowCurved": "曲线",
+        "arrowEnds": "箭头端点",
+        "capStart": "起点",
+        "capEnd": "终点",
+        "capArrow": "箭头",
+        "capDot": "圆点",
+        "capNone": "无",
+        "fontFamily": "字体",
+        "sansSerif": "无衬线体",
+        "serif": "衬线体",
+        "monospace": "等宽体",
+        "fontSize": "字号"
+      },
+      "actions": {
+        "title": "操作",
+        "alignLeft": "左对齐",
+        "alignCenterH": "水平居中",
+        "alignRight": "右对齐",
+        "alignTop": "顶部对齐",
+        "alignCenterV": "垂直居中",
+        "alignBottom": "底部对齐",
+        "distributeH": "水平分布",
+        "distributeV": "垂直分布",
+        "flipH": "水平翻转",
+        "flipV": "垂直翻转",
+        "group": "组合",
+        "ungroup": "取消组合",
+        "lock": "锁定",
+        "unlock": "解锁"
+      },
+      "templates": {
+        "title": "组件",
+        "open": "组件库",
+        "close": "关闭",
+        "ui": "UI 元素",
+        "diagram": "流程图",
+        "button": "按钮",
+        "input": "输入框",
+        "checkbox": "复选框",
+        "card": "卡片",
+        "browser": "浏览器窗口",
+        "phone": "手机屏幕",
+        "process": "流程",
+        "decision": "判断",
+        "terminator": "开始 / 结束",
+        "connector": "连接线",
+        "sticky": "便签",
+        "person": "人物"
+      }
+    },
+    "slash": {
+      "ai": {
+        "continue": {
+          "title": "续写内容"
+        },
+        "summarize": {
+          "title": "总结内容"
+        },
+        "ask": {
+          "title": "询问 AI"
+        }
+      }
+    },
+    "aiAsk": {
+      "title": "询问 AI",
+      "placeholder": "描述你想要的内容…",
+      "confirm": "生成",
+      "cancel": "取消"
+    },
+    "findBar": {
+      "ariaLabel": "查找和替换",
+      "findPlaceholder": "查找",
+      "replacePlaceholder": "替换",
+      "matchCase": "区分大小写",
+      "wholeWord": "全字匹配",
+      "useRegex": "使用正则表达式",
+      "previous": "上一个匹配项",
+      "next": "下一个匹配项",
+      "close": "关闭",
+      "toggleReplace": "切换替换",
+      "replace": "替换",
+      "replaceAll": "全部替换",
+      "noResults": "无结果",
+      "invalidRegex": "正则表达式无效",
+      "unsafeRegex": "此模式过于复杂，无法安全运行——请简化",
+      "regexTimedOut": "搜索耗时过长已中止——请尝试更简单的模式",
+      "counter": "{current} / {total}",
+      "tooMany": "{limit}+",
+      "menuItem": "在笔记中查找"
+    },
+    "yjsRecovery": {
+      "degradedTitle": "此笔记的部分内容无法显示",
+      "degradedMessage": "此笔记的部分内容使用了当前版本无法读取的格式。现已作为纯文本显示，在问题解决前不会被覆盖保存。"
+    },
+    "menu": {
+      "copy": "复制",
+      "cut": "剪切",
+      "paste": "粘贴",
+      "delete": "删除"
+    },
+    "spellcheck": {
+      "menuLabel": "“{word}”的拼写建议",
+      "loading": "正在查找建议…",
+      "noSuggestions": "暂无建议",
+      "addToDictionary": "添加到词典",
+      "ignoreWord": "在此笔记中忽略"
+    }
+  },
+  "version": "v{version} · Tauri",
+  "graph": {
+    "title": "图谱",
+    "localGraph": "局部图谱",
+    "showLocalGraph": "显示局部图谱",
+    "hideLocalGraph": "隐藏局部图谱",
+    "backToEditor": "返回",
+    "loading": "正在构建图谱…",
+    "noConnections": "暂无关联",
+    "noConnectionsHint": "使用 [[笔记名称]] 将此笔记连接到其他笔记",
+    "emptyTitle": "暂无笔记",
+    "emptySub": "创建笔记并用 [[笔记名称]] 建立链接，它们就会以网络图形式呈现在这里。",
+    "searchPlaceholder": "搜索节点…",
+    "filters": "图谱筛选",
+    "untitled": "无标题",
+    "connections": "条关联",
+    "nodeCount": "{total} 个节点 | {total} 个节点",
+    "edgeCount": "{total} 条连线 | {total} 条连线",
+    "showLabels": "标签",
+    "showArrows": "箭头",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "resetView": "重置视图",
+    "clearFocus": "清除聚焦",
+    "kind": {
+      "link": "链接",
+      "embed": "嵌入",
+      "mention": "提及",
+      "parent": "父级"
+    }
+  },
+  "import": {
+    "openDialogTitle": "导入 Markdown",
+    "success": "已导入“{title}”",
+    "error": "导入文件失败"
+  },
+  "export": {
+    "buttonTitle": "导出笔记",
+    "modalTitle": "导出为",
+    "formatMarkdown": "Markdown (.md)",
+    "formatHtml": "HTML (.html)",
+    "formatDocx": "Word (.docx)",
+    "formatTypst": "Typst 归档 (.zip)",
+    "formatPdf": "PDF",
+    "saveDialogTitle": "导出为 Markdown",
+    "saveHtmlDialogTitle": "导出为 HTML",
+    "saveDocxDialogTitle": "导出为 Word",
+    "saveTypstDialogTitle": "导出为 Typst 归档",
+    "savePdfDialogTitle": "导出为 PDF",
+    "savePdf": "保存 PDF",
+    "pdfSavingProgress": "第 {current} / {total} 页",
+    "printButton": "导出 PDF",
+    "pageSize": "纸张大小",
+    "orientation": "页面方向",
+    "portrait": "纵向",
+    "landscape": "横向",
+    "sections": {
+      "page": "页面",
+      "typography": "排版",
+      "document": "文档",
+      "preview": "预览"
+    },
+    "fontSize": "字号",
+    "fontFamily": "字体",
+    "fontDefault": "默认",
+    "margins": "页边距",
+    "marginTop": "上",
+    "marginRight": "右",
+    "marginBottom": "下",
+    "marginLeft": "左",
+    "marginValue": "{value} mm",
+    "paragraphSpacing": "段落间距",
+    "exportNoteTitle": "笔记标题",
+    "marginPresets": {
+      "narrow": "窄",
+      "normal": "标准",
+      "wide": "宽"
+    },
+    "lineSpacing": "行距",
+    "lineSpacings": {
+      "compact": "紧凑",
+      "normal": "标准",
+      "relaxed": "宽松"
+    },
+    "pageNumbers": "页码",
+    "pageLabel": "第",
+    "pageOf": "页 / 共",
+    "headingNumbers": "标题编号",
+    "tableOfContents": "目录",
+    "titlePage": "封面页",
+    "runningHeader": "页眉",
+    "previewZoom": "预览缩放",
+    "fitWidth": "适合宽度",
+    "pdfGenerating": "正在生成 PDF…",
+    "pdfGenerateError": "生成 PDF 预览失败。",
+    "pdfSaveError": "保存 PDF 失败。",
+    "pdfPreviewTitle": "PDF 预览",
+    "previewLoadingPage": "正在加载页面…",
+    "saveDocx": "保存 DOCX",
+    "docxPreviewTitle": "Word 预览",
+    "docxGenerating": "正在准备 Word 文档…",
+    "docxSaveError": "保存 DOCX 失败。",
+    "pageBreak": "分页符"
+  },
+  "media": {
+    "showPreview": "显示预览",
+    "hidePreview": "隐藏预览",
+    "attachVideo": "附加视频",
+    "attachAudio": "附加音频",
+    "video": "视频",
+    "audio": "音频",
+    "replace": "替换",
+    "remove": "移除",
+    "videoFile": "视频文件",
+    "audioFile": "音频文件",
+    "play": "播放",
+    "pause": "暂停",
+    "audioPlayer": "音频播放器",
+    "seek": "拖动进度",
+    "audioViewLabel": "音频视图",
+    "audioViewPlayer": "仅播放器",
+    "audioViewBookmarks": "含书签",
+    "skipBack": "后退 10 秒",
+    "skipForward": "前进 10 秒",
+    "playbackSpeed": "播放速度",
+    "volume": "音量",
+    "bookmarks": "书签",
+    "emptyBookmarks": "添加书签，方便回到重要时刻。",
+    "addBookmark": "添加书签",
+    "bookmarkName": "书签名称",
+    "bookmarkNamePlaceholder": "为此刻命名",
+    "renameBookmark": "重命名书签",
+    "deleteBookmark": "删除书签",
+    "loadingAudio": "正在加载音频…",
+    "audioError": "无法加载音频。请检查文件后重试。",
+    "retryAudio": "重试",
+    "transcript": "转写文本",
+    "transcribe": "离线转写",
+    "retranscribe": "重新转写",
+    "transcriptLanguage": "语音语言",
+    "transcriptLanguages": {
+      "auto": "自动检测",
+      "ru": "俄语",
+      "en": "英语",
+      "de": "德语",
+      "fr": "法语",
+      "es": "西班牙语",
+      "zh": "简体中文"
+    },
+    "transcribing": "正在设备端转写…",
+    "transcriptEmpty": "未识别到语音。",
+    "transcriptBusy": "另一段录音正在转写中，请稍后再试。",
+    "transcriptFailed": "无法转写此音频。请检查文件后重试。",
+    "cancel": "取消"
+  },
+  "voiceRecording": {
+    "recording": "录音中",
+    "saving": "正在保存…",
+    "stop": "停止",
+    "cancel": "取消",
+    "fileLabel": "录音",
+    "savedNotInserted": "录音已保存到工作区附件，但未能插入笔记中。",
+    "errors": {
+      "permissionDenied": "麦克风权限被拒绝。请在系统设置中允许访问后重试。",
+      "noDevice": "未找到麦克风。",
+      "alreadyRecording": "当前已有录音正在进行。",
+      "startFailed": "无法开始录音。",
+      "stopFailed": "无法停止录音。",
+      "saveFailed": "无法保存录音。音频文件已保留在应用缓存中。",
+      "unsupported": "此设备暂不支持语音录制。"
+    }
+  },
+  "dictation": {
+    "indicator": "听写已开启。点击停止，或按 Esc",
+    "errors": {
+      "noDevice": "未找到麦克风。",
+      "permissionDenied": "麦克风权限被拒绝。请在系统设置中允许访问后重试。",
+      "busy": "当前正在转写音频，请等待其完成。",
+      "alreadyRecording": "当前已有录音正在进行。",
+      "modelUnavailable": "语音模型尚未下载。",
+      "unsupported": "此设备暂不支持听写。",
+      "startFailed": "无法开始听写。",
+      "failed": "因发生错误，听写已停止。"
+    }
+  },
+  "slashMenu": {
+    "categories": {
+      "text": "文本",
+      "lists": "列表",
+      "code": "代码",
+      "media": "媒体",
+      "layout": "布局"
+    },
+    "items": {
+      "paragraph": "段落",
+      "h1": "标题 1",
+      "h2": "标题 2",
+      "h3": "标题 3",
+      "h4": "标题 4",
+      "h5": "标题 5",
+      "h6": "标题 6",
+      "emoji": "表情符号",
+      "date": "日期",
+      "ul": "无序列表",
+      "ol": "有序列表",
+      "checklist": "待办事项",
+      "toggle": "折叠列表",
+      "code": "代码块",
+      "math": "公式块",
+      "math_inline": "行内公式",
+      "image": "图片",
+      "video": "视频",
+      "audio": "音频",
+      "voice_recording": "语音录制",
+      "dictation": "语音听写",
+      "file": "文件附件",
+      "table": "表格",
+      "mermaid": "Mermaid 图表",
+      "html": "HTML",
+      "query": "查询",
+      "draw": "绘图",
+      "markmap": "思维导图",
+      "chart": "图表",
+      "database": "数据库",
+      "note_embed": "笔记嵌入",
+      "map": "地图",
+      "embed": "嵌入内容",
+      "insert_template": "插入模板",
+      "quote": "引用",
+      "callout": "标注块",
+      "divider": "分隔线",
+      "ai_continue": "续写内容",
+      "ai_summarize": "总结内容",
+      "ai_ask": "询问 AI"
+    }
+  },
+  "noteEmbed": {
+    "pickNote": "选择笔记",
+    "change": "更换",
+    "open": "打开",
+    "remove": "移除",
+    "noNoteSelected": "未选择笔记",
+    "untitled": "（无标题）",
+    "searchPlaceholder": "搜索笔记…",
+    "noNotesFound": "未找到笔记"
+  },
+  "embed": {
+    "pasteUrl": "粘贴链接",
+    "changeUrl": "更改链接",
+    "open": "打开",
+    "remove": "移除",
+    "loading": "正在加载嵌入内容…",
+    "error": "加载嵌入内容失败",
+    "unsupported": "不支持的链接",
+    "mapLabel": "地址或地图链接",
+    "mapPlaceholder": "北京市天安门广场",
+    "showMap": "显示地图"
+  },
+  "image": {
+    "notDownloaded": "文件尚未下载",
+    "menu": {
+      "caption": "图片说明",
+      "copy": "复制",
+      "cut": "剪切",
+      "delete": "删除",
+      "align": "对齐",
+      "alignLeft": "左对齐",
+      "alignCenter": "居中",
+      "alignRight": "右对齐",
+      "width": "宽度",
+      "open": "全屏查看"
+    },
+    "size": {
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "full": "全宽"
+    },
+    "lightbox": {
+      "title": "图片查看器",
+      "counter": "第 {current} / {total} 张",
+      "previous": "上一张图片",
+      "next": "下一张图片"
+    }
+  },
+  "database": {
+    "titlePlaceholder": "无标题数据库",
+    "view": {
+      "table": "表格",
+      "list": "列表",
+      "chart": "图表",
+      "cards": "卡片",
+      "timeline": "时间线",
+      "renamePlaceholder": "视图名称"
+    },
+    "timeline": {
+      "fields": {
+        "label": "字段",
+        "start": "开始日期",
+        "end": "结束日期",
+        "group": "分组依据",
+        "title": "标题",
+        "description": "描述",
+        "none": "无"
+      },
+      "scale": {
+        "label": "刻度",
+        "day": "日",
+        "week": "周",
+        "month": "月",
+        "year": "年"
+      },
+      "order": {
+        "label": "顺序",
+        "asc": "最早优先",
+        "desc": "最新优先"
+      },
+      "gap": {
+        "day": {
+          "one": "{n} 天无记录",
+          "few": "{n} 天无记录",
+          "many": "{n} 天无记录",
+          "other": "{n} 天无记录"
+        },
+        "week": {
+          "one": "{n} 周无记录",
+          "few": "{n} 周无记录",
+          "many": "{n} 周无记录",
+          "other": "{n} 周无记录"
+        },
+        "month": {
+          "one": "{n} 个月无记录",
+          "few": "{n} 个月无记录",
+          "many": "{n} 个月无记录",
+          "other": "{n} 个月无记录"
+        },
+        "year": {
+          "one": "{n} 年无记录",
+          "few": "{n} 年无记录",
+          "many": "{n} 年无记录",
+          "other": "{n} 年无记录"
+        }
+      },
+      "today": "今天",
+      "undated": "无日期：{n}",
+      "noDateField": "此时间线需要一个日期字段。",
+      "addDateField": "添加日期字段",
+      "pickStart": "选择一个日期字段以在时间线上放置记录。",
+      "empty": "暂无带日期的记录",
+      "truncated": "显示前 500 条带日期的记录",
+      "addAtDate": "在 {date} 添加记录",
+      "focusGroup": "突出显示分组 {name}",
+      "dragHint": "拖动可更改日期。Alt+上/下移动日期，Alt+Shift+上/下调整结束日期。触屏设备上长按即可拖动。",
+      "dragEnd": "拖动以更改结束日期",
+      "overflow": "另有 {n} 项重叠",
+      "editRecord": "编辑记录",
+      "years": "跳转到年份"
+    },
+    "toolbar": {
+      "addView": "添加视图",
+      "importCsv": "导入 CSV",
+      "deleteView": "删除视图",
+      "filter": "筛选",
+      "sort": "排序",
+      "settings": "设置"
+    },
+    "table": {
+      "rowNumber": "#",
+      "addField": "添加字段",
+      "sum": "合计",
+      "addRow": "新建行",
+      "empty": "暂无记录"
+    },
+    "cell": {
+      "urlPlaceholder": "https://…",
+      "numberPlaceholder": "0",
+      "edit": "编辑",
+      "selectPlaceholder": "选择…",
+      "noOptions": "无选项",
+      "checked": "已勾选",
+      "unchecked": "未勾选"
+    },
+    "field": {
+      "defaultName": "字段",
+      "namePlaceholder": "字段名称",
+      "type": "字段类型",
+      "options": "选项",
+      "optionNamePlaceholder": "选项名称",
+      "addOption": "添加选项",
+      "delete": "删除字段"
+    },
+    "fieldTypes": {
+      "text": "文本",
+      "number": "数字",
+      "date": "日期",
+      "select": "单选",
+      "multi_select": "多选",
+      "checkbox": "复选框",
+      "url": "链接"
+    },
+    "list": {
+      "untitled": "无标题"
+    },
+    "filter": {
+      "where": "当",
+      "and": "且",
+      "empty": "暂无筛选",
+      "checked": "已勾选",
+      "unchecked": "未勾选",
+      "selectValue": "选择值",
+      "noOptions": "无选项",
+      "valuePlaceholder": "值",
+      "removeRule": "移除筛选",
+      "addRule": "添加筛选",
+      "clearAll": "全部清除",
+      "op": {
+        "contains": "包含",
+        "not_contains": "不包含",
+        "is": "等于",
+        "is_not": "不等于",
+        "is_empty": "为空",
+        "is_not_empty": "不为空",
+        "eq": "=",
+        "neq": "≠",
+        "gt": ">",
+        "lt": "<",
+        "gte": "≥",
+        "lte": "≤",
+        "before": "早于",
+        "after": "晚于",
+        "has_any": "包含任一",
+        "has_all": "包含全部",
+        "has_none": "不包含任何"
+      }
+    },
+    "sort": {
+      "empty": "暂无排序",
+      "sortBy": "排序依据",
+      "then": "然后按",
+      "asc": "升序",
+      "desc": "降序",
+      "removeRule": "移除排序",
+      "addRule": "添加排序",
+      "clearAll": "全部清除"
+    },
+    "settings": {
+      "renameView": "视图名称",
+      "gridLines": "网格线",
+      "stripedRows": "斑马纹行",
+      "compact": "紧凑行高",
+      "showRowNumbers": "显示行号",
+      "rowColorScheme": "行配色",
+      "rowColorSchemes": {
+        "neutral": "中性",
+        "blue": "柔和蓝",
+        "green": "柔和绿",
+        "amber": "暖琥珀",
+        "lavender": "薰衣草紫"
+      },
+      "deleteDatabase": "删除数据库"
+    },
+    "chart": {
+      "kinds": {
+        "bar": "柱状图",
+        "line": "折线图",
+        "area": "面积图",
+        "pie": "饼图"
+      },
+      "xField": "X 轴",
+      "yFields": "数值",
+      "selected": "已选",
+      "addSeries": "添加数值",
+      "removeSeries": "移除数值",
+      "countHint": "未选择数值——图表将显示记录计数。",
+      "yFieldCount": "数量",
+      "aggregates": {
+        "sum": "求和",
+        "count": "计数",
+        "avg": "平均值",
+        "min": "最小值",
+        "max": "最大值"
+      },
+      "emptyGroup": "（空）",
+      "noFields": "请先添加字段以构建图表",
+      "empty": "暂无可显示的数据",
+      "importPrompt": "导入 CSV"
+    },
+    "csv": {
+      "title": "导入 CSV",
+      "chooseFile": "选择文件…",
+      "dropHint": "选择一个 .csv 文件进行导入",
+      "parseError": "无法解析此文件",
+      "delimiter": "列分隔符",
+      "delimiters": {
+        "comma": "逗号 ( , )",
+        "semicolon": "分号 ( ; )",
+        "tab": "制表符",
+        "pipe": "竖线 ( | )"
+      },
+      "firstRowHeader": "首行为表头",
+      "columnMapping": "列映射",
+      "columnName": "列",
+      "preview": "预览",
+      "rowsCount": "行",
+      "mode": "导入模式",
+      "modeReplace": "替换现有数据",
+      "modeAppend": "追加到现有数据",
+      "cancel": "取消",
+      "import": "导入"
+    }
+  },
+  "kanban": {
+    "common": {
+      "back": "返回",
+      "close": "关闭",
+      "cancel": "取消",
+      "clear": "清除",
+      "save": "保存",
+      "saving": "正在保存…",
+      "saved": "已保存",
+      "retry": "重试",
+      "delete": "删除",
+      "moreActions": "更多操作"
+    },
+    "defaultTags": {
+      "fieldName": "标签",
+      "urgent": "紧急",
+      "feature": "功能"
+    },
+    "defaultStatuses": {
+      "status": "状态",
+      "toDo": "待办",
+      "inProgress": "进行中",
+      "done": "已完成"
+    },
+    "view": {
+      "loading": "加载中…",
+      "loadBoardErrorTitle": "无法加载此看板。",
+      "loadBoardFallback": "加载看板失败。",
+      "loadCardsFallback": "加载卡片失败。",
+      "boardNotFound": "未找到看板。",
+      "boardUnavailable": "看板不可用。",
+      "moveFailed": "移动失败：{message}",
+      "saveBoardFailed": "无法保存看板：{message}",
+      "cardCount": "{cards} 张卡片 | {cards} 张卡片",
+      "openAutomations": "自动化",
+      "emptyTitle": "空白看板。",
+      "emptyHint": "添加第一列以开始跟踪任务，或从模板开始。",
+      "openTemplates": "模板…",
+      "addColumn": "添加列",
+      "renameColumn": "重命名列",
+      "setWipLimit": "设置 WIP 上限",
+      "wipLimitLabel": "WIP 上限",
+      "wipLimitPlaceholder": "无限制",
+      "deleteColumn": "删除列",
+      "newColumn": "新建列",
+      "columnMenu": "列菜单",
+      "editingColumn": "正在编辑",
+      "noResultsTitle": "没有匹配的卡片。",
+      "noResultsHint": "清除搜索或调整筛选条件以显示卡片。"
+    },
+    "board": {
+      "addCard": "添加卡片",
+      "newCard": "新建卡片",
+      "quickAdd": "新建",
+      "quickAddPlaceholder": "任务名称…",
+      "wipCap": "已达 WIP 上限",
+      "dropHere": "拖放到此处 · 状态 →",
+      "dropCard": "将卡片拖放到此处",
+      "emptyColumn": "拖放到此处或创建卡片",
+      "dragCard": "拖动卡片"
+    },
+    "card": {
+      "untitled": "无标题",
+      "unknownCard": "未知卡片",
+      "addField": "添加字段",
+      "addTag": "添加标签",
+      "enableTags": "启用标签",
+      "linkCard": "关联卡片",
+      "notes": "备注",
+      "notesPlaceholder": "添加备注、验收标准、背景信息…",
+      "linked": "已关联卡片",
+      "linkedEmpty": "暂无关联卡片",
+      "blocked": "被以下阻塞",
+      "blocks": "阻塞以下",
+      "related": "相关",
+      "searchCards": "搜索卡片…",
+      "noCardsFound": "未找到卡片",
+      "properties": "属性",
+      "checked": "已勾选",
+      "unchecked": "未勾选",
+      "automation": "自动化",
+      "unsavedChanges": "你有未保存的更改，确定放弃吗？",
+      "deleteConfirm": "删除此卡片？",
+      "dialogLabel": "卡片详情",
+      "titlePlaceholder": "卡片标题",
+      "fieldType": "字段类型",
+      "fieldOptions": "字段选项",
+      "fieldNamePlaceholder": "字段名称",
+      "optionPlaceholder": "选项名称",
+      "optionDefault": "选项",
+      "addOption": "添加选项",
+      "newField": "新建字段",
+      "checkboxLabel": "已勾选",
+      "askAI": "询问 AI",
+      "share": "分享",
+      "createdAt": "创建时间",
+      "updatedAt": "最后编辑",
+      "saveHint": "按 Ctrl/Cmd + Enter 保存",
+      "saveFailed": "无法保存更改。",
+      "progress": "进度",
+      "progressTasks": "{done} / {total} 项任务 ({pct}%)",
+      "progressNoTasks": "暂无任务",
+      "priority": "优先级",
+      "priorityLevels": {
+        "none": "无优先级",
+        "low": "低",
+        "medium": "中",
+        "high": "高",
+        "urgent": "紧急"
+      },
+      "fieldTypes": {
+        "text": "文本",
+        "number": "数字",
+        "date": "日期",
+        "checkbox": "复选框",
+        "select": "单选",
+        "multiSelect": "多选"
+      }
+    },
+    "modal": {
+      "addCardTitle": "添加卡片",
+      "titlePlaceholder": "卡片标题…",
+      "column": "列",
+      "add": "添加卡片",
+      "template": "模板",
+      "noTemplate": "无模板"
+    },
+    "toolbar": {
+      "filter": "筛选",
+      "sort": "排序",
+      "search": "筛选卡片…",
+      "viewBoard": "看板",
+      "viewTable": "表格",
+      "viewCalendar": "日历",
+      "filters": "{n} 个筛选",
+      "sorts": "{n} 个排序",
+      "display": "显示",
+      "displayProperties": "卡片属性",
+      "showPreview": "显示预览",
+      "cardDensity": "卡片密度",
+      "densityComfortable": "舒适",
+      "densityCompact": "紧凑",
+      "noProperties": "暂无卡片属性",
+      "boardSettings": "看板设置"
+    },
+    "filter": {
+      "empty": "暂无筛选条件。添加规则以缩小卡片范围。",
+      "where": "当",
+      "and": "且",
+      "addRule": "添加筛选",
+      "clearAll": "全部清除",
+      "removeRule": "移除筛选",
+      "valuePlaceholder": "值…",
+      "selectValue": "选择…",
+      "checked": "已勾选",
+      "unchecked": "未勾选",
+      "noOptions": "无选项",
+      "op": {
+        "contains": "包含",
+        "not_contains": "不包含",
+        "is": "等于",
+        "is_not": "不等于",
+        "is_empty": "为空",
+        "is_not_empty": "不为空",
+        "eq": "=",
+        "neq": "≠",
+        "gt": ">",
+        "lt": "<",
+        "gte": "≥",
+        "lte": "≤",
+        "before": "早于",
+        "after": "晚于",
+        "has_any": "包含任一",
+        "has_all": "包含全部",
+        "has_none": "不包含任何"
+      }
+    },
+    "sort": {
+      "empty": "暂无排序规则。添加字段以排序卡片。",
+      "sortBy": "排序依据",
+      "then": "然后按",
+      "addRule": "添加排序",
+      "clearAll": "全部清除",
+      "removeRule": "移除排序",
+      "asc": "升序",
+      "desc": "降序"
+    },
+    "calendar": {
+      "today": "今天",
+      "month": "月",
+      "week": "周",
+      "day": "日",
+      "chooseField": "选择字段",
+      "pickFirstField": "使用第一个日期字段",
+      "noDateProp": "未选择日期字段",
+      "noDateHint": "请从卡片中选择一个本地日期字段以使用日历视图。",
+      "dropReschedule": "拖放以重新安排日期",
+      "noEvents": "无日程",
+      "allDay": "全天"
+    },
+    "automations": {
+      "title": "自动化与模板",
+      "openButton": "自动化",
+      "sectionAutomations": "自动化",
+      "active": "{n} 条已启用",
+      "newRule": "新建规则",
+      "noAutomations": "暂无自动化规则",
+      "noAutomationsHint": "满足触发条件时规则将自动执行。",
+      "depGraph": "依赖图谱",
+      "noDeps": "暂无跟踪的依赖关系",
+      "noDepsHint": "在卡片弹窗中将卡片关联为“阻塞”或“被阻塞”即可生成依赖图谱。",
+      "blocks": "{from} 阻塞 {to}",
+      "templateSection": {
+        "title": "卡片模板",
+        "saveAs": "将卡片存为模板",
+        "saveAsDisabled": "请先添加一张卡片",
+        "card": "卡片",
+        "name": "模板名称",
+        "save": "保存模板",
+        "create": "创建卡片",
+        "delete": "删除模板 {name}",
+        "meta": "无字段 | 1 个字段 | {n} 个字段",
+        "withContent": "含内容",
+        "empty": "暂无模板",
+        "emptyHint": "将任意卡片保存为模板，以便复用其内容、字段和优先级。"
+      },
+      "runCount": "本周已运行 {n} 次",
+      "triggerPrefix": "当",
+      "deleteRule": "删除规则：{rule}",
+      "form": {
+        "trigger": "当",
+        "action": "则",
+        "column": "列",
+        "triggerColumn": "触发列",
+        "actionColumn": "目标列",
+        "tag": "标签名称",
+        "tagPlaceholder": "例如：紧急",
+        "save": "添加规则",
+        "cancel": "取消",
+        "triggerStatusChange": "卡片进入某一列时",
+        "triggerSubtasksDone": "所有子任务完成时",
+        "actionMoveTo": "将卡片移动到列",
+        "actionAddTag": "添加标签",
+        "actionSetProgress": "将进度设为 100%",
+        "triggerDueDateNear": "截止日期临近时",
+        "actionNotify": "发送通知",
+        "days": "提前天数",
+        "dateField": "日期字段",
+        "anyDateField": "任意日期字段"
+      },
+      "action": {
+        "moveTo": "移动到 {value}",
+        "setProgress": "将进度设为 100%",
+        "addTag": "添加标签 #{value}",
+        "notify": "发送通知"
+      },
+      "trigger": {
+        "subtasksDone": "所有子任务完成",
+        "statusChange": "卡片进入 {value}",
+        "dueDateNear": "距截止日期 ≤ {n} 天"
+      }
+    },
+    "groups": {
+      "status": "状态",
+      "priority": "优先级",
+      "tag": "标签",
+      "owner": "负责人",
+      "date": "日期",
+      "chooseField": "选择字段",
+      "noFieldSelected": "选择一个字段以建立分组。",
+      "pickFirstField": "使用第一个匹配字段",
+      "unassigned": "未分配",
+      "untagged": "无标签",
+      "noPriority": "无优先级",
+      "noDate": "无日期",
+      "today": "今天",
+      "thisWeek": "本周",
+      "later": "以后",
+      "overdue": "已逾期",
+      "allCards": "全部卡片"
+    },
+    "table": {
+      "title": "标题",
+      "status": "状态",
+      "chooseFields": "选择字段",
+      "noFields": "暂无本地字段",
+      "noTitle": "无标题",
+      "cards": "{cards} 张卡片 | {cards} 张卡片",
+      "groups": "{groups} 个分组 | {groups} 个分组",
+      "avgProgress": "平均 {n}%"
+    },
+    "propertyPanel": {
+      "title": "看板属性",
+      "columns": "列（状态）",
+      "properties": "卡片属性",
+      "addColumn": "添加列",
+      "addProperty": "添加属性",
+      "addOption": "添加选项",
+      "impactTitle": "更改将影响现有卡片",
+      "impactColumns": "已删除列中的 {n} 张卡片将被移动到第一个保留列。",
+      "impactProperties": "在已删除属性中有值的 {n} 张卡片将丢失这些值。",
+      "validationMissingStatus": "缺少状态属性",
+      "validationNeedColumn": "至少需要一列",
+      "newColumn": "新建列",
+      "newProperty": "新建属性",
+      "option": "选项",
+      "types": {
+        "text": "文本",
+        "select": "单选",
+        "multi_select": "多选",
+        "date": "日期",
+        "number": "数字",
+        "checkbox": "复选框"
+      }
+    },
+    "boardModal": {
+      "createTitle": "新建看板",
+      "createDescription": "设置名称和图标以开启你的工作流。",
+      "renameTitle": "重命名看板",
+      "deleteTitle": "删除看板",
+      "boardName": "看板名称",
+      "boardNamePlaceholder": "看板名称",
+      "icon": "图标",
+      "newBoard": "新建看板",
+      "untitled": "无标题",
+      "thisBoard": "此看板",
+      "deleteConfirm": "确定删除 {title}？所有卡片将被永久删除。",
+      "create": "创建"
+    },
+    "embedded": {
+      "cardCount": "{cards} 张卡片 | {cards} 张卡片",
+      "openFullView": "打开完整视图",
+      "linkedTo": "关联到 {title}",
+      "syncedSeconds": "{n} 秒前同步",
+      "syncedMinutes": "{n} 分钟前同步",
+      "noColumns": "未定义列",
+      "openFooter": "打开完整视图 ↗"
+    }
+  },
+  "workspaceTransfer": {
+    "panelTitle": "备份与恢复",
+    "panelDescription": "将此工作区导出为单个文件，或从归档中恢复工作区。",
+    "localOnly": "备份与恢复仅适用于本地工作区。",
+    "export": {
+      "title": "导出工作区",
+      "description": "将笔记、文件夹、附件、看板、数据库、模板和历史记录打包为单个 .nevoz 文件。",
+      "action": "导出工作区"
+    },
+    "import": {
+      "title": "导入到此工作区",
+      "mergeTitle": "合并归档",
+      "mergeAction": "导入到此工作区",
+      "mergeDescription": "将归档中的笔记、文件夹、附件和数据库添加到此工作区的新建“已导入：…”文件夹下。",
+      "mergeConfirmTitle": "将归档合并到此工作区？",
+      "mergeConfirmMessage": "归档中的笔记和文件夹将被添加到新建的“已导入：…”文件夹下，并使用全新的 ID，不会覆盖此工作区中的任何内容。归档中的看板和笔记历史不会被合并。",
+      "mergeConfirmAction": "合并归档"
+    },
+    "passwordPrompt": {
+      "exportTitle": "使用密码保护归档？",
+      "exportMessage": "可选——留空则导出无密码归档。",
+      "exportLabel": "密码（可选）",
+      "confirmExport": "导出",
+      "importTitle": "输入归档密码",
+      "importMessage": "此归档受密码保护。",
+      "importLabel": "密码",
+      "confirmImport": "继续",
+      "placeholder": "输入密码",
+      "show": "显示密码",
+      "hide": "隐藏密码"
+    },
+    "progress": {
+      "starting": "正在准备…",
+      "packing": "正在打包文件…",
+      "encrypting": "正在加密归档…",
+      "extracting": "正在解压文件…",
+      "finishing": "即将完成…"
+    },
+    "toast": {
+      "exportSuccessTitle": "工作区已导出",
+      "exportSuccess": "归档已成功保存。",
+      "exportCancelled": "导出已取消。",
+      "exportErrorTitle": "导出失败",
+      "importSuccessTitle": "工作区已导入",
+      "importSuccess": "归档已恢复为一个新的工作区。",
+      "importCancelled": "导入已取消。",
+      "importErrorTitle": "导入失败",
+      "importError": "导入工作区归档失败。",
+      "mergeSuccessTitle": "归档已合并",
+      "mergeSuccess": "已从归档中导入 {notes} 篇笔记和 {folders} 个文件夹。",
+      "mergeSuccessCaveat": "归档中的看板和笔记历史未合并；若需一并导入，请将其作为新工作区导入。",
+      "mergeErrorTitle": "合并失败",
+      "mergeError": "合并工作区归档失败。"
+    },
+    "errors": {
+      "incorrectPassword": "归档密码不正确。",
+      "passwordRequired": "此归档受密码保护，请输入密码以继续。",
+      "notNevoArchive": "所选文件不是有效的 Nevo 工作区归档。",
+      "unsupportedVersion": "此归档由不兼容的应用版本创建。",
+      "workspaceSchemaTooNew": "此归档由较新版本的 Nevo 创建。请更新 Nevo 后再导入。",
+      "destinationNotEmpty": "请为新工作区选择一个空文件夹。",
+      "localOnly": "此操作仅适用于本地工作区。"
+    }
+  },
+  "cloud": {
+    "join": {
+      "entryTitle": "加入云端工作区",
+      "entryDescription": "从你的账号将工作区下载到此设备的空文件夹中。"
+    },
+    "status": {
+      "synced": "已同步",
+      "syncing": "正在同步…",
+      "offline": "离线",
+      "offlinePending": "离线，{count} 项等待同步",
+      "error": "同步错误",
+      "conflicts": "已同步，冲突编辑已保留在历史中",
+      "openSettings": "云同步：{status}。打开云同步设置。",
+      "accessRevoked": "无访问权限：已从工作区移除",
+      "accessChanged": "当前为只读：未发送的更改已保留在此设备上"
+    },
+    "search": {
+      "account": {
+        "title": "云账号",
+        "description": "在同步服务器上登录或创建账号、查看恢复密钥提示或退出登录。"
+      },
+      "workspace": {
+        "title": "此工作区的云同步",
+        "description": "上传此工作区、立即同步、查看加密同步状态或停止同步。"
+      }
+    },
+    "readOnly": {
+      "badge": "只读",
+      "hint": "你是此工作区的查看者：可以阅读内容，但不能修改。",
+      "noticeTitle": "此工作区为只读",
+      "noticeMessage": "你是查看者，因此无法保存更改。请向所有者或管理员申请编辑者角色。"
+    }
+  },
+  "mcp": {
+    "confirm": {
+      "title": "允许代理编辑？",
+      "message": "外部代理请求在此工作区上执行“{method}”。",
+      "allow": "允许",
+      "deny": "拒绝"
+    }
+  },
+  "app": {
+    "notebook": {
+      "createTitle": "创建笔记本",
+      "titleLabel": "标题",
+      "paperLabel": "纸张样式",
+      "create": "创建笔记本",
+      "cancel": "取消",
+      "createError": "无法创建笔记本。",
+      "readOnlyTitle": "笔记本无法编辑",
+      "readOnlyDescription": "此版本的 Nevo 无法安全编辑该笔记本格式或其数据。",
+      "exportJson": "导出笔记本 JSON",
+      "exportJsonError": "无法导出笔记本 JSON。",
+      "exportingJson": "正在导出笔记本…",
+      "unsupportedTextExport": "此笔记本格式无法导出为文本文档。",
+      "loadErrorTitle": "无法打开笔记本",
+      "loadErrorDescription": "无法安全读取笔记本数据。请导出源文件以恢复数据。"
+    }
+  },
+  "notebook": {
+    "toolbar": "笔记本工具",
+    "title": "笔记本标题",
+    "readOnlyTitle": "此笔记本为只读",
+    "readOnlyDescription": "当前版本的 Nevo 无法安全编辑其格式或数据。",
+    "exportPaper": "包含纸张背景",
+    "exportSource": "导出笔记本源文件…",
+    "selection": {
+      "label": "选区",
+      "count": "已选：{count}",
+      "scale": "缩放",
+      "rotate": "旋转",
+      "move": "移动选区",
+      "copy": "复制选区",
+      "color": "选区颜色",
+      "clear": "清除选区",
+      "flipHorizontal": "水平翻转",
+      "flipVertical": "垂直翻转",
+      "handleHint": "拖动以变换。方向键可微调；按住 Shift 按 15 度对齐旋转。按 Esc 取消拖动。",
+      "align": {
+        "label": "对齐",
+        "left": "左对齐",
+        "center": "水平居中",
+        "right": "右对齐",
+        "top": "顶部对齐",
+        "middle": "垂直居中",
+        "bottom": "底部对齐",
+        "distributeHorizontal": "水平分布",
+        "distributeVertical": "垂直分布",
+        "distributeHint": "请至少选择 3 个项目"
+      }
+    },
+    "tools": {
+      "label": "绘图工具",
+      "pen": "钢笔",
+      "marker": "荧光笔",
+      "eraser": "橡皮擦",
+      "lasso": "套索选择",
+      "laser": "激光笔",
+      "arrow": "箭头",
+      "line": "直线",
+      "shapes": "形状",
+      "rectangle": "矩形",
+      "ellipse": "椭圆",
+      "circle": "圆形",
+      "triangle": "三角形",
+      "move": "移动选区",
+      "hand": "抓手工具",
+      "color": "墨水颜色",
+      "width": "工具粗细",
+      "lineStyle": "线型",
+      "lineSolid": "实线",
+      "lineDashed": "虚线",
+      "lineDotted": "点线",
+      "eraserMode": "橡皮擦模式",
+      "eraserPartial": "擦除部分笔画",
+      "eraserStroke": "擦除整条笔画",
+      "image": "插入图片"
+    },
+    "ruler": {
+      "label": "尺子",
+      "move": "移动尺子",
+      "rotate": "旋转尺子",
+      "moveHint": "拖动以移动。方向键可移动；按住 Shift 移动更快。",
+      "rotateHint": "拖动以旋转。方向键可旋转；按住 Shift 按 15 度对齐。按 Home 重置角度。"
+    },
+    "paper": {
+      "label": "页面纸张",
+      "plain": "空白纸",
+      "grid": "网格纸",
+      "ruled": "横线纸"
+    },
+    "pages": {
+      "label": "页面",
+      "open": "打开页面列表",
+      "close": "关闭页面列表",
+      "add": "添加页面",
+      "order": "笔记本页面顺序",
+      "pageSummary": "第 {page} 页，{marks} 个笔迹",
+      "accessibleSummary": "第 {page} 页，{marks} 个笔迹，{paper}纸张",
+      "actions": "第 {page} 页操作",
+      "moveUp": "上移页面",
+      "moveDown": "下移页面",
+      "duplicate": "复制页面",
+      "remove": "删除页面",
+      "ghost": "新页面——开始书写即可添加"
+    },
+    "undo": "撤销",
+    "redo": "重做",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "export": "导出 PDF",
+    "saveStatus": {
+      "saved": "已保存",
+      "saving": "正在保存…",
+      "unsaved": "有未保存更改",
+      "error": "保存失败"
+    },
+    "errors": {
+      "pageLimit": "笔记本已达到页面数量上限。",
+      "objectLimit": "笔记本已达到笔迹数量上限。",
+      "pointLimit": "笔记本已达到墨迹细节上限。",
+      "serializedLimit": "笔记本已达到存储容量上限。",
+      "unsupported": "当前版本无法编辑此笔记本格式。",
+      "invalid": "无法安全打开笔记本数据进行编辑。",
+      "export": "无法导出 PDF。",
+      "imageType": "仅支持 PNG、JPEG、WebP 和 GIF 图片。",
+      "imageImport": "无法插入图片。"
+    },
+    "deletePage": {
+      "title": "删除此页面？",
+      "message": "此页面包含笔迹内容，你可以通过撤销恢复。",
+      "confirm": "删除页面",
+      "cancel": "保留页面"
+    },
+    "palette": {
+      "open": "调色板",
+      "builtin": "预设调色板",
+      "custom": "我的颜色",
+      "recent": "最近使用",
+      "addCurrent": "添加当前颜色",
+      "edit": "编辑",
+      "done": "完成",
+      "remove": "移除颜色 {color}",
+      "quick": "快捷选色",
+      "colors": {
+        "black": "黑色",
+        "graphite": "石墨灰",
+        "blue": "蓝色",
+        "sky": "天蓝",
+        "red": "红色",
+        "orange": "橙色",
+        "yellow": "黄色",
+        "green": "绿色",
+        "teal": "蓝绿",
+        "purple": "紫色",
+        "pink": "粉色",
+        "brown": "棕色"
+      }
+    }
+  },
+  "aiChat": {
+    "launcher": {
+      "label": "询问 AI",
+      "busy": "正在后台回答",
+      "unread": "回答已就绪",
+      "offline": "模型不可用"
+    },
+    "dialogLabel": "AI 对话",
+    "header": {
+      "newChatTitle": "新对话",
+      "newChat": "新对话",
+      "dock": "停靠到右侧",
+      "undock": "取消停靠",
+      "collapse": "收起",
+      "close": "关闭对话"
+    },
+    "scope": {
+      "searchingIn": "搜索范围",
+      "menuLabel": "搜索范围",
+      "workspace": "整个工作区",
+      "note": "仅当前笔记",
+      "removeNote": "从上下文中移除笔记",
+      "addNote": "将此笔记添加到上下文"
+    },
+    "log": {
+      "label": "对话记录"
+    },
+    "empty": {
+      "heading": "想向你的笔记提问什么？",
+      "description": "回答基于你的笔记生成，并会标明每条信息的来源。",
+      "forNote": "针对此笔记",
+      "forWorkspace": "试试这样问",
+      "suggestions": {
+        "summarizeNote": "总结这篇笔记",
+        "relatedNotes": "查找与这篇笔记相关的其他笔记",
+        "openTasks": "列出此笔记中未完成的任务",
+        "workspaceRecent": "我最近一直在忙什么？",
+        "workspaceTasks": "列出我所有笔记中未完成的任务",
+        "workspaceThemes": "我的笔记主要涵盖哪些主题？"
+      }
+    },
+    "message": {
+      "sources": "来源",
+      "stopped": "已停止",
+      "citation": "来源 {n}：{title}",
+      "thinking": "正在思考"
+    },
+    "actions": {
+      "insert": "插入",
+      "replace": "替换所选内容",
+      "replaceNeedsSelection": "请先在笔记中选中一段文本",
+      "copy": "复制",
+      "saveAsNote": "存为新笔记",
+      "retry": "重试",
+      "apply": "应用",
+      "cancel": "取消",
+      "diffLabel": "替换预览"
+    },
+    "error": {
+      "offlineTitle": "模型无响应",
+      "offlineBody": "来自 {host} 的请求无响应。请启动模型服务或选择其他模型。",
+      "privacyTitle": "云端模型已被阻止",
+      "privacyBody": "隐私模式仅允许使用本机上的模型，因此未向 {host} 发送请求。",
+      "otherTitle": "出了点问题",
+      "rateLimitTitle": "已达速率限制",
+      "rateLimitBody": "{host} 正在限制请求频率。免费模型每分钟和每天的请求次数有限——请稍候或选择其他模型。",
+      "authTitle": "API 密钥被拒绝",
+      "authBody": "{host} 未接受该 API 密钥。请在 AI 设置中检查密钥。",
+      "retry": "重试",
+      "openSettings": "AI 设置",
+      "chooseLocal": "选择本地模型"
+    },
+    "composer": {
+      "label": "消息",
+      "placeholder": "针对你的笔记提问",
+      "send": "发送",
+      "stop": "停止",
+      "modelAria": "模型：{model}，{where}",
+      "modelsLoading": "正在加载模型…",
+      "modelsError": "无法加载模型——请检查 AI 设置",
+      "modelsEmpty": "未找到模型",
+      "local": "本地"
+    },
+    "toast": {
+      "selectionChanged": "所选文本已改变，请重新选择后再试。",
+      "emptyAnswer": "回答为空。",
+      "editorUnavailable": "请先在编辑器中打开一篇笔记。",
+      "createFailed": "无法创建笔记。",
+      "noteCreated": "已存为新笔记",
+      "copyFailed": "无法复制回答。",
+      "actionFailed": "无法完成此操作。"
+    },
+    "untitled": "无标题"
+  }
+}

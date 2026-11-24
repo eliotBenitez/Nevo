@@ -27,7 +27,9 @@ import {
   parseNoteContentToDocSafe,
   serializeDocToNoteContent,
   setActivePluginSerialization,
+  type SpellErrorClickInfo,
 } from '@nevo/editor'
+import { checkSpellBlocks, isOfflineSpellcheckSupported } from '../../../tauri/spellcheck'
 import { registerEditorPersistence } from '../../../core/document-session/editorSessionRegistry'
 import { createEditorUiHost } from '../../components/editor/editorUiHost'
 import { systemCommands } from '../../../tauri/commands'
@@ -188,6 +190,8 @@ export interface EditorCoreCallbacks {
   onAfterTransaction?: (view: EditorView) => void
   onAssetSrcsRemoved?: (srcs: string[]) => void
   onAiAskRequest?: (onSubmit: (instruction: string) => void) => void
+  onSpellErrorClick?: (info: SpellErrorClickInfo) => void
+  isSpellCheckEnabled?: () => boolean
 }
 
 export function createEditorCore(): EditorCore {
@@ -760,6 +764,13 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
       },
       aiSlashItems,
       internalLinkExists: callbacks.internalLinkExists,
+      spellcheck: isOfflineSpellcheckSupported()
+        ? {
+            enabled: () => callbacks.isSpellCheckEnabled?.() ?? settings.editor.spellCheck,
+            checkBlocks: (blocks) => checkSpellBlocks(blocks, document.documentElement.lang || undefined),
+            onErrorClick: callbacks.onSpellErrorClick,
+          }
+        : undefined,
     })
 
     core.commandRegistry = setup.commands
@@ -851,7 +862,9 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
         },
         attributes: {
           class: 'nv-prosemirror',
-          spellcheck: settings.editor.spellCheck ? 'true' : 'false',
+          spellcheck: isOfflineSpellcheckSupported()
+            ? 'false'
+            : (settings.editor.spellCheck ? 'true' : 'false'),
           lang: resolveEditorLanguage(),
         },
         handleDOMEvents: {

@@ -9,8 +9,10 @@ import SettingsSectionHeader from './ui/SettingsSectionHeader.vue'
 import SettingsGroup from './ui/SettingsGroup.vue'
 import SettingsRow from './ui/SettingsRow.vue'
 import SpeechModelSettings from './SpeechModelSettings.vue'
+import SpellcheckDictionarySettings from './SpellcheckDictionarySettings.vue'
 import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '@nevo/editor/media/transcriptionLanguage'
 import { isDictationSupported } from '../../../tauri/dictation'
+import { isOfflineSpellcheckSupported } from '../../../tauri/spellcheck'
 import { useEditorFontOptions } from '../../composables/useEditorFontOptions'
 
 const { t } = useI18n()
@@ -31,6 +33,7 @@ const focusModeOptions = ['off', 'soft'].map(v => ({ value: v, label: opt('focus
 const typewriterPositionOptions = ['upper', 'center', 'lower'].map(v => ({ value: v, label: opt('typewriterPosition', v) }))
 const caretAnimationOptions = ['system', 'steady', 'blink', 'fade', 'smooth', 'sparkle', 'glow', 'comet', 'jelly'].map(v => ({ value: v, label: opt('caretAnimation', v) }))
 const dictationSupported = isDictationSupported()
+const offlineSpellcheckSupported = isOfflineSpellcheckSupported()
 const dictationLanguageOptions = TRANSCRIPTION_LANGUAGES.map(v => ({ value: v, label: t(v === 'auto' ? 'settings.editor.dictationLanguage.interface' : `media.transcriptLanguages.${v}`) }))
 const tabKeyBehaviorOptions = ['indent', 'focus'].map(v => ({ value: v, label: opt('tabKeyBehavior', v) }))
 const autosavePolicyOptions = ['immediate', 'window-idle'].map(v => ({ value: v, label: opt('autosavePolicy', v) }))
@@ -201,6 +204,15 @@ const editorStatsOptions = ['off', 'corner'].map(v => ({ value: v, label: opt('e
             :model-value="settings.editor.spellCheck"
             @update:model-value="v => u(d => { d.editor.spellCheck = v })"
           />
+        </SettingsRow>
+
+        <SettingsRow
+          v-if="offlineSpellcheckSupported && settings.editor.spellCheck"
+          layout="stacked"
+          :title="t('settings.editor.spellcheckDictionaries.title')"
+          :description="t('settings.editor.spellcheckDictionaries.description')"
+        >
+          <SpellcheckDictionarySettings />
         </SettingsRow>
 
         <SettingsRow

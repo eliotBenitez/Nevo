@@ -30,6 +30,7 @@ import { useLinkEditor } from '../composables/editor/useLinkEditor'
 import { useImageContextMenu } from '../composables/editor/useImageContextMenu'
 import { useImageLightbox } from '../composables/editor/useImageLightbox'
 import { useEditorContextMenu } from '../composables/editor/useEditorContextMenu'
+import { useSpellcheckPopover } from '../composables/editor/useSpellcheckPopover'
 import { useEmbedUrlPopover } from '../composables/editor/useEmbedUrlPopover'
 import { useNoteEmbedPicker } from '../composables/editor/useNoteEmbedPicker'
 import { useCalloutIconPicker } from '../composables/editor/useCalloutIconPicker'
@@ -243,6 +244,7 @@ const { slashOverlay, toolbarOverlay, tableMenuOverlay, linkPopover, highlightPi
 const imageLightbox = useImageLightbox(editorRoot)
 const { imageCtxMenu, imageMenuItems, openImageContextMenu } = useImageContextMenu(() => props.workspacePath, imageLightbox.openFrom)
 const { ctxMenu: editorCtxMenu, menuItems: editorMenuItems, openContextMenu: openEditorContextMenu } = useEditorContextMenu(core, () => props.note?.id ?? null)
+const spellcheckPopoverController = useSpellcheckPopover(core)
 
 const {
   embedUrlPopover,
@@ -471,6 +473,7 @@ const {
   closeOverlays: () => {
     overlays.closeOverlays()
     dateMention.closeAll()
+    spellcheckPopoverController.close()
   },
   closeSlashEmojiPicker,
   closeEmbedUrlPopover,
@@ -496,6 +499,7 @@ const {
   onImagePaste: imageUpload.onEditorPaste,
   openImageContextMenu,
   onContextMenuRequest: openEditorContextMenu,
+  onSpellErrorClick: spellcheckPopoverController.openAt,
   pickAndInsertFile: fileUpload.pickAndInsertFile,
   requestFileInput: () => fileInputRef.value?.click(),
   openFileAsset,
@@ -687,6 +691,10 @@ const overlayHandlers = createWorkspaceEditorOverlayHandlers({
   selectCalloutIcon,
   closeCalloutIconPicker,
   hideToolbarManually: overlays.hideToolbarManually,
+  selectSpellSuggestion: spellcheckPopoverController.applySuggestion,
+  addSpellPersonalWord: () => { void spellcheckPopoverController.addToDictionary() },
+  ignoreSpellError: spellcheckPopoverController.ignoreWord,
+  closeSpellcheckPopover: spellcheckPopoverController.close,
 })
 
 function requestMobileImage() {
@@ -737,6 +745,7 @@ function closeEditorUi() {
   closeEmbedUrlPopover()
   closeNoteEmbedPicker()
   dateMention.closeAll()
+  spellcheckPopoverController.close()
 }
 
 let pluginRuntime: ReturnType<typeof useEditorPluginRuntime> | null = null
@@ -1128,6 +1137,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
     :embed-url-popover="embedUrlPopover"
     :link-picker-overlay="linkPickerOverlay"
     :callout-icon-picker="calloutIconPicker"
+    :spellcheck-popover="spellcheckPopoverController.spellcheckPopover"
     :block-handle="blockHandle"
     :active-mark-names="activeMarkNames"
     :is-touch="isTouch"

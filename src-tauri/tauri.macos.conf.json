@@ -1,12 +1,16 @@
 {
   "build": {
-    "beforeDevCommand": "pnpm model:prepare && pnpm dev",
-    "beforeBuildCommand": "pnpm model:prepare && pnpm build"
+    "beforeDevCommand": "pnpm model:prepare && pnpm dict:prepare && pnpm dev",
+    "beforeBuildCommand": "pnpm model:prepare && pnpm dict:prepare && pnpm build"
   },
   "bundle": {
     "resources": {
       "resources/models/ggml-base.bin": "models/ggml-base.bin",
-      "resources/licenses/WHISPER-MIT.txt": "licenses/WHISPER-MIT.txt"
+      "resources/licenses/WHISPER-MIT.txt": "licenses/WHISPER-MIT.txt",
+      "resources/dictionaries/en_US.aff": "dictionaries/en_US.aff",
+      "resources/dictionaries/en_US.dic": "dictionaries/en_US.dic",
+      "resources/dictionaries/ru_RU.aff": "dictionaries/ru_RU.aff",
+      "resources/dictionaries/ru_RU.dic": "dictionaries/ru_RU.dic"
     }
   }
 }

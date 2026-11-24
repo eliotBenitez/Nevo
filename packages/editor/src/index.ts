@@ -33,6 +33,21 @@ export {
 } from './tableFormula'
 export type { FormulaCellResult, TableFormulaResult } from './tableFormula'
 export { brokenLinkPluginKey } from './plugins/broken-link-decoration'
+export {
+  spellcheckPluginKey,
+  getSpellErrorAtPos,
+  ignoreSpellWord,
+  refreshSpellcheck,
+  replaceSpellRange,
+} from './plugins/spellcheck'
+export type {
+  SpellcheckPluginOptions,
+  SpellcheckBlockInput,
+  SpellcheckBlockResult,
+  SpellErrorSpan,
+  SpellErrorInfo,
+  SpellErrorClickInfo,
+} from './plugins/spellcheck'
 export { findInNotePluginKey, getFindInNoteState } from './plugins/find-in-note'
 export type { FindInNoteState } from './plugins/find-in-note'
 export { findMatchesInDoc, buildFindRegExp, computeReplacementText } from './search/findMatches'

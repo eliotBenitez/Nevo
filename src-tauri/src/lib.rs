@@ -12,7 +12,7 @@ use commands::{
     typst_export, voice_recording, workspace, workspace_transfer,
 };
 #[cfg(desktop)]
-use commands::{speech_models, transcription};
+use commands::{speech_models, spellcheck, transcription};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Emitter, Manager, WindowEvent};
 
@@ -201,6 +201,7 @@ pub fn run() {
                     transcription::TranscriptionState::default(),
                 ));
                 app.manage(speech_models::SpeechModelsState::default());
+                app.manage(spellcheck::SpellcheckState::default());
             }
             let logger = logging::AppLogger::new(logging::resolve_logs_dir(app.handle())?)?;
             logging::install_global_logger(logger)?;
@@ -402,6 +403,26 @@ pub fn run() {
             speech_models::speech_model_select,
             #[cfg(desktop)]
             speech_models::speech_model_delete,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_check_blocks,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_suggest,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionaries_list,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionary_set_enabled,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionary_download,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionary_cancel_download,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionary_delete,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_personal_dict_list,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_personal_dict_add,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_personal_dict_remove,
             mcp::apply_mcp_mode,
             mcp::get_mcp_bridge_info,
             mcp::stop_mcp_bridge,

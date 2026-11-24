@@ -30,6 +30,7 @@ import { createBrokenLinkDecorationPlugin } from './plugins/broken-link-decorati
 import { createFindInNotePlugin } from './plugins/find-in-note'
 import { createVoiceRecordingPlaceholderPlugin, type VoiceRecordingPlaceholderOptions } from './plugins/voice-recording-placeholder'
 import { createDictationPlugin, type DictationPluginOptions } from './plugins/dictation'
+import { createSpellcheckPlugin, type SpellcheckPluginOptions } from './plugins/spellcheck'
 
 export interface CreateNevoEditorStateOptions {
   schema: Schema
@@ -63,6 +64,7 @@ export interface CreateNevoEditorStateOptions {
   /** Existence check for `internal_link` marks; when provided, links pointing
    *  at non-existent notes are decorated with the `.is-broken` class. */
   internalLinkExists?: (noteId: string) => boolean
+  spellcheck?: SpellcheckPluginOptions
 }
 
 export interface NevoEditorStateSetup {
@@ -320,6 +322,9 @@ export function createNevoEditorState(options: CreateNevoEditorStateOptions): Ne
   plugins.push(createLinkPickerPlugin())
   if (options.internalLinkExists) {
     plugins.push(createBrokenLinkDecorationPlugin({ exists: options.internalLinkExists }))
+  }
+  if (options.spellcheck) {
+    plugins.push(createSpellcheckPlugin(options.spellcheck))
   }
   plugins.push(createFindInNotePlugin())
   plugins.push(keymap(baseKeymap))

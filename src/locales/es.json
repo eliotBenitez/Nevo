@@ -718,7 +718,8 @@
     },
     "tabs": {
       "label": "Notas abiertas",
-      "close": "Cerrar {title}"
+      "close": "Cerrar {title}",
+      "allTabs": "Todas las pestañas abiertas"
     },
     "createFolderModal": {
       "title": "Crear carpeta",
@@ -1190,7 +1191,8 @@
         "en": "Inglés",
         "fr": "Francés",
         "es": "Español",
-        "de": "Alemán"
+        "de": "Alemán",
+        "zh": "Chino"
       },
       "startupView": {
         "editor": "Editor (vacío)",
@@ -1413,6 +1415,10 @@
       "iconSet": {
         "title": "Conjunto de iconos",
         "description": "Elige el estilo de los iconos de la interfaz"
+      },
+      "showTitleBarSearch": {
+        "title": "Búsqueda en la barra de título",
+        "description": "Mostrar la barra de búsqueda rápida en la barra de título de la ventana"
       }
     },
     "editor": {
@@ -1448,7 +1454,7 @@
       },
       "spellcheck": {
         "title": "Corrector ortográfico",
-        "description": "Usa los diccionarios nativos del sistema cuando estén disponibles"
+        "description": "Corrección ortográfica sin conexión mediante diccionarios Hunspell integrados, descargados y del sistema"
       },
       "slashCommands": {
         "title": "Comandos slash",
@@ -1538,6 +1544,32 @@
       "typewriterPosition": {
         "title": "Posición del cursor",
         "description": "Posición objetivo durante el desplazamiento máquina de escribir"
+      },
+      "spellcheckDictionaries": {
+        "title": "Diccionarios de ortografía",
+        "description": "Activa los idiomas para comprobar a la vez y gestiona los diccionarios descargados",
+        "download": "Descargar",
+        "cancel": "Cancelar",
+        "delete": "Eliminar",
+        "personalTitle": "Diccionario personal",
+        "removeWord": "Quitar «{word}» del diccionario personal",
+        "sources": {
+          "bundled": "Integrado",
+          "system": "Sistema",
+          "downloaded": "Descargado",
+          "missing": "No instalado"
+        },
+        "languages": {
+          "en_US": "Inglés (EE. UU.)",
+          "ru_RU": "Ruso",
+          "de_DE": "Alemán",
+          "es_ES": "Español",
+          "fr_FR": "Francés"
+        },
+        "errors": {
+          "integrity": "Falló la verificación del diccionario. Inténtalo de nuevo.",
+          "generic": "No se pudieron actualizar los diccionarios de ortografía."
+        }
       }
     },
     "workspace": {
@@ -1926,10 +1958,16 @@
         "title": "Conectar un agente local",
         "description": "Registra Nevo en el agente instalado. La conexión no activa el acceso al espacio; elige arriba un modo de acceso cuando quieras."
       },
+      "codeMode": {
+        "title": "Code Mode",
+        "description": "Usar una ejecución JS aislada en lugar de 20 herramientas individuales para reducir el consumo de tokens. Reconecta y reinicia tu agente después de cambiarlo."
+      },
       "agents": {
         "codex": "Codex",
         "claudeCode": "Claude Code",
         "claudeDesktop": "Claude Desktop",
+        "antigravityCli": "Antigravity CLI",
+        "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "Solo disponible en la aplicación de escritorio.",
         "loading": "Comprobando conexión…",
         "connect": "Conectar",
@@ -2272,7 +2310,8 @@
         "any": "Cualquiera",
         "tagsAny": "Tiene alguna etiqueta",
         "tagsAll": "Tiene todas las etiquetas",
-        "tagsPlaceholder": "etiqueta1, etiqueta2",
+        "tagsPlaceholder": "Seleccionar etiquetas",
+        "noTags": "No hay etiquetas",
         "status": "Estado",
         "type": "Tipo",
         "dateFrom": "Fecha desde",
@@ -2446,6 +2485,13 @@
       "cut": "Cortar",
       "paste": "Pegar",
       "delete": "Eliminar"
+    },
+    "spellcheck": {
+      "menuLabel": "Sugerencias ortográficas para «{word}»",
+      "loading": "Buscando sugerencias…",
+      "noSuggestions": "Sin sugerencias",
+      "addToDictionary": "Añadir al diccionario",
+      "ignoreWord": "Ignorar en esta nota"
     }
   },
   "version": "v{version} · Tauri",
@@ -2594,7 +2640,8 @@
       "en": "Inglés",
       "de": "Alemán",
       "fr": "Francés",
-      "es": "Español"
+      "es": "Español",
+      "zh": "Chino"
     },
     "transcribing": "Transcribiendo en este dispositivo…",
     "transcriptEmpty": "No se reconoció voz.",
@@ -2764,10 +2811,30 @@
         "desc": "Más recientes primero"
       },
       "gap": {
-        "day": { "one": "{n} día sin registros", "few": "{n} días sin registros", "many": "{n} días sin registros", "other": "{n} días sin registros" },
-        "week": { "one": "{n} semana sin registros", "few": "{n} semanas sin registros", "many": "{n} semanas sin registros", "other": "{n} semanas sin registros" },
-        "month": { "one": "{n} mes sin registros", "few": "{n} meses sin registros", "many": "{n} meses sin registros", "other": "{n} meses sin registros" },
-        "year": { "one": "{n} año sin registros", "few": "{n} años sin registros", "many": "{n} años sin registros", "other": "{n} años sin registros" }
+        "day": {
+          "one": "{n} día sin registros",
+          "few": "{n} días sin registros",
+          "many": "{n} días sin registros",
+          "other": "{n} días sin registros"
+        },
+        "week": {
+          "one": "{n} semana sin registros",
+          "few": "{n} semanas sin registros",
+          "many": "{n} semanas sin registros",
+          "other": "{n} semanas sin registros"
+        },
+        "month": {
+          "one": "{n} mes sin registros",
+          "few": "{n} meses sin registros",
+          "many": "{n} meses sin registros",
+          "other": "{n} meses sin registros"
+        },
+        "year": {
+          "one": "{n} año sin registros",
+          "few": "{n} años sin registros",
+          "many": "{n} años sin registros",
+          "other": "{n} años sin registros"
+        }
       },
       "today": "Hoy",
       "undated": "Sin fecha: {n}",
@@ -3348,19 +3415,164 @@
       "deny": "Denegar"
     }
   },
-  "app": { "notebook": { "createTitle": "Crear cuaderno", "titleLabel": "Título", "paperLabel": "Papel", "create": "Crear cuaderno", "cancel": "Cancelar", "createError": "No se pudo crear el cuaderno.", "readOnlyTitle": "No se puede editar este cuaderno", "readOnlyDescription": "Esta versión de Nevo no puede editar este formato o estos datos de forma segura.", "exportJson": "Exportar cuaderno como JSON", "exportJsonError": "No se pudo exportar el cuaderno JSON.", "exportingJson": "Exportando cuaderno…", "unsupportedTextExport": "Este formato de cuaderno no se puede exportar como documento de texto.", "loadErrorTitle": "No se pudo abrir el cuaderno", "loadErrorDescription": "No se pudieron leer los datos del cuaderno de forma segura. Exporta el archivo de origen para recuperarlo." } },
+  "app": {
+    "notebook": {
+      "createTitle": "Crear cuaderno",
+      "titleLabel": "Título",
+      "paperLabel": "Papel",
+      "create": "Crear cuaderno",
+      "cancel": "Cancelar",
+      "createError": "No se pudo crear el cuaderno.",
+      "readOnlyTitle": "No se puede editar este cuaderno",
+      "readOnlyDescription": "Esta versión de Nevo no puede editar este formato o estos datos de forma segura.",
+      "exportJson": "Exportar cuaderno como JSON",
+      "exportJsonError": "No se pudo exportar el cuaderno JSON.",
+      "exportingJson": "Exportando cuaderno…",
+      "unsupportedTextExport": "Este formato de cuaderno no se puede exportar como documento de texto.",
+      "loadErrorTitle": "No se pudo abrir el cuaderno",
+      "loadErrorDescription": "No se pudieron leer los datos del cuaderno de forma segura. Exporta el archivo de origen para recuperarlo."
+    }
+  },
   "notebook": {
-    "toolbar": "Herramientas del cuaderno", "title": "Título del cuaderno", "readOnlyTitle": "Este cuaderno es de solo lectura", "readOnlyDescription": "Esta versión de Nevo no puede editar este formato o estos datos de forma segura.", "exportPaper": "Incluir papel", "exportSource": "Exportar el origen del cuaderno…",
-    "selection": {"label": "Selección", "count": "Seleccionados: {count}", "scale": "Escala", "rotate": "Rotación", "move": "Mover selección", "copy": "Copiar selección", "color": "Color de la selección", "clear": "Quitar selección", "flipHorizontal": "Voltear horizontalmente", "flipVertical": "Voltear verticalmente", "handleHint": "Arrastra o usa las flechas. Mayús ajusta la rotación en pasos de 15 grados. Escape cancela el arrastre.", "align": {"label": "Alinear", "left": "Alinear a la izquierda", "center": "Centrar horizontalmente", "right": "Alinear a la derecha", "top": "Alinear arriba", "middle": "Centrar verticalmente", "bottom": "Alinear abajo", "distributeHorizontal": "Distribuir horizontalmente", "distributeVertical": "Distribuir verticalmente", "distributeHint": "Selecciona al menos 3 elementos"}},
-    "tools": { "label": "Herramientas de dibujo", "pen": "Pluma", "marker": "Resaltador", "eraser": "Borrador", "lasso": "Selección con lazo", "laser": "Puntero láser", "arrow": "Flecha", "line": "Línea", "shapes": "Figuras", "rectangle": "Rectángulo", "ellipse": "Elipse", "circle": "Círculo", "triangle": "Triángulo", "move": "Mover selección", "hand": "Herramienta de mano", "color": "Color de tinta", "width": "Tamaño de herramienta", "lineStyle": "Estilo de línea", "lineSolid": "Sólida", "lineDashed": "Discontinua", "lineDotted": "Punteada", "eraserMode": "Modo borrador", "eraserPartial": "Borrar parte del trazo", "eraserStroke": "Borrar el trazo completo", "image": "Insertar imagen" },
-    "ruler": {"label": "Regla", "move": "Mover la regla", "rotate": "Girar la regla", "moveHint": "Arrastra para mover. Las flechas desplazan; Mayús acelera.", "rotateHint": "Arrastra para girar. Las flechas cambian el ángulo; Mayús usa pasos de 15 grados. Inicio restablece el ángulo."},
-    "paper": { "label": "Papel de la página", "plain": "Liso", "grid": "Cuadrícula", "ruled": "Rayado" },
-    "pages": { "label": "Páginas", "open": "Abrir lista de páginas", "close": "Cerrar lista de páginas", "add": "Añadir página", "order": "Orden de páginas del cuaderno", "pageSummary": "Página {page}, {marks} trazos", "accessibleSummary": "Página {page}, {marks} trazos, papel {paper}", "actions": "Acciones para la página {page}", "moveUp": "Subir página", "moveDown": "Bajar página", "duplicate": "Duplicar página", "remove": "Eliminar página", "ghost": "Página nueva: empieza a escribir para añadirla" },
-    "undo": "Deshacer", "redo": "Rehacer", "zoomIn": "Ampliar", "zoomOut": "Reducir", "export": "Exportar PDF",
-    "saveStatus": { "saved": "Guardado", "saving": "Guardando…", "unsaved": "Cambios sin guardar", "error": "No se pudo guardar" },
-    "errors": { "pageLimit": "El cuaderno alcanzó el límite de páginas.", "objectLimit": "El cuaderno alcanzó el límite de trazos.", "pointLimit": "El cuaderno alcanzó el límite de detalle de tinta.", "serializedLimit": "El cuaderno alcanzó el límite de almacenamiento.", "unsupported": "Esta versión no puede editar este cuaderno.", "invalid": "No se pudieron abrir los datos del cuaderno de forma segura para editarlos.", "export": "No se pudo exportar el PDF.", "imageType": "Solo se admiten imágenes PNG, JPEG, WebP y GIF.", "imageImport": "No se pudo insertar la imagen." },
-    "deletePage": { "title": "¿Eliminar esta página?", "message": "La página contiene tinta. Puedes restaurarla con Deshacer.", "confirm": "Eliminar página", "cancel": "Conservar página" },
-    "palette": {"open": "Paleta de colores", "builtin": "Paleta", "custom": "Mis colores", "recent": "Recientes", "addCurrent": "Añadir el color actual", "edit": "Editar", "done": "Hecho", "remove": "Eliminar el color {color}", "quick": "Selección rápida de color", "colors": {"black": "Negro", "graphite": "Grafito", "blue": "Azul", "sky": "Celeste", "red": "Rojo", "orange": "Naranja", "yellow": "Amarillo", "green": "Verde", "teal": "Turquesa", "purple": "Morado", "pink": "Rosa", "brown": "Marrón"}}
+    "toolbar": "Herramientas del cuaderno",
+    "title": "Título del cuaderno",
+    "readOnlyTitle": "Este cuaderno es de solo lectura",
+    "readOnlyDescription": "Esta versión de Nevo no puede editar este formato o estos datos de forma segura.",
+    "exportPaper": "Incluir papel",
+    "exportSource": "Exportar el origen del cuaderno…",
+    "selection": {
+      "label": "Selección",
+      "count": "Seleccionados: {count}",
+      "scale": "Escala",
+      "rotate": "Rotación",
+      "move": "Mover selección",
+      "copy": "Copiar selección",
+      "color": "Color de la selección",
+      "clear": "Quitar selección",
+      "flipHorizontal": "Voltear horizontalmente",
+      "flipVertical": "Voltear verticalmente",
+      "handleHint": "Arrastra o usa las flechas. Mayús ajusta la rotación en pasos de 15 grados. Escape cancela el arrastre.",
+      "align": {
+        "label": "Alinear",
+        "left": "Alinear a la izquierda",
+        "center": "Centrar horizontalmente",
+        "right": "Alinear a la derecha",
+        "top": "Alinear arriba",
+        "middle": "Centrar verticalmente",
+        "bottom": "Alinear abajo",
+        "distributeHorizontal": "Distribuir horizontalmente",
+        "distributeVertical": "Distribuir verticalmente",
+        "distributeHint": "Selecciona al menos 3 elementos"
+      }
+    },
+    "tools": {
+      "label": "Herramientas de dibujo",
+      "pen": "Pluma",
+      "marker": "Resaltador",
+      "eraser": "Borrador",
+      "lasso": "Selección con lazo",
+      "laser": "Puntero láser",
+      "arrow": "Flecha",
+      "line": "Línea",
+      "shapes": "Figuras",
+      "rectangle": "Rectángulo",
+      "ellipse": "Elipse",
+      "circle": "Círculo",
+      "triangle": "Triángulo",
+      "move": "Mover selección",
+      "hand": "Herramienta de mano",
+      "color": "Color de tinta",
+      "width": "Tamaño de herramienta",
+      "lineStyle": "Estilo de línea",
+      "lineSolid": "Sólida",
+      "lineDashed": "Discontinua",
+      "lineDotted": "Punteada",
+      "eraserMode": "Modo borrador",
+      "eraserPartial": "Borrar parte del trazo",
+      "eraserStroke": "Borrar el trazo completo",
+      "image": "Insertar imagen"
+    },
+    "ruler": {
+      "label": "Regla",
+      "move": "Mover la regla",
+      "rotate": "Girar la regla",
+      "moveHint": "Arrastra para mover. Las flechas desplazan; Mayús acelera.",
+      "rotateHint": "Arrastra para girar. Las flechas cambian el ángulo; Mayús usa pasos de 15 grados. Inicio restablece el ángulo."
+    },
+    "paper": {
+      "label": "Papel de la página",
+      "plain": "Liso",
+      "grid": "Cuadrícula",
+      "ruled": "Rayado"
+    },
+    "pages": {
+      "label": "Páginas",
+      "open": "Abrir lista de páginas",
+      "close": "Cerrar lista de páginas",
+      "add": "Añadir página",
+      "order": "Orden de páginas del cuaderno",
+      "pageSummary": "Página {page}, {marks} trazos",
+      "accessibleSummary": "Página {page}, {marks} trazos, papel {paper}",
+      "actions": "Acciones para la página {page}",
+      "moveUp": "Subir página",
+      "moveDown": "Bajar página",
+      "duplicate": "Duplicar página",
+      "remove": "Eliminar página",
+      "ghost": "Página nueva: empieza a escribir para añadirla"
+    },
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "zoomIn": "Ampliar",
+    "zoomOut": "Reducir",
+    "export": "Exportar PDF",
+    "saveStatus": {
+      "saved": "Guardado",
+      "saving": "Guardando…",
+      "unsaved": "Cambios sin guardar",
+      "error": "No se pudo guardar"
+    },
+    "errors": {
+      "pageLimit": "El cuaderno alcanzó el límite de páginas.",
+      "objectLimit": "El cuaderno alcanzó el límite de trazos.",
+      "pointLimit": "El cuaderno alcanzó el límite de detalle de tinta.",
+      "serializedLimit": "El cuaderno alcanzó el límite de almacenamiento.",
+      "unsupported": "Esta versión no puede editar este cuaderno.",
+      "invalid": "No se pudieron abrir los datos del cuaderno de forma segura para editarlos.",
+      "export": "No se pudo exportar el PDF.",
+      "imageType": "Solo se admiten imágenes PNG, JPEG, WebP y GIF.",
+      "imageImport": "No se pudo insertar la imagen."
+    },
+    "deletePage": {
+      "title": "¿Eliminar esta página?",
+      "message": "La página contiene tinta. Puedes restaurarla con Deshacer.",
+      "confirm": "Eliminar página",
+      "cancel": "Conservar página"
+    },
+    "palette": {
+      "open": "Paleta de colores",
+      "builtin": "Paleta",
+      "custom": "Mis colores",
+      "recent": "Recientes",
+      "addCurrent": "Añadir el color actual",
+      "edit": "Editar",
+      "done": "Hecho",
+      "remove": "Eliminar el color {color}",
+      "quick": "Selección rápida de color",
+      "colors": {
+        "black": "Negro",
+        "graphite": "Grafito",
+        "blue": "Azul",
+        "sky": "Celeste",
+        "red": "Rojo",
+        "orange": "Naranja",
+        "yellow": "Amarillo",
+        "green": "Verde",
+        "teal": "Turquesa",
+        "purple": "Morado",
+        "pink": "Rosa",
+        "brown": "Marrón"
+      }
+    }
   },
   "aiChat": {
     "launcher": {

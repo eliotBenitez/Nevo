@@ -57,6 +57,10 @@ interface WorkspaceEditorOverlayHandlerOptions {
   selectCalloutIcon: OverlayHandlers['selectCalloutIcon']
   closeCalloutIconPicker: OverlayHandlers['closeCalloutIconPicker']
   hideToolbarManually: OverlayHandlers['hideToolbarManually']
+  selectSpellSuggestion?: OverlayHandlers['selectSpellSuggestion']
+  addSpellPersonalWord?: OverlayHandlers['addSpellPersonalWord']
+  ignoreSpellError?: OverlayHandlers['ignoreSpellError']
+  closeSpellcheckPopover?: OverlayHandlers['closeSpellcheckPopover']
 }
 
 export function createWorkspaceEditorOverlayHandlers(
@@ -156,5 +160,9 @@ export function createWorkspaceEditorOverlayHandlers(
     onMenuMouseEnter: blockHandle.onMenuMouseEnter,
     onMenuMouseLeave: blockHandle.onMenuMouseLeave,
     hideToolbarManually: options.hideToolbarManually,
+    selectSpellSuggestion: options.selectSpellSuggestion,
+    addSpellPersonalWord: options.addSpellPersonalWord,
+    ignoreSpellError: options.ignoreSpellError,
+    closeSpellcheckPopover: options.closeSpellcheckPopover,
   }
 }

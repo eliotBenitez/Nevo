@@ -718,7 +718,8 @@
     },
     "tabs": {
       "label": "Notes ouvertes",
-      "close": "Fermer {title}"
+      "close": "Fermer {title}",
+      "allTabs": "Tous les onglets ouverts"
     },
     "createFolderModal": {
       "title": "Créer un dossier",
@@ -1190,7 +1191,8 @@
         "en": "Anglais",
         "fr": "Français",
         "es": "Espagnol",
-        "de": "Allemand"
+        "de": "Allemand",
+        "zh": "Chinois"
       },
       "startupView": {
         "editor": "Éditeur (vide)",
@@ -1413,6 +1415,10 @@
       "iconSet": {
         "title": "Jeu d'icônes",
         "description": "Choisissez le style des icônes de l'interface"
+      },
+      "showTitleBarSearch": {
+        "title": "Recherche dans la barre de titre",
+        "description": "Afficher la barre de recherche rapide dans la barre de titre de la fenêtre"
       }
     },
     "editor": {
@@ -1448,7 +1454,7 @@
       },
       "spellcheck": {
         "title": "Vérification orthographique",
-        "description": "Utilise les dictionnaires natifs du système lorsque disponibles"
+        "description": "Vérification orthographique hors ligne avec dictionnaires Hunspell intégrés, téléchargés et système"
       },
       "slashCommands": {
         "title": "Commandes slash",
@@ -1538,6 +1544,32 @@
       "typewriterPosition": {
         "title": "Position du curseur",
         "description": "Position cible dans la vue maintenue lors du défilement machine à écrire"
+      },
+      "spellcheckDictionaries": {
+        "title": "Dictionnaires orthographiques",
+        "description": "Activez les langues à vérifier simultanément et gérez les dictionnaires téléchargés",
+        "download": "Télécharger",
+        "cancel": "Annuler",
+        "delete": "Supprimer",
+        "personalTitle": "Dictionnaire personnel",
+        "removeWord": "Retirer « {word} » du dictionnaire personnel",
+        "sources": {
+          "bundled": "Intégré",
+          "system": "Système",
+          "downloaded": "Téléchargé",
+          "missing": "Non installé"
+        },
+        "languages": {
+          "en_US": "Anglais (US)",
+          "ru_RU": "Russe",
+          "de_DE": "Allemand",
+          "es_ES": "Espagnol",
+          "fr_FR": "Français"
+        },
+        "errors": {
+          "integrity": "La vérification du dictionnaire a échoué. Veuillez réessayer.",
+          "generic": "Impossible de mettre à jour les dictionnaires orthographiques."
+        }
       }
     },
     "workspace": {
@@ -1926,10 +1958,16 @@
         "title": "Connecter un agent local",
         "description": "Enregistrez Nevo dans l’agent installé. La connexion n’active pas l’accès à l’espace ; choisissez ci-dessus un mode d’accès si nécessaire."
       },
+      "codeMode": {
+        "title": "Code Mode",
+        "description": "Utiliser une exécution JS en bac à sable au lieu de 20 outils individuels pour consommer moins de jetons. Reconnectez et redémarrez votre agent après modification."
+      },
       "agents": {
         "codex": "Codex",
         "claudeCode": "Claude Code",
         "claudeDesktop": "Claude Desktop",
+        "antigravityCli": "Antigravity CLI",
+        "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "Disponible uniquement dans l’application de bureau.",
         "loading": "Vérification de la connexion…",
         "connect": "Connecter",
@@ -2272,7 +2310,8 @@
         "any": "N'importe lequel",
         "tagsAny": "A au moins un tag",
         "tagsAll": "A tous les tags",
-        "tagsPlaceholder": "tag1, tag2",
+        "tagsPlaceholder": "Sélectionner des tags",
+        "noTags": "Aucun tag",
         "status": "Statut",
         "type": "Type",
         "dateFrom": "Date de début",
@@ -2446,6 +2485,13 @@
       "cut": "Couper",
       "paste": "Coller",
       "delete": "Supprimer"
+    },
+    "spellcheck": {
+      "menuLabel": "Suggestions orthographiques pour « {word} »",
+      "loading": "Chargement…",
+      "noSuggestions": "Aucune suggestion",
+      "addToDictionary": "Ajouter au dictionnaire",
+      "ignoreWord": "Ignorer dans cette note"
     }
   },
   "version": "v{version} · Tauri",
@@ -2594,7 +2640,8 @@
       "en": "Anglais",
       "de": "Allemand",
       "fr": "Français",
-      "es": "Espagnol"
+      "es": "Espagnol",
+      "zh": "Chinois"
     },
     "transcribing": "Transcription sur cet appareil…",
     "transcriptEmpty": "Aucune parole reconnue.",
@@ -2764,10 +2811,30 @@
         "desc": "Plus récents d’abord"
       },
       "gap": {
-        "day": { "one": "{n} jour sans enregistrement", "few": "{n} jours sans enregistrement", "many": "{n} jours sans enregistrement", "other": "{n} jours sans enregistrement" },
-        "week": { "one": "{n} semaine sans enregistrement", "few": "{n} semaines sans enregistrement", "many": "{n} semaines sans enregistrement", "other": "{n} semaines sans enregistrement" },
-        "month": { "one": "{n} mois sans enregistrement", "few": "{n} mois sans enregistrement", "many": "{n} mois sans enregistrement", "other": "{n} mois sans enregistrement" },
-        "year": { "one": "{n} an sans enregistrement", "few": "{n} ans sans enregistrement", "many": "{n} ans sans enregistrement", "other": "{n} ans sans enregistrement" }
+        "day": {
+          "one": "{n} jour sans enregistrement",
+          "few": "{n} jours sans enregistrement",
+          "many": "{n} jours sans enregistrement",
+          "other": "{n} jours sans enregistrement"
+        },
+        "week": {
+          "one": "{n} semaine sans enregistrement",
+          "few": "{n} semaines sans enregistrement",
+          "many": "{n} semaines sans enregistrement",
+          "other": "{n} semaines sans enregistrement"
+        },
+        "month": {
+          "one": "{n} mois sans enregistrement",
+          "few": "{n} mois sans enregistrement",
+          "many": "{n} mois sans enregistrement",
+          "other": "{n} mois sans enregistrement"
+        },
+        "year": {
+          "one": "{n} an sans enregistrement",
+          "few": "{n} ans sans enregistrement",
+          "many": "{n} ans sans enregistrement",
+          "other": "{n} ans sans enregistrement"
+        }
       },
       "today": "Aujourd’hui",
       "undated": "Sans date : {n}",
@@ -3348,19 +3415,164 @@
       "deny": "Refuser"
     }
   },
-  "app": { "notebook": { "createTitle": "Créer un carnet", "titleLabel": "Titre", "paperLabel": "Papier", "create": "Créer le carnet", "cancel": "Annuler", "createError": "Impossible de créer le carnet.", "readOnlyTitle": "Ce carnet ne peut pas être modifié", "readOnlyDescription": "Cette version de Nevo ne peut pas modifier ce format ou ces données en toute sécurité.", "exportJson": "Exporter le carnet en JSON", "exportJsonError": "Impossible d'exporter le carnet JSON.", "exportingJson": "Export du carnet…", "unsupportedTextExport": "Ce format de carnet ne peut pas être exporté en document texte.", "loadErrorTitle": "Impossible d'ouvrir le carnet", "loadErrorDescription": "Les données du carnet n'ont pas pu être lues sans risque. Exportez le fichier source pour le récupérer." } },
+  "app": {
+    "notebook": {
+      "createTitle": "Créer un carnet",
+      "titleLabel": "Titre",
+      "paperLabel": "Papier",
+      "create": "Créer le carnet",
+      "cancel": "Annuler",
+      "createError": "Impossible de créer le carnet.",
+      "readOnlyTitle": "Ce carnet ne peut pas être modifié",
+      "readOnlyDescription": "Cette version de Nevo ne peut pas modifier ce format ou ces données en toute sécurité.",
+      "exportJson": "Exporter le carnet en JSON",
+      "exportJsonError": "Impossible d'exporter le carnet JSON.",
+      "exportingJson": "Export du carnet…",
+      "unsupportedTextExport": "Ce format de carnet ne peut pas être exporté en document texte.",
+      "loadErrorTitle": "Impossible d'ouvrir le carnet",
+      "loadErrorDescription": "Les données du carnet n'ont pas pu être lues sans risque. Exportez le fichier source pour le récupérer."
+    }
+  },
   "notebook": {
-    "toolbar": "Outils du carnet", "title": "Titre du carnet", "readOnlyTitle": "Ce carnet est en lecture seule", "readOnlyDescription": "Cette version de Nevo ne peut pas modifier ce format ou ces données en toute sécurité.", "exportPaper": "Inclure le papier", "exportSource": "Exporter la source du carnet…",
-    "selection": {"label": "Sélection", "count": "Sélection : {count}", "scale": "Échelle", "rotate": "Rotation", "move": "Déplacer la sélection", "copy": "Copier la sélection", "color": "Couleur de la sélection", "clear": "Désélectionner", "flipHorizontal": "Retourner horizontalement", "flipVertical": "Retourner verticalement", "handleHint": "Faites glisser ou utilisez les flèches. Maj limite la rotation à des pas de 15 degrés. Échap annule le déplacement.", "align": {"label": "Alignement", "left": "Aligner à gauche", "center": "Centrer horizontalement", "right": "Aligner à droite", "top": "Aligner en haut", "middle": "Centrer verticalement", "bottom": "Aligner en bas", "distributeHorizontal": "Répartir horizontalement", "distributeVertical": "Répartir verticalement", "distributeHint": "Sélectionnez au moins 3 éléments"}},
-    "tools": { "label": "Outils de dessin", "pen": "Stylo", "marker": "Surligneur", "eraser": "Gomme", "lasso": "Sélection au lasso", "laser": "Pointeur laser", "arrow": "Flèche", "line": "Ligne", "shapes": "Formes", "rectangle": "Rectangle", "ellipse": "Ellipse", "circle": "Cercle", "triangle": "Triangle", "move": "Déplacer la sélection", "hand": "Outil main", "color": "Couleur de l'encre", "width": "Taille de l'outil", "lineStyle": "Style de ligne", "lineSolid": "Continue", "lineDashed": "Tirets", "lineDotted": "Pointillés", "eraserMode": "Mode gomme", "eraserPartial": "Effacer une partie du trait", "eraserStroke": "Effacer le trait entier", "image": "Insérer une image" },
-    "ruler": {"label": "Règle", "move": "Déplacer la règle", "rotate": "Tourner la règle", "moveHint": "Faites glisser pour déplacer. Les flèches déplacent ; Maj accélère.", "rotateHint": "Faites glisser pour tourner. Les flèches changent l’angle ; Maj utilise un pas de 15 degrés. Début remet l’angle à zéro."},
-    "paper": { "label": "Papier de la page", "plain": "Blanc", "grid": "Quadrillage", "ruled": "Ligné" },
-    "pages": { "label": "Pages", "open": "Ouvrir la liste des pages", "close": "Fermer la liste des pages", "add": "Ajouter une page", "order": "Ordre des pages du carnet", "pageSummary": "Page {page}, {marks} traits", "accessibleSummary": "Page {page}, {marks} traits, papier {paper}", "actions": "Actions pour la page {page}", "moveUp": "Déplacer la page vers le haut", "moveDown": "Déplacer la page vers le bas", "duplicate": "Dupliquer la page", "remove": "Supprimer la page", "ghost": "Nouvelle page — commencez à écrire pour l’ajouter" },
-    "undo": "Annuler", "redo": "Rétablir", "zoomIn": "Agrandir", "zoomOut": "Réduire", "export": "Exporter en PDF",
-    "saveStatus": { "saved": "Enregistré", "saving": "Enregistrement…", "unsaved": "Modifications non enregistrées", "error": "Échec de l'enregistrement" },
-    "errors": { "pageLimit": "Le nombre maximal de pages est atteint.", "objectLimit": "Le nombre maximal de traits est atteint.", "pointLimit": "La limite de détails du dessin est atteinte.", "serializedLimit": "La taille maximale du carnet est atteinte.", "unsupported": "Ce carnet ne peut pas être modifié dans cette version.", "invalid": "Les données du carnet n'ont pas pu être ouvertes sans risque de perte.", "export": "L'export PDF a échoué.", "imageType": "Seules les images PNG, JPEG, WebP et GIF sont prises en charge.", "imageImport": "Impossible d'insérer l'image." },
-    "deletePage": { "title": "Supprimer cette page ?", "message": "Cette page contient de l'encre. Vous pourrez la restaurer avec Annuler.", "confirm": "Supprimer la page", "cancel": "Garder la page" },
-    "palette": {"open": "Palette de couleurs", "builtin": "Palette", "custom": "Mes couleurs", "recent": "Récentes", "addCurrent": "Ajouter la couleur actuelle", "edit": "Modifier", "done": "Terminé", "remove": "Supprimer la couleur {color}", "quick": "Choix rapide de couleur", "colors": {"black": "Noir", "graphite": "Graphite", "blue": "Bleu", "sky": "Bleu ciel", "red": "Rouge", "orange": "Orange", "yellow": "Jaune", "green": "Vert", "teal": "Turquoise", "purple": "Violet", "pink": "Rose", "brown": "Marron"}}
+    "toolbar": "Outils du carnet",
+    "title": "Titre du carnet",
+    "readOnlyTitle": "Ce carnet est en lecture seule",
+    "readOnlyDescription": "Cette version de Nevo ne peut pas modifier ce format ou ces données en toute sécurité.",
+    "exportPaper": "Inclure le papier",
+    "exportSource": "Exporter la source du carnet…",
+    "selection": {
+      "label": "Sélection",
+      "count": "Sélection : {count}",
+      "scale": "Échelle",
+      "rotate": "Rotation",
+      "move": "Déplacer la sélection",
+      "copy": "Copier la sélection",
+      "color": "Couleur de la sélection",
+      "clear": "Désélectionner",
+      "flipHorizontal": "Retourner horizontalement",
+      "flipVertical": "Retourner verticalement",
+      "handleHint": "Faites glisser ou utilisez les flèches. Maj limite la rotation à des pas de 15 degrés. Échap annule le déplacement.",
+      "align": {
+        "label": "Alignement",
+        "left": "Aligner à gauche",
+        "center": "Centrer horizontalement",
+        "right": "Aligner à droite",
+        "top": "Aligner en haut",
+        "middle": "Centrer verticalement",
+        "bottom": "Aligner en bas",
+        "distributeHorizontal": "Répartir horizontalement",
+        "distributeVertical": "Répartir verticalement",
+        "distributeHint": "Sélectionnez au moins 3 éléments"
+      }
+    },
+    "tools": {
+      "label": "Outils de dessin",
+      "pen": "Stylo",
+      "marker": "Surligneur",
+      "eraser": "Gomme",
+      "lasso": "Sélection au lasso",
+      "laser": "Pointeur laser",
+      "arrow": "Flèche",
+      "line": "Ligne",
+      "shapes": "Formes",
+      "rectangle": "Rectangle",
+      "ellipse": "Ellipse",
+      "circle": "Cercle",
+      "triangle": "Triangle",
+      "move": "Déplacer la sélection",
+      "hand": "Outil main",
+      "color": "Couleur de l'encre",
+      "width": "Taille de l'outil",
+      "lineStyle": "Style de ligne",
+      "lineSolid": "Continue",
+      "lineDashed": "Tirets",
+      "lineDotted": "Pointillés",
+      "eraserMode": "Mode gomme",
+      "eraserPartial": "Effacer une partie du trait",
+      "eraserStroke": "Effacer le trait entier",
+      "image": "Insérer une image"
+    },
+    "ruler": {
+      "label": "Règle",
+      "move": "Déplacer la règle",
+      "rotate": "Tourner la règle",
+      "moveHint": "Faites glisser pour déplacer. Les flèches déplacent ; Maj accélère.",
+      "rotateHint": "Faites glisser pour tourner. Les flèches changent l’angle ; Maj utilise un pas de 15 degrés. Début remet l’angle à zéro."
+    },
+    "paper": {
+      "label": "Papier de la page",
+      "plain": "Blanc",
+      "grid": "Quadrillage",
+      "ruled": "Ligné"
+    },
+    "pages": {
+      "label": "Pages",
+      "open": "Ouvrir la liste des pages",
+      "close": "Fermer la liste des pages",
+      "add": "Ajouter une page",
+      "order": "Ordre des pages du carnet",
+      "pageSummary": "Page {page}, {marks} traits",
+      "accessibleSummary": "Page {page}, {marks} traits, papier {paper}",
+      "actions": "Actions pour la page {page}",
+      "moveUp": "Déplacer la page vers le haut",
+      "moveDown": "Déplacer la page vers le bas",
+      "duplicate": "Dupliquer la page",
+      "remove": "Supprimer la page",
+      "ghost": "Nouvelle page — commencez à écrire pour l’ajouter"
+    },
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "zoomIn": "Agrandir",
+    "zoomOut": "Réduire",
+    "export": "Exporter en PDF",
+    "saveStatus": {
+      "saved": "Enregistré",
+      "saving": "Enregistrement…",
+      "unsaved": "Modifications non enregistrées",
+      "error": "Échec de l'enregistrement"
+    },
+    "errors": {
+      "pageLimit": "Le nombre maximal de pages est atteint.",
+      "objectLimit": "Le nombre maximal de traits est atteint.",
+      "pointLimit": "La limite de détails du dessin est atteinte.",
+      "serializedLimit": "La taille maximale du carnet est atteinte.",
+      "unsupported": "Ce carnet ne peut pas être modifié dans cette version.",
+      "invalid": "Les données du carnet n'ont pas pu être ouvertes sans risque de perte.",
+      "export": "L'export PDF a échoué.",
+      "imageType": "Seules les images PNG, JPEG, WebP et GIF sont prises en charge.",
+      "imageImport": "Impossible d'insérer l'image."
+    },
+    "deletePage": {
+      "title": "Supprimer cette page ?",
+      "message": "Cette page contient de l'encre. Vous pourrez la restaurer avec Annuler.",
+      "confirm": "Supprimer la page",
+      "cancel": "Garder la page"
+    },
+    "palette": {
+      "open": "Palette de couleurs",
+      "builtin": "Palette",
+      "custom": "Mes couleurs",
+      "recent": "Récentes",
+      "addCurrent": "Ajouter la couleur actuelle",
+      "edit": "Modifier",
+      "done": "Terminé",
+      "remove": "Supprimer la couleur {color}",
+      "quick": "Choix rapide de couleur",
+      "colors": {
+        "black": "Noir",
+        "graphite": "Graphite",
+        "blue": "Bleu",
+        "sky": "Bleu ciel",
+        "red": "Rouge",
+        "orange": "Orange",
+        "yellow": "Jaune",
+        "green": "Vert",
+        "teal": "Turquoise",
+        "purple": "Violet",
+        "pink": "Rose",
+        "brown": "Marron"
+      }
+    }
   },
   "aiChat": {
     "launcher": {

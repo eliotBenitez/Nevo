@@ -26,7 +26,9 @@ import EditorEmbedUrlPopover from './EditorEmbedUrlPopover.vue'
 import EditorLinkPicker from './EditorLinkPicker.vue'
 import EditorBlockHandle from './EditorBlockHandle.vue'
 import EditorBlockTypeMenu from './EditorBlockTypeMenu.vue'
+import EditorSpellcheckPopover from './EditorSpellcheckPopover.vue'
 import NvIconPicker from '../../../ui/primitives/NvIconPicker.vue'
+import type { SpellcheckPopoverState } from '../../composables/editor/useSpellcheckPopover'
 
 export interface CalloutIconPickerState {
   open: boolean
@@ -115,6 +117,10 @@ export interface OverlayHandlers {
   onMenuMouseEnter: () => void
   onMenuMouseLeave: () => void
   hideToolbarManually: () => void
+  selectSpellSuggestion?: (suggestion: string) => void
+  addSpellPersonalWord?: () => void
+  ignoreSpellError?: () => void
+  closeSpellcheckPopover?: () => void
 }
 
 interface Props {
@@ -134,6 +140,7 @@ interface Props {
   embedUrlPopover: EmbedUrlPopoverState
   linkPickerOverlay: LinkPickerOverlayState
   calloutIconPicker: CalloutIconPickerState
+  spellcheckPopover?: SpellcheckPopoverState
   blockHandle: BlockHandleState
   activeMarkNames: Set<string>
   isTouch: boolean
@@ -480,5 +487,18 @@ defineExpose({
         @mouseleave="handlers.onMenuMouseLeave"
       />
     </div>
+
+    <EditorSpellcheckPopover
+      v-if="spellcheckPopover"
+      :open="spellcheckPopover.open"
+      :word="spellcheckPopover.word"
+      :suggestions="spellcheckPopover.suggestions"
+      :loading="spellcheckPopover.loading"
+      :popover-style="{ top: `${spellcheckPopover.position.top}px`, left: `${spellcheckPopover.position.left}px` }"
+      @select="(s) => handlers.selectSpellSuggestion?.(s)"
+      @add-personal="handlers.addSpellPersonalWord?.()"
+      @ignore="handlers.ignoreSpellError?.()"
+      @close="handlers.closeSpellcheckPopover?.()"
+    />
   </Teleport>
 </template>

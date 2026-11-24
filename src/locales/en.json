@@ -718,7 +718,8 @@
     },
     "tabs": {
       "label": "Open notes",
-      "close": "Close {title}"
+      "close": "Close {title}",
+      "allTabs": "All open tabs"
     },
     "createFolderModal": {
       "title": "Create folder",
@@ -1190,7 +1191,8 @@
         "en": "English",
         "fr": "French",
         "es": "Spanish",
-        "de": "German"
+        "de": "German",
+        "zh": "Chinese"
       },
       "startupView": {
         "editor": "Editor (empty)",
@@ -1413,6 +1415,10 @@
       "iconSet": {
         "title": "Icon set",
         "description": "Choose the style of icons used across the interface"
+      },
+      "showTitleBarSearch": {
+        "title": "Title bar search",
+        "description": "Show the quick search bar in the window title bar"
       }
     },
     "editor": {
@@ -1448,7 +1454,7 @@
       },
       "spellcheck": {
         "title": "Spellcheck",
-        "description": "Uses native system spellcheck dictionaries when available"
+        "description": "Offline spellcheck using built-in, downloaded, and system Hunspell dictionaries"
       },
       "slashCommands": {
         "title": "Slash commands",
@@ -1538,6 +1544,32 @@
       "typewriterPosition": {
         "title": "Cursor position",
         "description": "Target viewport position kept in view while typewriter scrolling is active"
+      },
+      "spellcheckDictionaries": {
+        "title": "Spellcheck dictionaries",
+        "description": "Enable languages to check simultaneously and manage downloaded dictionaries",
+        "download": "Download",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "personalTitle": "Personal dictionary",
+        "removeWord": "Remove “{word}” from personal dictionary",
+        "sources": {
+          "bundled": "Built-in",
+          "system": "System",
+          "downloaded": "Downloaded",
+          "missing": "Not installed"
+        },
+        "languages": {
+          "en_US": "English (US)",
+          "ru_RU": "Russian",
+          "de_DE": "German",
+          "es_ES": "Spanish",
+          "fr_FR": "French"
+        },
+        "errors": {
+          "integrity": "Dictionary verification failed. Please try downloading again.",
+          "generic": "Could not update spellcheck dictionaries."
+        }
       }
     },
     "workspace": {
@@ -1926,10 +1958,16 @@
         "title": "Connect a local agent",
         "description": "Register Nevo in your installed agent. Connection does not enable workspace access; choose an access mode above when you're ready."
       },
+      "codeMode": {
+        "title": "Code Mode",
+        "description": "Use a sandboxed JS execution interface instead of 20 individual tools to reduce token usage. Reconnect and restart your agent after changing this."
+      },
       "agents": {
         "codex": "Codex",
         "claudeCode": "Claude Code",
         "claudeDesktop": "Claude Desktop",
+        "antigravityCli": "Antigravity CLI",
+        "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "Available in the desktop app only.",
         "loading": "Checking connection…",
         "connect": "Connect",
@@ -2272,7 +2310,8 @@
         "any": "Any",
         "tagsAny": "Has any tag",
         "tagsAll": "Has all tags",
-        "tagsPlaceholder": "tag1, tag2",
+        "tagsPlaceholder": "Select tags",
+        "noTags": "No tags",
         "status": "Status",
         "type": "Type",
         "dateFrom": "Date from",
@@ -2446,6 +2485,13 @@
       "cut": "Cut",
       "paste": "Paste",
       "delete": "Delete"
+    },
+    "spellcheck": {
+      "menuLabel": "Spelling suggestions for “{word}”",
+      "loading": "Checking…",
+      "noSuggestions": "No suggestions",
+      "addToDictionary": "Add to dictionary",
+      "ignoreWord": "Ignore in this note"
     }
   },
   "version": "v{version} · Tauri",
@@ -2594,7 +2640,8 @@
       "en": "English",
       "de": "German",
       "fr": "French",
-      "es": "Spanish"
+      "es": "Spanish",
+      "zh": "Chinese"
     },
     "transcribing": "Transcribing on this device…",
     "transcriptEmpty": "No speech was recognized.",
@@ -2764,10 +2811,30 @@
         "desc": "Newest first"
       },
       "gap": {
-        "day": { "one": "{n} day without records", "few": "{n} days without records", "many": "{n} days without records", "other": "{n} days without records" },
-        "week": { "one": "{n} week without records", "few": "{n} weeks without records", "many": "{n} weeks without records", "other": "{n} weeks without records" },
-        "month": { "one": "{n} month without records", "few": "{n} months without records", "many": "{n} months without records", "other": "{n} months without records" },
-        "year": { "one": "{n} year without records", "few": "{n} years without records", "many": "{n} years without records", "other": "{n} years without records" }
+        "day": {
+          "one": "{n} day without records",
+          "few": "{n} days without records",
+          "many": "{n} days without records",
+          "other": "{n} days without records"
+        },
+        "week": {
+          "one": "{n} week without records",
+          "few": "{n} weeks without records",
+          "many": "{n} weeks without records",
+          "other": "{n} weeks without records"
+        },
+        "month": {
+          "one": "{n} month without records",
+          "few": "{n} months without records",
+          "many": "{n} months without records",
+          "other": "{n} months without records"
+        },
+        "year": {
+          "one": "{n} year without records",
+          "few": "{n} years without records",
+          "many": "{n} years without records",
+          "other": "{n} years without records"
+        }
       },
       "today": "Today",
       "undated": "No date: {n}",
@@ -3348,19 +3415,164 @@
       "deny": "Deny"
     }
   },
-  "app": { "notebook": { "createTitle": "Create notebook", "titleLabel": "Title", "paperLabel": "Paper", "create": "Create notebook", "cancel": "Cancel", "createError": "Could not create notebook.", "readOnlyTitle": "Notebook cannot be edited", "readOnlyDescription": "This notebook format or its data cannot be safely edited in this version of Nevo.", "exportJson": "Export notebook JSON", "exportJsonError": "Could not export notebook JSON.", "exportingJson": "Exporting notebook…", "unsupportedTextExport": "This notebook format cannot be exported as a text document.", "loadErrorTitle": "Notebook couldn't be opened", "loadErrorDescription": "The notebook data could not be read safely. Export the source file to recover it." } },
+  "app": {
+    "notebook": {
+      "createTitle": "Create notebook",
+      "titleLabel": "Title",
+      "paperLabel": "Paper",
+      "create": "Create notebook",
+      "cancel": "Cancel",
+      "createError": "Could not create notebook.",
+      "readOnlyTitle": "Notebook cannot be edited",
+      "readOnlyDescription": "This notebook format or its data cannot be safely edited in this version of Nevo.",
+      "exportJson": "Export notebook JSON",
+      "exportJsonError": "Could not export notebook JSON.",
+      "exportingJson": "Exporting notebook…",
+      "unsupportedTextExport": "This notebook format cannot be exported as a text document.",
+      "loadErrorTitle": "Notebook couldn't be opened",
+      "loadErrorDescription": "The notebook data could not be read safely. Export the source file to recover it."
+    }
+  },
   "notebook": {
-    "toolbar": "Notebook tools", "title": "Notebook title", "readOnlyTitle": "This notebook is read-only", "readOnlyDescription": "Its format or data cannot be edited safely by this version of Nevo.", "exportPaper": "Include paper", "exportSource": "Export notebook source…",
-    "selection": {"label": "Selection", "count": "Selected: {count}", "scale": "Scale", "rotate": "Rotate", "move": "Move selection", "copy": "Copy selection", "color": "Selection color", "clear": "Clear selection", "flipHorizontal": "Flip horizontally", "flipVertical": "Flip vertically", "handleHint": "Drag to transform. Arrow keys adjust; Shift snaps rotation to 15 degrees. Escape cancels the drag.", "align": {"label": "Align", "left": "Align left", "center": "Align center", "right": "Align right", "top": "Align top", "middle": "Align middle", "bottom": "Align bottom", "distributeHorizontal": "Distribute horizontally", "distributeVertical": "Distribute vertically", "distributeHint": "Select at least 3 items"}},
-    "tools": { "label": "Drawing tools", "pen": "Pen", "marker": "Highlighter", "eraser": "Eraser", "lasso": "Lasso select", "laser": "Laser pointer", "arrow": "Arrow", "line": "Line", "shapes": "Shapes", "rectangle": "Rectangle", "ellipse": "Ellipse", "circle": "Circle", "triangle": "Triangle", "move": "Move selection", "hand": "Hand tool", "color": "Ink color", "width": "Tool size", "lineStyle": "Line style", "lineSolid": "Solid", "lineDashed": "Dashed", "lineDotted": "Dotted", "eraserMode": "Eraser mode", "eraserPartial": "Erase part of a stroke", "eraserStroke": "Erase whole stroke", "image": "Insert image" },
-    "ruler": {"label": "Ruler", "move": "Move ruler", "rotate": "Rotate ruler", "moveHint": "Drag to move. Arrow keys move; Shift moves faster.", "rotateHint": "Drag to rotate. Arrow keys rotate; Shift snaps to 15 degrees. Home resets the angle."},
-    "paper": { "label": "Page paper", "plain": "Plain paper", "grid": "Grid", "ruled": "Ruled" },
-    "pages": { "label": "Pages", "open": "Open page list", "close": "Close page list", "add": "Add page", "order": "Notebook page order", "pageSummary": "Page {page}, {marks} marks", "accessibleSummary": "Page {page}, {marks} marks, {paper} paper", "actions": "Actions for page {page}", "moveUp": "Move page up", "moveDown": "Move page down", "duplicate": "Duplicate page", "remove": "Delete page", "ghost": "New page — start writing to add it" },
-    "undo": "Undo", "redo": "Redo", "zoomIn": "Zoom in", "zoomOut": "Zoom out", "export": "Export PDF",
-    "saveStatus": { "saved": "Saved", "saving": "Saving…", "unsaved": "Unsaved changes", "error": "Save failed" },
-    "errors": { "pageLimit": "The notebook has reached the page limit.", "objectLimit": "The notebook has reached the mark limit.", "pointLimit": "The notebook has reached the ink detail limit.", "serializedLimit": "The notebook has reached its storage limit.", "unsupported": "This notebook format cannot be edited by this version.", "invalid": "Notebook data could not be safely opened for editing.", "export": "The PDF could not be exported.", "imageType": "Only PNG, JPEG, WebP, and GIF images are supported.", "imageImport": "Could not insert the image." },
-    "deletePage": { "title": "Delete this page?", "message": "This page contains ink. You can restore it with Undo.", "confirm": "Delete page", "cancel": "Keep page" },
-    "palette": {"open": "Color palette", "builtin": "Palette", "custom": "My colors", "recent": "Recent", "addCurrent": "Add current color", "edit": "Edit", "done": "Done", "remove": "Remove color {color}", "quick": "Quick color choice", "colors": {"black": "Black", "graphite": "Graphite", "blue": "Blue", "sky": "Sky blue", "red": "Red", "orange": "Orange", "yellow": "Yellow", "green": "Green", "teal": "Teal", "purple": "Purple", "pink": "Pink", "brown": "Brown"}}
+    "toolbar": "Notebook tools",
+    "title": "Notebook title",
+    "readOnlyTitle": "This notebook is read-only",
+    "readOnlyDescription": "Its format or data cannot be edited safely by this version of Nevo.",
+    "exportPaper": "Include paper",
+    "exportSource": "Export notebook source…",
+    "selection": {
+      "label": "Selection",
+      "count": "Selected: {count}",
+      "scale": "Scale",
+      "rotate": "Rotate",
+      "move": "Move selection",
+      "copy": "Copy selection",
+      "color": "Selection color",
+      "clear": "Clear selection",
+      "flipHorizontal": "Flip horizontally",
+      "flipVertical": "Flip vertically",
+      "handleHint": "Drag to transform. Arrow keys adjust; Shift snaps rotation to 15 degrees. Escape cancels the drag.",
+      "align": {
+        "label": "Align",
+        "left": "Align left",
+        "center": "Align center",
+        "right": "Align right",
+        "top": "Align top",
+        "middle": "Align middle",
+        "bottom": "Align bottom",
+        "distributeHorizontal": "Distribute horizontally",
+        "distributeVertical": "Distribute vertically",
+        "distributeHint": "Select at least 3 items"
+      }
+    },
+    "tools": {
+      "label": "Drawing tools",
+      "pen": "Pen",
+      "marker": "Highlighter",
+      "eraser": "Eraser",
+      "lasso": "Lasso select",
+      "laser": "Laser pointer",
+      "arrow": "Arrow",
+      "line": "Line",
+      "shapes": "Shapes",
+      "rectangle": "Rectangle",
+      "ellipse": "Ellipse",
+      "circle": "Circle",
+      "triangle": "Triangle",
+      "move": "Move selection",
+      "hand": "Hand tool",
+      "color": "Ink color",
+      "width": "Tool size",
+      "lineStyle": "Line style",
+      "lineSolid": "Solid",
+      "lineDashed": "Dashed",
+      "lineDotted": "Dotted",
+      "eraserMode": "Eraser mode",
+      "eraserPartial": "Erase part of a stroke",
+      "eraserStroke": "Erase whole stroke",
+      "image": "Insert image"
+    },
+    "ruler": {
+      "label": "Ruler",
+      "move": "Move ruler",
+      "rotate": "Rotate ruler",
+      "moveHint": "Drag to move. Arrow keys move; Shift moves faster.",
+      "rotateHint": "Drag to rotate. Arrow keys rotate; Shift snaps to 15 degrees. Home resets the angle."
+    },
+    "paper": {
+      "label": "Page paper",
+      "plain": "Plain paper",
+      "grid": "Grid",
+      "ruled": "Ruled"
+    },
+    "pages": {
+      "label": "Pages",
+      "open": "Open page list",
+      "close": "Close page list",
+      "add": "Add page",
+      "order": "Notebook page order",
+      "pageSummary": "Page {page}, {marks} marks",
+      "accessibleSummary": "Page {page}, {marks} marks, {paper} paper",
+      "actions": "Actions for page {page}",
+      "moveUp": "Move page up",
+      "moveDown": "Move page down",
+      "duplicate": "Duplicate page",
+      "remove": "Delete page",
+      "ghost": "New page — start writing to add it"
+    },
+    "undo": "Undo",
+    "redo": "Redo",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "export": "Export PDF",
+    "saveStatus": {
+      "saved": "Saved",
+      "saving": "Saving…",
+      "unsaved": "Unsaved changes",
+      "error": "Save failed"
+    },
+    "errors": {
+      "pageLimit": "The notebook has reached the page limit.",
+      "objectLimit": "The notebook has reached the mark limit.",
+      "pointLimit": "The notebook has reached the ink detail limit.",
+      "serializedLimit": "The notebook has reached its storage limit.",
+      "unsupported": "This notebook format cannot be edited by this version.",
+      "invalid": "Notebook data could not be safely opened for editing.",
+      "export": "The PDF could not be exported.",
+      "imageType": "Only PNG, JPEG, WebP, and GIF images are supported.",
+      "imageImport": "Could not insert the image."
+    },
+    "deletePage": {
+      "title": "Delete this page?",
+      "message": "This page contains ink. You can restore it with Undo.",
+      "confirm": "Delete page",
+      "cancel": "Keep page"
+    },
+    "palette": {
+      "open": "Color palette",
+      "builtin": "Palette",
+      "custom": "My colors",
+      "recent": "Recent",
+      "addCurrent": "Add current color",
+      "edit": "Edit",
+      "done": "Done",
+      "remove": "Remove color {color}",
+      "quick": "Quick color choice",
+      "colors": {
+        "black": "Black",
+        "graphite": "Graphite",
+        "blue": "Blue",
+        "sky": "Sky blue",
+        "red": "Red",
+        "orange": "Orange",
+        "yellow": "Yellow",
+        "green": "Green",
+        "teal": "Teal",
+        "purple": "Purple",
+        "pink": "Pink",
+        "brown": "Brown"
+      }
+    }
   },
   "aiChat": {
     "launcher": {

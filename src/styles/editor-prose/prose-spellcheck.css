@@ -1,0 +1,11 @@
+/* Offline spellcheck decorations (.nv-spell-error added by @nevo/editor spellcheck plugin). */
+
+.doc-editor .nv-prosemirror .nv-spell-error {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: none;
+  cursor: pointer;
+}

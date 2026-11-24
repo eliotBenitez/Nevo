@@ -22,6 +22,8 @@ pub mod notion_import;
 pub mod path_utils;
 #[cfg(desktop)]
 pub mod speech_models;
+#[cfg(desktop)]
+pub mod spellcheck;
 pub mod system;
 pub mod templates;
 #[cfg(desktop)]
