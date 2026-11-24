@@ -1,10 +1,3 @@
-import hljs from 'highlight.js/lib/common'
-// Base theme for `.hljs-*` token classes; Nevo's own light/dark rules in
-// prose-code.css have higher selector specificity and always win over it, so
-// load order doesn't matter. Kept next to the `hljs` import (not in
-// main.ts's eager CSS list) so it — and the ~30 bundled languages in
-// highlight.js/lib/common — only load with the editor, not at app startup.
-import 'highlight.js/styles/github-dark.css'
 import type { Node as PMNode } from 'prosemirror-model'
 import { NodeSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
@@ -16,11 +9,6 @@ import { isElementWithinViewportMargin } from './viewportVisibility'
 import type { EditorMenuItem, EditorPopupMenuProps, EditorUiHost, MountedWidget } from './uiHost'
 
 export type NodeViewPosition = (() => number | undefined) | boolean
-
-export interface CodeHighlightResult {
-  language: string | null
-  html: string
-}
 
 export interface CoreNodeViewOptions {
   /** App-provided widgets (icons, selects, menus); node views skip them when absent. */
@@ -109,64 +97,6 @@ export function escapeHtml(input: string): string {
 export function getStringAttr(node: PMNode, key: string, fallback = ''): string {
   const value = node.attrs[key]
   return typeof value === 'string' ? value : fallback
-}
-
-export function getCodeHighlight(text: string, language: string | null): CodeHighlightResult {
-  const normalized = language?.trim() ? language.trim() : null
-  if (normalized && hljs.getLanguage(normalized)) {
-    try {
-      return { language: normalized, html: hljs.highlight(text, { language: normalized, ignoreIllegals: true }).value }
-    } catch {
-      return { language: normalized, html: escapeHtml(text) }
-    }
-  }
-  if (normalized) {
-    return { language: normalized, html: escapeHtml(text) }
-  }
-  try {
-    const highlighted = hljs.highlightAuto(text)
-    return { language: highlighted.language ?? null, html: highlighted.value }
-  } catch {
-    return { language: null, html: escapeHtml(text) }
-  }
-}
-
-export function formatLanguageLabel(language: string | null): string {
-  if (!language) return 'Auto'
-  const normalized = language.trim().toLowerCase()
-  if (!normalized) return 'Auto'
-  if (normalized === 'typescript') return 'TypeScript'
-  if (normalized === 'javascript') return 'JavaScript'
-  if (normalized === 'markdown') return 'Markdown'
-  return normalized.charAt(0).toUpperCase() + normalized.slice(1)
-}
-
-export function inferCodeFilename(language: string | null): string {
-  const normalized = language?.trim().toLowerCase() ?? ''
-  switch (normalized) {
-    case 'typescript': return 'schema.ts'
-    case 'javascript': return 'schema.js'
-    case 'rust': return 'schema.rs'
-    case 'python': return 'schema.py'
-    case 'go': return 'schema.go'
-    case 'json': return 'schema.json'
-    case 'css': return 'schema.css'
-    case 'html': return 'schema.html'
-    case 'sql': return 'schema.sql'
-    case 'markdown': return 'notes.md'
-    default: return 'snippet.txt'
-  }
-}
-
-export function renderHighlightedCodeLines(highlightedHtml: string, activeLineIndex: number | null): string {
-  const lines = highlightedHtml.split('\n')
-  return lines
-    .map((line, index) => {
-      const activeClass = activeLineIndex === index ? ' is-active' : ''
-      const safeLine = line.length > 0 ? line : '&nbsp;'
-      return `<div class="nv-code-line${activeClass}"><span class="nv-code-line-no">${index + 1}</span><span class="nv-code-line-content">${safeLine}</span></div>`
-    })
-    .join('')
 }
 
 export function createUpdateAttrs(

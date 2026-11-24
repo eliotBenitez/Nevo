@@ -1014,6 +1014,12 @@
       "yesterday": "вчера",
       "daysAgo": "{count} дн. назад"
     },
+    "codeBlock": {
+      "plainText": "Обычный текст",
+      "languageAria": "Язык кода",
+      "copy": "Копировать код",
+      "copied": "Скопировано"
+    },
     "blockMenu": {
       "turnInto": "Превратить в",
       "paragraph": "Параграф",

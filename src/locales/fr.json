@@ -1014,6 +1014,12 @@
       "yesterday": "hier",
       "daysAgo": "il y a {count} jours"
     },
+    "codeBlock": {
+      "plainText": "Texte brut",
+      "languageAria": "Langage du code",
+      "copy": "Copier le code",
+      "copied": "Copié"
+    },
     "blockMenu": {
       "turnInto": "Convertir en",
       "paragraph": "Paragraphe",

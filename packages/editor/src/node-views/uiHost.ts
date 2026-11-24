@@ -12,6 +12,8 @@ export type WidgetMount<P> = (target: HTMLElement, props: P) => MountedWidget<P>
 
 export type EditorIconName =
   | 'Bookmark'
+  | 'Check'
+  | 'Copy'
   | 'ExternalLink'
   | 'Eye'
   | 'EyeOff'

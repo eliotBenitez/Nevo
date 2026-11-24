@@ -19,7 +19,7 @@ function vendorChunk(id: string): string | null {
   if (/\/node_modules\/(vue|vue-router|@vue|pinia|@vueuse|vue-i18n)\//.test(id)) return "vendor-vue"
   if (/\/(unified|remark-[^/]+|mdast-[^/]+|micromark[^/]*|unist-[^/]+)\//.test(id)) return "vendor-unified"
   if (id.includes("/katex/")) return "vendor-katex"
-  if (id.includes("/highlight.js/")) return "vendor-highlight"
+  if (/\/(@codemirror\/(state|view|language|commands|autocomplete)|@lezer\/(common|highlight|lr))\//.test(id)) return "vendor-codemirror"
   if (/\/d3-(force|zoom|drag|selection|dispatch|timer|quadtree|transition|interpolate|color|ease)\//.test(id)) return "vendor-d3"
   return null
 }

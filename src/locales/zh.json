@@ -1015,6 +1015,12 @@
       "yesterday": "昨天",
       "daysAgo": "{count} 天前"
     },
+    "codeBlock": {
+      "plainText": "纯文本",
+      "languageAria": "代码语言",
+      "copy": "复制代码",
+      "copied": "已复制"
+    },
     "blockMenu": {
       "turnInto": "转换为",
       "paragraph": "段落",
