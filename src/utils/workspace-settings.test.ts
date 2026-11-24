@@ -386,4 +386,11 @@ describe('normalizeAppConfig', () => {
     expect(normalizeAppConfig({ showTitleBarSearch: true }).showTitleBarSearch).toBe(true)
   })
 
+  it('normalizes mcpCodeMode to true only when explicitly enabled', () => {
+    expect(createDefaultAppConfig().mcpCodeMode).toBeUndefined()
+    expect(normalizeAppConfig({}).mcpCodeMode).toBeUndefined()
+    expect(normalizeAppConfig({ mcpCodeMode: false }).mcpCodeMode).toBeUndefined()
+    expect(normalizeAppConfig({ mcpCodeMode: 'yes' } as never).mcpCodeMode).toBeUndefined()
+    expect(normalizeAppConfig({ mcpCodeMode: true }).mcpCodeMode).toBe(true)
+  })
 })

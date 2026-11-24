@@ -37,6 +37,8 @@ const configPaths: Record<McpAgent, string> = {
   codex: '~/.codex/config.toml',
   claudeCode: '~/.claude.json',
   claudeDesktop: 'claude_desktop_config.json',
+  antigravityCli: '~/.gemini/config/mcp_config.json',
+  antigravityDesktop: '~/.gemini/antigravity/mcp_config.json',
 }
 const configPath = computed(() => configPaths[props.agent])
 

@@ -392,5 +392,6 @@ export function normalizeAppConfig(input: unknown): AppConfig {
     onboarding: normalizeOnboardingState(raw.onboarding, recents.length > 0),
     notebookPalette: normalizeNotebookPalette(raw.notebookPalette),
     notebookTools: normalizeNotebookToolPreferences(raw.notebookTools),
+    mcpCodeMode: raw.mcpCodeMode === true ? true : undefined,
   }
 }

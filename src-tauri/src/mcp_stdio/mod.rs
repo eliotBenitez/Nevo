@@ -1,8 +1,10 @@
+mod codemode;
 mod endpoint;
 mod prompts;
 mod resources;
 mod tools;
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use futures_util::StreamExt;
@@ -17,19 +19,96 @@ use rmcp::service::{RequestContext, RoleServer};
 use rmcp::{ErrorData as McpError, ServerHandler, ServiceExt};
 use serde_json::{json, Value};
 
+use self::codemode::sandbox::{RpcInvoker, RpcOutcome, SandboxLimits};
+
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+const WRITE_REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
+
+#[derive(Debug, Clone)]
+pub struct StdioConfig {
+    pub code_mode: bool,
+    pub limits: SandboxLimits,
+}
+
+impl Default for StdioConfig {
+    fn default() -> Self {
+        Self {
+            code_mode: false,
+            limits: SandboxLimits::default(),
+        }
+    }
+}
+
+fn parse_positive_usize(flag: &str, raw: &str) -> Result<usize, String> {
+    let val: usize = raw
+        .parse()
+        .map_err(|_| format!("Invalid value for {flag}: {raw}"))?;
+    if val == 0 {
+        return Err(format!("{flag} must be greater than 0"));
+    }
+    Ok(val)
+}
+
+fn parse_positive_u64(flag: &str, raw: &str) -> Result<u64, String> {
+    let val: u64 = raw
+        .parse()
+        .map_err(|_| format!("Invalid value for {flag}: {raw}"))?;
+    if val == 0 {
+        return Err(format!("{flag} must be greater than 0"));
+    }
+    Ok(val)
+}
+
+impl StdioConfig {
+    pub fn parse(args: &[String]) -> Result<Self, String> {
+        let mut config = Self::default();
+        for arg in args {
+            if arg == "--code-mode" {
+                config.code_mode = true;
+                continue;
+            }
+            let Some((flag, value)) = arg.split_once('=') else {
+                return Err(format!("Unknown MCP server option: {arg}"));
+            };
+            match flag {
+                "--max-calls" => config.limits.max_calls = parse_positive_usize(flag, value)?,
+                "--max-writes" => config.limits.max_writes = parse_positive_usize(flag, value)?,
+                "--max-cpu-ms" => config.limits.max_cpu_ms = parse_positive_u64(flag, value)?,
+                "--max-memory-mb" => {
+                    let mb = parse_positive_usize(flag, value)?;
+                    config.limits.max_memory_bytes = mb
+                        .checked_mul(1024 * 1024)
+                        .ok_or_else(|| format!("{flag} is too large"))?;
+                }
+                "--max-output-bytes" => {
+                    config.limits.max_output_bytes = parse_positive_usize(flag, value)?;
+                }
+                _ => return Err(format!("Unknown MCP server option: {flag}")),
+            }
+        }
+        Ok(config)
+    }
+}
 
 struct NevoStdioServer {
+    config: StdioConfig,
     definitions: Vec<tools::ToolDefinition>,
     advertised: Vec<Tool>,
 }
 
 impl NevoStdioServer {
-    fn new() -> Result<Self, String> {
+    fn new(config: StdioConfig) -> Result<Self, String> {
+        let definitions = tools::catalog().map_err(|error| error.to_string())?;
+        let advertised = if config.code_mode {
+            codemode::code_mode_tools(&definitions)
+        } else {
+            tools::as_mcp_tools().map_err(|error| error.to_string())?
+        };
         Ok(Self {
-            definitions: tools::catalog().map_err(|error| error.to_string())?,
-            advertised: tools::as_mcp_tools().map_err(|error| error.to_string())?,
+            config,
+            definitions,
+            advertised,
         })
     }
 }
@@ -66,6 +145,38 @@ impl ServerHandler for NevoStdioServer {
         request: CallToolRequestParams,
         _context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, McpError> {
+        if self.config.code_mode {
+            let args = request.arguments.unwrap_or_default();
+            let code = args.get("code").and_then(Value::as_str).unwrap_or("");
+            let invoker: RpcInvoker = Arc::new(|method, params, is_write| {
+                Box::pin(async move {
+                    let timeout = if is_write {
+                        WRITE_REQUEST_TIMEOUT
+                    } else {
+                        REQUEST_TIMEOUT
+                    };
+                    match forward_raw_with_timeout(&method, params, timeout).await {
+                        Ok((status, body)) => parse_bridge_outcome(status, &body),
+                        Err(message) => RpcOutcome {
+                            ok: false,
+                            value: Value::Null,
+                            error_message: Some(message),
+                            is_declined: false,
+                        },
+                    }
+                })
+            });
+            let result = codemode::execute(
+                &request.name,
+                code,
+                &self.definitions,
+                &self.config.limits,
+                invoker,
+            )
+            .await;
+            return Ok(result.into());
+        }
+
         let Some(definition) = self
             .definitions
             .iter()
@@ -116,7 +227,7 @@ impl ServerHandler for NevoStdioServer {
             .map_err(|message| McpError::internal_error(message, None))?;
         let value = bridge_value(status, &body)
             .map_err(|message| McpError::resource_not_found(message, None))?;
-        let text = serde_json::to_string_pretty(&value).unwrap_or_else(|_| "null".to_string());
+        let text = serde_json::to_string(&value).unwrap_or_else(|_| "null".to_string());
         Ok(ReadResourceResult::new(vec![
             ResourceContents::text(text, request.uri).with_mime_type("application/json")
         ])
@@ -161,12 +272,40 @@ fn bridge_value(status: u16, raw: &[u8]) -> Result<Value, String> {
     Ok(envelope["result"].take())
 }
 
+fn parse_bridge_outcome(status: u16, raw: &[u8]) -> RpcOutcome {
+    let Ok(mut envelope) = serde_json::from_slice::<Value>(raw) else {
+        return RpcOutcome {
+            ok: false,
+            value: Value::Null,
+            error_message: Some("Nevo returned an invalid bridge response".to_string()),
+            is_declined: false,
+        };
+    };
+    if status >= 400 || envelope["ok"] != true {
+        let code = envelope["error"]["code"].as_str().unwrap_or("bridge_error");
+        let message = envelope["error"]["message"]
+            .as_str()
+            .unwrap_or("Nevo rejected this request");
+        return RpcOutcome {
+            ok: false,
+            value: Value::Null,
+            error_message: Some(format!("{message} ({code})")),
+            is_declined: code == "declined",
+        };
+    }
+    RpcOutcome {
+        ok: true,
+        value: envelope["result"].take(),
+        error_message: None,
+        is_declined: false,
+    }
+}
+
 fn bridge_to_result(status: u16, raw: &[u8]) -> CallToolResult {
     match bridge_value(status, raw) {
         Ok(result) => {
-            let pretty =
-                serde_json::to_string_pretty(&result).unwrap_or_else(|_| "null".to_string());
-            CallToolResult::success(vec![ContentBlock::text(pretty)])
+            let compact = serde_json::to_string(&result).unwrap_or_else(|_| "null".to_string());
+            CallToolResult::success(vec![ContentBlock::text(compact)])
         }
         Err(message) => tool_error(message),
     }
@@ -178,6 +317,14 @@ async fn forward(method: &str, params: Value) -> Result<CallToolResult, String> 
 }
 
 async fn forward_raw(method: &str, params: Value) -> Result<(u16, Vec<u8>), String> {
+    forward_raw_with_timeout(method, params, REQUEST_TIMEOUT).await
+}
+
+async fn forward_raw_with_timeout(
+    method: &str,
+    params: Value,
+    timeout: Duration,
+) -> Result<(u16, Vec<u8>), String> {
     let endpoint = tokio::task::spawn_blocking(endpoint::read)
         .await
         .map_err(|_| "Could not read the Nevo MCP endpoint".to_string())??;
@@ -187,7 +334,7 @@ async fn forward_raw(method: &str, params: Value) -> Result<(u16, Vec<u8>), Stri
         return Err("MCP request is too large".to_string());
     }
     let client = reqwest::Client::builder()
-        .timeout(REQUEST_TIMEOUT)
+        .timeout(timeout)
         .build()
         .map_err(|_| "Could not initialize the MCP bridge client".to_string())?;
     let response = client
@@ -211,8 +358,8 @@ async fn forward_raw(method: &str, params: Value) -> Result<(u16, Vec<u8>), Stri
     Ok((status, body))
 }
 
-pub fn run() -> Result<(), String> {
-    let server = NevoStdioServer::new()?;
+pub fn run(config: StdioConfig) -> Result<(), String> {
+    let server = NevoStdioServer::new(config)?;
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()

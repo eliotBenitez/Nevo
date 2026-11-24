@@ -26,11 +26,12 @@ function mountPanel() {
 }
 
 /** Puts the store in the state the panel expects: a local workspace is open. */
-function openLocalWorkspace(mode: McpMode = 'off', autoSnapshot = true) {
+function openLocalWorkspace(mode: McpMode = 'off', autoSnapshot = true, mcpCodeMode = false) {
   const store = useWorkspaceStore()
   store.activeHandle = { kind: 'local', path: '/home/u/vault' }
   store.settings = { ...store.settings, mcp: { mode, autoSnapshot } }
   store.appMetadata = { runtime: 'desktop' } as AppMetadata
+  store.appConfig = { ...store.appConfig, mcpCodeMode: mcpCodeMode ? true : undefined }
   return store
 }
 
@@ -48,6 +49,8 @@ describe('SettingsMcpPanel', () => {
       codex: { kind: 'notConfigured', message: null },
       claudeCode: { kind: 'notConfigured', message: null },
       claudeDesktop: { kind: 'notConfigured', message: null },
+      antigravityCli: { kind: 'notConfigured', message: null },
+      antigravityDesktop: { kind: 'notConfigured', message: null },
     })
     connectMcpAgent.mockReset()
     disconnectMcpAgent.mockReset()
@@ -122,6 +125,8 @@ describe('SettingsMcpPanel', () => {
       codex: { kind: 'connected', message: null },
       claudeCode: { kind: 'notConfigured', message: null },
       claudeDesktop: { kind: 'notConfigured', message: null },
+      antigravityCli: { kind: 'notConfigured', message: null },
+      antigravityDesktop: { kind: 'notConfigured', message: null },
     })
 
     const wrapper = mountPanel()
@@ -131,6 +136,8 @@ describe('SettingsMcpPanel', () => {
     expect(agentRow(wrapper, 'claudeDesktop').find('button').attributes('aria-label')).toBe('Connect Claude Desktop')
     expect(agentRow(wrapper, 'claudeCode').text()).toContain('Not connected')
     expect(agentRow(wrapper, 'claudeCode').find('button').attributes('aria-label')).toBe('Connect Claude Code')
+    expect(agentRow(wrapper, 'antigravityCli').find('button').attributes('aria-label')).toBe('Connect Antigravity CLI')
+    expect(agentRow(wrapper, 'antigravityDesktop').find('button').attributes('aria-label')).toBe('Connect Antigravity Desktop')
     expect(wrapper.text()).toContain('Not running')
   })
 
@@ -141,10 +148,14 @@ describe('SettingsMcpPanel', () => {
       codex: { kind: 'notConfigured', message: null },
       claudeCode: { kind: 'notConfigured', message: null },
       claudeDesktop: { kind: 'notConfigured', message: null },
+      antigravityCli: { kind: 'notConfigured', message: null },
+      antigravityDesktop: { kind: 'notConfigured', message: null },
     }).mockResolvedValueOnce({
       codex: { kind: 'connected', message: null },
       claudeCode: { kind: 'notConfigured', message: null },
       claudeDesktop: { kind: 'notConfigured', message: null },
+      antigravityCli: { kind: 'notConfigured', message: null },
+      antigravityDesktop: { kind: 'notConfigured', message: null },
     })
 
     const wrapper = mountPanel()
@@ -152,7 +163,7 @@ describe('SettingsMcpPanel', () => {
     await agentRow(wrapper, 'codex').find('button').trigger('click')
     await flushPromises()
 
-    expect(connectMcpAgent).toHaveBeenCalledWith('codex', false)
+    expect(connectMcpAgent).toHaveBeenCalledWith('codex', false, false)
     expect(agentRow(wrapper, 'codex').text()).toContain('Connected')
     expect(agentRow(wrapper, 'claudeCode').text()).toContain('Not connected')
     expect(useWorkspaceStore().settings.mcp.mode).toBe('off')
@@ -164,6 +175,8 @@ describe('SettingsMcpPanel', () => {
       codex: { kind: 'conflict', message: null },
       claudeCode: { kind: 'notConfigured', message: null },
       claudeDesktop: { kind: 'notConfigured', message: null },
+      antigravityCli: { kind: 'notConfigured', message: null },
+      antigravityDesktop: { kind: 'notConfigured', message: null },
     })
     connectMcpAgent.mockResolvedValue({ kind: 'connected', message: null })
 
@@ -174,7 +187,7 @@ describe('SettingsMcpPanel', () => {
     expect(connectMcpAgent).not.toHaveBeenCalled()
     expect(row.text()).toContain('Replace existing entry?')
     await row.find('[data-mcp-confirm]').trigger('click')
-    expect(connectMcpAgent).toHaveBeenCalledWith('codex', true)
+    expect(connectMcpAgent).toHaveBeenCalledWith('codex', true, false)
   })
 
   it('shows a safe error when registration fails', async () => {
@@ -188,6 +201,44 @@ describe('SettingsMcpPanel', () => {
     expect(agentRow(wrapper, 'codex').text()).toContain('Configuration changed; try again')
   })
 
+  it('persists Code Mode toggle and forwards it to agent status and connect calls', async () => {
+    const store = openLocalWorkspace('off', true, false)
+    const saveAppConfig = vi.spyOn(store, 'saveAppConfig').mockImplementation(async (patch) => {
+      store.appConfig = { ...store.appConfig, ...patch }
+    })
+    connectMcpAgent.mockResolvedValue({ kind: 'connected', message: null })
+
+    const wrapper = mountPanel()
+    await flushPromises()
+    expect(getMcpAgentStatus).toHaveBeenCalledWith(false)
+
+    const codeModeToggle = wrapper
+      .findAllComponents({ name: 'NvToggle' })
+      .find(item => item.attributes('data-mcp-code-mode') !== undefined)
+    expect(codeModeToggle).toBeDefined()
+    await codeModeToggle!.vm.$emit('update:modelValue', true)
+    await flushPromises()
+
+    expect(saveAppConfig).toHaveBeenCalledWith({ mcpCodeMode: true })
+    expect(getMcpAgentStatus).toHaveBeenLastCalledWith(true)
+
+    await agentRow(wrapper, 'codex').find('button').trigger('click')
+    await flushPromises()
+    expect(connectMcpAgent).toHaveBeenCalledWith('codex', false, true)
+  })
+
+  it('connects Antigravity CLI when its Connect button is clicked', async () => {
+    openLocalWorkspace('off')
+    connectMcpAgent.mockResolvedValue({ kind: 'connected', message: null })
+
+    const wrapper = mountPanel()
+    await flushPromises()
+    await agentRow(wrapper, 'antigravityCli').find('button').trigger('click')
+    await flushPromises()
+
+    expect(connectMcpAgent).toHaveBeenCalledWith('antigravityCli', false, false)
+  })
+
   it('does not offer registration on mobile', async () => {
     const store = openLocalWorkspace()
     store.appMetadata = { runtime: 'android' } as AppMetadata
@@ -195,6 +246,7 @@ describe('SettingsMcpPanel', () => {
     await flushPromises()
 
     expect(getMcpAgentStatus).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-mcp-code-mode]').exists()).toBe(false)
     expect(agentRow(wrapper, 'codex').find('button').exists()).toBe(false)
     expect(wrapper.text()).toContain('desktop app')
   })

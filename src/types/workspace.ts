@@ -419,6 +419,8 @@ export interface AppConfig {
   notebookPalette?: { presets: string[]; recents: string[] }
   /** Last pen/marker colors and widths (`src/core/notebook/toolPreferences.ts`). */
   notebookTools?: { penColor?: string; markerColor?: string; strokeWidth?: number; markerWidth?: number }
+  /** Register desktop MCP agents with `--code-mode` enabled. */
+  mcpCodeMode?: boolean
 }
 
 export interface WorkspaceDiagnostics {

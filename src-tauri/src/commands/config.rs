@@ -85,6 +85,12 @@ pub struct AppConfig {
     )]
     pub theme_schedule: Option<serde_json::Value>,
     #[serde(
+        rename = "mcpCodeMode",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub mcp_code_mode: Option<bool>,
+    #[serde(
         rename = "showTitleBarSearch",
         default,
         skip_serializing_if = "Option::is_none"
@@ -113,6 +119,7 @@ impl Default for AppConfig {
             reduce_transparency: None,
             interface_roundness: None,
             theme_schedule: None,
+            mcp_code_mode: None,
             show_title_bar_search: None,
             extra: serde_json::Map::new(),
         }
@@ -493,4 +500,45 @@ mod tests {
         assert_eq!(hidden_serialized, hidden_json);
     }
 
+    #[test]
+    fn app_config_round_trips_mcp_code_mode() {
+        let legacy_json = serde_json::json!({
+            "version": "1",
+            "theme": "system",
+            "locale": "ru",
+            "recents": [],
+            "interfaceDensity": "comfortable",
+            "reducedMotion": "system",
+            "scrollbarVisibility": "hidden",
+            "focusRingStyle": "accent",
+            "windowChromeStyle": "default"
+        });
+        let legacy: AppConfig =
+            serde_json::from_value(legacy_json).expect("legacy config should deserialize");
+        assert!(legacy.mcp_code_mode.is_none());
+        let legacy_serialized =
+            serde_json::to_value(&legacy).expect("legacy config should serialize");
+        assert!(
+            legacy_serialized.get("mcpCodeMode").is_none(),
+            "mcpCodeMode should be omitted when absent"
+        );
+
+        let enabled_json = serde_json::json!({
+            "version": "1",
+            "theme": "system",
+            "locale": "ru",
+            "recents": [],
+            "interfaceDensity": "comfortable",
+            "reducedMotion": "system",
+            "scrollbarVisibility": "hidden",
+            "focusRingStyle": "accent",
+            "windowChromeStyle": "default",
+            "mcpCodeMode": true
+        });
+        let enabled: AppConfig = serde_json::from_value(enabled_json.clone())
+            .expect("config with mcpCodeMode should deserialize");
+        assert_eq!(enabled.mcp_code_mode, Some(true));
+        let enabled_serialized = serde_json::to_value(&enabled).expect("config should serialize");
+        assert_eq!(enabled_serialized, enabled_json);
+    }
 }

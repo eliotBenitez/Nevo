@@ -3,12 +3,22 @@
 
 fn main() {
     #[cfg(desktop)]
-    if std::env::args().nth(1).as_deref() == Some("--mcp-server") {
-        if let Err(error) = nevo_lib::mcp_stdio::run() {
-            eprintln!("Nevo MCP server failed: {error}");
-            std::process::exit(1);
+    {
+        let args: Vec<String> = std::env::args().skip(1).collect();
+        if args.first().map(String::as_str) == Some("--mcp-server") {
+            let config = match nevo_lib::mcp_stdio::StdioConfig::parse(&args[1..]) {
+                Ok(config) => config,
+                Err(error) => {
+                    eprintln!("Nevo MCP server failed: {error}");
+                    std::process::exit(2);
+                }
+            };
+            if let Err(error) = nevo_lib::mcp_stdio::run(config) {
+                eprintln!("Nevo MCP server failed: {error}");
+                std::process::exit(1);
+            }
+            return;
         }
-        return;
     }
     nevo_lib::run()
 }
