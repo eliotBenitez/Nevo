@@ -46,7 +46,6 @@ export type {
   SpellcheckBlockResult,
   SpellErrorSpan,
   SpellErrorInfo,
-  SpellErrorClickInfo,
 } from './plugins/spellcheck'
 export { findInNotePluginKey, getFindInNoteState } from './plugins/find-in-note'
 export type { FindInNoteState } from './plugins/find-in-note'

@@ -2493,7 +2493,6 @@
       "delete": "删除"
     },
     "spellcheck": {
-      "menuLabel": "“{word}”的拼写建议",
       "loading": "正在查找建议…",
       "noSuggestions": "暂无建议",
       "addToDictionary": "添加到词典",

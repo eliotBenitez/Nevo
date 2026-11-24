@@ -18,14 +18,9 @@ export interface SpellErrorInfo {
   to: number
 }
 
-export interface SpellErrorClickInfo extends SpellErrorInfo {
-  rect: DOMRect
-}
-
 export interface SpellcheckPluginOptions {
   enabled: () => boolean
   checkBlocks: (blocks: SpellcheckBlockInput[]) => Promise<SpellcheckBlockResult[]>
-  onErrorClick?: (info: SpellErrorClickInfo) => void
   debounceMs?: number
 }
 
@@ -223,24 +218,6 @@ export function createSpellcheckPlugin(options: SpellcheckPluginOptions): Plugin
     props: {
       decorations(state) {
         return spellcheckPluginKey.getState(state)?.decorations ?? DecorationSet.empty
-      },
-      handleClick(view, pos, event) {
-        if (!options.enabled() || !options.onErrorClick) return false
-        if (event.button !== 0 || !view.state.selection.empty) return false
-
-        const hit = getSpellErrorAtPos(view.state, pos)
-        if (!hit) return false
-
-        const startCoords = view.coordsAtPos(hit.from)
-        const endCoords = view.coordsAtPos(hit.to)
-        const rect = new DOMRect(
-          startCoords.left,
-          Math.min(startCoords.top, endCoords.top),
-          Math.max(12, endCoords.right - startCoords.left),
-          Math.max(16, Math.max(startCoords.bottom, endCoords.bottom) - Math.min(startCoords.top, endCoords.top)),
-        )
-        options.onErrorClick({ ...hit, rect })
-        return false
       },
     },
     view(editorView) {

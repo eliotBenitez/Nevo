@@ -2487,7 +2487,6 @@
       "delete": "Delete"
     },
     "spellcheck": {
-      "menuLabel": "Spelling suggestions for “{word}”",
       "loading": "Checking…",
       "noSuggestions": "No suggestions",
       "addToDictionary": "Add to dictionary",

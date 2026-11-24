@@ -2487,7 +2487,6 @@
       "delete": "Удалить"
     },
     "spellcheck": {
-      "menuLabel": "Варианты написания для «{word}»",
       "loading": "Подбор вариантов…",
       "noSuggestions": "Нет вариантов",
       "addToDictionary": "Добавить в словарь",

@@ -27,7 +27,6 @@ import {
   parseNoteContentToDocSafe,
   serializeDocToNoteContent,
   setActivePluginSerialization,
-  type SpellErrorClickInfo,
 } from '@nevo/editor'
 import { checkSpellBlocks, isOfflineSpellcheckSupported } from '../../../tauri/spellcheck'
 import { registerEditorPersistence } from '../../../core/document-session/editorSessionRegistry'
@@ -190,7 +189,6 @@ export interface EditorCoreCallbacks {
   onAfterTransaction?: (view: EditorView) => void
   onAssetSrcsRemoved?: (srcs: string[]) => void
   onAiAskRequest?: (onSubmit: (instruction: string) => void) => void
-  onSpellErrorClick?: (info: SpellErrorClickInfo) => void
   isSpellCheckEnabled?: () => boolean
 }
 
@@ -768,7 +766,6 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
         ? {
             enabled: () => callbacks.isSpellCheckEnabled?.() ?? settings.editor.spellCheck,
             checkBlocks: (blocks) => checkSpellBlocks(blocks, document.documentElement.lang || undefined),
-            onErrorClick: callbacks.onSpellErrorClick,
           }
         : undefined,
     })

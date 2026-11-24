@@ -76,7 +76,6 @@ export interface WorkspaceEditorCoreOptions {
   openSlashEmojiPicker: RequiredCallback<'onSlashEmojiPickRequest'>
   openCalloutIconPicker: RequiredCallback<'onCalloutIconPickRequest'>
   openTemplatePicker: () => void
-  onSpellErrorClick?: EditorCoreCallbacks['onSpellErrorClick']
 }
 
 export function useWorkspaceEditorCore(options: WorkspaceEditorCoreOptions) {
@@ -194,7 +193,6 @@ export function useWorkspaceEditorCore(options: WorkspaceEditorCoreOptions) {
     onSlashEmojiPickRequest: options.openSlashEmojiPicker,
     onCalloutIconPickRequest: options.openCalloutIconPicker,
     onTemplateInsertRequest: options.openTemplatePicker,
-    onSpellErrorClick: options.onSpellErrorClick,
     isSpellCheckEnabled: () => options.getSettings().editor.spellCheck,
     onAiAskRequest: (submit) => {
       aiAskResolver = submit

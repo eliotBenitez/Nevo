@@ -2487,7 +2487,6 @@
       "delete": "Supprimer"
     },
     "spellcheck": {
-      "menuLabel": "Suggestions orthographiques pour « {word} »",
       "loading": "Chargement…",
       "noSuggestions": "Aucune suggestion",
       "addToDictionary": "Ajouter au dictionnaire",
