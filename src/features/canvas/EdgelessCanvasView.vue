@@ -482,6 +482,8 @@ onBeforeUnmount(() => {
       :camera="cameraView"
       :viewport-width="viewportSize.width"
       :viewport-height="viewportSize.height"
+      :element-drafts="elementDrafts"
+      :connector-drafts="connectorGestures.drafts"
       :can-present="hasPresentationFrames"
       v-on="controlHandlers"
     />
