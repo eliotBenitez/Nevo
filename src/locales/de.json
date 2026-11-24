@@ -3821,6 +3821,12 @@
     "pageLabel": "Seite {page}",
     "deleteAnnotation": "Anmerkung löschen",
     "commentPlaceholder": "Notiz hinzufügen…",
-    "addComment": "Notiz hinzufügen…"
+    "addComment": "Notiz hinzufügen…",
+    "noteTab": "Notiz",
+    "selectNote": "Zielnotiz",
+    "openNote": "Notiz öffnen",
+    "dropZoneHint": "Markierten PDF-Text hierher ziehen, um ein Zitat einzufügen",
+    "dropZoneActive": "Hier ablegen, um Zitat einzufügen",
+    "noNotesAvailable": "Noch keine Notizen vorhanden"
   }
 }

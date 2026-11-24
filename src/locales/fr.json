@@ -3821,6 +3821,12 @@
     "pageLabel": "Page {page}",
     "deleteAnnotation": "Supprimer l’annotation",
     "commentPlaceholder": "Ajouter une note…",
-    "addComment": "Ajouter une note…"
+    "addComment": "Ajouter une note…",
+    "noteTab": "Note",
+    "selectNote": "Note cible",
+    "openNote": "Ouvrir la note",
+    "dropZoneHint": "Glissez le texte PDF sélectionné ici pour insérer une citation",
+    "dropZoneActive": "Déposez ici pour insérer la citation",
+    "noNotesAvailable": "Aucune note dans cet espace"
   }
 }

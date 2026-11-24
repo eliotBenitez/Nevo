@@ -3821,6 +3821,12 @@
     "pageLabel": "Стр. {page}",
     "deleteAnnotation": "Удалить аннотацию",
     "commentPlaceholder": "Добавить заметку…",
-    "addComment": "Добавить заметку…"
+    "addComment": "Добавить заметку…",
+    "noteTab": "Заметка",
+    "selectNote": "Целевая заметка",
+    "openNote": "Открыть заметку",
+    "dropZoneHint": "Перетащите выделенный текст PDF сюда, чтобы вставить цитату",
+    "dropZoneActive": "Отпустите здесь для вставки цитаты в заметку",
+    "noNotesAvailable": "В пространстве пока нет заметок"
   }
 }

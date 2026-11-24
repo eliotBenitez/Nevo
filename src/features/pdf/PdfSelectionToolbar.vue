@@ -4,8 +4,13 @@ import { useI18n } from 'vue-i18n'
 import { Copy, GripVertical, PenLine, Quote } from '../../ui/icons'
 import { trackPointerDrag } from '../../utils/pointerDrag'
 import type { PdfHighlightColor } from '../../types/pdf'
-import type { TabEntry } from '../../stores/tabs'
 import { PDF_HIGHLIGHT_COLORS } from './usePdfAnnotations'
+
+export interface PdfNoteTargetOption {
+  id: string
+  noteId: string
+  title: string
+}
 
 const props = defineProps<{
   visible: boolean
@@ -14,7 +19,7 @@ const props = defineProps<{
   page: number
   quote: string
   activeColor: PdfHighlightColor
-  noteTargets: TabEntry[]
+  noteTargets: PdfNoteTargetOption[]
   defaultTargetNoteId: string | null
 }>()
 
@@ -23,6 +28,8 @@ const emit = defineEmits<{
   'add-note': [color: PdfHighlightColor]
   'cite-in-note': [targetNoteId: string]
   'copy-citation': []
+  'drag-start': []
+  'drag-end': []
   close: []
 }>()
 
@@ -34,7 +41,7 @@ const dragY = ref(0)
 const hoveredNoteTitle = ref<string | null>(null)
 
 let cancelDrag: (() => void) | null = null
-let highlightedTabEl: HTMLElement | null = null
+let highlightedDropEl: HTMLElement | null = null
 
 const primaryTargetId = computed(() =>
   props.defaultTargetNoteId
@@ -42,10 +49,35 @@ const primaryTargetId = computed(() =>
   ?? null,
 )
 
-function clearTabHighlight() {
-  if (highlightedTabEl) {
-    highlightedTabEl.classList.remove('title-tab--pdf-drop-target')
-    highlightedTabEl = null
+function resolveDropTarget(clientX: number, clientY: number): { el: HTMLElement; noteId: string; title: string } | null {
+  const hit = document.elementFromPoint?.(clientX, clientY)
+  if (!hit) return null
+
+  const paneTarget = hit.closest<HTMLElement>('[data-pdf-note-drop-id]')
+  if (paneTarget) {
+    const noteId = paneTarget.dataset.pdfNoteDropId?.trim() ?? ''
+    if (noteId) {
+      const title = paneTarget.dataset.pdfNoteDropTitle?.trim() || t('workspace.untitledNote')
+      return { el: paneTarget, noteId, title }
+    }
+  }
+
+  const tabTarget = hit.closest<HTMLElement>('[data-tab-kind="note"][data-note-id]')
+  if (tabTarget) {
+    const noteId = tabTarget.dataset.noteId?.trim() ?? ''
+    if (noteId) {
+      const title = tabTarget.getAttribute('title') || t('workspace.untitledNote')
+      return { el: tabTarget, noteId, title }
+    }
+  }
+
+  return null
+}
+
+function clearDropHighlight() {
+  if (highlightedDropEl) {
+    highlightedDropEl.classList.remove('title-tab--pdf-drop-target', 'is-pdf-drop-hover')
+    highlightedDropEl = null
   }
   hoveredNoteTitle.value = null
 }
@@ -59,39 +91,44 @@ function onDragPointerDown(event: PointerEvent) {
       dragging.value = true
       dragX.value = e.clientX
       dragY.value = e.clientY
+      emit('drag-start')
     },
     onMove: (e) => {
       dragX.value = e.clientX
       dragY.value = e.clientY
-      const targetTab = document.elementFromPoint?.(e.clientX, e.clientY)
-        ?.closest<HTMLElement>('[data-tab-kind="note"][data-note-id]') ?? null
-      if (targetTab !== highlightedTabEl) {
-        clearTabHighlight()
-        if (targetTab) {
-          targetTab.classList.add('title-tab--pdf-drop-target')
-          highlightedTabEl = targetTab
-          hoveredNoteTitle.value = targetTab.getAttribute('title') || t('workspace.untitledNote')
+      const target = resolveDropTarget(e.clientX, e.clientY)
+      if (target?.el !== highlightedDropEl) {
+        clearDropHighlight()
+        if (target) {
+          target.el.classList.add(
+            target.el.hasAttribute('data-pdf-note-drop-id')
+              ? 'is-pdf-drop-hover'
+              : 'title-tab--pdf-drop-target',
+          )
+          highlightedDropEl = target.el
+          hoveredNoteTitle.value = target.title
         }
       }
     },
     onEnd: (e) => {
-      const targetTab = document.elementFromPoint?.(e.clientX, e.clientY)
-        ?.closest<HTMLElement>('[data-tab-kind="note"][data-note-id]') ?? null
-      const noteId = targetTab?.dataset.noteId?.trim()
-      clearTabHighlight()
+      const target = resolveDropTarget(e.clientX, e.clientY)
+      clearDropHighlight()
       dragging.value = false
-      if (noteId) {
-        emit('cite-in-note', noteId)
+      emit('drag-end')
+      if (target?.noteId) {
+        emit('cite-in-note', target.noteId)
       }
     },
     onAbort: () => {
-      clearTabHighlight()
+      clearDropHighlight()
       dragging.value = false
+      emit('drag-end')
     },
     onFinish: () => {
       cancelDrag = null
-      clearTabHighlight()
+      clearDropHighlight()
       dragging.value = false
+      emit('drag-end')
     },
   })
 }
@@ -108,7 +145,7 @@ function onCiteClick() {
 
 onBeforeUnmount(() => {
   cancelDrag?.()
-  clearTabHighlight()
+  clearDropHighlight()
 })
 </script>
 

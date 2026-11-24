@@ -3821,6 +3821,12 @@
     "pageLabel": "Page {page}",
     "deleteAnnotation": "Delete annotation",
     "commentPlaceholder": "Add a note…",
-    "addComment": "Add note…"
+    "addComment": "Add note…",
+    "noteTab": "Note",
+    "selectNote": "Target note",
+    "openNote": "Open note",
+    "dropZoneHint": "Drag selected PDF text here to insert a citation",
+    "dropZoneActive": "Drop here to insert citation into note",
+    "noNotesAvailable": "No notes in this workspace yet"
   }
 }

@@ -3828,6 +3828,12 @@
     "pageLabel": "第 {page} 页",
     "deleteAnnotation": "删除批注",
     "commentPlaceholder": "添加批注…",
-    "addComment": "添加批注…"
+    "addComment": "添加批注…",
+    "noteTab": "笔记",
+    "selectNote": "目标笔记",
+    "openNote": "打开笔记",
+    "dropZoneHint": "将选中的 PDF 文本拖到此处以插入引用",
+    "dropZoneActive": "松开即可将引用插入笔记",
+    "noNotesAvailable": "工作区暂无笔记"
   }
 }

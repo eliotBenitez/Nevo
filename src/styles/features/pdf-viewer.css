@@ -5,7 +5,7 @@
   min-width: 0;
   min-height: 0;
   height: 100%;
-  background: var(--bg-canvas);
+  background: var(--surface-canvas);
   color: var(--text-primary);
 }
 
@@ -17,7 +17,7 @@
   height: 46px;
   padding: 0 14px;
   border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  background: var(--surface-panel);
   flex-shrink: 0;
 }
 
@@ -94,7 +94,7 @@
   padding: 0 6px;
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  background: var(--bg-canvas);
+  background: var(--surface-canvas);
   color: var(--text-primary);
   text-align: center;
   font-size: 12px;
@@ -129,7 +129,7 @@
   height: 28px;
   padding: 0 8px;
   border-radius: 8px;
-  background: var(--bg-subtle);
+  background: var(--surface-subtle);
 }
 
 .pdf-viewer__search-icon {
@@ -163,7 +163,7 @@
   flex: 1 1 auto;
   overflow: auto;
   padding: 24px 20px 48px;
-  background: var(--bg-canvas);
+  background: var(--surface-canvas);
 }
 
 .pdf-viewer__status {
@@ -257,9 +257,10 @@
   gap: 6px;
   padding: 6px 8px;
   border-radius: 10px;
-  background: var(--bg-overlay, var(--bg-surface));
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-overlay, 0 8px 24px rgba(0, 0, 0, 0.18));
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-overlay);
 }
 
 .pdf-selection-toolbar__colors {
@@ -318,8 +319,13 @@
 
 .pdf-selection-toolbar__drag {
   cursor: grab;
-  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  background: var(--accent-soft);
   color: var(--accent);
+  border: 1px solid var(--accent-line);
+}
+
+.pdf-selection-toolbar__drag:hover {
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
 }
 
 .pdf-selection-toolbar__icon-btn {
@@ -350,11 +356,14 @@
   left: 0;
   min-width: 180px;
   max-width: 260px;
+  max-height: 240px;
+  overflow: auto;
   padding: 4px;
   border-radius: 9px;
-  background: var(--bg-overlay, var(--bg-surface));
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-overlay, 0 8px 24px rgba(0, 0, 0, 0.18));
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-overlay);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -400,11 +409,49 @@
   background: color-mix(in oklab, var(--accent) 14%, transparent) !important;
 }
 
-.pdf-annotations-sidebar {
-  width: 290px;
+.pdf-sidebar {
+  width: 320px;
   flex-shrink: 0;
   border-left: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  background: var(--surface-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pdf-sidebar__tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pdf-sidebar__tab {
+  flex: 1 1 0;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pdf-sidebar__tab:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.pdf-sidebar__tab.is-active {
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.pdf-annotations-sidebar {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -414,7 +461,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -447,7 +494,7 @@
 .pdf-annotation-card {
   padding: 10px;
   border-radius: 9px;
-  background: var(--bg-subtle);
+  background: var(--surface-subtle);
   border: 1px solid transparent;
   cursor: pointer;
   display: flex;
@@ -503,13 +550,13 @@
 }
 
 .pdf-annotation-card__btn.is-danger:hover {
-  color: var(--danger, #e5484d);
+  color: var(--danger);
 }
 
 .pdf-annotation-card__quote {
   margin: 0;
   padding-left: 8px;
-  border-left: 2px solid var(--border-subtle);
+  border-left: 2px solid var(--border-default);
   font-size: 12px;
   line-height: 1.45;
   color: var(--text-primary);
@@ -530,8 +577,130 @@
   resize: vertical;
   padding: 6px 8px;
   border-radius: 6px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  background: var(--surface-canvas);
   color: var(--text-primary);
   font-size: 12px;
+}
+
+.pdf-note-pane {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: box-shadow 140ms ease, background 140ms ease;
+}
+
+.pdf-note-pane.is-pdf-drop-hover {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface-panel));
+}
+
+.pdf-note-pane__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pdf-note-pane__select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border-default);
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.pdf-note-pane__open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-default);
+  border-radius: 7px;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pdf-note-pane__open-btn:hover {
+  background: var(--hover);
+}
+
+.pdf-note-pane__body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pdf-note-pane__empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 16px 4px;
+}
+
+.pdf-note-pane__block {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.pdf-note-pane__heading {
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-top: 4px;
+}
+
+.pdf-note-pane__quote {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  font-size: 12px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pdf-note-pane__link {
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+}
+
+.pdf-note-pane__dropzone {
+  margin: 10px 12px 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-align: center;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.pdf-note-pane__dropzone.is-dragging {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 500;
 }

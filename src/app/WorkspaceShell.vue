@@ -488,6 +488,7 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
         :initial-page="routePdfPage"
         :title="routePdfTitle"
         :source-note-id="routePdfSourceNoteId"
+        @open-note="openNote"
       />
       <WorkspaceSettingsView v-else-if="isSettingsView" :section="settingsSection" @back="leaveSystemView" />
       <WorkspaceArchiveView v-else-if="isArchiveView" @back="leaveSystemView" />

@@ -13,6 +13,7 @@ import {
 import { safeWorkspaceAssetUrl } from '../../utils/workspaceAssetUrl'
 import { noteCommands } from '../../tauri/commands'
 import { useTabsStore } from '../../stores/tabs'
+import { useTreeStore } from '../../stores/tree'
 import { useToast } from '../../ui/composables/useToast'
 import { extractPdfAssetKey, formatPdfCitationMarkdown } from '../../core/pdf/pdfLink'
 import { usePdfCitationInsert } from '../../app/composables/pdf/usePdfCitationInsert'
@@ -20,8 +21,9 @@ import type { PdfAnnotation, PdfHighlightColor, PdfHighlightRect } from '../../t
 import { usePdfDocument } from './usePdfDocument'
 import { usePdfAnnotations } from './usePdfAnnotations'
 import PdfPageCanvas from './PdfPageCanvas.vue'
-import PdfSelectionToolbar from './PdfSelectionToolbar.vue'
+import PdfSelectionToolbar, { type PdfNoteTargetOption } from './PdfSelectionToolbar.vue'
 import PdfAnnotationsSidebar from './PdfAnnotationsSidebar.vue'
+import PdfNoteSidePane from './PdfNoteSidePane.vue'
 import '../../styles/features/pdf-viewer.css'
 
 const props = defineProps<{
@@ -32,15 +34,23 @@ const props = defineProps<{
   sourceNoteId?: string | null
 }>()
 
+const emit = defineEmits<{
+  'open-note': [noteId: string]
+}>()
+
 const { t } = useI18n()
 const { showToast } = useToast()
 const tabsStore = useTabsStore()
+const treeStore = useTreeStore()
 const { insertCitationIntoNote } = usePdfCitationInsert()
 
 const scrollContainerRef = ref<HTMLElement | null>(null)
 const sidebarOpen = ref(true)
+const sidebarTab = ref<'note' | 'annotations'>('note')
 const activeAnnotationId = ref<string | null>(null)
 const pageInput = ref(String(props.initialPage || 1))
+const noteRefreshTick = ref(0)
+const isDraggingCitation = ref(false)
 
 const selectionState = ref<{
   visible: boolean
@@ -67,13 +77,47 @@ const mediaUrl = computed(() => {
   return safeWorkspaceAssetUrl(props.assetSrc)
 })
 
-const noteTabs = computed(() =>
-  tabsStore.tabs.filter(tab => (tab.kind ?? 'note') === 'note' && Boolean(tab.noteId)),
+const noteOptions = computed<Array<{ id: string; title: string }>>(() => {
+  const seen = new Set<string>()
+  const list: Array<{ id: string; title: string }> = []
+  for (const tab of tabsStore.tabs) {
+    if ((tab.kind ?? 'note') === 'note' && tab.noteId && !seen.has(tab.noteId)) {
+      seen.add(tab.noteId)
+      list.push({ id: tab.noteId, title: tab.title || t('workspace.untitledNote') })
+    }
+  }
+  for (const [id, meta] of treeStore.noteById.entries()) {
+    if (seen.has(id)) continue
+    seen.add(id)
+    list.push({ id, title: meta.title || t('workspace.untitledNote') })
+  }
+  return list
+})
+
+const noteTargets = computed<PdfNoteTargetOption[]>(() =>
+  noteOptions.value.map(opt => ({ id: opt.id, noteId: opt.id, title: opt.title })),
 )
 
-const defaultTargetNoteId = computed(() =>
+const selectedTargetNoteId = ref<string | null>(
   props.sourceNoteId
-  ?? noteTabs.value[0]?.noteId
+  ?? noteOptions.value[0]?.id
+  ?? null,
+)
+
+watch([() => props.sourceNoteId, noteOptions], ([sourceId, options]) => {
+  if (sourceId && (!selectedTargetNoteId.value || !options.some(o => o.id === selectedTargetNoteId.value))) {
+    selectedTargetNoteId.value = sourceId
+    return
+  }
+  if (!selectedTargetNoteId.value && options.length > 0) {
+    selectedTargetNoteId.value = options[0].id
+  }
+}, { immediate: true })
+
+const defaultTargetNoteId = computed(() =>
+  selectedTargetNoteId.value
+  ?? props.sourceNoteId
+  ?? noteOptions.value[0]?.id
   ?? null,
 )
 
@@ -215,19 +259,26 @@ async function handleHighlight(color: PdfHighlightColor, openSidebar = false) {
     rects: selectionState.value.rects,
   })
   activeAnnotationId.value = created.id
-  if (openSidebar) sidebarOpen.value = true
+  if (openSidebar) {
+    sidebarOpen.value = true
+    sidebarTab.value = 'annotations'
+  }
   window.getSelection()?.removeAllRanges()
   clearSelectionToolbar()
 }
 
 async function handleCiteInNote(targetNoteId: string) {
   if (!selectionState.value.quote) return
-  await insertCitationIntoNote(targetNoteId, {
+  const ok = await insertCitationIntoNote(targetNoteId, {
     assetSrc: props.assetSrc,
     filename: displayTitle.value,
     page: selectionState.value.page,
     quote: selectionState.value.quote,
   })
+  if (ok) {
+    selectedTargetNoteId.value = targetNoteId
+    noteRefreshTick.value += 1
+  }
   window.getSelection()?.removeAllRanges()
   clearSelectionToolbar()
 }
@@ -235,13 +286,16 @@ async function handleCiteInNote(targetNoteId: string) {
 async function handleCiteAnnotation(ann: PdfAnnotation) {
   const target = defaultTargetNoteId.value
   if (!target) return
-  await insertCitationIntoNote(target, {
+  const ok = await insertCitationIntoNote(target, {
     assetSrc: props.assetSrc,
     filename: displayTitle.value,
     page: ann.page,
     quote: ann.quote,
     comment: ann.comment,
   })
+  if (ok) {
+    noteRefreshTick.value += 1
+  }
 }
 
 async function handleCopyCitation() {
@@ -269,6 +323,17 @@ function handleOpenExternal() {
 function onSelectAnnotation(id: string) {
   activeAnnotationId.value = id
   sidebarOpen.value = true
+  sidebarTab.value = 'annotations'
+}
+
+function onDragStart() {
+  isDraggingCitation.value = true
+  sidebarOpen.value = true
+  sidebarTab.value = 'note'
+}
+
+function onDragEnd() {
+  isDraggingCitation.value = false
 }
 
 function onJumpToAnnotation(page: number, id: string) {
@@ -421,16 +486,52 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <PdfAnnotationsSidebar
-        v-if="sidebarOpen"
-        :annotations="annotations"
-        :active-annotation-id="activeAnnotationId"
-        :can-cite="Boolean(defaultTargetNoteId)"
-        @jump="onJumpToAnnotation"
-        @update-comment="updateAnnotationComment"
-        @cite="handleCiteAnnotation"
-        @delete="deleteAnnotation"
-      />
+      <aside v-if="sidebarOpen" class="pdf-sidebar">
+        <div class="pdf-sidebar__tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class="pdf-sidebar__tab"
+            :class="{ 'is-active': sidebarTab === 'note' }"
+            :aria-selected="sidebarTab === 'note'"
+            @click="sidebarTab = 'note'"
+          >
+            {{ t('pdfViewer.noteTab') }}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="pdf-sidebar__tab"
+            :class="{ 'is-active': sidebarTab === 'annotations' }"
+            :aria-selected="sidebarTab === 'annotations'"
+            @click="sidebarTab = 'annotations'"
+          >
+            {{ t('pdfViewer.annotationsTitle') }} ({{ annotations.length }})
+          </button>
+        </div>
+
+        <PdfNoteSidePane
+          v-if="sidebarTab === 'note'"
+          :target-note-id="selectedTargetNoteId"
+          :note-options="noteOptions"
+          :refresh-tick="noteRefreshTick"
+          :is-dragging-citation="isDraggingCitation"
+          @update:target-note-id="selectedTargetNoteId = $event"
+          @open-note="emit('open-note', $event)"
+          @jump-page="scrollToPage"
+        />
+
+        <PdfAnnotationsSidebar
+          v-else
+          :annotations="annotations"
+          :active-annotation-id="activeAnnotationId"
+          :can-cite="Boolean(defaultTargetNoteId)"
+          @jump="onJumpToAnnotation"
+          @update-comment="updateAnnotationComment"
+          @cite="handleCiteAnnotation"
+          @delete="deleteAnnotation"
+        />
+      </aside>
     </div>
 
     <PdfSelectionToolbar
@@ -440,12 +541,14 @@ onBeforeUnmount(() => {
       :page="selectionState.page"
       :quote="selectionState.quote"
       :active-color="activeColor"
-      :note-targets="noteTabs"
+      :note-targets="noteTargets"
       :default-target-note-id="defaultTargetNoteId"
       @highlight="handleHighlight($event, false)"
       @add-note="handleHighlight($event, true)"
       @cite-in-note="handleCiteInNote"
       @copy-citation="handleCopyCitation"
+      @drag-start="onDragStart"
+      @drag-end="onDragEnd"
       @close="clearSelectionToolbar"
     />
   </section>
