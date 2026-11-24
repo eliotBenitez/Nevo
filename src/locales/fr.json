@@ -1929,7 +1929,7 @@
       },
       "flashcards": {
         "title": "Cartes mémoire",
-        "description": "Répétition espacée (FSRS-5) à partir des blocs /flashcard et des trous {{cloze}}."
+        "description": "Répétition espacée (FSRS-5) à partir des blocs /flashcard et des trous {'{{'}cloze{'}}'}."
       }
     },
     "mcp": {
@@ -3713,7 +3713,7 @@
     },
     "empty": {
       "noCardsTitle": "Aucune carte pour le moment",
-      "noCardsHint": "Tapez /flashcard dans une note ou entourez un texte de {{accolades}}.",
+      "noCardsHint": "Tapez /flashcard dans une note ou entourez un texte de {'{{'}accolades{'}}'}.",
       "allCaughtUpTitle": "Tout est à jour !"
     },
     "session": {

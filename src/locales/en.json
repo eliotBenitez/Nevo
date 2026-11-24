@@ -1929,7 +1929,7 @@
       },
       "flashcards": {
         "title": "Flashcards",
-        "description": "Spaced repetition flashcards (FSRS-5) from /flashcard blocks and {{cloze}} syntax."
+        "description": "Spaced repetition flashcards (FSRS-5) from /flashcard blocks and {'{{'}cloze{'}}'} syntax."
       }
     },
     "mcp": {
@@ -3713,7 +3713,7 @@
     },
     "empty": {
       "noCardsTitle": "No flashcards yet",
-      "noCardsHint": "Type /flashcard in any note or wrap text in {{cloze}} brackets.",
+      "noCardsHint": "Type /flashcard in any note or wrap text in {'{{'}cloze{'}}'} brackets.",
       "allCaughtUpTitle": "All caught up for now!"
     },
     "session": {

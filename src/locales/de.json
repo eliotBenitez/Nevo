@@ -1929,7 +1929,7 @@
       },
       "flashcards": {
         "title": "Lernkarten",
-        "description": "Verteilte Wiederholung (FSRS-5) aus /flashcard-Blöcken und {{Lückentext}}."
+        "description": "Verteilte Wiederholung (FSRS-5) aus /flashcard-Blöcken und {'{{'}Lückentext{'}}'}."
       }
     },
     "mcp": {
@@ -3713,7 +3713,7 @@
     },
     "empty": {
       "noCardsTitle": "Noch keine Lernkarten",
-      "noCardsHint": "Tippe /flashcard in einer Notiz oder nutze {{Lückentext}}.",
+      "noCardsHint": "Tippe /flashcard in einer Notiz oder nutze {'{{'}Lückentext{'}}'}.",
       "allCaughtUpTitle": "Alles für heute erledigt!"
     },
     "session": {

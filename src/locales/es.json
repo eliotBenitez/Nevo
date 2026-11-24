@@ -1929,7 +1929,7 @@
       },
       "flashcards": {
         "title": "Tarjetas",
-        "description": "Repetición espaciada (FSRS-5) desde bloques /flashcard y huecos {{cloze}}."
+        "description": "Repetición espaciada (FSRS-5) desde bloques /flashcard y huecos {'{{'}cloze{'}}'}."
       }
     },
     "mcp": {
@@ -3713,7 +3713,7 @@
     },
     "empty": {
       "noCardsTitle": "Aún no hay tarjetas",
-      "noCardsHint": "Escribe /flashcard en una nota o usa {{llaves}} para huecos.",
+      "noCardsHint": "Escribe /flashcard en una nota o usa {'{{'}llaves{'}}'} para huecos.",
       "allCaughtUpTitle": "¡Todo al día!"
     },
     "session": {

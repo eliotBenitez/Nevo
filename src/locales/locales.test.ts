@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createI18n } from 'vue-i18n'
 import en from './en.json'
 import ru from './ru.json'
 import fr from './fr.json'
@@ -15,9 +16,36 @@ const localeMessages = [
   ['zh', zh],
 ] as const
 
+// Read via tm() as a raw JSON snippet rather than compiled with t().
+const RAW_TM_KEYS = new Set(['editor.vega.placeholder'])
+
 function flattenKeys(value: unknown, prefix = ''): string[] {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return [prefix]
   return Object.entries(value).flatMap(([key, child]) => flattenKeys(child, prefix ? `${prefix}.${key}` : key))
+}
+
+function compileAllMessages(
+  locale: string,
+  messages: Record<string, unknown>,
+  skipKeys: Set<string> = new Set(),
+) {
+  const i18n = createI18n({
+    legacy: false,
+    locale,
+    messages: { [locale]: messages },
+    warnHtmlMessage: false,
+  })
+  const errors: string[] = []
+  for (const key of flattenKeys(messages)) {
+    if (skipKeys.has(key)) continue
+    try {
+      i18n.global.t(key)
+    } catch (error) {
+      errors.push(`${key}: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+  expect(errors).toEqual([])
+  return i18n
 }
 
 describe('locale messages', () => {
@@ -66,5 +94,38 @@ describe('locale messages', () => {
     expect(fr.workspace.home.search).toBe('Rechercher')
     expect(zh.workspace.titlebarSearch.placeholder).toBe('搜索')
     expect(zh.workspace.home.search).toBe('搜索')
+  })
+
+  it.each(localeMessages)('compiles all %s messages with vue-i18n', (locale, messages) => {
+    const instance = compileAllMessages(locale, messages, RAW_TM_KEYS)
+    expect(instance.global.t('settings.plugins.flashcards.description')).toContain('{{')
+    expect(instance.global.t('settings.plugins.flashcards.description')).toContain('}}')
+    expect(instance.global.t('flashcards.empty.noCardsHint')).toContain('{{')
+    expect(instance.global.t('flashcards.empty.noCardsHint')).toContain('}}')
+  })
+
+  it.each([
+    ['en', en, '{{cloze}}', '{{cloze}}'],
+    ['ru', ru, '{{cloze}}', '{{текст}}'],
+  ] as const)('renders literal cloze braces in %s flashcards strings', (locale, messages, descToken, hintToken) => {
+    const instance = createI18n({
+      legacy: false,
+      locale,
+      messages: { [locale]: messages },
+      warnHtmlMessage: false,
+    })
+    expect(instance.global.t('settings.plugins.flashcards.description')).toContain(descToken)
+    expect(instance.global.t('flashcards.empty.noCardsHint')).toContain(hintToken)
+  })
+
+  it.each([
+    ['en', cloudEn],
+    ['ru', cloudRu],
+    ['fr', cloudFr],
+    ['es', cloudEs],
+    ['de', cloudDe],
+    ['zh', cloudZh],
+  ] as const)('compiles all %s cloud messages with vue-i18n', (locale, messages) => {
+    compileAllMessages(locale, messages)
   })
 })

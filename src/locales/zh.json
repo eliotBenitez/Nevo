@@ -1931,7 +1931,7 @@
       },
       "flashcards": {
         "title": "闪卡",
-        "description": "基于 /flashcard 块和 {{填空}} 语法的 FSRS-5 间隔重复学习系统。"
+        "description": "基于 /flashcard 块和 {'{{'}填空{'}}'} 语法的 FSRS-5 间隔重复学习系统。"
       }
     },
     "mcp": {
@@ -3720,7 +3720,7 @@
     },
     "empty": {
       "noCardsTitle": "暂无闪卡",
-      "noCardsHint": "在笔记中输入 /flashcard 或使用 {{填空}} 语法。",
+      "noCardsHint": "在笔记中输入 /flashcard 或使用 {'{{'}填空{'}}'} 语法。",
       "allCaughtUpTitle": "今日复习已全部完成！"
     },
     "session": {
