@@ -89,6 +89,7 @@ pub(crate) fn collect_full_workspace_files(root: &Path) -> Result<Vec<CollectedF
     // captured by the copy below. Best-effort: a checkpoint failure must not
     // abort the export of everything else.
     let _ = crate::commands::database::checkpoint_database(root);
+    let _ = crate::commands::flashcards::checkpoint_flashcards(root);
 
     let mut collector = Collector::default();
 
@@ -110,6 +111,7 @@ pub(crate) fn collect_full_workspace_files(root: &Path) -> Result<Vec<CollectedF
         ".nevo/settings.json",
         ".nevo/custom.css",
         ".nevo/databases.sqlite",
+        ".nevo/flashcards.sqlite",
     ] {
         let path = root.join(relative);
         if path.is_file() {

@@ -415,3 +415,50 @@ export const codeBlockNodeSpec: NodeSpec = {
     return ['pre', attrs, ['code', {}, 0]]
   },
 }
+
+export const flashcardBlockNodeSpec: NodeSpec = {
+  group: 'block',
+  atom: true,
+  selectable: true,
+  draggable: true,
+  attrs: {
+    id: { default: null },
+    cardId: { default: '' },
+    front: { default: '' },
+    back: { default: '' },
+    reversed: { default: false },
+  },
+  parseDOM: [
+    {
+      tag: 'div[data-type="flashcard-block"]',
+      getAttrs(dom) {
+        if (!(dom instanceof HTMLElement)) return false
+        return {
+          id: readBlockIdAttr(dom),
+          cardId: dom.dataset.cardId ?? '',
+          front: dom.dataset.front ?? '',
+          back: dom.dataset.back ?? '',
+          reversed: dom.dataset.reversed === 'true',
+        }
+      },
+    },
+  ],
+  toDOM(node) {
+    const cardId = typeof node.attrs.cardId === 'string' ? node.attrs.cardId : ''
+    const front = typeof node.attrs.front === 'string' ? node.attrs.front : ''
+    const back = typeof node.attrs.back === 'string' ? node.attrs.back : ''
+    const reversed = Boolean(node.attrs.reversed)
+    const attrs = withBlockIdAttr(
+      {
+        class: 'nv-flashcard-block',
+        'data-type': 'flashcard-block',
+        'data-card-id': cardId,
+        'data-front': front,
+        'data-back': back,
+        'data-reversed': reversed ? 'true' : 'false',
+      },
+      node.attrs.id,
+    )
+    return ['div', attrs, `${front} — ${back}`]
+  },
+}

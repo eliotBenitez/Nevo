@@ -807,7 +807,8 @@
       "history": "Verlauf",
       "trash": "Archiv",
       "plugins": "Plugins",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "flashcards": "Lernkarten"
     },
     "systemView": {
       "backToWorkspace": "Zurück zum Arbeitsbereich"
@@ -2497,6 +2498,17 @@
       "languageAria": "Programmiersprache",
       "copy": "Code kopieren",
       "copied": "Kopiert"
+    },
+    "flashcard": {
+      "title": "Lernkarte",
+      "frontLabel": "Vorderseite",
+      "backLabel": "Rückseite",
+      "frontPlaceholder": "Frage oder Hinweis…",
+      "backPlaceholder": "Antwort…",
+      "oneSided": "1-seitig",
+      "twoSided": "2-seitig",
+      "reverseTooltip": "Auch umgekehrte Karte erstellen",
+      "removeTooltip": "Lernkarte entfernen"
     }
   },
   "version": "v{version} · Tauri",
@@ -2732,7 +2744,8 @@
       "divider": "Trennlinie",
       "ai_continue": "Weiterschreiben",
       "ai_summarize": "Zusammenfassen",
-      "ai_ask": "KI fragen"
+      "ai_ask": "KI fragen",
+      "flashcard": "Lernkarte"
     }
   },
   "noteEmbed": {
@@ -3672,5 +3685,54 @@
       "actionFailed": "Die Aktion konnte nicht ausgeführt werden."
     },
     "untitled": "Unbenannt"
+  },
+  "flashcards": {
+    "title": "Lernkarten",
+    "subtitle": "Verteilte Wiederholung mit FSRS-5",
+    "rootFolder": "Arbeitsbereich-Stamm",
+    "dueBadge": "{n} fällig",
+    "actions": {
+      "rescan": "Neu einlesen",
+      "studyAll": "Lernen ({n})",
+      "practiceAhead": "Voraus lernen",
+      "reviewNote": "Karten dieser Notiz lernen"
+    },
+    "stats": {
+      "due": "Fällig",
+      "new": "Neu",
+      "reviewedToday": "Heute",
+      "total": "Gesamt"
+    },
+    "sections": {
+      "byFolder": "Nach Ordner",
+      "byTag": "Nach Tag"
+    },
+    "empty": {
+      "noCardsTitle": "Noch keine Lernkarten",
+      "noCardsHint": "Tippe /flashcard in einer Notiz oder nutze {{Lückentext}}.",
+      "allCaughtUpTitle": "Alles für heute erledigt!"
+    },
+    "session": {
+      "exit": "Zurück",
+      "showAnswer": "Antwort zeigen",
+      "suspend": "Aussetzen",
+      "suspendTooltip": "Diese Karte vorerst ausblenden",
+      "completedTitle": "Sitzung beendet",
+      "completedSummary": "{reviewed} Karten wiederholt ({again} erneut).",
+      "backToDecks": "Zurück zu den Stapeln"
+    },
+    "ratings": {
+      "again": "Nochmal",
+      "hard": "Schwer",
+      "good": "Gut",
+      "easy": "Einfach"
+    },
+    "intervals": {
+      "minutes": "{n}m",
+      "hours": "{n}Std",
+      "days": "{n}T",
+      "months": "{n}Mon",
+      "years": "{n}J"
+    }
   }
 }

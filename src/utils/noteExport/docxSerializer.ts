@@ -582,6 +582,15 @@ async function blocksFor(node: BlockNode, ctx: Ctx): Promise<(Paragraph | Table)
       const data = normalizeQueryBlockData(node.attrs?.data)
       return [new Paragraph({ children: textRuns(`Query: ${summarizeQueryBlockFilters(data)}`, { italics: true }), ...calloutShade('F5F7FB') })]
     }
+    case 'flashcard_block': {
+      const front = String(node.attrs?.front ?? '').trim()
+      const back = String(node.attrs?.back ?? '').trim()
+      if (!front && !back) return []
+      return [
+        new Paragraph({ children: [...textRuns('Q: ', { bold: true }), ...textRuns(front)], ...calloutShade('F5F7FB') }),
+        new Paragraph({ children: [...textRuns('A: ', { bold: true }), ...textRuns(back)], ...calloutShade('F5F7FB') }),
+      ]
+    }
     case 'markmap_block':
       return rasterBlock(await renderBlockSvg(node), ctx)
     case 'vega_block':

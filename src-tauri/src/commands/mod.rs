@@ -4,6 +4,7 @@ pub mod auth;
 pub mod config;
 pub mod database;
 pub mod dictation;
+pub mod flashcards;
 pub mod folder;
 pub mod fonts;
 pub mod github_sync;

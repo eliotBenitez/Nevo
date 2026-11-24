@@ -27,6 +27,7 @@ import { createToggleFoldingPlugin } from './plugins/toggle-folding'
 import { createTableFormulaPlugin } from './plugins/table-formula'
 import { createAiStreamingPlugin } from './plugins/ai-streaming'
 import { createBrokenLinkDecorationPlugin } from './plugins/broken-link-decoration'
+import { createClozeDecorationPlugin } from './plugins/cloze-decoration'
 import { createFindInNotePlugin } from './plugins/find-in-note'
 import { createVoiceRecordingPlaceholderPlugin, type VoiceRecordingPlaceholderOptions } from './plugins/voice-recording-placeholder'
 import { createDictationPlugin, type DictationPluginOptions } from './plugins/dictation'
@@ -165,6 +166,7 @@ export function createCoreSlashItems(commands: Map<string, Command>): NevoSlashI
     { id: 'quote', title: 'Quote', category: 'layout', keywords: ['blockquote'], ...listBlockCommand('core.blockquote') },
     { id: 'callout', title: 'Callout', category: 'layout', keywords: ['info', 'note'], ...listBlockCommand('core.callout') },
     { id: 'toggle', title: 'Toggle', category: 'layout', keywords: ['toggle', 'collapsible', 'fold', 'collapse', 'details', 'spoiler'], ...listBlockCommand('core.toggle.insert') },
+    { id: 'flashcard', title: 'Flashcard', category: 'layout', keywords: ['flashcard', 'card', 'srs', 'anki', 'study', 'cloze', 'карточка', 'повторение'], ...listBlockCommand('core.flashcard.insert') },
     { id: 'divider', title: 'Divider', category: 'layout', keywords: ['separator', 'line', 'hr'], ...listBlockCommand('core.divider') },
   ]
 }
@@ -320,6 +322,7 @@ export function createNevoEditorState(options: CreateNevoEditorStateOptions): Ne
     }))
   }
   plugins.push(createLinkPickerPlugin())
+  plugins.push(createClozeDecorationPlugin())
   if (options.internalLinkExists) {
     plugins.push(createBrokenLinkDecorationPlugin({ exists: options.internalLinkExists }))
   }

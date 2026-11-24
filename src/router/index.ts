@@ -46,6 +46,10 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../app/WorkspaceShell.vue'),
   },
   {
+    path: '/workspace/flashcards',
+    component: () => import('../app/WorkspaceShell.vue'),
+  },
+  {
     path: '/workspace/folder/:folderId',
     component: () => import('../app/WorkspaceShell.vue'),
   },

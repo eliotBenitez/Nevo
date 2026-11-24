@@ -807,7 +807,8 @@
       "history": "Historial",
       "trash": "Archivo",
       "plugins": "Plugins",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "flashcards": "Tarjetas"
     },
     "systemView": {
       "backToWorkspace": "Volver al espacio"
@@ -2497,6 +2498,17 @@
       "languageAria": "Lenguaje del código",
       "copy": "Copiar código",
       "copied": "Copiado"
+    },
+    "flashcard": {
+      "title": "Tarjeta",
+      "frontLabel": "Anverso",
+      "backLabel": "Reverso",
+      "frontPlaceholder": "Pregunta o pista…",
+      "backPlaceholder": "Respuesta…",
+      "oneSided": "1 cara",
+      "twoSided": "2 caras",
+      "reverseTooltip": "Crear también la tarjeta inversa",
+      "removeTooltip": "Eliminar tarjeta"
     }
   },
   "version": "v{version} · Tauri",
@@ -2732,7 +2744,8 @@
       "divider": "Divisor",
       "ai_continue": "Continuar escribiendo",
       "ai_summarize": "Resumir",
-      "ai_ask": "Preguntar a la IA"
+      "ai_ask": "Preguntar a la IA",
+      "flashcard": "Tarjeta"
     }
   },
   "noteEmbed": {
@@ -3672,5 +3685,54 @@
       "actionFailed": "No se pudo completar la acción."
     },
     "untitled": "Sin título"
+  },
+  "flashcards": {
+    "title": "Tarjetas",
+    "subtitle": "Repetición espaciada con FSRS-5",
+    "rootFolder": "Raíz del espacio",
+    "dueBadge": "{n} pendientes",
+    "actions": {
+      "rescan": "Reescanear",
+      "studyAll": "Estudiar ({n})",
+      "practiceAhead": "Practicar por adelantado",
+      "reviewNote": "Repasar tarjetas de esta nota"
+    },
+    "stats": {
+      "due": "Pendientes",
+      "new": "Nuevas",
+      "reviewedToday": "Hoy",
+      "total": "Total"
+    },
+    "sections": {
+      "byFolder": "Por carpeta",
+      "byTag": "Por etiqueta"
+    },
+    "empty": {
+      "noCardsTitle": "Aún no hay tarjetas",
+      "noCardsHint": "Escribe /flashcard en una nota o usa {{llaves}} para huecos.",
+      "allCaughtUpTitle": "¡Todo al día!"
+    },
+    "session": {
+      "exit": "Volver",
+      "showAnswer": "Mostrar respuesta",
+      "suspend": "Suspender",
+      "suspendTooltip": "Ocultar esta tarjeta de futuras sesiones",
+      "completedTitle": "Sesión completada",
+      "completedSummary": "{reviewed} tarjetas repasadas ({again} para repetir).",
+      "backToDecks": "Volver a los mazos"
+    },
+    "ratings": {
+      "again": "Otra vez",
+      "hard": "Difícil",
+      "good": "Bien",
+      "easy": "Fácil"
+    },
+    "intervals": {
+      "minutes": "{n}m",
+      "hours": "{n}h",
+      "days": "{n}d",
+      "months": "{n}mes",
+      "years": "{n}a"
+    }
   }
 }

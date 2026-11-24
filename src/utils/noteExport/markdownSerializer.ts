@@ -265,6 +265,12 @@ function nodeToMd(node: BlockNode, ctx: SerializeCtx): string {
       const data = normalizeQueryBlockData(node.attrs?.data)
       return `> **Query:** ${summarizeQueryBlockFilters(data)}`
     }
+    case 'flashcard_block': {
+      const front = String(node.attrs?.front ?? '').trim()
+      const back = String(node.attrs?.back ?? '').trim()
+      if (!front && !back) return ''
+      return `> **Q:** ${front}\n>\n> **A:** ${back}`
+    }
     case 'draw_block': {
       const svg = String(node.attrs?.svgPreview ?? '')
       const title = String(node.attrs?.title ?? '')

@@ -32,6 +32,7 @@ import {
   Palette,
   Database,
   ListFilter,
+  Layers,
   Link2,
   Plus,
   BarChart3,
@@ -78,6 +79,7 @@ const nodeTypeIconMap: Record<string, Component> = {
   draw_block: Palette,
   database_block: Database,
   query_block: ListFilter,
+  flashcard_block: Layers,
   block_embed: Link2,
   vega_block: BarChart3,
 }

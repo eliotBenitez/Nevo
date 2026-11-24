@@ -286,6 +286,12 @@ function nodeToTypst(node: BlockNode, ctx: SerializeCtx): string {
       const data = normalizeQueryBlockData(node.attrs?.data)
       return `#emph[Query: ${escapeText(summarizeQueryBlockFilters(data))}]`
     }
+    case 'flashcard_block': {
+      const front = String(node.attrs?.front ?? '').trim()
+      const back = String(node.attrs?.back ?? '').trim()
+      if (!front && !back) return ''
+      return `#block(fill: luma(244), inset: 10pt, radius: 6pt, width: 100%)[#strong[Q:] ${escapeText(front)} \\\n#strong[A:] ${escapeText(back)}]`
+    }
     case 'note_embed': {
       const title = String(node.attrs?.title ?? 'Note')
       const previewText = String(node.attrs?.previewText ?? '')

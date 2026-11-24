@@ -5,6 +5,7 @@ import type { EmbedBlockAttrs } from './embed'
 import type { DatabaseBlockData } from '../types/databaseBlock'
 import type { QueryBlockData } from '../schema/queryBlockData'
 import type { BlockRefTarget } from '../types/blockRef'
+import type { FlashcardBlockAttrs } from './flashcard'
 export type CoreCommandId =
   | 'core.undo'
   | 'core.redo'
@@ -82,6 +83,9 @@ export type CoreCommandId =
   | 'core.embed.insert'
   | 'core.database.insert'
   | 'core.blockEmbed.remove'
+  | 'core.flashcard.insert'
+  | 'core.flashcard.update'
+  | 'core.flashcard.remove'
 
 export interface NevoLinkRange {
   from: number
@@ -174,4 +178,7 @@ export interface NevoCoreCommands {
   setEmbedAttrsAtSelection: (attrs: Partial<EmbedBlockAttrs>) => Command
   setDatabaseDataAtSelection: (data: DatabaseBlockData) => Command
   insertBlockEmbed: (target: BlockRefTarget) => Command
+  insertFlashcard: (initial?: Partial<FlashcardBlockAttrs>) => Command
+  updateFlashcardAtSelection: (attrs: Partial<FlashcardBlockAttrs>) => Command
+  removeFlashcardAtSelection: Command
 }

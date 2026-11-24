@@ -32,6 +32,7 @@ export function useWorkspaceRouteState(route: RouteLocationNormalizedLoaded) {
   const isCanvasView = computed(() => /^\/workspace\/note\/[^/]+\/canvas$/.test(route.path))
   const isHistoryView = computed(() => /^\/workspace\/note\/[^/]+\/history$/.test(route.path))
   const isHistoryIndex = computed(() => route.path === '/workspace/history')
+  const isFlashcardsView = computed(() => route.path === '/workspace/flashcards')
   const noteViewMode = computed<NoteViewMode>(() => isCanvasView.value ? 'canvas' : 'document')
   const routePluginId = computed(() => route.params.pluginId ? String(route.params.pluginId) : null)
   const routePluginViewId = computed(() => route.params.viewId ? String(route.params.viewId) : null)
@@ -54,6 +55,7 @@ export function useWorkspaceRouteState(route: RouteLocationNormalizedLoaded) {
     isCanvasView,
     isHistoryView,
     isHistoryIndex,
+    isFlashcardsView,
     noteViewMode,
     routePluginId,
     routePluginViewId,

@@ -187,6 +187,18 @@ fn collect_preview_lines(node: &Value, lines: &mut Vec<String>) {
     if node_type == "text" {
         return;
     }
+    if node_type == "flashcard_block" {
+        let front = node
+            .get("attrs")
+            .and_then(|a| a.get("front"))
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or_default();
+        if !front.is_empty() {
+            lines.push(front.to_string());
+        }
+        return;
+    }
     if node_type != "doc" && !is_skipped_block(node_type) {
         let mut chunks = Vec::new();
         collect_text(node, &mut chunks);

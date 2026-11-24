@@ -1,0 +1,81 @@
+import { describe, expect, it, vi } from 'vitest'
+
+const { getDueQueueMock, reviewCardMock, setSuspendedMock } = vi.hoisted(() => ({
+  getDueQueueMock: vi.fn(),
+  reviewCardMock: vi.fn(),
+  setSuspendedMock: vi.fn(),
+}))
+
+vi.mock('../../tauri/flashcards', () => ({
+  flashcardsCommands: {
+    getDueQueue: getDueQueueMock,
+    reviewCard: reviewCardMock,
+    setSuspended: setSuspendedMock,
+  },
+}))
+
+import { formatInterval, useFlashcardsSession } from './useFlashcardsSession'
+
+const sampleCard = (id: string) => ({
+  id,
+  noteId: 'note-1',
+  noteTitle: 'Biology',
+  noteIcon: '🧬',
+  folderPath: 'Science',
+  cardKind: 'qa' as const,
+  front: `Q ${id}`,
+  back: `A ${id}`,
+  hint: '',
+  state: 0,
+  reps: 0,
+  lapses: 0,
+  due: '2026-11-24T00:00:00Z',
+  previews: {
+    againSecs: 60,
+    hardSecs: 300,
+    goodSecs: 600,
+    easySecs: 345600,
+  },
+})
+
+describe('useFlashcardsSession', () => {
+  it('loads queue, reveals, rates, and completes session', async () => {
+    getDueQueueMock.mockResolvedValue([sampleCard('c1'), sampleCard('c2')])
+    reviewCardMock.mockResolvedValue({ cardId: 'c1', nextDue: '2026-11-25T00:00:00Z', scheduledDays: 1, state: 2 })
+    const onSessionChange = vi.fn()
+
+    const session = useFlashcardsSession({
+      getWorkspacePath: () => '/ws',
+      onSessionChange,
+      enableKeyboard: false,
+    })
+
+    await session.start({ folderId: 'f1' })
+    expect(session.active.value).toBe(true)
+    expect(session.currentCard.value?.id).toBe('c1')
+    expect(session.revealed.value).toBe(false)
+
+    session.reveal()
+    expect(session.revealed.value).toBe(true)
+
+    await session.rate(3)
+    expect(reviewCardMock).toHaveBeenCalledWith('/ws', 'c1', 3)
+    expect(onSessionChange).toHaveBeenCalledTimes(1)
+    expect(session.currentCard.value?.id).toBe('c2')
+    expect(session.revealed.value).toBe(false)
+
+    await session.rate(1)
+    expect(session.completed.value).toBe(true)
+    expect(session.reviewedCount.value).toBe(2)
+    expect(session.againCount.value).toBe(1)
+  })
+
+  it('formats intervals across minutes, hours, days, months, and years', () => {
+    const t = (key: string, params?: Record<string, unknown>) => `${key}:${params?.n}`
+    expect(formatInterval(60, t)).toBe('flashcards.intervals.minutes:1')
+    expect(formatInterval(7200, t)).toBe('flashcards.intervals.hours:2')
+    expect(formatInterval(86400 * 4, t)).toBe('flashcards.intervals.days:4')
+    expect(formatInterval(86400 * 60, t)).toBe('flashcards.intervals.months:2')
+    expect(formatInterval(86400 * 730, t)).toBe('flashcards.intervals.years:2')
+  })
+})

@@ -49,6 +49,11 @@ IPC — there is no other channel between them.
   `<app_data_dir>/dictionaries/` (`enabled.json`, `personal.txt`), rendering underlines via
   ProseMirror inline decorations while keeping `.nv-prosemirror` `spellcheck="false"` on desktop
   (mobile keeps the native webview spellcheck fallback).
+- **Spaced repetition / Flashcards (FSRS-5)** (`src-tauri/src/commands/flashcards/`,
+  `src/tauri/flashcards.ts`, `src/stores/flashcards.ts`, `src/features/flashcards/`,
+  `packages/editor/src/plugins/cloze-decoration.ts`): cross-platform FSRS-5 scheduler and
+  `.nevo/flashcards.sqlite` persistence in Rust, extracting cards on note save/restore from
+  `flashcard_block` nodes and inline `{{...}}` / `{{cN::...}}` cloze syntax.
 
 ## 2. Startup sequence
 

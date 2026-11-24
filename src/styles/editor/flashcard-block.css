@@ -1,0 +1,113 @@
+.nv-flashcard-block {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle, rgba(128, 128, 128, 0.06));
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ProseMirror-selectednode.nv-flashcard-block {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.nv-flashcard-block__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.nv-flashcard-block__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.nv-flashcard-block__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nv-flashcard-block__btn {
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: calc(6px * var(--radius-scale, 1));
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.nv-flashcard-block__btn:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+
+.nv-flashcard-block__btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.nv-flashcard-block__btn--danger:hover {
+  color: var(--danger, #dc2626);
+}
+
+.nv-flashcard-block__body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .nv-flashcard-block__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nv-flashcard-block__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nv-flashcard-block__label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.nv-flashcard-block__input {
+  width: 100%;
+  resize: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: calc(7px * var(--radius-scale, 1));
+  background: var(--bg-primary, transparent);
+  color: var(--text-primary);
+  padding: 7px 9px;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.45;
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.nv-flashcard-block__input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.nv-cloze-highlight {
+  background: var(--accent-soft);
+  border-bottom: 1.5px solid var(--accent);
+  border-radius: 3px;
+  padding: 0 2px;
+}

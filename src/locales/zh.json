@@ -808,7 +808,8 @@
       "history": "历史",
       "trash": "归档",
       "plugins": "插件",
-      "settings": "设置"
+      "settings": "设置",
+      "flashcards": "闪卡"
     },
     "systemView": {
       "backToWorkspace": "返回工作区"
@@ -2503,6 +2504,17 @@
       "languageAria": "代码语言",
       "copy": "复制代码",
       "copied": "已复制"
+    },
+    "flashcard": {
+      "title": "闪卡",
+      "frontLabel": "正面",
+      "backLabel": "背面",
+      "frontPlaceholder": "问题或提示…",
+      "backPlaceholder": "答案…",
+      "oneSided": "单面",
+      "twoSided": "双面",
+      "reverseTooltip": "同时创建反向卡片",
+      "removeTooltip": "移除闪卡"
     }
   },
   "version": "v{version} · Tauri",
@@ -2738,7 +2750,8 @@
       "divider": "分隔线",
       "ai_continue": "续写内容",
       "ai_summarize": "总结内容",
-      "ai_ask": "询问 AI"
+      "ai_ask": "询问 AI",
+      "flashcard": "闪卡"
     }
   },
   "noteEmbed": {
@@ -3679,5 +3692,54 @@
       "actionFailed": "无法完成此操作。"
     },
     "untitled": "无标题"
+  },
+  "flashcards": {
+    "title": "闪卡",
+    "subtitle": "基于 FSRS-5 的间隔重复",
+    "rootFolder": "工作区根目录",
+    "dueBadge": "{n} 待复习",
+    "actions": {
+      "rescan": "重新扫描笔记",
+      "studyAll": "开始复习 ({n})",
+      "practiceAhead": "提前练习",
+      "reviewNote": "复习此笔记中的闪卡"
+    },
+    "stats": {
+      "due": "待复习",
+      "new": "新卡片",
+      "reviewedToday": "今日已复习",
+      "total": "总计"
+    },
+    "sections": {
+      "byFolder": "按文件夹",
+      "byTag": "按标签"
+    },
+    "empty": {
+      "noCardsTitle": "暂无闪卡",
+      "noCardsHint": "在笔记中输入 /flashcard 或使用 {{填空}} 语法。",
+      "allCaughtUpTitle": "今日复习已全部完成！"
+    },
+    "session": {
+      "exit": "返回牌组",
+      "showAnswer": "显示答案",
+      "suspend": "暂停",
+      "suspendTooltip": "在之后的复习中隐藏此卡片",
+      "completedTitle": "本轮复习完成",
+      "completedSummary": "已复习 {reviewed} 张卡片（{again} 张标记为重来）。",
+      "backToDecks": "返回牌组"
+    },
+    "ratings": {
+      "again": "重来",
+      "hard": "困难",
+      "good": "良好",
+      "easy": "简单"
+    },
+    "intervals": {
+      "minutes": "{n}分钟",
+      "hours": "{n}小时",
+      "days": "{n}天",
+      "months": "{n}个月",
+      "years": "{n}年"
+    }
   }
 }

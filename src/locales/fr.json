@@ -807,7 +807,8 @@
       "history": "Historique",
       "trash": "Archives",
       "plugins": "Plugins",
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "flashcards": "Cartes"
     },
     "systemView": {
       "backToWorkspace": "Retour à l’espace"
@@ -2497,6 +2498,17 @@
       "languageAria": "Langage du code",
       "copy": "Copier le code",
       "copied": "Copié"
+    },
+    "flashcard": {
+      "title": "Carte mémoire",
+      "frontLabel": "Recto",
+      "backLabel": "Verso",
+      "frontPlaceholder": "Question ou indice…",
+      "backPlaceholder": "Réponse…",
+      "oneSided": "1 face",
+      "twoSided": "2 faces",
+      "reverseTooltip": "Créer aussi la carte inversée",
+      "removeTooltip": "Supprimer la carte"
     }
   },
   "version": "v{version} · Tauri",
@@ -2732,7 +2744,8 @@
       "divider": "Séparateur",
       "ai_continue": "Continuer à écrire",
       "ai_summarize": "Résumer",
-      "ai_ask": "Demander à l'IA"
+      "ai_ask": "Demander à l'IA",
+      "flashcard": "Carte mémoire"
     }
   },
   "noteEmbed": {
@@ -3672,5 +3685,54 @@
       "actionFailed": "L'action n'a pas pu être effectuée."
     },
     "untitled": "Sans titre"
+  },
+  "flashcards": {
+    "title": "Cartes mémoire",
+    "subtitle": "Répétition espacée avec FSRS-5",
+    "rootFolder": "Racine de l’espace",
+    "dueBadge": "{n} à revoir",
+    "actions": {
+      "rescan": "Réanalyser",
+      "studyAll": "Réviser ({n})",
+      "practiceAhead": "Réviser en avance",
+      "reviewNote": "Réviser les cartes de cette note"
+    },
+    "stats": {
+      "due": "À revoir",
+      "new": "Nouvelles",
+      "reviewedToday": "Aujourd’hui",
+      "total": "Total"
+    },
+    "sections": {
+      "byFolder": "Par dossier",
+      "byTag": "Par étiquette"
+    },
+    "empty": {
+      "noCardsTitle": "Aucune carte pour le moment",
+      "noCardsHint": "Tapez /flashcard dans une note ou entourez un texte de {{accolades}}.",
+      "allCaughtUpTitle": "Tout est à jour !"
+    },
+    "session": {
+      "exit": "Retour",
+      "showAnswer": "Afficher la réponse",
+      "suspend": "Suspendre",
+      "suspendTooltip": "Masquer cette carte des révisions futures",
+      "completedTitle": "Session terminée",
+      "completedSummary": "{reviewed} cartes révisées ({again} à revoir).",
+      "backToDecks": "Retour aux paquets"
+    },
+    "ratings": {
+      "again": "À revoir",
+      "hard": "Difficile",
+      "good": "Bien",
+      "easy": "Facile"
+    },
+    "intervals": {
+      "minutes": "{n}m",
+      "hours": "{n}h",
+      "days": "{n}j",
+      "months": "{n}mois",
+      "years": "{n}a"
+    }
   }
 }

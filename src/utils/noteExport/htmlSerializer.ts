@@ -455,6 +455,12 @@ export async function blockNode(node: BlockNode, ctx: SerializeCtx): Promise<str
       const data = normalizeQueryBlockData(node.attrs?.data)
       return `<blockquote class="query-block"><strong>Query:</strong> ${escapeHtml(summarizeQueryBlockFilters(data))}</blockquote>`
     }
+    case 'flashcard_block': {
+      const front = String(node.attrs?.front ?? '').trim()
+      const back = String(node.attrs?.back ?? '').trim()
+      if (!front && !back) return ''
+      return `<div class="nv-export-flashcard"><p><strong>Q:</strong> ${escapeHtml(front)}</p><p><strong>A:</strong> ${escapeHtml(back)}</p></div>`
+    }
     case 'note_embed': {
       const noteId = String(node.attrs?.noteId ?? '')
       const title = String(node.attrs?.title ?? 'Note embed')

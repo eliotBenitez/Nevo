@@ -48,6 +48,12 @@ import type { DatabaseBlockData } from '../types/databaseBlock'
 import { emptyQueryBlockData, type QueryBlockData } from '../schema/queryBlockData'
 import { createInsertBlockCommand, createCodeLanguageCommand, createSetNodeAttrsCommand } from './utils'
 import { createInsertToggleCommand, createToggleCollapseCommand } from './toggle'
+import {
+  createInsertFlashcardCommand,
+  createRemoveFlashcardCommand,
+  createUpdateFlashcardCommand,
+  type FlashcardBlockAttrs,
+} from './flashcard'
 
 export type { CoreCommandId, NevoLinkRange, NevoInternalLinkRange, TableCellAlignment, ImageBlockAttrs, FileBlockAttrs, TableInsertOptions, NevoCoreCommands } from './types'
 export { getLinkRange } from './link'
@@ -136,6 +142,7 @@ export function createCoreCommands(schema: Schema) {
   const databaseBlock = schema.nodes.database_block
   const toggle = schema.nodes.toggle
   const toggleTitle = schema.nodes.toggle_title
+  const flashcardBlock = schema.nodes.flashcard_block
 
   const strong = schema.marks.strong
   const em = schema.marks.em
@@ -261,6 +268,18 @@ export function createCoreCommands(schema: Schema) {
   commands.set('core.query.insert', insertQuery())
   commands.set('core.query.update', updateQueryAtSelection(emptyQueryBlockData()))
   commands.set('core.query.remove', removeQueryAtSelection)
+
+  const insertFlashcard = flashcardBlock
+    ? (initial?: Partial<FlashcardBlockAttrs>) => createInsertFlashcardCommand(flashcardBlock, initial)
+    : () => () => false
+  const updateFlashcardAtSelection = flashcardBlock
+    ? (attrs: Partial<FlashcardBlockAttrs>) => createUpdateFlashcardCommand(flashcardBlock, attrs)
+    : () => () => false
+  const removeFlashcardAtSelection = flashcardBlock ? createRemoveFlashcardCommand(flashcardBlock) : () => false
+
+  commands.set('core.flashcard.insert', insertFlashcard())
+  commands.set('core.flashcard.update', updateFlashcardAtSelection({}))
+  commands.set('core.flashcard.remove', removeFlashcardAtSelection)
 
   const insertMarkmap = markmapBlock ? () => createInsertMarkmapCommand(markmapBlock) : () => () => false
   const updateMarkmapAtSelection = markmapBlock ? (markdown: string) => createUpdateMarkmapCommand(markmapBlock, markdown) : () => () => false
@@ -403,5 +422,8 @@ export function createCoreCommands(schema: Schema) {
     setEmbedAttrsAtSelection,
     setDatabaseDataAtSelection,
     insertBlockEmbed,
+    insertFlashcard,
+    updateFlashcardAtSelection,
+    removeFlashcardAtSelection,
   }
 }

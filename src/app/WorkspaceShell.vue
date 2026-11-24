@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, ref, toRef } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, toRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { History, Menu, PanelLeft, Settings2 } from '../ui/icons'
@@ -40,6 +40,7 @@ const KanbanBoardModal = defineAsyncComponent(() => import('../features/database
 const DrawView = defineAsyncComponent(() => import('../features/draw/DrawView.vue'))
 const HistoryView = defineAsyncComponent(() => import('../features/history/HistoryView.vue'))
 const HistoryNotePicker = defineAsyncComponent(() => import('../features/history/HistoryNotePicker.vue'))
+const FlashcardsView = defineAsyncComponent(() => import('../features/flashcards/FlashcardsView.vue'))
 import { useUiStore } from '../stores/ui'
 import { useAiChatStore } from '../stores/aiChat'
 import { useKanbanStore } from '../stores/kanban'
@@ -47,6 +48,7 @@ import { useWorkspaceStore } from '../stores/workspace'
 import { useNoteStore } from '../stores/note'
 import { useTabsStore } from '../stores/tabs'
 import { useOnboardingStore } from '../stores/onboarding'
+import { useFlashcardsStore } from '../stores/flashcards'
 import { useNotePersistence } from '../composables/useNotePersistence'
 import { useDeviceLayout } from '../composables/useDeviceLayout'
 import { useAppUpdater } from '../composables/useAppUpdater'
@@ -82,6 +84,8 @@ const noteStore = useNoteStore()
 const onboardingStore = useOnboardingStore()
 const tabsStore = useTabsStore()
 const kanbanStore = useKanbanStore()
+const flashcardsStore = useFlashcardsStore()
+const { dueCount: flashcardsDueCount } = storeToRefs(flashcardsStore)
 const { manifest, settings, appConfig, diagnostics } = storeToRefs(workspaceStore)
 const showTitleBarSearch = computed(() => appConfig.value.showTitleBarSearch)
 const { activeNote, saveStatus } = storeToRefs(noteStore)
@@ -127,7 +131,7 @@ const routeState = useWorkspaceRouteState(route)
 const {
   activeFolderId, activeNoteId, routeBoardId, routeDrawId, isGraphView, isWorkspaceHome,
   isMobileLibraryView, isMobileBoardsView, isMobileMoreView, isMobilePrimaryView, mobileActiveTab,
-  isKanbanView, isDrawView, isHistoryView, isHistoryIndex, noteViewMode, isSandboxPluginRoute,
+  isKanbanView, isDrawView, isHistoryView, isHistoryIndex, isFlashcardsView, noteViewMode, isSandboxPluginRoute,
 } = routeState
 const workspaceNoteHostKey = computed(() => `${workspaceStore.backendKind ?? 'none'}:${workspaceStore.activePath ?? ''}:${activeNoteId.value ?? 'empty'}`)
 const isNotebookNote = computed(() => activeNote.value?.documentKind === 'notebook')
@@ -157,7 +161,7 @@ const toggleTrash = toggleArchive
 
 const {
   reportHistorySaveFailure, openHistory, toggleHistory, routeForNote, openNote, changeNoteView,
-  closeTab, closeNoteTab, openFolder, openWorkspaceHome, openGraph, openBoard, openRoute,
+  closeTab, closeNoteTab, openFolder, openWorkspaceHome, openGraph, openFlashcards, openBoard, openRoute,
   openDraw, backToOnboarding,
 } = useWorkspaceNavigation({ router, routeState, flushSave, mobileSidebarOpen, editorRootEl })
 
@@ -244,7 +248,7 @@ const {
   floatingRevealed, onEdgeEnter, onSidebarEnter, onSidebarLeave, toggleSidebarOrPin,
 } = useWorkspaceSidebarLayout({ editorRootEl, useDrawerNavigation, isWorkspaceHome })
 
-const rightPanelVisible = computed(() => rightPanelOpen.value && !isMobilePrimaryView.value && !isPhone.value && !isHistoryView.value && !isHistoryIndex.value && !isSettingsView.value && !isArchiveView.value)
+const rightPanelVisible = computed(() => rightPanelOpen.value && !isMobilePrimaryView.value && !isPhone.value && !isHistoryView.value && !isHistoryIndex.value && !isFlashcardsView.value && !isSettingsView.value && !isArchiveView.value)
 
 const {
   renameModal, onTreeAction, handleRequestExport, submitRename, closeRenameModal,
@@ -276,6 +280,16 @@ const {
   historyRouteReady, noteLoadError, updateTitle, updateIcon, updateCover, updateContent,
   updateCanvas, updateNotebook, markContentDirty, renameNoteFromAgent,
 } = useWorkspaceNoteSession({ router, route, routeState, flushSave, routeForNote, reportHistorySaveFailure })
+
+watch(() => workspaceStore.activePath, (path) => {
+  void flashcardsStore.refreshSummary(path)
+}, { immediate: true })
+
+watch(saveStatus, (next, prev) => {
+  if (prev === 'saving' && next === 'saved') {
+    void flashcardsStore.refreshSummary(workspaceStore.activePath)
+  }
+})
 </script>
 
 <template>
@@ -357,6 +371,7 @@ const {
           :note-previews="workspaceStore.sidebarNotePreviews"
           :plugin-items="pluginUiContributions.sidebarItems"
           :home-favorite-keys="homeFavoriteKeys"
+          :flashcards-due-count="flashcardsDueCount"
           @preview-tags="sidebarModeOverride = 'tag-preview'"
           @create-note="createNote"
           @create-notebook="createNotebook"
@@ -374,6 +389,7 @@ const {
           @open-trash="openTrash"
           @open-settings="openSettings"
           @open-graph="openGraph"
+          @open-flashcards="openFlashcards()"
           @open-board="openBoard"
           @open-plugin-item="openPluginItem"
           @open-home="openWorkspaceHome"
@@ -458,6 +474,7 @@ const {
       <HistoryNotePicker v-else-if="isHistoryIndex" @back="() => router.push('/workspace')" @select="(noteId) => router.push(`/workspace/note/${noteId}/history`)" />
       <div v-else-if="isHistoryView && !historyRouteReady" role="status" class="tw:m-auto tw:p-8 tw:text-sm tw:text-content-muted">{{ t('workspace.history.timeline.loading') }}</div>
       <HistoryView v-else-if="isHistoryView && activeNoteId" :note-id="activeNoteId" @open-note="openNote" @back="() => router.push('/workspace/history')" />
+      <FlashcardsView v-else-if="isFlashcardsView" :workspace-path="workspaceStore.activePath" @open-note="openNote" />
       <WorkspaceSettingsView v-else-if="isSettingsView" :section="settingsSection" @back="leaveSystemView" />
       <WorkspaceArchiveView v-else-if="isArchiveView" @back="leaveSystemView" />
       <section
@@ -480,7 +497,7 @@ const {
         </div>
       </section>
       <div
-        v-if="isSandboxPluginRoute || (!isGraphView && !isKanbanView && !isDrawView && !isHistoryView && !isHistoryIndex && !isSettingsView && !isArchiveView)"
+        v-if="isSandboxPluginRoute || (!isGraphView && !isKanbanView && !isDrawView && !isHistoryView && !isHistoryIndex && !isFlashcardsView && !isSettingsView && !isArchiveView)"
         v-show="!isSandboxPluginRoute && !isMobilePrimaryView && !mobileNoteDetailsOpen"
         class="workspace-editor-pane-shell"
       >
@@ -522,9 +539,9 @@ const {
           @plugin-contributions="updatePluginContributions"
         />
       </div>
-      <div class="workspace-right-panel-shell" :class="{ 'workspace-right-panel-shell--hidden': !rightPanelOpen || isMobilePrimaryView || isPhone || isHistoryView || isHistoryIndex || isSettingsView || isArchiveView }">
+      <div class="workspace-right-panel-shell" :class="{ 'workspace-right-panel-shell--hidden': !rightPanelOpen || isMobilePrimaryView || isPhone || isHistoryView || isHistoryIndex || isFlashcardsView || isSettingsView || isArchiveView }">
         <WorkspaceRightPanel
-          v-if="rightPanelOpen && !isMobilePrimaryView && !isPhone && !isHistoryView && !isHistoryIndex && !isSettingsView && !isArchiveView"
+          v-if="rightPanelOpen && !isMobilePrimaryView && !isPhone && !isHistoryView && !isHistoryIndex && !isFlashcardsView && !isSettingsView && !isArchiveView"
           :note="activeNote"
           :editor-root-el="editorRootEl"
           @close="uiStore.toggleRightPanel()"
@@ -568,6 +585,7 @@ const {
       :note-previews="workspaceStore.sidebarNotePreviews"
       :plugin-items="pluginUiContributions.sidebarItems"
       :home-favorite-keys="homeFavoriteKeys"
+      :flashcards-due-count="flashcardsDueCount"
       @preview-tags="sidebarModeOverride = 'tag-preview'"
       @create-note="createNote"
       @create-notebook="createNotebook"
@@ -585,6 +603,7 @@ const {
       @open-trash="openTrash"
       @open-settings="openSettings"
       @open-graph="openGraph"
+      @open-flashcards="openFlashcards()"
       @open-board="openBoard"
       @open-plugin-item="openPluginItem"
       @open-home="openWorkspaceHome"

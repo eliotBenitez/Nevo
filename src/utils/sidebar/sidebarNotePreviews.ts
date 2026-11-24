@@ -24,6 +24,11 @@ function appendBlockText(node: BlockNode, chunks: string[]) {
 
 function collectPreviewLines(node: BlockNode, lines: string[]) {
   if (node.type === 'text') return
+  if (node.type === 'flashcard_block') {
+    const front = typeof node.attrs?.front === 'string' ? node.attrs.front.trim() : ''
+    if (front) lines.push(front)
+    return
+  }
   if (node.type !== 'doc' && !SKIPPED_BLOCK_TYPES.has(node.type)) {
     const chunks: string[] = []
     appendBlockText(node, chunks)

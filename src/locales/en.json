@@ -807,7 +807,8 @@
       "history": "History",
       "trash": "Archive",
       "plugins": "Plugins",
-      "settings": "Settings"
+      "settings": "Settings",
+      "flashcards": "Flashcards"
     },
     "systemView": {
       "backToWorkspace": "Back to workspace"
@@ -2497,6 +2498,17 @@
       "languageAria": "Code language",
       "copy": "Copy code",
       "copied": "Copied"
+    },
+    "flashcard": {
+      "title": "Flashcard",
+      "frontLabel": "Front",
+      "backLabel": "Back",
+      "frontPlaceholder": "Question or prompt…",
+      "backPlaceholder": "Answer…",
+      "oneSided": "1-sided",
+      "twoSided": "2-sided",
+      "reverseTooltip": "Create reverse card too",
+      "removeTooltip": "Remove flashcard"
     }
   },
   "version": "v{version} · Tauri",
@@ -2732,7 +2744,8 @@
       "divider": "Divider",
       "ai_continue": "Continue writing",
       "ai_summarize": "Summarize",
-      "ai_ask": "Ask AI"
+      "ai_ask": "Ask AI",
+      "flashcard": "Flashcard"
     }
   },
   "noteEmbed": {
@@ -3672,5 +3685,54 @@
       "actionFailed": "The action could not be completed."
     },
     "untitled": "Untitled"
+  },
+  "flashcards": {
+    "title": "Flashcards",
+    "subtitle": "Spaced repetition powered by FSRS-5",
+    "rootFolder": "Workspace root",
+    "dueBadge": "{n} due",
+    "actions": {
+      "rescan": "Rescan notes",
+      "studyAll": "Study due ({n})",
+      "practiceAhead": "Practice ahead",
+      "reviewNote": "Review flashcards in this note"
+    },
+    "stats": {
+      "due": "Due now",
+      "new": "New",
+      "reviewedToday": "Reviewed today",
+      "total": "Total cards"
+    },
+    "sections": {
+      "byFolder": "By folder",
+      "byTag": "By tag"
+    },
+    "empty": {
+      "noCardsTitle": "No flashcards yet",
+      "noCardsHint": "Type /flashcard in any note or wrap text in {{cloze}} brackets.",
+      "allCaughtUpTitle": "All caught up for now!"
+    },
+    "session": {
+      "exit": "Back to decks",
+      "showAnswer": "Show answer",
+      "suspend": "Suspend",
+      "suspendTooltip": "Hide this card from future reviews",
+      "completedTitle": "Session complete",
+      "completedSummary": "Reviewed {reviewed} cards ({again} marked Again).",
+      "backToDecks": "Back to decks"
+    },
+    "ratings": {
+      "again": "Again",
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy"
+    },
+    "intervals": {
+      "minutes": "{n}m",
+      "hours": "{n}h",
+      "days": "{n}d",
+      "months": "{n}mo",
+      "years": "{n}y"
+    }
   }
 }

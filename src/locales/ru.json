@@ -807,7 +807,8 @@
       "history": "История",
       "trash": "Архив",
       "plugins": "Плагины",
-      "settings": "Настройки"
+      "settings": "Настройки",
+      "flashcards": "Карточки"
     },
     "systemView": {
       "backToWorkspace": "К пространству"
@@ -2497,6 +2498,17 @@
       "languageAria": "Язык кода",
       "copy": "Копировать код",
       "copied": "Скопировано"
+    },
+    "flashcard": {
+      "title": "Карточка",
+      "frontLabel": "Вопрос",
+      "backLabel": "Ответ",
+      "frontPlaceholder": "Вопрос или подсказка…",
+      "backPlaceholder": "Ответ…",
+      "oneSided": "1-сторонняя",
+      "twoSided": "2-сторонняя",
+      "reverseTooltip": "Создать также обратную карточку",
+      "removeTooltip": "Удалить карточку"
     }
   },
   "version": "v{version} · Tauri",
@@ -2732,7 +2744,8 @@
       "divider": "Разделитель",
       "ai_continue": "Продолжить текст",
       "ai_summarize": "Кратко изложить",
-      "ai_ask": "Спросить AI"
+      "ai_ask": "Спросить AI",
+      "flashcard": "Карточка"
     }
   },
   "noteEmbed": {
@@ -3672,5 +3685,54 @@
       "actionFailed": "Не удалось выполнить действие."
     },
     "untitled": "Без названия"
+  },
+  "flashcards": {
+    "title": "Карточки",
+    "subtitle": "Интервальные повторения на базе FSRS-5",
+    "rootFolder": "Корень пространства",
+    "dueBadge": "{n} к повтору",
+    "actions": {
+      "rescan": "Пересканировать",
+      "studyAll": "Повторить ({n})",
+      "practiceAhead": "Повторить заранее",
+      "reviewNote": "Повторить карточки этой заметки"
+    },
+    "stats": {
+      "due": "К повтору",
+      "new": "Новые",
+      "reviewedToday": "Сегодня",
+      "total": "Всего"
+    },
+    "sections": {
+      "byFolder": "По папкам",
+      "byTag": "По тегам"
+    },
+    "empty": {
+      "noCardsTitle": "Карточек пока нет",
+      "noCardsHint": "Введите /flashcard в заметке или выделите пропуск через {{текст}}.",
+      "allCaughtUpTitle": "На сегодня всё повторено!"
+    },
+    "session": {
+      "exit": "К колодам",
+      "showAnswer": "Показать ответ",
+      "suspend": "Отложить",
+      "suspendTooltip": "Скрыть карточку из будущих повторений",
+      "completedTitle": "Сессия завершена",
+      "completedSummary": "Повторено карточек: {reviewed} (снова: {again}).",
+      "backToDecks": "К колодам"
+    },
+    "ratings": {
+      "again": "Снова",
+      "hard": "Трудно",
+      "good": "Хорошо",
+      "easy": "Легко"
+    },
+    "intervals": {
+      "minutes": "{n}м",
+      "hours": "{n}ч",
+      "days": "{n}д",
+      "months": "{n}мес",
+      "years": "{n}г"
+    }
   }
 }

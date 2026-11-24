@@ -10,6 +10,7 @@ import { createCodeBlockNodeView } from './code-block'
 import { createMermaidNodeView } from './mermaid'
 import { createHtmlNodeView } from './html'
 import { createQueryNodeView } from './query'
+import { createFlashcardNodeView } from './flashcard'
 import { createDrawNodeView } from './draw'
 import { createMarkmapNodeView } from './markmap'
 import { createVegaNodeView } from './vega'
@@ -62,6 +63,9 @@ export function createCoreNodeViews(schema: Schema, options?: CoreNodeViewOption
   }
   if (schema.nodes.query_block) {
     nodeViews.query_block = (node, view, getPos) => createQueryNodeView(node, view, getPos, options)
+  }
+  if (schema.nodes.flashcard_block) {
+    nodeViews.flashcard_block = (node, view, getPos) => createFlashcardNodeView(node, view, getPos, options)
   }
   if (schema.nodes.draw_block) {
     nodeViews.draw_block = (node, view, getPos) => createDrawNodeView(node, view, getPos, options)
