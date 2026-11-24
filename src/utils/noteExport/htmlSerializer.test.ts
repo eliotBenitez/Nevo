@@ -306,3 +306,16 @@ describe('serializeNoteToHtml — html_block', () => {
     expect(html).not.toContain('<script>alert(1)')
   })
 })
+
+describe('serializeNoteToHtml — flashcard_block', () => {
+  it('renders Q&A and escapes HTML characters', async () => {
+    const { html } = await serializeNoteToHtml(note({
+      type: 'doc',
+      content: [{
+        type: 'flashcard_block',
+        attrs: { cardId: 'c1', front: '2 < 3?', back: '<b>Yes</b>', reversed: false },
+      }],
+    }), 'Doc_assets')
+    expect(html).toContain('<div class="nv-export-flashcard"><p><strong>Q:</strong> 2 &lt; 3?</p><p><strong>A:</strong> &lt;b&gt;Yes&lt;/b&gt;</p></div>')
+  })
+})

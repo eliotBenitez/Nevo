@@ -316,3 +316,20 @@ describe('serializeNoteToDocx — html_block', () => {
     expect(xml).toContain('&lt;b&gt;x&lt;/b&gt;')
   })
 })
+
+describe('serializeNoteToDocx — flashcard_block', () => {
+  it('renders Q&A paragraphs', async () => {
+    const doc = await serializeNoteToDocx(note({
+      type: 'doc',
+      content: [{
+        type: 'flashcard_block',
+        attrs: { cardId: 'c1', front: 'Question?', back: 'Answer!', reversed: false },
+      }],
+    }), stubHelpers())
+    const xml = await documentXml(doc)
+    expect(xml).toContain('Q: ')
+    expect(xml).toContain('Question?')
+    expect(xml).toContain('A: ')
+    expect(xml).toContain('Answer!')
+  })
+})

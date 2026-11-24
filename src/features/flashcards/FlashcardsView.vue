@@ -32,10 +32,17 @@ const session = useFlashcardsSession({
   onSessionChange: () => flashcardsStore.refreshSummary(props.workspacePath),
 })
 
+async function startNoteDeck(noteId: string) {
+  const started = await session.start({ noteId })
+  if (!started) {
+    await session.start({ noteId, includeUpcoming: true })
+  }
+}
+
 async function loadInitial() {
   await flashcardsStore.refreshSummary(props.workspacePath)
   if (routeNoteId.value) {
-    await startDeck({ noteId: routeNoteId.value })
+    await startNoteDeck(routeNoteId.value)
   }
 }
 
@@ -50,7 +57,7 @@ watch(() => props.workspacePath, () => {
 
 watch(routeNoteId, (noteId) => {
   if (noteId) {
-    void startDeck({ noteId })
+    void startNoteDeck(noteId)
   }
 })
 

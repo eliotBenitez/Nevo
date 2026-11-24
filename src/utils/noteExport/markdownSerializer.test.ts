@@ -199,3 +199,16 @@ describe('serializeNoteToMarkdown — html_block', () => {
     expect(parsed.content.content).toContainEqual({ type: 'html_block', attrs: { code, height: 300 } })
   })
 })
+
+describe('serializeNoteToMarkdown — flashcard_block', () => {
+  it('renders Q&A blockquote', () => {
+    const note = noteWith([
+      {
+        type: 'flashcard_block',
+        attrs: { cardId: 'c1', front: 'What is FSRS?', back: 'Spaced repetition', reversed: false },
+      },
+    ])
+    const { markdown } = serializeNoteToMarkdown(note, 'assets')
+    expect(markdown).toContain('> **Q:** What is FSRS?\n>\n> **A:** Spaced repetition')
+  })
+})

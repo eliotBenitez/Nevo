@@ -1,50 +1,25 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRouter } from 'vue-router'
-import { ChevronRight, Layers, PanelRight } from '../../ui/icons'
+import { ChevronRight, PanelRight } from '../../ui/icons'
 import { useI18n } from 'vue-i18n'
 import NvNoteIcon from '../../ui/primitives/NvNoteIcon.vue'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useTreeStore } from '../../stores/tree'
 import { useNoteStore } from '../../stores/note'
 import { useUiStore } from '../../stores/ui'
-import { useFlashcardsStore } from '../../stores/flashcards'
 import { useDeviceLayout } from '../../composables/useDeviceLayout'
 import type { NoteDocument } from '../../types/note'
 
 const props = defineProps<{ note: NoteDocument | null }>()
 
 const { t } = useI18n()
-const router = useRouter()
 const workspaceStore = useWorkspaceStore()
 const treeStore = useTreeStore()
-const noteStore = useNoteStore()
 const uiStore = useUiStore()
-const flashcardsStore = useFlashcardsStore()
-const { isDirty, saveStatus } = storeToRefs(noteStore)
+const { isDirty } = storeToRefs(useNoteStore())
 const { rightPanelOpen } = storeToRefs(uiStore)
-const { noteStats } = storeToRefs(flashcardsStore)
 const { useDrawerNavigation } = useDeviceLayout()
-
-watch(
-  () => [workspaceStore.activePath, props.note?.id] as const,
-  ([workspacePath, noteId]) => {
-    void flashcardsStore.refreshNoteStats(workspacePath, noteId)
-  },
-  { immediate: true },
-)
-
-watch(saveStatus, (next, prev) => {
-  if (prev === 'saving' && next === 'saved') {
-    void flashcardsStore.refreshNoteStats(workspaceStore.activePath, props.note?.id)
-  }
-})
-
-function reviewNoteFlashcards() {
-  if (!props.note?.id) return
-  void router.push({ path: '/workspace/flashcards', query: { noteId: props.note.id } })
-}
 
 interface BreadcrumbItem {
   icon: string
@@ -91,17 +66,6 @@ const trail = computed<BreadcrumbItem[]>(() => {
     </div>
 
     <div class="breadcrumb-strip__actions tw:flex tw:shrink-0 tw:items-center tw:justify-end tw:gap-1.5">
-      <button
-        v-if="note && noteStats && noteStats.noteId === note.id && noteStats.totalCount > 0"
-        type="button"
-        class="nv-btn tw:inline-flex tw:items-center tw:gap-1.5 tw:px-2 tw:text-[12px]"
-        :class="noteStats.dueCount > 0 ? 'tw:text-accent' : 'tw:text-content-muted'"
-        :title="t('flashcards.actions.reviewNote')"
-        @click="reviewNoteFlashcards"
-      >
-        <Layers :size="13" />
-        <span>{{ noteStats.dueCount > 0 ? noteStats.dueCount : noteStats.totalCount }}</span>
-      </button>
       <button
         v-if="!useDrawerNavigation"
         type="button"

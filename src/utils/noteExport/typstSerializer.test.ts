@@ -317,3 +317,18 @@ describe('serializeNoteToTypst — html_block', () => {
     expect(source).toContain('#raw(block: true, lang: "html", "<p>Hi</p>")')
   })
 })
+
+describe('serializeNoteToTypst — flashcard_block', () => {
+  it('renders Q&A block and escapes Typst characters', () => {
+    const { source } = serializeNoteToTypst(note({
+      type: 'doc',
+      content: [{
+        type: 'flashcard_block',
+        attrs: { cardId: 'c1', front: 'What is #1?', back: 'Answer [here]', reversed: false },
+      }],
+    }))
+    expect(source).toContain('#strong[Q:]')
+    expect(source).toContain('#strong[A:]')
+    expect(source).toContain('\\#1?')
+  })
+})

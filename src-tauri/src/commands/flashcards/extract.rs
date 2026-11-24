@@ -73,27 +73,14 @@ fn collect_inline_text(node: &Value, out: &mut String) {
                 out.push('$');
             }
         }
-        _ => {
-            if let Some(children) = node.get("content").and_then(Value::as_array) {
-                for child in children {
-                    collect_inline_text(child, out);
-                }
-            }
-        }
+        _ => {}
     }
 }
 
 fn is_textblock_for_cloze(kind: &str) -> bool {
     matches!(
         kind,
-        "paragraph"
-            | "heading"
-            | "blockquote"
-            | "callout"
-            | "checklist_item"
-            | "toggle_title"
-            | "table_cell"
-            | "table_header"
+        "paragraph" | "heading" | "checklist_item" | "toggle_title"
     )
 }
 
@@ -285,21 +272,18 @@ fn walk_node(note_id: &str, node: &Value, out: &mut Vec<ExtractedCard>) {
         let mut text = String::new();
         if let Some(children) = node.get("content").and_then(Value::as_array) {
             for child in children {
-                if !is_textblock_for_cloze(node_type(child)) {
-                    collect_inline_text(child, &mut text);
-                }
+                collect_inline_text(child, &mut text);
             }
         }
         if text.contains("{{") {
             build_cloze_cards(note_id, attr_str(node, "id"), &text, out);
         }
+        return;
     }
 
     if let Some(children) = node.get("content").and_then(Value::as_array) {
         for child in children {
-            if !matches!(node_type(child), "text" | "hard_break" | "math_inline") {
-                walk_node(note_id, child, out);
-            }
+            walk_node(note_id, child, out);
         }
     }
 }
@@ -420,5 +404,42 @@ mod tests {
 
         let cards = extract_cards_from_content("n1", &doc);
         assert!(cards.is_empty());
+    }
+
+    #[test]
+    fn nested_containers_do_not_duplicate_cloze_cards() {
+        let doc = json!({
+            "type": "doc",
+            "content": [
+                {
+                    "type": "blockquote",
+                    "content": [
+                        {
+                            "type": "bullet_list",
+                            "content": [
+                                {
+                                    "type": "list_item",
+                                    "content": [
+                                        {
+                                            "type": "paragraph",
+                                            "attrs": { "id": "nested-p" },
+                                            "content": [
+                                                { "type": "text", "text": "Water boils at {{100°C}}." }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        });
+
+        let cards = extract_cards_from_content("n1", &doc);
+        assert_eq!(cards.len(), 1);
+        assert_eq!(cards[0].id, "cloze:n1:nested-p:1");
+        assert_eq!(cards[0].front, "Water boils at [...].");
+        assert_eq!(cards[0].back, "100°C");
     }
 }

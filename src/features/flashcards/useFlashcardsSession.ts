@@ -52,13 +52,17 @@ export function useFlashcardsSession(options: UseFlashcardsSessionOptions) {
     return queue.value[currentIndex.value] ?? null
   })
 
-  const completed = computed(() => active.value && queue.value.length > 0 && currentIndex.value >= queue.value.length)
+  const completed = computed(() =>
+    active.value
+    && currentIndex.value >= queue.value.length
+    && (queue.value.length > 0 || reviewedCount.value > 0),
+  )
   const totalInSession = computed(() => queue.value.length)
   const progressCurrent = computed(() => Math.min(currentIndex.value + (completed.value ? 0 : 1), queue.value.length))
 
-  async function start(filter: FlashcardFilter = {}) {
+  async function start(filter: FlashcardFilter = {}): Promise<boolean> {
     const workspacePath = options.getWorkspacePath()
-    if (!workspacePath) return
+    if (!workspacePath) return false
     loading.value = true
     error.value = null
     activeFilter.value = filter
@@ -69,10 +73,12 @@ export function useFlashcardsSession(options: UseFlashcardsSessionOptions) {
       revealed.value = false
       reviewedCount.value = 0
       againCount.value = 0
-      active.value = true
+      active.value = items.length > 0
+      return items.length > 0
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
       active.value = false
+      return false
     } finally {
       loading.value = false
     }
@@ -92,7 +98,11 @@ export function useFlashcardsSession(options: UseFlashcardsSessionOptions) {
     try {
       await flashcardsCommands.reviewCard(workspacePath, card.id, rating)
       reviewedCount.value += 1
-      if (rating === 1) againCount.value += 1
+      if (rating === 1) {
+        againCount.value += 1
+        // Re-queue missed card at the end of the current session (like Anki intra-day Again).
+        queue.value = [...queue.value, { ...card, lapses: card.lapses + 1 }]
+      }
       revealed.value = false
       currentIndex.value += 1
       await options.onSessionChange?.()
@@ -114,6 +124,9 @@ export function useFlashcardsSession(options: UseFlashcardsSessionOptions) {
       queue.value = queue.value.filter((_, idx) => idx !== currentIndex.value)
       revealed.value = false
       await options.onSessionChange?.()
+      if (queue.value.length === 0 && reviewedCount.value === 0) {
+        exit()
+      }
     } catch (err) {
       error.value = err instanceof Error ? err.message : String(err)
     } finally {

@@ -39,7 +39,7 @@ const sampleCard = (id: string) => ({
 })
 
 describe('useFlashcardsSession', () => {
-  it('loads queue, reveals, rates, and completes session', async () => {
+  it('loads queue, reveals, re-queues Again, and completes session', async () => {
     getDueQueueMock.mockResolvedValue([sampleCard('c1'), sampleCard('c2')])
     reviewCardMock.mockResolvedValue({ cardId: 'c1', nextDue: '2026-11-25T00:00:00Z', scheduledDays: 1, state: 2 })
     const onSessionChange = vi.fn()
@@ -50,7 +50,8 @@ describe('useFlashcardsSession', () => {
       enableKeyboard: false,
     })
 
-    await session.start({ folderId: 'f1' })
+    const started = await session.start({ folderId: 'f1' })
+    expect(started).toBe(true)
     expect(session.active.value).toBe(true)
     expect(session.currentCard.value?.id).toBe('c1')
     expect(session.revealed.value).toBe(false)
@@ -64,10 +65,46 @@ describe('useFlashcardsSession', () => {
     expect(session.currentCard.value?.id).toBe('c2')
     expect(session.revealed.value).toBe(false)
 
+    // Rating Again (1) re-queues c2 at the end of the session
     await session.rate(1)
-    expect(session.completed.value).toBe(true)
-    expect(session.reviewedCount.value).toBe(2)
+    expect(session.completed.value).toBe(false)
+    expect(session.currentCard.value?.id).toBe('c2')
     expect(session.againCount.value).toBe(1)
+
+    await session.rate(3)
+    expect(session.completed.value).toBe(true)
+    expect(session.reviewedCount.value).toBe(3)
+  })
+
+  it('keeps active false when starting with an empty queue', async () => {
+    getDueQueueMock.mockResolvedValue([])
+    const session = useFlashcardsSession({
+      getWorkspacePath: () => '/ws',
+      enableKeyboard: false,
+    })
+
+    const started = await session.start({ noteId: 'empty-note' })
+    expect(started).toBe(false)
+    expect(session.active.value).toBe(false)
+    expect(session.completed.value).toBe(false)
+  })
+
+  it('exits cleanly when suspending the only remaining unreviewed card', async () => {
+    getDueQueueMock.mockResolvedValue([sampleCard('only')])
+    setSuspendedMock.mockResolvedValue(undefined)
+    const onExit = vi.fn()
+
+    const session = useFlashcardsSession({
+      getWorkspacePath: () => '/ws',
+      onExit,
+      enableKeyboard: false,
+    })
+
+    await session.start()
+    await session.suspendCurrent()
+    expect(setSuspendedMock).toHaveBeenCalledWith('/ws', 'only', true)
+    expect(session.active.value).toBe(false)
+    expect(onExit).toHaveBeenCalledTimes(1)
   })
 
   it('formats intervals across minutes, hours, days, months, and years', () => {
