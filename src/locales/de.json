@@ -1014,12 +1014,6 @@
       "yesterday": "gestern",
       "daysAgo": "vor {count} Tagen"
     },
-    "codeBlock": {
-      "plainText": "Klartext",
-      "languageAria": "Programmiersprache",
-      "copy": "Code kopieren",
-      "copied": "Kopiert"
-    },
     "blockMenu": {
       "turnInto": "Umwandeln in",
       "paragraph": "Absatz",
@@ -2497,6 +2491,12 @@
       "noSuggestions": "Keine Vorschläge",
       "addToDictionary": "Zum Wörterbuch hinzufügen",
       "ignoreWord": "In dieser Notiz ignorieren"
+    },
+    "codeBlock": {
+      "plainText": "Klartext",
+      "languageAria": "Programmiersprache",
+      "copy": "Code kopieren",
+      "copied": "Kopiert"
     }
   },
   "version": "v{version} · Tauri",

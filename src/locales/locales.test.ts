@@ -44,6 +44,15 @@ describe('locale messages', () => {
     })
   })
 
+  it.each(localeMessages)('defines code block labels in %s', (_locale, messages) => {
+    expect(messages.editor.codeBlock).toEqual({
+      plainText: expect.any(String),
+      languageAria: expect.any(String),
+      copy: expect.any(String),
+      copied: expect.any(String),
+    })
+  })
+
   it('defines concise single-word search labels for all locales', () => {
     expect(ru.workspace.titlebarSearch.placeholder).toBe('Поиск')
     expect(ru.workspace.home.search).toBe('Поиск')

@@ -1015,12 +1015,6 @@
       "yesterday": "昨天",
       "daysAgo": "{count} 天前"
     },
-    "codeBlock": {
-      "plainText": "纯文本",
-      "languageAria": "代码语言",
-      "copy": "复制代码",
-      "copied": "已复制"
-    },
     "blockMenu": {
       "turnInto": "转换为",
       "paragraph": "段落",
@@ -2503,6 +2497,12 @@
       "noSuggestions": "暂无建议",
       "addToDictionary": "添加到词典",
       "ignoreWord": "在此笔记中忽略"
+    },
+    "codeBlock": {
+      "plainText": "纯文本",
+      "languageAria": "代码语言",
+      "copy": "复制代码",
+      "copied": "已复制"
     }
   },
   "version": "v{version} · Tauri",
