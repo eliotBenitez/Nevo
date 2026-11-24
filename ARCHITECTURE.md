@@ -341,7 +341,7 @@ change stored note icons.
   (`waitForActiveEditor` + `writeEditorMarkdown`). Design: `docs/superpowers/specs/2026-10-17-ai-chat-design.md`.
 - **Built-in PDF viewer & full-text PDF indexing** — Attached PDF `file_block` nodes open inside
   an in-app `PdfViewerView` tab (`/workspace/pdf/:assetKey`, powered by `pdfjs-dist` loaded
-  lazily) via `mediaHttpUrl`. Highlights and margin notes persist per-asset in
+  lazily) via `safeWorkspaceAssetUrl` (`nevoasset://`). Highlights and margin notes persist per-asset in
   `.nevo/pdf-annotations/<filename>.json` (`src-tauri/src/commands/pdf/annotations.rs`).
   Selected fragments can be cited into open note tabs (via `trackPointerDrag` or the
   selection toolbar) as a `blockquote` containing a `nevo-pdf://.nevo/assets/<file>#page=N`

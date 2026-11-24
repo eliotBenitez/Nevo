@@ -10,7 +10,7 @@ import {
   Plus,
   Search,
 } from '../../ui/icons'
-import { mediaHttpUrl } from '../../tauri/mediaServer'
+import { safeWorkspaceAssetUrl } from '../../utils/workspaceAssetUrl'
 import { noteCommands } from '../../tauri/commands'
 import { useTabsStore } from '../../stores/tabs'
 import { useToast } from '../../ui/composables/useToast'
@@ -64,7 +64,7 @@ const displayTitle = computed(() =>
 
 const mediaUrl = computed(() => {
   if (!props.workspacePath || !props.assetSrc) return null
-  return mediaHttpUrl(`${props.workspacePath}/${props.assetSrc}`, props.assetSrc)
+  return safeWorkspaceAssetUrl(props.assetSrc)
 })
 
 const noteTabs = computed(() =>
