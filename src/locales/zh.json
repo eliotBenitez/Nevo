@@ -1928,6 +1928,10 @@
           "ios": "iOS",
           "all": "所有设备"
         }
+      },
+      "flashcards": {
+        "title": "闪卡",
+        "description": "基于 /flashcard 块和 {{填空}} 语法的 FSRS-5 间隔重复学习系统。"
       }
     },
     "mcp": {

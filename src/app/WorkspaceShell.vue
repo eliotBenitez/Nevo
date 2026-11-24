@@ -70,6 +70,7 @@ import { useWorkspaceSidebarLayout } from './composables/shell/useWorkspaceSideb
 import { useWorkspaceAppearance } from './composables/shell/useWorkspaceAppearance'
 import { useWorkspaceLifecycleWatchers } from './composables/shell/useWorkspaceLifecycleWatchers'
 import { useWorkspaceNoteSession } from './composables/shell/useWorkspaceNoteSession'
+import { isPluginEnabled } from '../utils/system-plugins'
 import type { NevoSandboxSidebarItem } from '../types/editor-plugin'
 
 const router = useRouter()
@@ -86,6 +87,7 @@ const tabsStore = useTabsStore()
 const kanbanStore = useKanbanStore()
 const flashcardsStore = useFlashcardsStore()
 const { dueCount: flashcardsDueCount } = storeToRefs(flashcardsStore)
+const flashcardsEnabled = computed(() => isPluginEnabled(workspaceStore.availablePlugins, 'nevo.flashcards'))
 const { manifest, settings, appConfig, diagnostics } = storeToRefs(workspaceStore)
 const showTitleBarSearch = computed(() => appConfig.value.showTitleBarSearch)
 const { activeNote, saveStatus } = storeToRefs(noteStore)
@@ -248,7 +250,7 @@ const {
   floatingRevealed, onEdgeEnter, onSidebarEnter, onSidebarLeave, toggleSidebarOrPin,
 } = useWorkspaceSidebarLayout({ editorRootEl, useDrawerNavigation, isWorkspaceHome })
 
-const rightPanelVisible = computed(() => rightPanelOpen.value && !isMobilePrimaryView.value && !isPhone.value && !isHistoryView.value && !isHistoryIndex.value && !isFlashcardsView.value && !isSettingsView.value && !isArchiveView.value)
+const rightPanelVisible = computed(() => rightPanelOpen.value && !isMobilePrimaryView.value && !isPhone.value && !isHistoryView.value && !isHistoryIndex.value && !(flashcardsEnabled.value && isFlashcardsView.value) && !isSettingsView.value && !isArchiveView.value)
 
 const {
   renameModal, onTreeAction, handleRequestExport, submitRename, closeRenameModal,
@@ -281,12 +283,17 @@ const {
   updateCanvas, updateNotebook, markContentDirty, renameNoteFromAgent,
 } = useWorkspaceNoteSession({ router, route, routeState, flushSave, routeForNote, reportHistorySaveFailure })
 
-watch(() => workspaceStore.activePath, (path) => {
+watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([enabled, path]) => {
+  if (!enabled) {
+    flashcardsStore.reset()
+    if (isFlashcardsView.value) void router.replace('/workspace')
+    return
+  }
   void flashcardsStore.refreshSummary(path)
 }, { immediate: true })
 
 watch(saveStatus, (next, prev) => {
-  if (prev === 'saving' && next === 'saved') {
+  if (flashcardsEnabled.value && prev === 'saving' && next === 'saved') {
     void flashcardsStore.refreshSummary(workspaceStore.activePath)
   }
 })
@@ -371,6 +378,7 @@ watch(saveStatus, (next, prev) => {
           :note-previews="workspaceStore.sidebarNotePreviews"
           :plugin-items="pluginUiContributions.sidebarItems"
           :home-favorite-keys="homeFavoriteKeys"
+          :flashcards-enabled="flashcardsEnabled"
           :flashcards-due-count="flashcardsDueCount"
           @preview-tags="sidebarModeOverride = 'tag-preview'"
           @create-note="createNote"
@@ -474,7 +482,7 @@ watch(saveStatus, (next, prev) => {
       <HistoryNotePicker v-else-if="isHistoryIndex" @back="() => router.push('/workspace')" @select="(noteId) => router.push(`/workspace/note/${noteId}/history`)" />
       <div v-else-if="isHistoryView && !historyRouteReady" role="status" class="tw:m-auto tw:p-8 tw:text-sm tw:text-content-muted">{{ t('workspace.history.timeline.loading') }}</div>
       <HistoryView v-else-if="isHistoryView && activeNoteId" :note-id="activeNoteId" @open-note="openNote" @back="() => router.push('/workspace/history')" />
-      <FlashcardsView v-else-if="isFlashcardsView" :workspace-path="workspaceStore.activePath" @open-note="openNote" />
+      <FlashcardsView v-else-if="flashcardsEnabled && isFlashcardsView" :workspace-path="workspaceStore.activePath" @open-note="openNote" />
       <WorkspaceSettingsView v-else-if="isSettingsView" :section="settingsSection" @back="leaveSystemView" />
       <WorkspaceArchiveView v-else-if="isArchiveView" @back="leaveSystemView" />
       <section
@@ -497,7 +505,7 @@ watch(saveStatus, (next, prev) => {
         </div>
       </section>
       <div
-        v-if="isSandboxPluginRoute || (!isGraphView && !isKanbanView && !isDrawView && !isHistoryView && !isHistoryIndex && !isFlashcardsView && !isSettingsView && !isArchiveView)"
+        v-if="isSandboxPluginRoute || (!isGraphView && !isKanbanView && !isDrawView && !isHistoryView && !isHistoryIndex && !(flashcardsEnabled && isFlashcardsView) && !isSettingsView && !isArchiveView)"
         v-show="!isSandboxPluginRoute && !isMobilePrimaryView && !mobileNoteDetailsOpen"
         class="workspace-editor-pane-shell"
       >
@@ -539,9 +547,9 @@ watch(saveStatus, (next, prev) => {
           @plugin-contributions="updatePluginContributions"
         />
       </div>
-      <div class="workspace-right-panel-shell" :class="{ 'workspace-right-panel-shell--hidden': !rightPanelOpen || isMobilePrimaryView || isPhone || isHistoryView || isHistoryIndex || isFlashcardsView || isSettingsView || isArchiveView }">
+      <div class="workspace-right-panel-shell" :class="{ 'workspace-right-panel-shell--hidden': !rightPanelOpen || isMobilePrimaryView || isPhone || isHistoryView || isHistoryIndex || (flashcardsEnabled && isFlashcardsView) || isSettingsView || isArchiveView }">
         <WorkspaceRightPanel
-          v-if="rightPanelOpen && !isMobilePrimaryView && !isPhone && !isHistoryView && !isHistoryIndex && !isFlashcardsView && !isSettingsView && !isArchiveView"
+          v-if="rightPanelOpen && !isMobilePrimaryView && !isPhone && !isHistoryView && !isHistoryIndex && !(flashcardsEnabled && isFlashcardsView) && !isSettingsView && !isArchiveView"
           :note="activeNote"
           :editor-root-el="editorRootEl"
           @close="uiStore.toggleRightPanel()"
@@ -585,6 +593,7 @@ watch(saveStatus, (next, prev) => {
       :note-previews="workspaceStore.sidebarNotePreviews"
       :plugin-items="pluginUiContributions.sidebarItems"
       :home-favorite-keys="homeFavoriteKeys"
+      :flashcards-enabled="flashcardsEnabled"
       :flashcards-due-count="flashcardsDueCount"
       @preview-tags="sidebarModeOverride = 'tag-preview'"
       @create-note="createNote"

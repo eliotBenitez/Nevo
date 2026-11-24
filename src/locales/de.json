@@ -1926,6 +1926,10 @@
           "ios": "iOS",
           "all": "Alle Geräte"
         }
+      },
+      "flashcards": {
+        "title": "Lernkarten",
+        "description": "Verteilte Wiederholung (FSRS-5) aus /flashcard-Blöcken und {{Lückentext}}."
       }
     },
     "mcp": {

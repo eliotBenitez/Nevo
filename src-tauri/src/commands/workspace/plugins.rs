@@ -58,6 +58,8 @@ export default {
 
 const GITHUB_SYNC_INDEX_JS: &str = "export default {};\n";
 
+const FLASHCARDS_INDEX_JS: &str = "export default {};\n";
+
 const MARKMAP_INDEX_JS: &str = r#"function insertBlock(state, dispatch, nodeName, attrs) {
   const nodeType = state.schema.nodes[nodeName];
   if (!nodeType) return;
@@ -264,6 +266,36 @@ fn bundled_system_plugins() -> Vec<(PluginManifest, &'static str)> {
                 ],
             },
             GITHUB_SYNC_INDEX_JS,
+        ),
+        (
+            PluginManifest {
+                id: "nevo.flashcards".to_string(),
+                name: "Flashcards".to_string(),
+                version: SYSTEM_PLUGIN_VERSION.to_string(),
+                description: "Spaced repetition flashcards (FSRS-5) from notes and cloze syntax."
+                    .to_string(),
+                enabled: false,
+                kind: "system".to_string(),
+                source: "bundled".to_string(),
+                entry_point: "index.js".to_string(),
+                api_version: "1.0.0".to_string(),
+                execution_mode: PluginExecutionMode::TrustedWebview,
+                data_version: 1,
+                capabilities: None,
+                editor_capabilities: vec!["editor.write".to_string()],
+                ui_capabilities: vec![
+                    "workspace.view.register".to_string(),
+                    "workspace.navigation".to_string(),
+                ],
+                workspace_capabilities: vec!["note.read".to_string()],
+                network: None,
+                nevo_version_range: Some("^1.0.0".to_string()),
+                runtimes: None,
+                default_locale: None,
+                priority: Some(20),
+                settings_schema: vec![],
+            },
+            FLASHCARDS_INDEX_JS,
         ),
     ]
 }

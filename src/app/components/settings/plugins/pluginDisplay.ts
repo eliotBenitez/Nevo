@@ -1,6 +1,6 @@
 import { markRaw } from 'vue'
 import type { Component } from 'vue'
-import { BarChart3, GitBranch, Kanban, LayoutTemplate, Network } from '../../../../ui/icons'
+import { BarChart3, GitBranch, Kanban, Layers, LayoutTemplate, Network } from '../../../../ui/icons'
 import type { PluginManifest } from '../../../../types/workspace'
 import { isSystemPluginId, SYSTEM_PLUGIN_SHORT_IDS } from '../../../../utils/system-plugins'
 import { pluginText, type PluginCatalogMessages } from '../../../../core/plugins/pluginMessages'
@@ -13,6 +13,7 @@ export const systemPluginIcons: Record<string, Component> = {
   'nevo.vega': markRaw(BarChart3),
   'nevo.markmap': markRaw(Network),
   'nevo.github-sync': markRaw(GitBranch),
+  'nevo.flashcards': markRaw(Layers),
 }
 
 export function pluginTitle(

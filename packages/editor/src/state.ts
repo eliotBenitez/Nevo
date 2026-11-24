@@ -54,6 +54,7 @@ export interface CreateNevoEditorStateOptions {
   enableVega?: boolean
   enableMarkmap?: boolean
   enableDraw?: boolean
+  enableFlashcards?: boolean
   /** Adds the `@` date-suggest plugin; only hosts that render its popup should opt in. */
   enableDateSuggest?: boolean
   /** Reuse an already-parsed ProseMirror doc instead of parsing `content`
@@ -250,6 +251,10 @@ export function createNevoEditorState(options: CreateNevoEditorStateOptions): Ne
     const drawIdx = slashItems.findIndex(item => item.id === 'draw')
     if (drawIdx !== -1) slashItems.splice(drawIdx, 1)
   }
+  if (options.enableFlashcards === false) {
+    const flashcardIdx = slashItems.findIndex(item => item.id === 'flashcard')
+    if (flashcardIdx !== -1) slashItems.splice(flashcardIdx, 1)
+  }
   if (commandRegistry.has('core.template.insert')) {
     slashItems.push({
       id: 'insert-template',
@@ -322,7 +327,9 @@ export function createNevoEditorState(options: CreateNevoEditorStateOptions): Ne
     }))
   }
   plugins.push(createLinkPickerPlugin())
-  plugins.push(createClozeDecorationPlugin())
+  if (options.enableFlashcards !== false) {
+    plugins.push(createClozeDecorationPlugin())
+  }
   if (options.internalLinkExists) {
     plugins.push(createBrokenLinkDecorationPlugin({ exists: options.internalLinkExists }))
   }

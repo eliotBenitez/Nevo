@@ -1926,6 +1926,10 @@
           "ios": "iOS",
           "all": "Todos los dispositivos"
         }
+      },
+      "flashcards": {
+        "title": "Tarjetas",
+        "description": "Repetición espaciada (FSRS-5) desde bloques /flashcard y huecos {{cloze}}."
       }
     },
     "mcp": {

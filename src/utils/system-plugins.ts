@@ -1,6 +1,6 @@
 import type { PluginManifest } from '../types/workspace'
 
-export const SYSTEM_PLUGIN_IDS = ['nevo.kanban', 'nevo.templates', 'nevo.vega', 'nevo.markmap', 'nevo.github-sync'] as const
+export const SYSTEM_PLUGIN_IDS = ['nevo.kanban', 'nevo.templates', 'nevo.vega', 'nevo.markmap', 'nevo.github-sync', 'nevo.flashcards'] as const
 export type SystemPluginId = typeof SYSTEM_PLUGIN_IDS[number]
 
 export const SYSTEM_PLUGIN_SHORT_IDS: Record<SystemPluginId, string> = {
@@ -9,6 +9,7 @@ export const SYSTEM_PLUGIN_SHORT_IDS: Record<SystemPluginId, string> = {
   'nevo.vega': 'vega',
   'nevo.markmap': 'markmap',
   'nevo.github-sync': 'githubSync',
+  'nevo.flashcards': 'flashcards',
 }
 
 export function isSystemPluginId(pluginId: string): pluginId is SystemPluginId {

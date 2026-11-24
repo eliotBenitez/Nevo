@@ -1926,6 +1926,10 @@
           "ios": "iOS",
           "all": "Tous les appareils"
         }
+      },
+      "flashcards": {
+        "title": "Cartes mémoire",
+        "description": "Répétition espacée (FSRS-5) à partir des blocs /flashcard et des trous {{cloze}}."
       }
     },
     "mcp": {

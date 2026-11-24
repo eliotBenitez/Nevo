@@ -116,6 +116,7 @@ export interface EditorCore {
     templates: boolean
     vega: boolean
     markmap: boolean
+    flashcards: boolean
   }
   /** Force broken-link decorations to be recomputed against the latest note
    *  existence state. No-op when the editor view is not ready. */
@@ -235,6 +236,7 @@ export function createEditorCore(): EditorCore {
       templates: false,
       vega: false,
       markmap: false,
+      flashcards: false,
     },
     refreshBrokenLinks() {
       const view = core.editorView
@@ -531,6 +533,7 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
       templates: pluginManifests.find(plugin => plugin.id === 'nevo.templates')?.enabled === true,
       vega: pluginManifests.find(plugin => plugin.id === 'nevo.vega')?.enabled === true,
       markmap: pluginManifests.find(plugin => plugin.id === 'nevo.markmap')?.enabled === true,
+      flashcards: pluginManifests.find(plugin => plugin.id === 'nevo.flashcards')?.enabled === true,
     }
     const previousPluginHost = core.pluginHost
     core.pluginHost = null
@@ -716,6 +719,7 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
       dictation: callbacks.dictation?.plugin,
       enableVega: core.systemPlugins.vega,
       enableMarkmap: core.systemPlugins.markmap,
+      enableFlashcards: core.systemPlugins.flashcards,
       enableDraw: settings.features?.draw !== false,
       enableDateSuggest: Boolean(callbacks.onDateMentionEditRequest),
       pluginHost: core.pluginHost ?? undefined,

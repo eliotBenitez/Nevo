@@ -1926,6 +1926,10 @@
           "ios": "iOS",
           "all": "All devices"
         }
+      },
+      "flashcards": {
+        "title": "Flashcards",
+        "description": "Spaced repetition flashcards (FSRS-5) from /flashcard blocks and {{cloze}} syntax."
       }
     },
     "mcp": {

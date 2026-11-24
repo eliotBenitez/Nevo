@@ -43,6 +43,7 @@ interface Props {
   notePreviews?: SidebarNotePreview[]
   pluginItems?: NevoSandboxSidebarItem[]
   homeFavoriteKeys?: string[]
+  flashcardsEnabled?: boolean
   flashcardsDueCount?: number
 }
 
@@ -503,6 +504,7 @@ function toggleGenericHome() {
       :is-home-active="isHomeActive"
       :is-graph-active="isGraphActive"
       :is-flashcards-active="isFlashcardsActive"
+      :flashcards-enabled="flashcardsEnabled"
       :flashcards-due-count="flashcardsDueCount"
       @open-home="emit('open-home')"
       @open-graph="emit('open-graph')"
