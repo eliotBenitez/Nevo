@@ -112,4 +112,17 @@ describe('KanbanTableView', () => {
     expect(wrapper.text()).not.toContain('To Do')
     wrapper.unmount()
   })
+
+  it('wraps the table in a rounded clipping container with horizontal scrolling', () => {
+    const wrapper = mountTable(makeBoard(), [makeCard()])
+    const frame = wrapper.get('.kb-table__frame')
+    expect(frame.classes()).toContain('tw:overflow-hidden')
+    expect(frame.classes()).toContain('tw:rounded-[calc(10px*var(--radius-scale,1))]')
+
+    const scroll = frame.get('.kb-table__x-scroll')
+    expect(scroll.classes()).toContain('tw:overflow-x-auto')
+    expect(scroll.find('.kb-table__el').exists()).toBe(true)
+
+    wrapper.unmount()
+  })
 })

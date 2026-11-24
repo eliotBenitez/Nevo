@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { LayoutGrid, Table2, Calendar, Layers, Filter, ArrowUpDown, Search, Plus, Settings2, Eye, Rows3, Zap } from '../../../ui/icons'
 import NvSelect from '../../../ui/primitives/NvSelect.vue'
 import NvPopupMenu from '../../../ui/primitives/NvPopupMenu.vue'
+import NvCheckbox from '../../../ui/primitives/NvCheckbox.vue'
 import KanbanFilterPanel from './KanbanFilterPanel.vue'
 import KanbanSortPanel from './KanbanSortPanel.vue'
 import type { KanbanBoardCardViewSettings, KanbanCardDensity } from '../../../types/kanban'
@@ -194,16 +195,15 @@ function setDensity(density: KanbanCardDensity) {
       </template>
       <div class="kb-toolbar__display-content tw:flex tw:flex-col">
         <div class="kb-toolbar__menu-section tw:flex tw:flex-col tw:gap-1.5 tw:p-[7px]">
-          <label class="kb-toolbar__toggle-row tw:flex tw:min-h-6 tw:items-center tw:gap-[7px] tw:text-[11.5px] tw:text-content-secondary tw:cursor-pointer">
-            <input
-              type="checkbox"
-              class="tw:size-[13px] tw:accent-accent"
-              :checked="showCardPreview"
-              @change="emitSettings({ showCardPreview: ($event.target as HTMLInputElement).checked })"
-            />
-            <Eye :size="12" />
+          <NvCheckbox
+            class="kb-toolbar__toggle-row tw:relative tw:min-h-6 tw:w-full tw:text-[11.5px] tw:text-content-secondary"
+            size="sm"
+            :model-value="showCardPreview"
+            @update:model-value="emitSettings({ showCardPreview: $event })"
+          >
+            <Eye :size="12" class="tw:shrink-0" />
             <span>{{ t('kanban.toolbar.showPreview') }}</span>
-          </label>
+          </NvCheckbox>
         </div>
 
         <div class="kb-toolbar__menu-section tw:flex tw:flex-col tw:gap-1.5 tw:p-[7px]">
@@ -237,19 +237,16 @@ function setDensity(density: KanbanCardDensity) {
 
         <div class="kb-toolbar__menu-section tw:flex tw:flex-col tw:gap-1.5 tw:p-[7px]">
           <div class="kb-toolbar__menu-label tw:flex tw:min-h-6 tw:items-center tw:gap-[7px] tw:text-[11.5px] tw:font-semibold tw:text-content-muted">{{ t('kanban.toolbar.displayProperties') }}</div>
-          <label
+          <NvCheckbox
             v-for="property in cardPropertyOptions"
             :key="property.id"
-            class="kb-toolbar__toggle-row tw:flex tw:min-h-6 tw:items-center tw:gap-[7px] tw:text-[11.5px] tw:text-content-secondary tw:cursor-pointer"
+            class="kb-toolbar__toggle-row tw:relative tw:min-h-6 tw:w-full tw:text-[11.5px] tw:text-content-secondary"
+            size="sm"
+            :model-value="visiblePropertySet.has(property.id)"
+            @update:model-value="toggleProperty(property.id, $event)"
           >
-            <input
-              type="checkbox"
-              class="tw:size-[13px] tw:accent-accent"
-              :checked="visiblePropertySet.has(property.id)"
-              @change="toggleProperty(property.id, ($event.target as HTMLInputElement).checked)"
-            />
             <span>{{ property.name }}</span>
-          </label>
+          </NvCheckbox>
           <div v-if="!cardPropertyOptions.length" class="kb-toolbar__empty-menu tw:py-1 tw:text-[11.5px] tw:text-content-muted">
             {{ t('kanban.toolbar.noProperties') }}
           </div>
