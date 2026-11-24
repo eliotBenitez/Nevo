@@ -156,6 +156,7 @@ describe('normalizeWorkspaceSettings', () => {
     expect(normalizeWorkspaceSettings({}).editor.dictationLanguage).toBe('auto')
     expect(normalizeWorkspaceSettings({ editor: { dictationLanguage: 'klingon' } }).editor.dictationLanguage).toBe('auto')
     expect(normalizeWorkspaceSettings({ editor: { dictationLanguage: 'ru' } }).editor.dictationLanguage).toBe('ru')
+    expect(normalizeWorkspaceSettings({ editor: { dictationLanguage: 'zh' } }).editor.dictationLanguage).toBe('zh')
 
     const settings = normalizeWorkspaceSettings({
       hotkeys: { bindings: [{ commandId: 'editor.dictation.toggle', label: 'x', defaultChord: 'Ctrl+Shift+D', customChord: 'Ctrl+Alt+D', scope: 'workspace' }] },
@@ -260,6 +261,7 @@ describe('normalizeAppConfig', () => {
   it('preserves supported locales', () => {
     expect(normalizeAppConfig({ locale: 'en' }).locale).toBe('en')
     expect(normalizeAppConfig({ locale: 'ru' }).locale).toBe('ru')
+    expect(normalizeAppConfig({ locale: 'zh' }).locale).toBe('zh')
   })
 
   it('keeps a valid icon set and falls back to lucide otherwise', () => {
@@ -375,4 +377,5 @@ describe('normalizeAppConfig', () => {
     expect(normalizeAppConfig({ onboarding: { tourStatus: 'completed', firstSteps: [], firstStepsHidden: true, hintsEnabled: false } }).onboarding.hintsEnabled).toBe(false)
     expect(normalizeAppConfig({ onboarding: { tourStatus: 'completed', firstSteps: [], firstStepsHidden: true, hintsEnabled: 'nope' } }).onboarding.hintsEnabled).toBe(true)
   })
+
 })

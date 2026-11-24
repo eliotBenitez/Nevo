@@ -3419,39 +3419,6 @@
       "localOnly": "此操作仅适用于本地工作区。"
     }
   },
-  "cloud": {
-    "join": {
-      "entryTitle": "加入云端工作区",
-      "entryDescription": "从你的账号将工作区下载到此设备的空文件夹中。"
-    },
-    "status": {
-      "synced": "已同步",
-      "syncing": "正在同步…",
-      "offline": "离线",
-      "offlinePending": "离线，{count} 项等待同步",
-      "error": "同步错误",
-      "conflicts": "已同步，冲突编辑已保留在历史中",
-      "openSettings": "云同步：{status}。打开云同步设置。",
-      "accessRevoked": "无访问权限：已从工作区移除",
-      "accessChanged": "当前为只读：未发送的更改已保留在此设备上"
-    },
-    "search": {
-      "account": {
-        "title": "云账号",
-        "description": "在同步服务器上登录或创建账号、查看恢复密钥提示或退出登录。"
-      },
-      "workspace": {
-        "title": "此工作区的云同步",
-        "description": "上传此工作区、立即同步、查看加密同步状态或停止同步。"
-      }
-    },
-    "readOnly": {
-      "badge": "只读",
-      "hint": "你是此工作区的查看者：可以阅读内容，但不能修改。",
-      "noticeTitle": "此工作区为只读",
-      "noticeMessage": "你是查看者，因此无法保存更改。请向所有者或管理员申请编辑者角色。"
-    }
-  },
   "mcp": {
     "confirm": {
       "title": "允许代理编辑？",

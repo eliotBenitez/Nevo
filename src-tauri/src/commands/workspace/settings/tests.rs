@@ -139,6 +139,8 @@ fn keeps_dictation_language_and_defaults_unknown_values_to_auto() {
     );
     let ru = normalize_settings_value(json!({ "editor": { "dictationLanguage": "ru" } }));
     assert_eq!(ru.editor.dictation_language, "ru");
+    let zh = normalize_settings_value(json!({ "editor": { "dictationLanguage": "zh" } }));
+    assert_eq!(zh.editor.dictation_language, "zh");
     let bogus = normalize_settings_value(json!({ "editor": { "dictationLanguage": "zz" } }));
     assert_eq!(bogus.editor.dictation_language, "auto");
     let saved = serde_json::to_value(&ru).unwrap();

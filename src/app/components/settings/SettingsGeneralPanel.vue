@@ -34,6 +34,7 @@ const languageOptions = computed<Array<{ value: AppLocale; label: string }>>(() 
   { value: 'fr', label: t('settings.options.language.fr') },
   { value: 'es', label: t('settings.options.language.es') },
   { value: 'de', label: t('settings.options.language.de') },
+  { value: 'zh', label: t('settings.options.language.zh') },
 ])
 
 const startupViewOptions = computed<Array<{ value: WorkspaceView; label: string }>>(() => [

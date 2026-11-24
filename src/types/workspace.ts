@@ -11,7 +11,7 @@ import type {
 } from './editor-plugin'
 
 export type ThemeMode = 'dark' | 'light' | 'system'
-export type AppLocale = 'ru' | 'en' | 'fr' | 'es' | 'de'
+export type AppLocale = 'ru' | 'en' | 'fr' | 'es' | 'de' | 'zh'
 export type WorkspaceView = 'editor' | 'table' | 'kanban' | 'graph' | 'last-note' | 'specific-note'
 export type AccentPreset = 'mineral' | 'azure' | 'violet' | 'ember' | 'sage' | 'ocean' | 'rose' | (string & {})
 export type InterfaceDensity = 'comfortable' | 'compact'

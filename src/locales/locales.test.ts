@@ -4,6 +4,7 @@ import ru from './ru.json'
 import fr from './fr.json'
 import es from './es.json'
 import de from './de.json'
+import zh from './zh.json'
 
 const localeMessages = [
   ['en', en],
@@ -11,6 +12,7 @@ const localeMessages = [
   ['fr', fr],
   ['es', es],
   ['de', de],
+  ['zh', zh],
 ] as const
 
 function flattenKeys(value: unknown, prefix = ''): string[] {
@@ -26,6 +28,7 @@ describe('locale messages', () => {
     ['fr', fr],
     ['es', es],
     ['de', de],
+    ['zh', zh],
   ] as const)('keeps %s message keys in sync with English', (_locale, messages) => {
     expect(flattenKeys(messages).sort()).toEqual(referenceKeys)
   })
@@ -52,5 +55,7 @@ describe('locale messages', () => {
     expect(es.workspace.home.search).toBe('Buscar')
     expect(fr.workspace.titlebarSearch.placeholder).toBe('Rechercher')
     expect(fr.workspace.home.search).toBe('Rechercher')
+    expect(zh.workspace.titlebarSearch.placeholder).toBe('搜索')
+    expect(zh.workspace.home.search).toBe('搜索')
   })
 })

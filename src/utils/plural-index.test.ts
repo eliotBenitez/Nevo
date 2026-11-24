@@ -17,4 +17,10 @@ describe('pluralChoice', () => {
     expect(pluralChoice('de', 1)).toBe(1)
     expect(pluralChoice('de', 4)).toBe(2)
   })
+
+  it('maps Chinese counts to the plural slot', () => {
+    expect(pluralChoice('zh', 0)).toBe(2)
+    expect(pluralChoice('zh', 1)).toBe(2)
+    expect(pluralChoice('zh', 5)).toBe(2)
+  })
 })

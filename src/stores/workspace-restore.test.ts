@@ -99,7 +99,7 @@ function appConfig(recents: RecentWorkspace[]): AppConfig {
     windowChromeStyle: 'default',
     interfaceZoom: 100,
     reduceTransparency: false,
-    interfaceRoundness: 'default', iconSet: 'lucide',
+    interfaceRoundness: 'default', iconSet: 'lucide', showTitleBarSearch: true,
     themeSchedule: { enabled: false, lightTime: '07:00', darkTime: '20:00' },
     onboarding: { tourStatus: 'pending', firstSteps: [], firstStepsHidden: false, seenHints: [], hintsEnabled: true },
   }

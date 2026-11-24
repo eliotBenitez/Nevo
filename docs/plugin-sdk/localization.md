@@ -46,7 +46,7 @@ catalog. A key missing everywhere returns the key itself. README files use the
 same chain (`README.<L>.md`, base language, `README.<defaultLocale>.md`) and
 end at `README.md`. File names are matched without regard to letter case.
 
-The registered app locales are `en`, `ru`, `fr`, `es` and `de`; ship at least
+The registered app locales are `en`, `ru`, `fr`, `es`, `de` and `zh`; ship at least
 the `defaultLocale` catalog.
 
 ## Limits

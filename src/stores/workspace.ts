@@ -115,7 +115,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       appConfig.value = normalizeAppConfig(config)
       recents.value = appConfig.value.recents
       appMetadata.value = metadata
-      applyAppLocale(appConfig.value.locale)
+      await applyAppLocale(appConfig.value.locale)
     } catch (error) {
       await appLogger.warn({
         source: 'frontend.workspace',
@@ -126,7 +126,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       // first run or web dev — no-op
       appConfig.value = createDefaultAppConfig()
       recents.value = appConfig.value.recents
-      applyAppLocale(appConfig.value.locale)
+      await applyAppLocale(appConfig.value.locale)
     }
   }
 
@@ -418,7 +418,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function setAppLocale(locale: AppLocale) {
-    applyAppLocale(locale)
+    const applied = await applyAppLocale(locale)
+    if (!applied) return
     await saveAppConfig({ locale })
   }
 

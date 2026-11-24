@@ -373,7 +373,7 @@ export function normalizeAppConfig(input: unknown): AppConfig {
   return {
     version: typeof raw.version === 'string' && raw.version.trim() ? raw.version : defaults.version,
     theme: raw.theme === 'dark' || raw.theme === 'light' || raw.theme === 'system' ? raw.theme : defaults.theme,
-    locale: raw.locale === 'en' || raw.locale === 'ru' || raw.locale === 'fr' || raw.locale === 'es' || raw.locale === 'de' ? raw.locale : defaults.locale,
+    locale: raw.locale === 'en' || raw.locale === 'ru' || raw.locale === 'fr' || raw.locale === 'es' || raw.locale === 'de' || raw.locale === 'zh' ? raw.locale : defaults.locale,
     // Drops legacy cloud/shared-storage entries (now-removed feature): those
     // carried `kind: 'cloud'`, a `storageId`, and/or a `cloud:`-prefixed
     // `path` that no longer resolves to anything openable.
