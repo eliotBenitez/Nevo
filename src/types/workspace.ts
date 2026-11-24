@@ -411,6 +411,8 @@ export interface AppConfig {
   reduceTransparency?: boolean
   interfaceRoundness: InterfaceRoundness
   iconSet: IconSet
+  /** Show the quick search trigger in the window title bar (default: true). */
+  showTitleBarSearch: boolean
   themeSchedule: ThemeSchedule
   onboarding: OnboardingState
   /** Notebook color palette shared across workspaces: own presets and recently used ink colors (`#rrggbb`). */

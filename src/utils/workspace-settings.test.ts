@@ -378,4 +378,12 @@ describe('normalizeAppConfig', () => {
     expect(normalizeAppConfig({ onboarding: { tourStatus: 'completed', firstSteps: [], firstStepsHidden: true, hintsEnabled: 'nope' } }).onboarding.hintsEnabled).toBe(true)
   })
 
+  it('defaults showTitleBarSearch to true and preserves explicit boolean values', () => {
+    expect(createDefaultAppConfig().showTitleBarSearch).toBe(true)
+    expect(normalizeAppConfig({}).showTitleBarSearch).toBe(true)
+    expect(normalizeAppConfig({ showTitleBarSearch: 'nope' } as never).showTitleBarSearch).toBe(true)
+    expect(normalizeAppConfig({ showTitleBarSearch: false }).showTitleBarSearch).toBe(false)
+    expect(normalizeAppConfig({ showTitleBarSearch: true }).showTitleBarSearch).toBe(true)
+  })
+
 })

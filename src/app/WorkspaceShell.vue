@@ -82,7 +82,8 @@ const noteStore = useNoteStore()
 const onboardingStore = useOnboardingStore()
 const tabsStore = useTabsStore()
 const kanbanStore = useKanbanStore()
-const { manifest, settings, diagnostics } = storeToRefs(workspaceStore)
+const { manifest, settings, appConfig, diagnostics } = storeToRefs(workspaceStore)
+const showTitleBarSearch = computed(() => appConfig.value.showTitleBarSearch)
 const { activeNote, saveStatus } = storeToRefs(noteStore)
 const { tabs, activeTabId } = storeToRefs(tabsStore)
 const { activeBoardId } = storeToRefs(kanbanStore)
@@ -286,7 +287,11 @@ const {
     <header
       v-if="!hideWorkspaceTitlebar"
       class="workspace-titlebar tw:grid tw:grid-cols-[minmax(0,1fr)_minmax(220px,340px)_minmax(0,1fr)] tw:items-center tw:gap-3 tw:relative tw:z-[4] tw:bg-(--frame-bg) tw:border-b-0"
-      :class="{ 'workspace-titlebar--compact-layout': useCompactHeader, 'workspace-titlebar--drag tw:[-webkit-app-region:drag]': runtime.supportsWindowDragRegions }"
+      :class="{
+        'workspace-titlebar--compact-layout': useCompactHeader,
+        'workspace-titlebar--no-search': !showTitleBarSearch,
+        'workspace-titlebar--drag tw:[-webkit-app-region:drag]': runtime.supportsWindowDragRegions,
+      }"
     >
       <div class="titlebar-start tw:flex tw:items-center tw:gap-2 tw:min-w-0">
         <div class="titlebar-leading tw:flex tw:items-center tw:gap-2 tw:flex-none tw:[-webkit-app-region:no-drag]">
@@ -295,7 +300,7 @@ const {
         </div>
         <TitleBarTabs :tabs="tabs" :active-tab-id="activeTabId" @select="openNote" @close="closeTab" @reorder="(from, to) => tabsStore.moveTab(from, to)" />
       </div>
-      <TitleBarSearch :search-shortcut="workspaceSearchShortcut" @open="runWorkspaceSearch()" />
+      <TitleBarSearch v-if="showTitleBarSearch" :search-shortcut="workspaceSearchShortcut" @open="runWorkspaceSearch()" />
       <div class="titlebar-trailing tw:flex tw:items-center tw:justify-self-end tw:gap-2 tw:min-w-0">
         <div v-if="useCompactHeader && !runtime.isMobileRuntime" class="titlebar-actions tw:flex tw:items-center tw:gap-1.5 tw:flex-none tw:[-webkit-app-region:no-drag]">
           <button type="button" class="nv-btn titlebar-action-btn tw:min-w-7 tw:focus-visible:outline-none tw:focus-visible:shadow-[0_0_0_2px_var(--accent-soft),0_0_0_1px_var(--accent)]" :title="t('workspace.system.history')" @click="openHistory()"><History :size="13" /><span class="titlebar-action-label">{{ t('workspace.system.history') }}</span></button>

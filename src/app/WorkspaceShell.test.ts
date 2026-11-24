@@ -1193,4 +1193,23 @@ describe('WorkspaceShell', () => {
     wrapper.unmount()
   })
 
+  it('hides TitleBarSearch when appConfig.showTitleBarSearch is false while keeping search shortcut working', async () => {
+    const { wrapper, workspaceStore } = await mountShell({ initialRoute: '/workspace' })
+
+    expect(wrapper.find('.titlebar-search').exists()).toBe(true)
+    expect(wrapper.get('.workspace-titlebar').classes()).not.toContain('workspace-titlebar--no-search')
+
+    workspaceStore.appConfig.showTitleBarSearch = false
+    await flushUi()
+
+    expect(wrapper.find('.titlebar-search').exists()).toBe(false)
+    expect(wrapper.get('.workspace-titlebar').classes()).toContain('workspace-titlebar--no-search')
+
+    dispatchHotkeyCommand('workspace.search')
+    await flushUi()
+    expect(document.body.querySelector('.search-overlay__input')).toBeTruthy()
+
+    wrapper.unmount()
+  })
+
 })

@@ -100,6 +100,7 @@ function resetAppGlobal() {
   themeStore.setInterfaceZoom(d.interfaceZoom)
   themeStore.setInterfaceRoundness(d.interfaceRoundness)
   themeStore.setIconSet(d.iconSet)
+  themeStore.setShowTitleBarSearch(d.showTitleBarSearch)
   themeStore.setThemeSchedule(d.themeSchedule)
 }
 
@@ -331,6 +332,18 @@ const roundnessIndex = computed({
             :options="scrollbarOptions"
             :min-width="150"
             @update:model-value="v => themeStore.setScrollbarVisibility(v as any)"
+          />
+        </SettingsRow>
+
+        <!-- Title bar search -->
+        <SettingsRow
+          :title="t('settings.appearance.showTitleBarSearch.title')"
+          :description="t('settings.appearance.showTitleBarSearch.description')"
+        >
+          <NvToggle
+            :aria-label="t('settings.appearance.showTitleBarSearch.title')"
+            :model-value="appConfig.showTitleBarSearch"
+            @update:model-value="v => themeStore.setShowTitleBarSearch(v)"
           />
         </SettingsRow>
 

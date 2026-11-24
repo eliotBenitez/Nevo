@@ -84,6 +84,12 @@ pub struct AppConfig {
         skip_serializing_if = "Option::is_none"
     )]
     pub theme_schedule: Option<serde_json::Value>,
+    #[serde(
+        rename = "showTitleBarSearch",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub show_title_bar_search: Option<bool>,
     // Any field a newer frontend adds before this struct learns about it.
     // Without this catch-all, serde silently drops unknown keys on save.
     #[serde(flatten)]
@@ -107,6 +113,7 @@ impl Default for AppConfig {
             reduce_transparency: None,
             interface_roundness: None,
             theme_schedule: None,
+            show_title_bar_search: None,
             extra: serde_json::Map::new(),
         }
     }
@@ -443,4 +450,47 @@ mod tests {
     fn app_config_default_has_no_onboarding() {
         assert!(AppConfig::default().onboarding.is_none());
     }
+
+    #[test]
+    fn app_config_round_trips_show_title_bar_search() {
+        let legacy_json = serde_json::json!({
+            "version": "1",
+            "theme": "system",
+            "locale": "ru",
+            "recents": [],
+            "interfaceDensity": "comfortable",
+            "reducedMotion": "system",
+            "scrollbarVisibility": "hidden",
+            "focusRingStyle": "accent",
+            "windowChromeStyle": "default"
+        });
+        let legacy: AppConfig =
+            serde_json::from_value(legacy_json).expect("legacy config should deserialize");
+        assert!(legacy.show_title_bar_search.is_none());
+        let legacy_serialized =
+            serde_json::to_value(&legacy).expect("legacy config should serialize");
+        assert!(
+            legacy_serialized.get("showTitleBarSearch").is_none(),
+            "showTitleBarSearch should be omitted when absent"
+        );
+
+        let hidden_json = serde_json::json!({
+            "version": "1",
+            "theme": "system",
+            "locale": "ru",
+            "recents": [],
+            "interfaceDensity": "comfortable",
+            "reducedMotion": "system",
+            "scrollbarVisibility": "hidden",
+            "focusRingStyle": "accent",
+            "windowChromeStyle": "default",
+            "showTitleBarSearch": false
+        });
+        let hidden: AppConfig = serde_json::from_value(hidden_json.clone())
+            .expect("config with showTitleBarSearch should deserialize");
+        assert_eq!(hidden.show_title_bar_search, Some(false));
+        let hidden_serialized = serde_json::to_value(&hidden).expect("config should serialize");
+        assert_eq!(hidden_serialized, hidden_json);
+    }
+
 }
