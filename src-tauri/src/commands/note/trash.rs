@@ -111,20 +111,6 @@ pub fn restore_from_trash_sync(workspace_path: String, item_id: String) -> Resul
                     .with_payload(serde_json::json!({ "itemId": item_id })),
             );
         }
-        if let Err(message) = crate::commands::flashcards::sync_note_flashcards(
-            &workspace_path,
-            &item_id,
-            &note.content,
-        ) {
-            let _ = logger.warn(
-                "tauri.note",
-                "restore_from_trash",
-                "Failed to restore note flashcards",
-                true,
-                note_error_context(&workspace_path, "flashcards", message)
-                    .with_payload(serde_json::json!({ "itemId": item_id })),
-            );
-        }
     }
 
     Ok(())
@@ -198,18 +184,6 @@ pub fn permanently_delete_from_trash_sync(
                     "Failed to remove note from graph index",
                     true,
                     note_error_context(&workspace_path, "graph", message)
-                        .with_payload(serde_json::json!({ "itemId": item.id })),
-                );
-            }
-            if let Err(message) =
-                crate::commands::flashcards::purge_note_flashcards(&workspace_path, &item.id)
-            {
-                let _ = logger.warn(
-                    "tauri.note",
-                    "permanently_delete_from_trash",
-                    "Failed to purge note flashcards",
-                    true,
-                    note_error_context(&workspace_path, "flashcards", message)
                         .with_payload(serde_json::json!({ "itemId": item.id })),
                 );
             }
@@ -295,20 +269,6 @@ pub fn empty_trash_sync(workspace_path: String) -> Result<(), String> {
             true,
             note_error_context(&workspace_path, "graph", message),
         );
-    }
-    for purged_id in &purged_note_ids {
-        if let Err(message) =
-            crate::commands::flashcards::purge_note_flashcards(&workspace_path, purged_id)
-        {
-            let _ = logger.warn(
-                "tauri.note",
-                "empty_trash",
-                "Failed to purge note flashcards",
-                true,
-                note_error_context(&workspace_path, "flashcards", message)
-                    .with_payload(serde_json::json!({ "itemId": purged_id })),
-            );
-        }
     }
 
     if !errors.is_empty() {

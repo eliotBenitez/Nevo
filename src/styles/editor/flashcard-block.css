@@ -112,10 +112,3 @@
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-soft);
 }
-
-.nv-cloze-highlight {
-  background: var(--accent-soft);
-  border-bottom: 1.5px solid var(--accent);
-  border-radius: 3px;
-  padding: 0 2px;
-}

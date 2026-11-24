@@ -1929,7 +1929,7 @@
       },
       "flashcards": {
         "title": "Карточки",
-        "description": "Интервальные повторения (FSRS-5) из блоков /flashcard и пропусков {'{{'}cloze{'}}'}."
+        "description": "Интервальные повторения и колоды карточек (FSRS-5)."
       }
     },
     "mcp": {
@@ -3693,13 +3693,28 @@
   "flashcards": {
     "title": "Карточки",
     "subtitle": "Интервальные повторения на базе FSRS-5",
-    "rootFolder": "Корень пространства",
+    "defaultDeck": "Общая колода",
+    "allCards": "Все карточки",
     "dueBadge": "{n} к повтору",
+    "confirmDeleteDeck": "Удалить колоду «{name}» и все её карточки?",
+    "confirmDeleteCard": "Удалить эту карточку и историю её повторений?",
     "actions": {
-      "rescan": "Пересканировать",
+      "newDeck": "Новая колода",
+      "editDeck": "Изменить колоду",
+      "deleteDeck": "Удалить колоду",
+      "newCard": "Новая карточка",
+      "editCard": "Изменить карточку",
+      "deleteCard": "Удалить карточку",
+      "browseAll": "Все карточки",
       "studyAll": "Повторить ({n})",
+      "studyDeck": "Учить колоду",
+      "studyDueCount": "Повторить ({n})",
       "practiceAhead": "Повторить заранее",
-      "reviewNote": "Повторить карточки этой заметки"
+      "create": "Создать",
+      "save": "Сохранить",
+      "saveAndAddAnother": "Сохранить и ещё",
+      "suspend": "Отложить",
+      "unsuspend": "Вернуть"
     },
     "stats": {
       "due": "К повтору",
@@ -3708,12 +3723,49 @@
       "total": "Всего"
     },
     "sections": {
-      "byFolder": "По папкам",
+      "decks": "Колоды",
       "byTag": "По тегам"
+    },
+    "status": {
+      "new": "Новая",
+      "due": "К повтору",
+      "scheduled": "Запланирована",
+      "suspended": "Отложена"
+    },
+    "browser": {
+      "searchPlaceholder": "Поиск по карточкам и тегам…",
+      "showSuspended": "Показывать отложенные",
+      "loading": "Загрузка карточек…",
+      "noMatches": "Нет карточек по фильтру"
+    },
+    "deckModal": {
+      "createTitle": "Новая колода",
+      "editTitle": "Редактировать колоду",
+      "nameLabel": "Название",
+      "namePlaceholder": "Например: Биология, Испанский…",
+      "descriptionLabel": "Описание",
+      "descriptionPlaceholder": "Необязательное описание…"
+    },
+    "cardModal": {
+      "createTitle": "Новая карточка",
+      "editTitle": "Редактировать карточку",
+      "deckLabel": "Колода",
+      "typeLabel": "Тип",
+      "typeQa": "Вопрос–ответ",
+      "typeCloze": "Пропуск",
+      "clozeInputLabel": "Текст с пропусками",
+      "clozePlaceholder": "Вода кипит при {'{{'}100°C{'}}'} или {'{{'}ответ::подсказка{'}}'}.",
+      "clozeHint": "Выделите ответы через {'{{'}...{'}}'} или {'{{'}ответ::подсказка{'}}'}.",
+      "hintLabel": "Подсказка (необязательно)",
+      "hintPlaceholder": "Необязательная подсказка…",
+      "createReversed": "Также создать обратную карточку",
+      "tagsLabel": "Теги",
+      "tagsPlaceholder": "Через запятую, например: биология, экзамен"
     },
     "empty": {
       "noCardsTitle": "Карточек пока нет",
-      "noCardsHint": "Введите /flashcard в заметке или выделите пропуск через {'{{'}текст{'}}'}.",
+      "noCardsHint": "Создайте колоду или добавьте первую карточку прямо здесь.",
+      "noCardsInDeckTitle": "В этой колоде пока нет карточек",
       "allCaughtUpTitle": "На сегодня всё повторено!"
     },
     "session": {

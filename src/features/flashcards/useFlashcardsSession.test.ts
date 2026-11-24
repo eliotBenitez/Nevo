@@ -18,14 +18,13 @@ import { formatInterval, useFlashcardsSession } from './useFlashcardsSession'
 
 const sampleCard = (id: string) => ({
   id,
-  noteId: 'note-1',
-  noteTitle: 'Biology',
-  noteIcon: '🧬',
-  folderPath: 'Science',
+  deckId: 'deck-1',
+  deckName: 'Biology',
   cardKind: 'qa' as const,
   front: `Q ${id}`,
   back: `A ${id}`,
   hint: '',
+  tags: ['science'],
   state: 0,
   reps: 0,
   lapses: 0,
@@ -80,7 +79,7 @@ describe('useFlashcardsSession', () => {
       enableKeyboard: false,
     })
 
-    const started = await session.start({ folderId: 'f1' })
+    const started = await session.start({ deckId: 'deck-1' })
     expect(started).toBe(true)
     expect(session.active.value).toBe(true)
     expect(session.currentCard.value?.id).toBe('c1')
@@ -116,7 +115,7 @@ describe('useFlashcardsSession', () => {
       enableKeyboard: false,
     })
 
-    const started = await session.start({ noteId: 'empty-note' })
+    const started = await session.start({ deckId: 'empty-deck' })
     expect(started).toBe(false)
     expect(session.active.value).toBe(false)
     expect(session.completed.value).toBe(false)

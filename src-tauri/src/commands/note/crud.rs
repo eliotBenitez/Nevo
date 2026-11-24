@@ -404,21 +404,6 @@ pub(crate) fn save_note_impl(workspace_path: String, note: NoteDocument) -> Resu
             note_error_context(&workspace_path, "graph", message),
         );
     }
-    if updated && format != DocumentFormat::Notebook {
-        if let Err(message) = crate::commands::flashcards::sync_note_flashcards(
-            &workspace_path,
-            &note.id,
-            &note.content,
-        ) {
-            let _ = logger.warn(
-                "tauri.note",
-                "save_note",
-                "Failed to sync note flashcards",
-                diagnostics_enabled,
-                note_error_context(&workspace_path, "flashcards", message),
-            );
-        }
-    }
 
     Ok(())
 }
@@ -535,17 +520,6 @@ pub(crate) fn delete_note_impl(workspace_path: String, note_id: String) -> Resul
                 "Failed to remove note from metadata index",
                 diagnostics_enabled,
                 note_error_context(&workspace_path, "note_index", message),
-            );
-        }
-        if let Err(message) =
-            crate::commands::flashcards::deactivate_note_flashcards(&workspace_path, &note_id)
-        {
-            let _ = logger.warn(
-                "tauri.note",
-                "delete_note",
-                "Failed to deactivate note flashcards",
-                diagnostics_enabled,
-                note_error_context(&workspace_path, "flashcards", message),
             );
         }
     }

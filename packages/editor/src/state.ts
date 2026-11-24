@@ -27,7 +27,6 @@ import { createToggleFoldingPlugin } from './plugins/toggle-folding'
 import { createTableFormulaPlugin } from './plugins/table-formula'
 import { createAiStreamingPlugin } from './plugins/ai-streaming'
 import { createBrokenLinkDecorationPlugin } from './plugins/broken-link-decoration'
-import { createClozeDecorationPlugin } from './plugins/cloze-decoration'
 import { createFindInNotePlugin } from './plugins/find-in-note'
 import { createVoiceRecordingPlaceholderPlugin, type VoiceRecordingPlaceholderOptions } from './plugins/voice-recording-placeholder'
 import { createDictationPlugin, type DictationPluginOptions } from './plugins/dictation'
@@ -54,7 +53,6 @@ export interface CreateNevoEditorStateOptions {
   enableVega?: boolean
   enableMarkmap?: boolean
   enableDraw?: boolean
-  enableFlashcards?: boolean
   /** Adds the `@` date-suggest plugin; only hosts that render its popup should opt in. */
   enableDateSuggest?: boolean
   /** Reuse an already-parsed ProseMirror doc instead of parsing `content`
@@ -167,7 +165,6 @@ export function createCoreSlashItems(commands: Map<string, Command>): NevoSlashI
     { id: 'quote', title: 'Quote', category: 'layout', keywords: ['blockquote'], ...listBlockCommand('core.blockquote') },
     { id: 'callout', title: 'Callout', category: 'layout', keywords: ['info', 'note'], ...listBlockCommand('core.callout') },
     { id: 'toggle', title: 'Toggle', category: 'layout', keywords: ['toggle', 'collapsible', 'fold', 'collapse', 'details', 'spoiler'], ...listBlockCommand('core.toggle.insert') },
-    { id: 'flashcard', title: 'Flashcard', category: 'layout', keywords: ['flashcard', 'card', 'srs', 'anki', 'study', 'cloze', 'карточка', 'повторение'], ...listBlockCommand('core.flashcard.insert') },
     { id: 'divider', title: 'Divider', category: 'layout', keywords: ['separator', 'line', 'hr'], ...listBlockCommand('core.divider') },
   ]
 }
@@ -251,10 +248,6 @@ export function createNevoEditorState(options: CreateNevoEditorStateOptions): Ne
     const drawIdx = slashItems.findIndex(item => item.id === 'draw')
     if (drawIdx !== -1) slashItems.splice(drawIdx, 1)
   }
-  if (options.enableFlashcards === false) {
-    const flashcardIdx = slashItems.findIndex(item => item.id === 'flashcard')
-    if (flashcardIdx !== -1) slashItems.splice(flashcardIdx, 1)
-  }
   if (commandRegistry.has('core.template.insert')) {
     slashItems.push({
       id: 'insert-template',
@@ -327,9 +320,6 @@ export function createNevoEditorState(options: CreateNevoEditorStateOptions): Ne
     }))
   }
   plugins.push(createLinkPickerPlugin())
-  if (options.enableFlashcards !== false) {
-    plugins.push(createClozeDecorationPlugin())
-  }
   if (options.internalLinkExists) {
     plugins.push(createBrokenLinkDecorationPlugin({ exists: options.internalLinkExists }))
   }

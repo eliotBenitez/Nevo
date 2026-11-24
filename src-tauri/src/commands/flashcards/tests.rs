@@ -1,14 +1,13 @@
+use super::cards::*;
+use super::decks::*;
 use super::queries::*;
-use crate::commands::note::{
-    create_note_impl, delete_note_impl, restore_from_trash_sync, save_note_impl,
-};
+use super::types::*;
 use crate::commands::workspace::create_workspace_sync;
-use serde_json::json;
 
 #[test]
-fn end_to_end_sync_review_edit_and_trash_preserves_fsrs_state() {
+fn standalone_decks_cards_crud_and_review_preserve_fsrs_state() {
     let workspace = std::env::temp_dir().join(format!(
-        "nevo-flashcards-integration-{}",
+        "nevo-flashcards-standalone-{}",
         uuid::Uuid::new_v4()
     ));
     let ws = workspace.to_string_lossy().into_owned();
@@ -20,104 +19,146 @@ fn end_to_end_sync_review_edit_and_trash_preserves_fsrs_state() {
     )
     .expect("create workspace");
 
-    let mut note = create_note_impl(ws.clone(), None, "Biology".to_string(), "🧬".to_string())
-        .expect("create note");
-    note.properties.as_mut().unwrap().tags = vec!["biology".to_string(), "Biology".to_string()];
-    note.content = json!({
-        "type": "doc",
-        "content": [
-            {
-                "type": "flashcard_block",
-                "attrs": {
-                    "cardId": "block-1",
-                    "front": "Powerhouse of the cell?",
-                    "back": "Mitochondria",
-                    "reversed": false
-                }
-            },
-            {
-                "type": "paragraph",
-                "attrs": { "id": "p-1" },
-                "content": [{ "type": "text", "text": "DNA has {{double helix}} structure." }]
-            }
-        ]
-    });
-    save_note_impl(ws.clone(), note.clone()).expect("save note");
+    // Empty deck name is rejected
+    assert!(flashcards_create_deck_impl(&ws, "   ", "").is_err());
 
-    // Saving a note in a fresh workspace must not eagerly create flashcards.sqlite.
-    assert!(!super::schema::flashcards_db_path(&workspace).exists());
+    let deck = flashcards_create_deck_impl(&ws, "Biology", "Cell biology & genetics")
+        .expect("create deck");
+    assert_eq!(deck.name, "Biology");
+
+    let renamed = flashcards_update_deck_impl(&ws, &deck.id, "Molecular Biology", "Updated desc")
+        .expect("update deck");
+    assert_eq!(renamed.name, "Molecular Biology");
+    assert_eq!(renamed.description, "Updated desc");
+
+    // Create 2-sided Q&A card + Cloze card
+    let qa_cards = flashcards_create_card_impl(
+        &ws,
+        &CreateFlashcardInput {
+            deck_id: deck.id.clone(),
+            card_kind: "qa".to_string(),
+            front: "Powerhouse of the cell?".to_string(),
+            back: "Mitochondria".to_string(),
+            hint: None,
+            tags: Some(vec![
+                "biology".to_string(),
+                "Biology".to_string(),
+                "".to_string(),
+            ]),
+            reversed: Some(true),
+        },
+    )
+    .expect("create qa cards");
+    assert_eq!(qa_cards.len(), 2);
+    assert_eq!(qa_cards[0].tags, vec!["biology".to_string()]);
+    assert_eq!(qa_cards[1].card_kind, "qa_reversed");
+
+    let cloze_cards = flashcards_create_card_impl(
+        &ws,
+        &CreateFlashcardInput {
+            deck_id: deck.id.clone(),
+            card_kind: "cloze".to_string(),
+            front: "DNA has [...] structure.".to_string(),
+            back: "double helix".to_string(),
+            hint: Some("shape".to_string()),
+            tags: Some(vec!["genetics".to_string()]),
+            reversed: None,
+        },
+    )
+    .expect("create cloze card");
+    assert_eq!(cloze_cards.len(), 1);
 
     let summary = flashcards_get_summary_impl(&ws).expect("summary");
-    assert!(super::schema::flashcards_db_path(&workspace).is_file());
-    assert_eq!(summary.total_count, 2);
-    assert_eq!(summary.due_count, 2);
-    assert_eq!(summary.new_count, 2);
-    assert_eq!(summary.tags.len(), 1);
-    assert_eq!(summary.tags[0].tag, "biology");
-    assert_eq!(summary.tags[0].total_count, 2);
+    assert_eq!(summary.total_count, 3);
+    assert_eq!(summary.due_count, 3);
+    assert_eq!(summary.new_count, 3);
+    assert_eq!(summary.decks.len(), 1);
+    assert_eq!(summary.decks[0].name, "Molecular Biology");
+    assert_eq!(summary.tags.len(), 2);
 
-    let note_stats = flashcards_get_note_stats_impl(&ws, &note.id).expect("note stats");
-    assert_eq!(note_stats.total_count, 2);
-    assert_eq!(note_stats.due_count, 2);
+    // Search & filter
+    let listed = flashcards_list_cards_impl(
+        &ws,
+        &FlashcardListFilter {
+            deck_id: Some(deck.id.clone()),
+            search: Some("helix".to_string()),
+            ..Default::default()
+        },
+    )
+    .expect("list filtered");
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].id, cloze_cards[0].id);
 
+    // Review one card with Easy
     let queue = flashcards_get_due_queue_impl(
         &ws,
-        &super::types::FlashcardFilter {
-            note_id: Some(note.id.clone()),
+        &FlashcardFilter {
+            deck_id: Some(deck.id.clone()),
             ..Default::default()
         },
         Some(10),
     )
     .expect("queue");
-    assert_eq!(queue.len(), 2);
+    assert_eq!(queue.len(), 3);
 
-    let first_id = queue[0].id.clone();
-    let review_res = flashcards_review_card_impl(&ws, &first_id, 4).expect("review Easy");
+    let reviewed_id = qa_cards[0].id.clone();
+    let review_res = flashcards_review_card_impl(&ws, &reviewed_id, 4).expect("review Easy");
     assert_eq!(review_res.state, 2);
-    assert_eq!(review_res.lapses, 0);
-    assert!(review_res.previews.easy_secs > review_res.previews.good_secs);
     assert!(review_res.scheduled_days >= 1.0);
 
+    // Editing card content preserves FSRS scheduling state
+    let updated = flashcards_update_card_impl(
+        &ws,
+        &UpdateFlashcardInput {
+            card_id: reviewed_id.clone(),
+            deck_id: None,
+            card_kind: None,
+            front: "Powerhouse of eukaryotic cell?".to_string(),
+            back: "Mitochondria".to_string(),
+            hint: Some("organelle".to_string()),
+            tags: Some(vec!["biology".to_string()]),
+        },
+    )
+    .expect("update card");
+    assert_eq!(updated.state, 2);
+    assert_eq!(updated.reps, 1);
+
     let summary_after = flashcards_get_summary_impl(&ws).expect("summary after review");
-    assert_eq!(summary_after.due_count, 1);
+    assert_eq!(summary_after.due_count, 2);
     assert_eq!(summary_after.reviewed_today, 1);
 
-    // Editing card text preserves FSRS scheduling state
-    note.content = json!({
-        "type": "doc",
-        "content": [
-            {
-                "type": "flashcard_block",
-                "attrs": {
-                    "cardId": "block-1",
-                    "front": "Powerhouse of the eukaryotic cell?",
-                    "back": "Mitochondria",
-                    "reversed": false
-                }
-            },
-            {
-                "type": "paragraph",
-                "attrs": { "id": "p-1" },
-                "content": [{ "type": "text", "text": "DNA has {{double helix}} structure." }]
-            }
-        ]
-    });
-    save_note_impl(ws.clone(), note.clone()).expect("resave note");
-    let summary_after_edit = flashcards_get_summary_impl(&ws).expect("summary after edit");
-    assert_eq!(summary_after_edit.due_count, 1);
+    // Include upcoming returns all 3
+    let upcoming = flashcards_get_due_queue_impl(
+        &ws,
+        &FlashcardFilter {
+            deck_id: Some(deck.id.clone()),
+            include_upcoming: Some(true),
+            ..Default::default()
+        },
+        Some(10),
+    )
+    .expect("upcoming");
+    assert_eq!(upcoming.len(), 3);
 
-    // Suspending a missing card fails explicitly
+    // Suspend & unsuspend
+    flashcards_set_suspended_impl(&ws, &cloze_cards[0].id, true).expect("suspend");
+    let summary_suspended = flashcards_get_summary_impl(&ws).expect("summary suspended");
+    assert_eq!(summary_suspended.total_count, 2);
+    assert_eq!(summary_suspended.decks[0].suspended_count, 1);
+
+    flashcards_set_suspended_impl(&ws, &cloze_cards[0].id, false).expect("unsuspend");
     assert!(flashcards_set_suspended_impl(&ws, "missing-id", true).is_err());
 
-    // Trashing deactivates; restoring reactivates without losing FSRS state
-    delete_note_impl(ws.clone(), note.id.clone()).expect("delete note");
-    let summary_trashed = flashcards_get_summary_impl(&ws).expect("summary trashed");
-    assert_eq!(summary_trashed.total_count, 0);
+    // Delete single card
+    flashcards_delete_card_impl(&ws, &cloze_cards[0].id).expect("delete card");
+    let summary_deleted_card = flashcards_get_summary_impl(&ws).expect("summary after card delete");
+    assert_eq!(summary_deleted_card.total_count, 2);
 
-    restore_from_trash_sync(ws.clone(), note.id.clone()).expect("restore note");
-    let summary_restored = flashcards_get_summary_impl(&ws).expect("summary restored");
-    assert_eq!(summary_restored.total_count, 2);
-    assert_eq!(summary_restored.due_count, 1);
+    // Delete deck cascades remaining cards
+    flashcards_delete_deck_impl(&ws, &deck.id).expect("delete deck");
+    let summary_empty = flashcards_get_summary_impl(&ws).expect("summary after deck delete");
+    assert_eq!(summary_empty.total_count, 0);
+    assert!(summary_empty.decks.is_empty());
 
     let _ = std::fs::remove_dir_all(workspace);
 }

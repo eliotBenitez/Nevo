@@ -1,7 +1,16 @@
 # Lernkarten
 
-Integrierte verteilte Wiederholung mit **FSRS-5**, lokal gespeichert in `.nevo/flashcards.sqlite`.
+Integrierte verteilte Wiederholung mit dem **FSRS-5**-Algorithmus.
 
-- Tippe `/flashcard` in eine leere Zeile, um eine Frage-Antwort-Karte einzufügen.
-- Nutze `{{Antwort}}` oder `{{c1::Antwort::Hinweis}}` im Text für Lückentexte.
-- Öffne **Lernkarten** in der Seitenleiste, um nach Ordner, Tag oder Notiz zu lernen.
+## Stapel und Karten erstellen
+
+Öffne **Lernkarten** in der Seitenleiste, um Stapel zu verwalten und Karten zu erstellen:
+
+- **Frage & Antwort** — Vorderseite, Rückseite, optionaler Hinweis und optionale umgekehrte Karte.
+- **Lückentext (Cloze)** — nutze `{{Antwort}}` oder `{{Antwort::Hinweis}}`.
+- **Tags** — filtere und lerne Karten nach Tags.
+
+## Lernen
+
+- Die **FSRS-5**-Planung wird lokal in `.nevo/flashcards.sqlite` gespeichert.
+- Drücke `Leertaste` / `Enter` zum Aufdecken und `1`–`4` zum Bewerten (**Nochmal**, **Schwer**, **Gut**, **Einfach**).

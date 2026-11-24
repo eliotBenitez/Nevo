@@ -1929,7 +1929,7 @@
       },
       "flashcards": {
         "title": "Lernkarten",
-        "description": "Verteilte Wiederholung (FSRS-5) aus /flashcard-Blöcken und {'{{'}Lückentext{'}}'}."
+        "description": "Lernkarten und Stapel mit verteilter Wiederholung (FSRS-5)."
       }
     },
     "mcp": {
@@ -3693,13 +3693,28 @@
   "flashcards": {
     "title": "Lernkarten",
     "subtitle": "Verteilte Wiederholung mit FSRS-5",
-    "rootFolder": "Arbeitsbereich-Stamm",
+    "defaultDeck": "Allgemein",
+    "allCards": "Alle Karten",
     "dueBadge": "{n} fällig",
+    "confirmDeleteDeck": "Stapel „{name}“ und alle enthaltenen Karten löschen?",
+    "confirmDeleteCard": "Diese Lernkarte und ihren Wiederholungsverlauf löschen?",
     "actions": {
-      "rescan": "Neu einlesen",
+      "newDeck": "Neuer Stapel",
+      "editDeck": "Stapel bearbeiten",
+      "deleteDeck": "Stapel löschen",
+      "newCard": "Neue Karte",
+      "editCard": "Karte bearbeiten",
+      "deleteCard": "Karte löschen",
+      "browseAll": "Alle Karten",
       "studyAll": "Lernen ({n})",
+      "studyDeck": "Stapel lernen",
+      "studyDueCount": "Lernen ({n})",
       "practiceAhead": "Voraus lernen",
-      "reviewNote": "Karten dieser Notiz lernen"
+      "create": "Erstellen",
+      "save": "Speichern",
+      "saveAndAddAnother": "Speichern & weitere",
+      "suspend": "Aussetzen",
+      "unsuspend": "Fortsetzen"
     },
     "stats": {
       "due": "Fällig",
@@ -3708,12 +3723,49 @@
       "total": "Gesamt"
     },
     "sections": {
-      "byFolder": "Nach Ordner",
+      "decks": "Stapel",
       "byTag": "Nach Tag"
+    },
+    "status": {
+      "new": "Neu",
+      "due": "Fällig",
+      "scheduled": "Geplant",
+      "suspended": "Ausgesetzt"
+    },
+    "browser": {
+      "searchPlaceholder": "Karten oder Tags suchen…",
+      "showSuspended": "Ausgesetzte anzeigen",
+      "loading": "Karten werden geladen…",
+      "noMatches": "Keine passenden Karten gefunden"
+    },
+    "deckModal": {
+      "createTitle": "Neuer Stapel",
+      "editTitle": "Stapel bearbeiten",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. Biologie, Spanisch…",
+      "descriptionLabel": "Beschreibung",
+      "descriptionPlaceholder": "Optionale Beschreibung…"
+    },
+    "cardModal": {
+      "createTitle": "Neue Lernkarte",
+      "editTitle": "Lernkarte bearbeiten",
+      "deckLabel": "Stapel",
+      "typeLabel": "Typ",
+      "typeQa": "F&A",
+      "typeCloze": "Lückentext",
+      "clozeInputLabel": "Text mit Lücken",
+      "clozePlaceholder": "Wasser kocht bei {'{{'}100°C{'}}'} oder {'{{'}Antwort::Hinweis{'}}'}.",
+      "clozeHint": "Antworten in {'{{'}...{'}}'} oder {'{{'}Antwort::Hinweis{'}}'} einschließen.",
+      "hintLabel": "Hinweis (optional)",
+      "hintPlaceholder": "Optionaler Hinweis…",
+      "createReversed": "Auch umgekehrte Karte erstellen",
+      "tagsLabel": "Tags",
+      "tagsPlaceholder": "Kommagetrennt, z. B. biologie, prüfung"
     },
     "empty": {
       "noCardsTitle": "Noch keine Lernkarten",
-      "noCardsHint": "Tippe /flashcard in einer Notiz oder nutze {'{{'}Lückentext{'}}'}.",
+      "noCardsHint": "Erstelle einen Stapel oder füge hier deine erste Lernkarte hinzu.",
+      "noCardsInDeckTitle": "Dieser Stapel enthält noch keine Karten",
       "allCaughtUpTitle": "Alles für heute erledigt!"
     },
     "session": {

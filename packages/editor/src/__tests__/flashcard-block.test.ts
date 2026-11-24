@@ -6,10 +6,9 @@ import { nevoBaseSchema } from '../schema'
 import { createCoreCommands } from '../commands'
 import { createNevoEditorState } from '../state'
 import { parseNoteContentToDoc, serializeDocToNoteContent } from '../serialization'
-import { clozeDecorationPluginKey } from '../plugins/cloze-decoration'
 import { createFlashcardNodeView } from '../node-views/flashcard'
 
-describe('flashcard_block & cloze decorations', () => {
+describe('flashcard_block', () => {
   it('round-trips flashcard_block JSON and defaults legacy missing attrs', () => {
     const content = {
       type: 'doc',
@@ -103,34 +102,6 @@ describe('flashcard_block & cloze decorations', () => {
       if (node.type.name === 'flashcard_block') remaining += 1
     })
     expect(remaining).toBe(0)
-  })
-
-  it('decorates inline cloze syntax outside code blocks and inline code', () => {
-    const { state } = createNevoEditorState({
-      schema: nevoBaseSchema,
-      content: {
-        type: 'doc',
-        content: [
-          {
-            type: 'paragraph',
-            content: [
-              { type: 'text', text: 'Mitochondria produces {{c1::ATP::energy}} and ' },
-              { type: 'text', text: '{{code_ignored}}', marks: [{ type: 'code' }] },
-              { type: 'text', text: ' {{NADH}}.' },
-            ],
-          },
-          {
-            type: 'code_block',
-            content: [{ type: 'text', text: '{{ignored_in_code_block}}' }],
-          },
-        ],
-      },
-    })
-
-    const decos = clozeDecorationPluginKey.getState(state)
-    expect(decos).toBeTruthy()
-    const found = decos!.find()
-    expect(found).toHaveLength(2)
   })
 
   it('renders flashcard node view and cleans up on destroy', () => {

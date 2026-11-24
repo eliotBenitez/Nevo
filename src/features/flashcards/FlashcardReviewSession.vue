@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, CheckCircle2, Eye, Pause } from '../../ui/icons'
-import NvNoteIcon from '../../ui/primitives/NvNoteIcon.vue'
+import { ArrowLeft, CheckCircle2, Eye, Layers, Pause } from '../../ui/icons'
 import type { FlashcardReviewItem, FsrsRating } from '../../types/flashcards'
 import { formatInterval } from './useFlashcardsSession'
 import FlashcardCardFace from './FlashcardCardFace.vue'
@@ -24,7 +23,6 @@ const emit = defineEmits<{
   rate: [rating: FsrsRating]
   suspend: []
   exit: []
-  'open-note': [noteId: string]
 }>()
 
 const { t } = useI18n()
@@ -121,14 +119,10 @@ const ratingButtons = computed(() => {
           class="tw:flex tw:min-h-[320px] tw:flex-col tw:justify-between tw:gap-6 tw:rounded-[var(--radius-xl)] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-(--surface-panel) tw:p-7 tw:shadow-(--shadow-raised)"
         >
           <div class="tw:flex tw:items-center tw:justify-between tw:gap-3">
-            <button
-              type="button"
-              class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-[var(--radius-sm)] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-(--surface-subtle) tw:px-2.5 tw:py-1 tw:text-[12px] tw:text-content-secondary tw:cursor-pointer tw:transition-colors hover:tw:bg-(--hover-strong) hover:tw:text-content-primary"
-              @click="emit('open-note', card.noteId)"
-            >
-              <NvNoteIcon :value="card.noteIcon || '📄'" :size="12" />
-              <span class="tw:max-w-[260px] tw:truncate">{{ card.noteTitle || t('workspace.untitledNote') }}</span>
-            </button>
+            <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-[var(--radius-sm)] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-(--surface-subtle) tw:px-2.5 tw:py-1 tw:text-[12px] tw:text-content-secondary">
+              <Layers :size="12" />
+              <span class="tw:max-w-[260px] tw:truncate">{{ card.deckName || t('flashcards.defaultDeck') }}</span>
+            </span>
 
             <button
               type="button"

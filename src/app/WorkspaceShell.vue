@@ -291,12 +291,6 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
   }
   void flashcardsStore.refreshSummary(path)
 }, { immediate: true })
-
-watch(saveStatus, (next, prev) => {
-  if (flashcardsEnabled.value && prev === 'saving' && next === 'saved') {
-    void flashcardsStore.refreshSummary(workspaceStore.activePath)
-  }
-})
 </script>
 
 <template>
@@ -482,7 +476,7 @@ watch(saveStatus, (next, prev) => {
       <HistoryNotePicker v-else-if="isHistoryIndex" @back="() => router.push('/workspace')" @select="(noteId) => router.push(`/workspace/note/${noteId}/history`)" />
       <div v-else-if="isHistoryView && !historyRouteReady" role="status" class="tw:m-auto tw:p-8 tw:text-sm tw:text-content-muted">{{ t('workspace.history.timeline.loading') }}</div>
       <HistoryView v-else-if="isHistoryView && activeNoteId" :note-id="activeNoteId" @open-note="openNote" @back="() => router.push('/workspace/history')" />
-      <FlashcardsView v-else-if="flashcardsEnabled && isFlashcardsView" :workspace-path="workspaceStore.activePath" @open-note="openNote" />
+      <FlashcardsView v-else-if="flashcardsEnabled && isFlashcardsView" :workspace-path="workspaceStore.activePath" />
       <WorkspaceSettingsView v-else-if="isSettingsView" :section="settingsSection" @back="leaveSystemView" />
       <WorkspaceArchiveView v-else-if="isArchiveView" @back="leaveSystemView" />
       <section

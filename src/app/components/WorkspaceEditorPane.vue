@@ -79,7 +79,6 @@ import LocalGraphPanel from '../../features/graph/LocalGraphPanel.vue'
 import { ChevronRight, EllipsisVertical } from '../../ui/icons'
 import type { TreeNode } from '../../types/note'
 import NoteBreadcrumb from './NoteBreadcrumb.vue'
-import NoteFlashcardsButton from './NoteFlashcardsButton.vue'
 import EdgelessCanvasView from '../../features/canvas/EdgelessCanvasView.vue'
 
 const TemplatePickerModal = defineAsyncComponent(() => import('./templates/TemplatePickerModal.vue'))
@@ -861,7 +860,6 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
     <div v-else class="editor-doc tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:overflow-hidden tw:bg-(--workspace-editor-surface)">
       <NoteBreadcrumb :note="note">
         <template #actions>
-          <NoteFlashcardsButton :note="note" />
           <div data-hint="editorCanvas" class="note-view-switcher tw:inline-flex tw:min-h-8 tw:items-center tw:gap-0.5 tw:rounded-[10px] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-surface-subtle tw:p-[3px]" role="group" :aria-label="t('workspace.canvas.viewSwitcher')">
             <button
               type="button"

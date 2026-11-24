@@ -98,24 +98,24 @@ describe('locale messages', () => {
 
   it.each(localeMessages)('compiles all %s messages with vue-i18n', (locale, messages) => {
     const instance = compileAllMessages(locale, messages, RAW_TM_KEYS)
-    expect(instance.global.t('settings.plugins.flashcards.description')).toContain('{{')
-    expect(instance.global.t('settings.plugins.flashcards.description')).toContain('}}')
-    expect(instance.global.t('flashcards.empty.noCardsHint')).toContain('{{')
-    expect(instance.global.t('flashcards.empty.noCardsHint')).toContain('}}')
+    expect(instance.global.t('flashcards.cardModal.clozeHint')).toContain('{{')
+    expect(instance.global.t('flashcards.cardModal.clozeHint')).toContain('}}')
+    expect(instance.global.t('flashcards.cardModal.clozePlaceholder')).toContain('{{')
+    expect(instance.global.t('flashcards.cardModal.clozePlaceholder')).toContain('}}')
   })
 
   it.each([
-    ['en', en, '{{cloze}}', '{{cloze}}'],
-    ['ru', ru, '{{cloze}}', '{{текст}}'],
-  ] as const)('renders literal cloze braces in %s flashcards strings', (locale, messages, descToken, hintToken) => {
+    ['en', en, '{{answer::hint}}', '{{100°C}}'],
+    ['ru', ru, '{{ответ::подсказка}}', '{{100°C}}'],
+  ] as const)('renders literal cloze braces in %s flashcards strings', (locale, messages, hintToken, placeholderToken) => {
     const instance = createI18n({
       legacy: false,
       locale,
       messages: { [locale]: messages },
       warnHtmlMessage: false,
     })
-    expect(instance.global.t('settings.plugins.flashcards.description')).toContain(descToken)
-    expect(instance.global.t('flashcards.empty.noCardsHint')).toContain(hintToken)
+    expect(instance.global.t('flashcards.cardModal.clozeHint')).toContain(hintToken)
+    expect(instance.global.t('flashcards.cardModal.clozePlaceholder')).toContain(placeholderToken)
   })
 
   it.each([

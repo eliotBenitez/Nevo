@@ -14,11 +14,13 @@ pub struct FlashcardsSummary {
 #[derive(Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct FlashcardDeckSummary {
-    pub folder_id: Option<String>,
-    pub folder_path: String,
+    pub id: String,
+    pub name: String,
+    pub description: String,
     pub total_count: usize,
     pub due_count: usize,
     pub new_count: usize,
+    pub suspended_count: usize,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -32,10 +34,62 @@ pub struct FlashcardTagSummary {
 #[derive(Debug, Deserialize, Default, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct FlashcardFilter {
-    pub folder_id: Option<String>,
+    pub deck_id: Option<String>,
     pub tag: Option<String>,
-    pub note_id: Option<String>,
     pub include_upcoming: Option<bool>,
+}
+
+#[derive(Debug, Deserialize, Default, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct FlashcardListFilter {
+    pub deck_id: Option<String>,
+    pub tag: Option<String>,
+    pub search: Option<String>,
+    pub include_suspended: Option<bool>,
+}
+
+#[derive(Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct FlashcardItem {
+    pub id: String,
+    pub deck_id: String,
+    pub deck_name: String,
+    pub card_kind: String,
+    pub front: String,
+    pub back: String,
+    pub hint: String,
+    pub tags: Vec<String>,
+    pub suspended: bool,
+    pub state: i32,
+    pub reps: i32,
+    pub lapses: i32,
+    pub due: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateFlashcardInput {
+    pub deck_id: String,
+    pub card_kind: String,
+    pub front: String,
+    pub back: String,
+    pub hint: Option<String>,
+    pub tags: Option<Vec<String>>,
+    pub reversed: Option<bool>,
+}
+
+#[derive(Debug, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateFlashcardInput {
+    pub card_id: String,
+    pub deck_id: Option<String>,
+    pub card_kind: Option<String>,
+    pub front: String,
+    pub back: String,
+    pub hint: Option<String>,
+    pub tags: Option<Vec<String>>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -51,14 +105,13 @@ pub struct FlashcardIntervalPreviews {
 #[serde(rename_all = "camelCase")]
 pub struct FlashcardReviewItem {
     pub id: String,
-    pub note_id: String,
-    pub note_title: String,
-    pub note_icon: String,
-    pub folder_path: String,
+    pub deck_id: String,
+    pub deck_name: String,
     pub card_kind: String,
     pub front: String,
     pub back: String,
     pub hint: String,
+    pub tags: Vec<String>,
     pub state: i32,
     pub reps: i32,
     pub lapses: i32,
@@ -75,13 +128,4 @@ pub struct FlashcardReviewResult {
     pub state: i32,
     pub lapses: i32,
     pub previews: FlashcardIntervalPreviews,
-}
-
-#[derive(Debug, Serialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct NoteFlashcardsStats {
-    pub note_id: String,
-    pub total_count: usize,
-    pub due_count: usize,
-    pub new_count: usize,
 }

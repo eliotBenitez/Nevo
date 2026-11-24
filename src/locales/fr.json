@@ -1929,7 +1929,7 @@
       },
       "flashcards": {
         "title": "Cartes mémoire",
-        "description": "Répétition espacée (FSRS-5) à partir des blocs /flashcard et des trous {'{{'}cloze{'}}'}."
+        "description": "Cartes mémoire et paquets à répétition espacée (FSRS-5)."
       }
     },
     "mcp": {
@@ -3693,13 +3693,28 @@
   "flashcards": {
     "title": "Cartes mémoire",
     "subtitle": "Répétition espacée avec FSRS-5",
-    "rootFolder": "Racine de l’espace",
+    "defaultDeck": "Général",
+    "allCards": "Toutes les cartes",
     "dueBadge": "{n} à revoir",
+    "confirmDeleteDeck": "Supprimer le paquet « {name} » et toutes ses cartes ?",
+    "confirmDeleteCard": "Supprimer cette carte et son historique de révision ?",
     "actions": {
-      "rescan": "Réanalyser",
+      "newDeck": "Nouveau paquet",
+      "editDeck": "Modifier le paquet",
+      "deleteDeck": "Supprimer le paquet",
+      "newCard": "Nouvelle carte",
+      "editCard": "Modifier la carte",
+      "deleteCard": "Supprimer la carte",
+      "browseAll": "Toutes les cartes",
       "studyAll": "Réviser ({n})",
+      "studyDeck": "Étudier le paquet",
+      "studyDueCount": "Réviser ({n})",
       "practiceAhead": "Réviser en avance",
-      "reviewNote": "Réviser les cartes de cette note"
+      "create": "Créer",
+      "save": "Enregistrer",
+      "saveAndAddAnother": "Enregistrer et ajouter",
+      "suspend": "Suspendre",
+      "unsuspend": "Réactiver"
     },
     "stats": {
       "due": "À revoir",
@@ -3708,12 +3723,49 @@
       "total": "Total"
     },
     "sections": {
-      "byFolder": "Par dossier",
+      "decks": "Paquets",
       "byTag": "Par étiquette"
+    },
+    "status": {
+      "new": "Nouvelle",
+      "due": "À revoir",
+      "scheduled": "Planifiée",
+      "suspended": "Suspendue"
+    },
+    "browser": {
+      "searchPlaceholder": "Rechercher des cartes ou étiquettes…",
+      "showSuspended": "Afficher les suspendues",
+      "loading": "Chargement des cartes…",
+      "noMatches": "Aucune carte ne correspond au filtre"
+    },
+    "deckModal": {
+      "createTitle": "Nouveau paquet",
+      "editTitle": "Modifier le paquet",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Ex. : Biologie, Espagnol…",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Description facultative…"
+    },
+    "cardModal": {
+      "createTitle": "Nouvelle carte",
+      "editTitle": "Modifier la carte",
+      "deckLabel": "Paquet",
+      "typeLabel": "Type",
+      "typeQa": "Q&R",
+      "typeCloze": "Texte à trous",
+      "clozeInputLabel": "Texte avec trous",
+      "clozePlaceholder": "L’eau bout à {'{{'}100°C{'}}'} ou {'{{'}réponse::indice{'}}'}.",
+      "clozeHint": "Entourez les réponses de {'{{'}...{'}}'} ou {'{{'}réponse::indice{'}}'}.",
+      "hintLabel": "Indice (facultatif)",
+      "hintPlaceholder": "Indice facultatif…",
+      "createReversed": "Créer aussi la carte inversée",
+      "tagsLabel": "Étiquettes",
+      "tagsPlaceholder": "Séparées par des virgules, ex. : biologie, examen"
     },
     "empty": {
       "noCardsTitle": "Aucune carte pour le moment",
-      "noCardsHint": "Tapez /flashcard dans une note ou entourez un texte de {'{{'}accolades{'}}'}.",
+      "noCardsHint": "Créez un paquet ou ajoutez votre première carte ici.",
+      "noCardsInDeckTitle": "Ce paquet ne contient aucune carte",
       "allCaughtUpTitle": "Tout est à jour !"
     },
     "session": {

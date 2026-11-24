@@ -1929,7 +1929,7 @@
       },
       "flashcards": {
         "title": "Flashcards",
-        "description": "Spaced repetition flashcards (FSRS-5) from /flashcard blocks and {'{{'}cloze{'}}'} syntax."
+        "description": "Spaced repetition flashcards and decks (FSRS-5)."
       }
     },
     "mcp": {
@@ -3693,13 +3693,28 @@
   "flashcards": {
     "title": "Flashcards",
     "subtitle": "Spaced repetition powered by FSRS-5",
-    "rootFolder": "Workspace root",
+    "defaultDeck": "General",
+    "allCards": "All cards",
     "dueBadge": "{n} due",
+    "confirmDeleteDeck": "Delete deck \"{name}\" and all its cards?",
+    "confirmDeleteCard": "Delete this flashcard and its review history?",
     "actions": {
-      "rescan": "Rescan notes",
+      "newDeck": "New deck",
+      "editDeck": "Edit deck",
+      "deleteDeck": "Delete deck",
+      "newCard": "New card",
+      "editCard": "Edit card",
+      "deleteCard": "Delete card",
+      "browseAll": "All cards",
       "studyAll": "Study due ({n})",
+      "studyDeck": "Study deck",
+      "studyDueCount": "Study due ({n})",
       "practiceAhead": "Practice ahead",
-      "reviewNote": "Review flashcards in this note"
+      "create": "Create",
+      "save": "Save",
+      "saveAndAddAnother": "Save & add another",
+      "suspend": "Suspend",
+      "unsuspend": "Unsuspend"
     },
     "stats": {
       "due": "Due now",
@@ -3708,12 +3723,49 @@
       "total": "Total cards"
     },
     "sections": {
-      "byFolder": "By folder",
+      "decks": "Decks",
       "byTag": "By tag"
+    },
+    "status": {
+      "new": "New",
+      "due": "Due",
+      "scheduled": "Scheduled",
+      "suspended": "Suspended"
+    },
+    "browser": {
+      "searchPlaceholder": "Search cards or tags…",
+      "showSuspended": "Show suspended",
+      "loading": "Loading cards…",
+      "noMatches": "No cards match your filter"
+    },
+    "deckModal": {
+      "createTitle": "New deck",
+      "editTitle": "Edit deck",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Biology, Spanish…",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Optional description…"
+    },
+    "cardModal": {
+      "createTitle": "New flashcard",
+      "editTitle": "Edit flashcard",
+      "deckLabel": "Deck",
+      "typeLabel": "Type",
+      "typeQa": "Q&A",
+      "typeCloze": "Cloze",
+      "clozeInputLabel": "Text with cloze deletions",
+      "clozePlaceholder": "Water boils at {'{{'}100°C{'}}'} or {'{{'}answer::hint{'}}'}.",
+      "clozeHint": "Wrap answers in {'{{'}...{'}}'} or {'{{'}answer::hint{'}}'}.",
+      "hintLabel": "Hint (optional)",
+      "hintPlaceholder": "Optional hint…",
+      "createReversed": "Also create reverse card",
+      "tagsLabel": "Tags",
+      "tagsPlaceholder": "Comma-separated, e.g. biology, exam"
     },
     "empty": {
       "noCardsTitle": "No flashcards yet",
-      "noCardsHint": "Type /flashcard in any note or wrap text in {'{{'}cloze{'}}'} brackets.",
+      "noCardsHint": "Create a deck or add your first flashcard right here.",
+      "noCardsInDeckTitle": "This deck has no cards yet",
       "allCaughtUpTitle": "All caught up for now!"
     },
     "session": {

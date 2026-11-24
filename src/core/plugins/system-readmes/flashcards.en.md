@@ -1,11 +1,17 @@
 # Flashcards
 
-Built-in spaced repetition powered by **FSRS-5**, stored locally in `.nevo/flashcards.sqlite`.
+Built-in spaced repetition powered by the **FSRS-5** scheduling algorithm.
 
-## Creating cards
-- Type `/flashcard` on an empty line to insert a Q&A card (one-sided or two-sided).
-- Wrap text in `{{answer}}`, `{{c1::answer}}`, or `{{c1::answer::hint}}` to create inline cloze deletions.
+## Creating decks and cards
+
+Open **Flashcards** in the sidebar to organize decks and create cards:
+
+- **Q&A cards** — front prompt, back answer, optional hint, and optional reverse card.
+- **Cloze cards** — write `{{answer}}` or `{{answer::hint}}` to generate fill-in-the-blank cards.
+- **Tags** — tag any card to study or filter across decks.
 
 ## Studying
-- Open **Flashcards** in the sidebar to review due cards across the workspace, by folder, or by tag.
-- Use the Flashcards counter in a note's header to study cards from that note directly.
+
+- Cards are scheduled using **FSRS-5** and stored locally in `.nevo/flashcards.sqlite`.
+- During review, press `Space` / `Enter` to reveal the answer and `1`–`4` to rate (**Again**, **Hard**, **Good**, **Easy**).
+- You can suspend, edit, or delete cards at any time from the deck browser.

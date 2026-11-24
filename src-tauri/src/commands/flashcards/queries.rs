@@ -4,13 +4,13 @@ use std::path::Path;
 use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 use rusqlite::{params, params_from_iter, types::Value as SqlValue};
 
-use super::meta::load_note_meta_map;
+use super::cards::parse_tags_json;
 use super::types::{
     FlashcardDeckSummary, FlashcardFilter, FlashcardIntervalPreviews, FlashcardReviewItem,
-    FlashcardReviewResult, FlashcardTagSummary, FlashcardsSummary, NoteFlashcardsStats,
+    FlashcardReviewResult, FlashcardTagSummary, FlashcardsSummary,
 };
-use super::{fsrs, schema, sync};
-use crate::commands::path_utils::{normalize_workspace_path, validate_id};
+use super::{fsrs, schema};
+use crate::commands::path_utils::normalize_workspace_path;
 
 fn parse_utc(raw: &str, fallback: DateTime<Utc>) -> DateTime<Utc> {
     DateTime::parse_from_rfc3339(raw)
@@ -37,7 +37,6 @@ pub(crate) fn flashcards_get_summary_impl(
 ) -> Result<FlashcardsSummary, String> {
     let normalized = normalize_workspace_path(workspace_path)?;
     let ws = normalized.to_string_lossy().into_owned();
-    sync::sync_all_workspace_notes(&ws, false)?;
 
     let conn = schema::open_flashcards_db(Path::new(&ws))?;
     let now = Utc::now();
@@ -53,10 +52,40 @@ pub(crate) fn flashcards_get_summary_impl(
         .map(|c| c.max(0) as usize)
         .map_err(|error| error.to_string())?;
 
+    let mut deck_list: Vec<FlashcardDeckSummary> = Vec::new();
+    let mut deck_index_by_id: BTreeMap<String, usize> = BTreeMap::new();
+    {
+        let mut deck_stmt = conn
+            .prepare("SELECT id, name, description FROM decks ORDER BY created_at ASC")
+            .map_err(|error| error.to_string())?;
+        let deck_rows = deck_stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                ))
+            })
+            .map_err(|error| error.to_string())?;
+        for row in deck_rows {
+            let (id, name, description) = row.map_err(|error| error.to_string())?;
+            deck_index_by_id.insert(id.clone(), deck_list.len());
+            deck_list.push(FlashcardDeckSummary {
+                id,
+                name,
+                description,
+                total_count: 0,
+                due_count: 0,
+                new_count: 0,
+                suspended_count: 0,
+            });
+        }
+    }
+
     let mut stmt = conn
         .prepare(
-            "SELECT note_id, state, due FROM flashcards
-             WHERE active = 1 AND suspended = 0",
+            "SELECT deck_id, suspended, state, due, tags FROM flashcards
+             WHERE active = 1",
         )
         .map_err(|error| error.to_string())?;
     let rows = stmt
@@ -64,33 +93,42 @@ pub(crate) fn flashcards_get_summary_impl(
             Ok((
                 row.get::<_, String>(0)?,
                 row.get::<_, i32>(1)?,
-                row.get::<_, String>(2)?,
+                row.get::<_, i32>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
             ))
         })
         .map_err(|error| error.to_string())?;
 
-    let mut card_rows = Vec::new();
-    let mut active_note_ids = HashSet::new();
-    for row in rows {
-        let item = row.map_err(|error| error.to_string())?;
-        active_note_ids.insert(item.0.clone());
-        card_rows.push(item);
-    }
-
-    let note_map = load_note_meta_map(&ws, &active_note_ids)?;
-
     let mut total_count = 0usize;
     let mut due_count = 0usize;
     let mut new_count = 0usize;
-
-    let mut deck_acc: BTreeMap<(Option<String>, String), (usize, usize, usize)> = BTreeMap::new();
-    // Keyed by lowercase tag to match `eq_ignore_ascii_case` filtering in `get_due_queue`.
     let mut tag_acc: BTreeMap<String, (String, usize, usize)> = BTreeMap::new();
 
-    for (note_id, state, due) in card_rows {
-        let Some(meta) = note_map.get(&note_id) else {
-            continue;
+    for row in rows {
+        let (deck_id, suspended, state, due, tags_raw) = row.map_err(|error| error.to_string())?;
+        let deck_idx = match deck_index_by_id.get(&deck_id).copied() {
+            Some(idx) => idx,
+            None => {
+                let idx = deck_list.len();
+                deck_index_by_id.insert(deck_id.clone(), idx);
+                deck_list.push(FlashcardDeckSummary {
+                    id: deck_id,
+                    name: String::new(),
+                    description: String::new(),
+                    total_count: 0,
+                    due_count: 0,
+                    new_count: 0,
+                    suspended_count: 0,
+                });
+                idx
+            }
         };
+
+        if suspended != 0 {
+            deck_list[deck_idx].suspended_count += 1;
+            continue;
+        }
 
         let is_new = state == 0;
         let is_due = due <= now_iso;
@@ -103,45 +141,29 @@ pub(crate) fn flashcards_get_summary_impl(
             new_count += 1;
         }
 
-        let deck_entry = deck_acc
-            .entry((meta.folder_id.clone(), meta.folder_path.clone()))
-            .or_insert((0, 0, 0));
-        deck_entry.0 += 1;
+        let deck_entry = &mut deck_list[deck_idx];
+        deck_entry.total_count += 1;
         if is_due {
-            deck_entry.1 += 1;
+            deck_entry.due_count += 1;
         }
         if is_new {
-            deck_entry.2 += 1;
+            deck_entry.new_count += 1;
         }
 
+        let tags = parse_tags_json(&tags_raw);
         let mut seen_tags = HashSet::new();
-        for tag in &meta.tags {
+        for tag in tags {
             let key = tag.to_lowercase();
             if !seen_tags.insert(key.clone()) {
                 continue;
             }
-            let tag_entry = tag_acc.entry(key).or_insert_with(|| (tag.clone(), 0, 0));
+            let tag_entry = tag_acc.entry(key).or_insert_with(|| (tag, 0, 0));
             tag_entry.1 += 1;
             if is_due {
                 tag_entry.2 += 1;
             }
         }
     }
-
-    let decks = deck_acc
-        .into_iter()
-        .map(
-            |((folder_id, folder_path), (total_count, due_count, new_count))| {
-                FlashcardDeckSummary {
-                    folder_id,
-                    folder_path,
-                    total_count,
-                    due_count,
-                    new_count,
-                }
-            },
-        )
-        .collect();
 
     let tags = tag_acc
         .into_values()
@@ -157,7 +179,7 @@ pub(crate) fn flashcards_get_summary_impl(
         due_count,
         new_count,
         reviewed_today,
-        decks,
+        decks: deck_list,
         tags,
     })
 }
@@ -169,10 +191,6 @@ pub(crate) fn flashcards_get_due_queue_impl(
 ) -> Result<Vec<FlashcardReviewItem>, String> {
     let normalized = normalize_workspace_path(workspace_path)?;
     let ws = normalized.to_string_lossy().into_owned();
-    if let Some(note_id) = filter.note_id.as_deref() {
-        validate_id(note_id)?;
-    }
-    sync::sync_all_workspace_notes(&ws, false)?;
 
     let conn = schema::open_flashcards_db(Path::new(&ws))?;
     let now = Utc::now();
@@ -181,21 +199,28 @@ pub(crate) fn flashcards_get_due_queue_impl(
     let max_items = limit.unwrap_or(50).clamp(1, 500) as usize;
 
     let mut sql = String::from(
-        "SELECT id, note_id, card_kind, front, back, hint, state, stability, difficulty,
-                elapsed_days, scheduled_days, reps, lapses, due, last_review
-         FROM flashcards
-         WHERE active = 1 AND suspended = 0",
+        "SELECT f.id, f.deck_id, COALESCE(d.name, ''), f.card_kind, f.front, f.back, f.hint,
+                f.tags, f.state, f.stability, f.difficulty, f.elapsed_days, f.scheduled_days,
+                f.reps, f.lapses, f.due, f.last_review
+         FROM flashcards f
+         LEFT JOIN decks d ON d.id = f.deck_id
+         WHERE f.active = 1 AND f.suspended = 0",
     );
     let mut sql_params: Vec<SqlValue> = Vec::new();
     if !include_upcoming {
-        sql.push_str(" AND due <= ?");
+        sql.push_str(" AND f.due <= ?");
         sql_params.push(SqlValue::Text(now_iso));
     }
-    if let Some(target_note) = filter.note_id.as_deref() {
-        sql.push_str(" AND note_id = ?");
-        sql_params.push(SqlValue::Text(target_note.to_string()));
+    if let Some(target_deck) = filter
+        .deck_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        sql.push_str(" AND f.deck_id = ?");
+        sql_params.push(SqlValue::Text(target_deck.to_string()));
     }
-    sql.push_str(" ORDER BY due ASC, created_at ASC");
+    sql.push_str(" ORDER BY f.due ASC, f.created_at ASC");
 
     let mut stmt = conn.prepare(&sql).map_err(|error| error.to_string())?;
     let rows = stmt
@@ -207,62 +232,52 @@ pub(crate) fn flashcards_get_due_queue_impl(
                 row.get::<_, String>(3)?,
                 row.get::<_, String>(4)?,
                 row.get::<_, String>(5)?,
-                row.get::<_, i32>(6)?,
-                row.get::<_, f64>(7)?,
-                row.get::<_, f64>(8)?,
+                row.get::<_, String>(6)?,
+                row.get::<_, String>(7)?,
+                row.get::<_, i32>(8)?,
                 row.get::<_, f64>(9)?,
                 row.get::<_, f64>(10)?,
-                row.get::<_, i32>(11)?,
-                row.get::<_, i32>(12)?,
-                row.get::<_, String>(13)?,
-                row.get::<_, Option<String>>(14)?,
+                row.get::<_, f64>(11)?,
+                row.get::<_, f64>(12)?,
+                row.get::<_, i32>(13)?,
+                row.get::<_, i32>(14)?,
+                row.get::<_, String>(15)?,
+                row.get::<_, Option<String>>(16)?,
             ))
         })
         .map_err(|error| error.to_string())?;
 
-    let mut candidate_rows = Vec::new();
-    let mut active_note_ids = HashSet::new();
-    for row in rows {
-        let item = row.map_err(|error| error.to_string())?;
-        active_note_ids.insert(item.1.clone());
-        candidate_rows.push(item);
-    }
-
-    let note_map = load_note_meta_map(&ws, &active_note_ids)?;
+    let target_tag = filter
+        .tag
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
 
     let mut items = Vec::new();
-    for (
-        id,
-        note_id,
-        card_kind,
-        front,
-        back,
-        hint,
-        state,
-        stability,
-        difficulty,
-        elapsed_days,
-        scheduled_days,
-        reps,
-        lapses,
-        due,
-        last_review,
-    ) in candidate_rows
-    {
-        let Some(meta) = note_map.get(&note_id) else {
-            continue;
-        };
-        if let Some(target_folder) = filter.folder_id.as_deref() {
-            if target_folder == "__root__" {
-                if meta.folder_id.is_some() {
-                    continue;
-                }
-            } else if meta.folder_id.as_deref() != Some(target_folder) {
-                continue;
-            }
-        }
-        if let Some(target_tag) = filter.tag.as_deref() {
-            if !meta.tags.iter().any(|t| t.eq_ignore_ascii_case(target_tag)) {
+    for row in rows {
+        let (
+            id,
+            deck_id,
+            deck_name,
+            card_kind,
+            front,
+            back,
+            hint,
+            tags_raw,
+            state,
+            stability,
+            difficulty,
+            elapsed_days,
+            scheduled_days,
+            reps,
+            lapses,
+            due,
+            last_review,
+        ) = row.map_err(|error| error.to_string())?;
+
+        let tags = parse_tags_json(&tags_raw);
+        if let Some(tag) = target_tag {
+            if !tags.iter().any(|t| t.eq_ignore_ascii_case(tag)) {
                 continue;
             }
         }
@@ -282,14 +297,13 @@ pub(crate) fn flashcards_get_due_queue_impl(
 
         items.push(FlashcardReviewItem {
             id,
-            note_id,
-            note_title: meta.title.clone(),
-            note_icon: meta.icon.clone(),
-            folder_path: meta.folder_path.clone(),
+            deck_id,
+            deck_name,
             card_kind,
             front,
             back,
             hint,
+            tags,
             state,
             reps,
             lapses,
@@ -423,51 +437,6 @@ pub(crate) fn flashcards_review_card_impl(
         state: next_state,
         lapses: next.lapses,
         previews: to_interval_previews(previews),
-    })
-}
-
-pub(crate) fn flashcards_get_note_stats_impl(
-    workspace_path: &str,
-    note_id: &str,
-) -> Result<NoteFlashcardsStats, String> {
-    let normalized = normalize_workspace_path(workspace_path)?;
-    let ws = normalized.to_string_lossy().into_owned();
-    validate_id(note_id)?;
-    sync::sync_all_workspace_notes(&ws, false)?;
-
-    let conn = schema::open_flashcards_db(Path::new(&ws))?;
-    let now_iso = Utc::now().to_rfc3339();
-    let mut stmt = conn
-        .prepare(
-            "SELECT state, due FROM flashcards
-             WHERE note_id = ?1 AND active = 1 AND suspended = 0",
-        )
-        .map_err(|error| error.to_string())?;
-    let rows = stmt
-        .query_map([note_id], |row| {
-            Ok((row.get::<_, i32>(0)?, row.get::<_, String>(1)?))
-        })
-        .map_err(|error| error.to_string())?;
-
-    let mut total_count = 0usize;
-    let mut due_count = 0usize;
-    let mut new_count = 0usize;
-    for row in rows {
-        let (state, due) = row.map_err(|error| error.to_string())?;
-        total_count += 1;
-        if due <= now_iso {
-            due_count += 1;
-        }
-        if state == 0 {
-            new_count += 1;
-        }
-    }
-
-    Ok(NoteFlashcardsStats {
-        note_id: note_id.to_string(),
-        total_count,
-        due_count,
-        new_count,
     })
 }
 

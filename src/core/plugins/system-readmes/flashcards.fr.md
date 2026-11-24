@@ -1,7 +1,16 @@
 # Cartes mémoire
 
-Répétition espacée intégrée avec **FSRS-5**, stockée localement dans `.nevo/flashcards.sqlite`.
+Répétition espacée intégrée basée sur l'algorithme **FSRS-5**.
 
-- Tapez `/flashcard` sur une ligne vide pour insérer une carte recto/verso.
-- Entourez un texte avec `{{réponse}}` ou `{{c1::réponse::indice}}` pour créer un texte à trous.
-- Ouvrez **Cartes** dans la barre latérale pour réviser par dossier, étiquette ou note.
+## Créer des paquets et des cartes
+
+Ouvrez **Cartes mémoire** dans la barre latérale pour gérer vos paquets et cartes :
+
+- **Cartes Q&R** — recto, verso, indice facultatif et création de carte inversée.
+- **Textes à trous (Cloze)** — utilisez `{{réponse}}` ou `{{réponse::indice}}`.
+- **Étiquettes** — filtrez et révisez par étiquette.
+
+## Révision
+
+- La planification **FSRS-5** est enregistrée localement dans `.nevo/flashcards.sqlite`.
+- Utilisez `Espace` / `Entrée` pour afficher la réponse et `1`–`4` pour noter (**À revoir**, **Difficile**, **Bien**, **Facile**).

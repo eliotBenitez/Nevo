@@ -276,21 +276,6 @@ pub(crate) fn restore_note_snapshot_impl(
             note_error_context(&workspace_path, "graph", message),
         );
     }
-    if current_format != DocumentFormat::Notebook {
-        if let Err(message) = crate::commands::flashcards::sync_note_flashcards(
-            &workspace_path,
-            &note_id,
-            &restored.content,
-        ) {
-            let _ = logger.warn(
-                "tauri.note",
-                "restore_note_snapshot",
-                "Failed to sync note flashcards after a restore",
-                diagnostics_enabled,
-                note_error_context(&workspace_path, "flashcards", message),
-            );
-        }
-    }
 
     let _ = logger.info(
         "tauri.note",

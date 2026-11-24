@@ -137,13 +137,9 @@ export function useWorkspaceNavigation(options: UseWorkspaceNavigationOptions) {
   function openFolder(folderId: string) { mobileSidebarOpen.value = false; if (activeFolderId.value === folderId) return; flushSave(); router.push(`/workspace/folder/${folderId}`) }
   function openWorkspaceHome() { mobileSidebarOpen.value = false; flushSave(); router.push('/workspace') }
   function openGraph() { mobileSidebarOpen.value = false; if (isGraphView.value) return; flushSave(); router.push('/workspace/graph') }
-  function openFlashcards(noteId?: string | null) {
+  function openFlashcards() {
     mobileSidebarOpen.value = false
     flushSave()
-    if (noteId) {
-      void router.push({ path: '/workspace/flashcards', query: { noteId } })
-      return
-    }
     void router.push('/workspace/flashcards')
   }
   function openBoard(boardId: string) { mobileSidebarOpen.value = false; flushSave(); router.push(`/workspace/plugin/nevo.kanban/${boardId}`) }

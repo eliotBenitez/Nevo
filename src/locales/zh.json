@@ -1931,7 +1931,7 @@
       },
       "flashcards": {
         "title": "闪卡",
-        "description": "基于 /flashcard 块和 {'{{'}填空{'}}'} 语法的 FSRS-5 间隔重复学习系统。"
+        "description": "基于 FSRS-5 的间隔重复闪卡与牌组。"
       }
     },
     "mcp": {
@@ -3700,13 +3700,28 @@
   "flashcards": {
     "title": "闪卡",
     "subtitle": "基于 FSRS-5 的间隔重复",
-    "rootFolder": "工作区根目录",
+    "defaultDeck": "默认牌组",
+    "allCards": "全部闪卡",
     "dueBadge": "{n} 待复习",
+    "confirmDeleteDeck": "确定删除牌组“{name}”及其中的所有闪卡吗？",
+    "confirmDeleteCard": "确定删除此闪卡及其复习记录吗？",
     "actions": {
-      "rescan": "重新扫描笔记",
+      "newDeck": "新建牌组",
+      "editDeck": "编辑牌组",
+      "deleteDeck": "删除牌组",
+      "newCard": "新建闪卡",
+      "editCard": "编辑闪卡",
+      "deleteCard": "删除闪卡",
+      "browseAll": "全部闪卡",
       "studyAll": "开始复习 ({n})",
+      "studyDeck": "学习牌组",
+      "studyDueCount": "开始复习 ({n})",
       "practiceAhead": "提前练习",
-      "reviewNote": "复习此笔记中的闪卡"
+      "create": "创建",
+      "save": "保存",
+      "saveAndAddAnother": "保存并继续添加",
+      "suspend": "暂停",
+      "unsuspend": "恢复"
     },
     "stats": {
       "due": "待复习",
@@ -3715,12 +3730,49 @@
       "total": "总计"
     },
     "sections": {
-      "byFolder": "按文件夹",
+      "decks": "牌组",
       "byTag": "按标签"
+    },
+    "status": {
+      "new": "新卡",
+      "due": "待复习",
+      "scheduled": "已安排",
+      "suspended": "已暂停"
+    },
+    "browser": {
+      "searchPlaceholder": "搜索闪卡或标签…",
+      "showSuspended": "显示已暂停",
+      "loading": "正在加载闪卡…",
+      "noMatches": "没有匹配的闪卡"
+    },
+    "deckModal": {
+      "createTitle": "新建牌组",
+      "editTitle": "编辑牌组",
+      "nameLabel": "名称",
+      "namePlaceholder": "例如：生物学、英语…",
+      "descriptionLabel": "描述",
+      "descriptionPlaceholder": "可选描述…"
+    },
+    "cardModal": {
+      "createTitle": "新建闪卡",
+      "editTitle": "编辑闪卡",
+      "deckLabel": "牌组",
+      "typeLabel": "类型",
+      "typeQa": "问答",
+      "typeCloze": "填空",
+      "clozeInputLabel": "包含填空的文本",
+      "clozePlaceholder": "水在 {'{{'}100°C{'}}'} 沸腾，或 {'{{'}答案::提示{'}}'}。",
+      "clozeHint": "使用 {'{{'}...{'}}'} 或 {'{{'}答案::提示{'}}'} 标记答案。",
+      "hintLabel": "提示（可选）",
+      "hintPlaceholder": "可选提示…",
+      "createReversed": "同时创建反向闪卡",
+      "tagsLabel": "标签",
+      "tagsPlaceholder": "用逗号分隔，例如：生物, 考试"
     },
     "empty": {
       "noCardsTitle": "暂无闪卡",
-      "noCardsHint": "在笔记中输入 /flashcard 或使用 {'{{'}填空{'}}'} 语法。",
+      "noCardsHint": "在此创建牌组或添加你的第一张闪卡。",
+      "noCardsInDeckTitle": "此牌组中暂无闪卡",
       "allCaughtUpTitle": "今日复习已全部完成！"
     },
     "session": {

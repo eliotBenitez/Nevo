@@ -50,10 +50,9 @@ IPC — there is no other channel between them.
   ProseMirror inline decorations while keeping `.nv-prosemirror` `spellcheck="false"` on desktop
   (mobile keeps the native webview spellcheck fallback).
 - **Spaced repetition / Flashcards (FSRS-5)** (`src-tauri/src/commands/flashcards/`,
-  `src/tauri/flashcards.ts`, `src/stores/flashcards.ts`, `src/features/flashcards/`,
-  `packages/editor/src/plugins/cloze-decoration.ts`): cross-platform FSRS-5 scheduler and
-  `.nevo/flashcards.sqlite` persistence in Rust, extracting cards on note save/restore from
-  `flashcard_block` nodes and inline `{{...}}` / `{{cN::...}}` cloze syntax.
+  `src/tauri/flashcards.ts`, `src/stores/flashcards.ts`, `src/features/flashcards/`):
+  standalone decks and cards (Q&A, 2-sided, and Cloze) managed in the Flashcards tab,
+  with cross-platform FSRS-5 scheduling and `.nevo/flashcards.sqlite` persistence in Rust.
 
 ## 2. Startup sequence
 

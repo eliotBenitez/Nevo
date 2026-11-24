@@ -1929,7 +1929,7 @@
       },
       "flashcards": {
         "title": "Tarjetas",
-        "description": "Repetición espaciada (FSRS-5) desde bloques /flashcard y huecos {'{{'}cloze{'}}'}."
+        "description": "Tarjetas y mazos con repetición espaciada (FSRS-5)."
       }
     },
     "mcp": {
@@ -3693,13 +3693,28 @@
   "flashcards": {
     "title": "Tarjetas",
     "subtitle": "Repetición espaciada con FSRS-5",
-    "rootFolder": "Raíz del espacio",
+    "defaultDeck": "General",
+    "allCards": "Todas las tarjetas",
     "dueBadge": "{n} pendientes",
+    "confirmDeleteDeck": "¿Eliminar el mazo «{name}» y todas sus tarjetas?",
+    "confirmDeleteCard": "¿Eliminar esta tarjeta y su historial de repaso?",
     "actions": {
-      "rescan": "Reescanear",
+      "newDeck": "Nuevo mazo",
+      "editDeck": "Editar mazo",
+      "deleteDeck": "Eliminar mazo",
+      "newCard": "Nueva tarjeta",
+      "editCard": "Editar tarjeta",
+      "deleteCard": "Eliminar tarjeta",
+      "browseAll": "Todas las tarjetas",
       "studyAll": "Estudiar ({n})",
+      "studyDeck": "Estudiar mazo",
+      "studyDueCount": "Estudiar ({n})",
       "practiceAhead": "Practicar por adelantado",
-      "reviewNote": "Repasar tarjetas de esta nota"
+      "create": "Crear",
+      "save": "Guardar",
+      "saveAndAddAnother": "Guardar y añadir otra",
+      "suspend": "Suspender",
+      "unsuspend": "Reactivar"
     },
     "stats": {
       "due": "Pendientes",
@@ -3708,12 +3723,49 @@
       "total": "Total"
     },
     "sections": {
-      "byFolder": "Por carpeta",
+      "decks": "Mazos",
       "byTag": "Por etiqueta"
+    },
+    "status": {
+      "new": "Nueva",
+      "due": "Pendiente",
+      "scheduled": "Programada",
+      "suspended": "Suspendida"
+    },
+    "browser": {
+      "searchPlaceholder": "Buscar tarjetas o etiquetas…",
+      "showSuspended": "Mostrar suspendidas",
+      "loading": "Cargando tarjetas…",
+      "noMatches": "Ninguna tarjeta coincide con el filtro"
+    },
+    "deckModal": {
+      "createTitle": "Nuevo mazo",
+      "editTitle": "Editar mazo",
+      "nameLabel": "Nombre",
+      "namePlaceholder": "Ej.: Biología, Inglés…",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Descripción opcional…"
+    },
+    "cardModal": {
+      "createTitle": "Nueva tarjeta",
+      "editTitle": "Editar tarjeta",
+      "deckLabel": "Mazo",
+      "typeLabel": "Tipo",
+      "typeQa": "P&R",
+      "typeCloze": "Huecos",
+      "clozeInputLabel": "Texto con huecos",
+      "clozePlaceholder": "El agua hierve a {'{{'}100°C{'}}'} o {'{{'}respuesta::pista{'}}'}.",
+      "clozeHint": "Envuelve las respuestas en {'{{'}...{'}}'} o {'{{'}respuesta::pista{'}}'}.",
+      "hintLabel": "Pista (opcional)",
+      "hintPlaceholder": "Pista opcional…",
+      "createReversed": "Crear también tarjeta inversa",
+      "tagsLabel": "Etiquetas",
+      "tagsPlaceholder": "Separadas por comas, ej.: biología, examen"
     },
     "empty": {
       "noCardsTitle": "Aún no hay tarjetas",
-      "noCardsHint": "Escribe /flashcard en una nota o usa {'{{'}llaves{'}}'} para huecos.",
+      "noCardsHint": "Crea un mazo o añade tu primera tarjeta aquí mismo.",
+      "noCardsInDeckTitle": "Este mazo aún no tiene tarjetas",
       "allCaughtUpTitle": "¡Todo al día!"
     },
     "session": {

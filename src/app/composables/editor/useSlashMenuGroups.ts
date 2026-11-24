@@ -35,7 +35,6 @@ import {
   Network,
   FileText,
   LayoutTemplate,
-  Layers,
   Mic,
 } from '../../../ui/icons'
 import type { NevoSlashItem } from '../../../types/editor-plugin'
@@ -77,7 +76,6 @@ const slashIconById: Record<string, Component> = {
   ol: ListOrdered,
   callout: MessageSquareQuote,
   toggle: ChevronRightSquare,
-  flashcard: Layers,
   embed: Globe,
   map: MapPin,
   divider: Minus,
