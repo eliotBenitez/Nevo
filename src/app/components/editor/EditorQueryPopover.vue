@@ -6,12 +6,12 @@ import EditorPopupPanel from './EditorPopupPanel.vue'
 import NvCheckbox from '../../../ui/primitives/NvCheckbox.vue'
 import NvDatePicker from '../../../ui/primitives/NvDatePicker.vue'
 import NvSelect from '../../../ui/primitives/NvSelect.vue'
-import NvTextInput from '../../../ui/primitives/NvTextInput.vue'
 import NvMenuItem from '../../../ui/primitives/NvMenuItem.vue'
 import NvMenuSeparator from '../../../ui/primitives/NvMenuSeparator.vue'
 import NvMenuLabel from '../../../ui/primitives/NvMenuLabel.vue'
 import type { QueryBlockData, QueryBlockView } from '@nevo/editor/schema/queryBlockData'
 import { collectQueryFolderPaths } from '../../../features/query/queryFolderPaths'
+import { collectQueryTags } from '../../../features/query/queryTagOptions'
 import { useWorkspaceStore } from '../../../stores/workspace'
 import type { NoteSortDirection, NoteSortField, NoteSortRule } from '@nevo/editor/types/noteQuery'
 
@@ -41,18 +41,23 @@ function patch(next: Partial<QueryBlockData['filters']>) {
   emit('update:data', { ...props.data, filters: { ...props.data.filters, ...next } })
 }
 
-function parseTagList(value: string): string[] {
-  return value.split(',').map((tag) => tag.trim()).filter(Boolean)
+const workspaceTags = computed(() => collectQueryTags(workspaceStore.sidebarNotePreviews))
+
+function buildTagOptions(selected: readonly string[]) {
+  const known = new Set(workspaceTags.value)
+  const missing: string[] = []
+  // Keep previously saved tags visible in original order even if removed from all notes.
+  for (const tag of selected) {
+    if (tag && !known.has(tag)) {
+      known.add(tag)
+      missing.push(tag)
+    }
+  }
+  return [...missing, ...workspaceTags.value].map((tag) => ({ value: tag, label: tag }))
 }
 
-const tagsAnyText = computed({
-  get: () => props.data.filters.tagsAny.join(', '),
-  set: (value: string) => patch({ tagsAny: parseTagList(value) }),
-})
-const tagsAllText = computed({
-  get: () => props.data.filters.tagsAll.join(', '),
-  set: (value: string) => patch({ tagsAll: parseTagList(value) }),
-})
+const tagsAnyOptions = computed(() => buildTagOptions(props.data.filters.tagsAny))
+const tagsAllOptions = computed(() => buildTagOptions(props.data.filters.tagsAll))
 
 const statusOptions = computed(() => [
   { value: NONE, label: t('editor.queryBlock.filters.any') },
@@ -131,22 +136,34 @@ function setView(view: string) {
     <div class="query-popover__grid tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(168px,100%),1fr))] tw:gap-2">
       <div class="query-popover__field" :class="queryFieldClass" role="group" :aria-label="t('editor.queryBlock.filters.tagsAny')">
         <span class="query-popover__field-label" :class="queryLabelClass">{{ t('editor.queryBlock.filters.tagsAny') }}</span>
-        <NvTextInput
-          id="query-tags-any"
-          v-model="tagsAnyText"
-          class="query-popover__control" :class="queryControlClass"
-          :aria-label="t('editor.queryBlock.filters.tagsAny')"
+        <NvSelect
+          trigger-id="query-tags-any"
+          class="query-popover__control"
+          :class="queryControlClass"
+          multiple
+          :selected-values="data.filters.tagsAny"
+          :options="tagsAnyOptions"
           :placeholder="t('editor.queryBlock.filters.tagsPlaceholder')"
+          :empty-text="t('editor.queryBlock.filters.noTags')"
+          :min-width="'100%'"
+          :aria-label="t('editor.queryBlock.filters.tagsAny')"
+          @update:selected-values="(value) => patch({ tagsAny: value })"
         />
       </div>
 
       <div class="query-popover__field" :class="queryFieldClass" role="group" :aria-label="t('editor.queryBlock.filters.tagsAll')">
         <span class="query-popover__field-label" :class="queryLabelClass">{{ t('editor.queryBlock.filters.tagsAll') }}</span>
-        <NvTextInput
-          v-model="tagsAllText"
-          class="query-popover__control" :class="queryControlClass"
-          :aria-label="t('editor.queryBlock.filters.tagsAll')"
+        <NvSelect
+          class="query-popover__control"
+          :class="queryControlClass"
+          multiple
+          :selected-values="data.filters.tagsAll"
+          :options="tagsAllOptions"
           :placeholder="t('editor.queryBlock.filters.tagsPlaceholder')"
+          :empty-text="t('editor.queryBlock.filters.noTags')"
+          :min-width="'100%'"
+          :aria-label="t('editor.queryBlock.filters.tagsAll')"
+          @update:selected-values="(value) => patch({ tagsAll: value })"
         />
       </div>
 

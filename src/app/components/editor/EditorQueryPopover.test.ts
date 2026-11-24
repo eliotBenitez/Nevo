@@ -11,7 +11,7 @@ import NvTextInput from '../../../ui/primitives/NvTextInput.vue'
 import { emptyQueryBlockData } from '@nevo/editor/schema/queryBlockData'
 import en from '../../../locales/en.json'
 import { useWorkspaceStore } from '../../../stores/workspace'
-import type { FolderMeta } from '../../../types/note'
+import type { FolderMeta, SidebarNotePreview } from '../../../types/note'
 import type { WorkspaceManifest } from '../../../types/workspace'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -39,6 +39,14 @@ function folder(id: string, title: string, children: FolderMeta[] = []): FolderM
   return { id, title, icon: '📁', parentId: null, order: 0, children, notes: [] }
 }
 
+function preview(noteId: string, tags: string[]): SidebarNotePreview {
+  return { noteId, title: noteId, icon: '', folderPath: '', updatedAt: '', tags, previewText: '' }
+}
+
+function findSelectByAriaLabel(wrapper: ReturnType<typeof mountPopover>, label: string) {
+  return wrapper.findAllComponents(NvSelect).find((select) => select.props('ariaLabel') === label)!
+}
+
 describe('EditorQueryPopover', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -47,23 +55,90 @@ describe('EditorQueryPopover', () => {
   it('composes the query form from shared input primitives', () => {
     const wrapper = mountPopover()
 
-    expect(wrapper.findAllComponents(NvTextInput)).toHaveLength(2)
+    expect(wrapper.findAllComponents(NvTextInput)).toHaveLength(0)
     expect(wrapper.findAllComponents(NvDatePicker)).toHaveLength(2)
     expect(wrapper.findAllComponents(NvCheckbox)).toHaveLength(1)
-    expect(wrapper.findAllComponents(NvSelect)).toHaveLength(4)
+    expect(wrapper.findAllComponents(NvSelect)).toHaveLength(6)
     expect(wrapper.find('.nv-db-filter__input').exists()).toBe(false)
     expect(wrapper.findAll('.query-popover__control')).toHaveLength(8)
+    wrapper.unmount()
   })
 
   it('maps shared control values back to query filters', async () => {
+    useWorkspaceStore().sidebarNotePreviews = [preview('n1', ['red', 'urgent'])]
     const onUpdateData = vi.fn()
     const wrapper = mountPopover(onUpdateData)
 
-    await wrapper.findAllComponents(NvTextInput)[0].get('input').setValue('red, urgent')
+    const tagsAnySelect = findSelectByAriaLabel(wrapper, en.editor.queryBlock.filters.tagsAny)
+    const tagsAllSelect = findSelectByAriaLabel(wrapper, en.editor.queryBlock.filters.tagsAll)
+    tagsAnySelect.vm.$emit('update:selectedValues', ['red', 'urgent'])
+    tagsAllSelect.vm.$emit('update:selectedValues', ['urgent'])
     await wrapper.findComponent(NvCheckbox).get('input').setValue(true)
 
     expect(onUpdateData.mock.calls[0]?.[0]).toMatchObject({ filters: { tagsAny: ['red', 'urgent'] } })
-    expect(onUpdateData.mock.calls[1]?.[0]).toMatchObject({ filters: { includeSubtree: true } })
+    expect(onUpdateData.mock.calls[1]?.[0]).toMatchObject({ filters: { tagsAll: ['urgent'] } })
+    expect(onUpdateData.mock.calls[2]?.[0]).toMatchObject({ filters: { includeSubtree: true } })
+    wrapper.unmount()
+  })
+
+  it('lists all unique workspace tags in both tag selects and toggles multi-selection', async () => {
+    useWorkspaceStore().sidebarNotePreviews = [
+      preview('n1', ['zebra', 'alpha']),
+      preview('n2', ['alpha', 'beta']),
+    ]
+    const data = emptyQueryBlockData()
+    const onUpdateData = vi.fn((next) => {
+      void wrapper.setProps({ data: next })
+    })
+    const wrapper = mountPopover(onUpdateData, { teleport: false, data })
+
+    const tagsAnySelect = findSelectByAriaLabel(wrapper, en.editor.queryBlock.filters.tagsAny)
+    const tagsAllSelect = findSelectByAriaLabel(wrapper, en.editor.queryBlock.filters.tagsAll)
+
+    expect(tagsAnySelect.props('options').map((option) => option.value)).toEqual(['alpha', 'beta', 'zebra'])
+    expect(tagsAllSelect.props('options').map((option) => option.value)).toEqual(['alpha', 'beta', 'zebra'])
+
+    await tagsAnySelect.get('.nv-select__trigger').trigger('click')
+    const optionButtons = document.querySelectorAll<HTMLButtonElement>('.nv-select__option')
+    optionButtons[0].click()
+    await nextTick()
+    optionButtons[2].click()
+    await nextTick()
+
+    expect(onUpdateData.mock.calls[0]?.[0].filters.tagsAny).toEqual(['alpha'])
+    expect(onUpdateData.mock.calls[1]?.[0].filters.tagsAny).toEqual(['alpha', 'zebra'])
+    // Menu stays open after choosing tags in multi-select mode.
+    expect(document.querySelector('.nv-select__menu')).not.toBeNull()
+    wrapper.unmount()
+  })
+
+  it('opens tag selects with a "No tags" message when the workspace has no tags', async () => {
+    useWorkspaceStore().sidebarNotePreviews = [preview('n1', [])]
+    const wrapper = mountPopover(undefined, { teleport: false })
+
+    for (const label of [en.editor.queryBlock.filters.tagsAny, en.editor.queryBlock.filters.tagsAll]) {
+      const tagSelect = findSelectByAriaLabel(wrapper, label)
+      await tagSelect.get('.nv-select__trigger').trigger('click')
+      const menu = document.body.querySelector<HTMLElement>('.nv-select__menu')
+      expect(menu).not.toBeNull()
+      expect(menu?.querySelector('.nv-select__empty')?.textContent?.trim()).toBe(en.editor.queryBlock.filters.noTags)
+      menu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await nextTick()
+    }
+
+    wrapper.unmount()
+  })
+
+  it('keeps saved filter tags that are no longer in the workspace selectable', () => {
+    useWorkspaceStore().sidebarNotePreviews = [preview('n1', ['active'])]
+    const data = emptyQueryBlockData()
+    data.filters.tagsAny = ['legacy']
+    const wrapper = mountPopover(undefined, { data })
+
+    const tagsAnySelect = findSelectByAriaLabel(wrapper, en.editor.queryBlock.filters.tagsAny)
+    expect(tagsAnySelect.props('selectedValues')).toEqual(['legacy'])
+    expect(tagsAnySelect.props('options').map((option) => option.value)).toEqual(['legacy', 'active'])
+    wrapper.unmount()
   })
 
   it('opens the date picker and maps a selected day back to the query filters', async () => {
@@ -129,6 +204,17 @@ describe('EditorQueryPopover', () => {
 
     expect(folderSelect.props('modelValue')).toBe('Archive')
     expect(folderSelect.props('options').map((option) => option.value)).toEqual(['', 'Archive'])
+    wrapper.unmount()
+  })
+
+  it('preserves the order of multiple legacy tags that are no longer in the workspace', () => {
+    const data = emptyQueryBlockData()
+    data.filters.tagsAny = ['legacy-a', 'legacy-b']
+    const wrapper = mountPopover(undefined, { data })
+    const tagsAnySelect = wrapper.findAllComponents(NvSelect)
+      .find((select) => select.props('ariaLabel') === en.editor.queryBlock.filters.tagsAny)!
+
+    expect(tagsAnySelect.props('options').map((option) => option.value)).toEqual(['legacy-a', 'legacy-b'])
     wrapper.unmount()
   })
 })
