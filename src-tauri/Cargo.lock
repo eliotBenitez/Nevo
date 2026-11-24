@@ -3684,6 +3684,8 @@ dependencies = [
  "futures-util",
  "hound",
  "keyring",
+ "ogg",
+ "opus-codec",
  "percent-encoding",
  "reqwest 0.12.28",
  "rmcp",
@@ -4124,6 +4126,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ogg"
+version = "0.9.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fdab8dcd8d4052eaacaf8fb07a3ccd9a6e26efadb42878a413c68fc4af1dee2b"
+dependencies = [
+ "byteorder",
+]
+
+[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4151,6 +4162,18 @@ name = "option-ext"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
+
+[[package]]
+name = "opus-codec"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a86351bb7cbc32df7cc435a5d7f6b33374ca85acd553004f58fd86fd07bd3d9a"
+dependencies = [
+ "bindgen",
+ "cmake",
+ "pkg-config",
+ "sha2 0.11.1",
+]
 
 [[package]]
 name = "ordered-stream"

@@ -340,8 +340,8 @@ change stored note icons.
   `EditorView` (`aiChatEditorActions.ts`); "save as note" reuses the MCP bridge path
   (`waitForActiveEditor` + `writeEditorMarkdown`). Design: `docs/superpowers/specs/2026-10-17-ai-chat-design.md`.
 - **Voice recording** — `src-tauri/src/commands/voice_recording/` captures microphone input
-  on desktop with `cpal` and writes mono WAV with `hound`. The Rust commands return
-  `unsupported` on Android and iOS, where the editor action is hidden. Recordings start
+  on desktop with `cpal` and encodes mono Ogg/Opus (`ogg` + `opus-codec`, 24 kbps VBR).
+  The Rust commands return `unsupported` on Android and iOS, where the editor action is hidden. Recordings start
   in `<app_cache>/voice-recordings/` and are imported into workspace assets when stopped. The
   editor renders the temporary placeholder inside a paragraph slot in the
   ProseMirror document and tracks the active widget in plugin state. It reuses

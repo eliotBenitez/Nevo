@@ -1,5 +1,5 @@
 //! In-house voice recording: no third-party Tauri plugin. `capture::CaptureSession`
-//! (desktop-only, `cpal` + `hound`) drives the microphone; these commands are
+//! (desktop-only, `cpal` + `ogg`/`opus-codec`) drives the microphone; these commands are
 //! the only thing that ever sees a recording path, and that path is always
 //! generated in Rust inside the app cache dir — the frontend never supplies
 //! one (see `docs/superpowers/specs/2026-09-27-voice-recording-block-design.md`
@@ -9,7 +9,7 @@
 //!
 //! Concurrency: a naive "check idle, await start, store" sequence would let
 //! two overlapping `voice_recording_start` calls both open the microphone
-//! (the second silently orphaning the first's WAV), and let `stop`/`cancel`
+//! (the second silently orphaning the first's recording), and let `stop`/`cancel`
 //! racing an in-flight start see `not_recording` while a recording then
 //! starts untracked. `Slot::Starting` closes that window: the reservation is
 //! taken under the lock *before* the (awaited) device open, so a second
@@ -17,6 +17,8 @@
 //! recording, and `stop`/`cancel` treat `Starting` as nothing-to-take.
 
 pub(crate) mod capture;
+#[cfg(desktop)]
+pub(crate) mod opus_writer;
 pub(crate) mod session;
 
 use session::RecordedAudioAsset;

@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::ErrorKind;
 use std::path::Path;
 use symphonia::core::audio::SampleBuffer;
-use symphonia::core::codecs::{DecoderOptions, CODEC_TYPE_NULL};
+use symphonia::core::codecs::{DecoderOptions, CODEC_TYPE_NULL, CODEC_TYPE_OPUS};
 use symphonia::core::errors::Error as AudioError;
 use symphonia::core::formats::FormatOptions;
 use symphonia::core::io::MediaSourceStream;
@@ -38,6 +38,9 @@ pub(super) fn decode_audio(path: &Path) -> Result<Vec<f32>, String> {
         .iter()
         .find(|track| track.codec_params.codec != CODEC_TYPE_NULL)
         .ok_or_else(|| "audio_unsupported".to_string())?;
+    if track.codec_params.codec == CODEC_TYPE_OPUS {
+        return super::opus_decode::decode_ogg_opus(path, MAX_AUDIO_SECONDS);
+    }
     let track_id = track.id;
     let sample_rate = track.codec_params.sample_rate.ok_or("audio_unsupported")?;
     let mut resampler = StreamingResampler::new(sample_rate).ok_or("audio_unsupported")?;
@@ -132,6 +135,30 @@ mod tests {
         writer.write_sample(1_000_i16).unwrap();
         writer.finalize().unwrap();
         assert_eq!(decode_audio(&path), Err("audio_decode_failed".to_string()));
+        std::fs::remove_file(path).ok();
+    }
+
+    #[test]
+    fn decodes_ogg_opus_to_sixteen_kilohertz_mono() {
+        use crate::commands::voice_recording::opus_writer::OggOpusWriter;
+        use std::f32::consts::TAU;
+
+        let path = std::env::temp_dir().join(format!("nevo_asr_{}.ogg", uuid::Uuid::new_v4()));
+        let mut writer = OggOpusWriter::create(&path, 16_000).unwrap();
+        let samples: Vec<i16> = (0..16_000)
+            .map(|i| ((TAU * 220.0 * (i as f32 / 16_000.0)).sin() * 12_000.0) as i16)
+            .collect();
+        writer.write_samples(&samples).unwrap();
+        writer.finalize().unwrap();
+
+        let pcm = decode_audio(&path).unwrap();
+        assert!(
+            pcm.len().abs_diff(16_000) <= 320,
+            "unexpected decoded length: {}",
+            pcm.len()
+        );
+        let rms = (pcm.iter().map(|s| s * s).sum::<f32>() / pcm.len() as f32).sqrt();
+        assert!(rms > 0.05, "expected audible energy, got rms={rms}");
         std::fs::remove_file(path).ok();
     }
 }
