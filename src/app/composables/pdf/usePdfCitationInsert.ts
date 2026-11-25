@@ -38,24 +38,28 @@ export function usePdfCitationInsert() {
         return true
       }
 
-      const loaded = await backend.loadNoteWithContent(targetNoteId)
-      const existingContent = Array.isArray(loaded.content?.content) ? loaded.content.content : []
-      const updated = {
-        ...loaded,
-        updatedAt: new Date().toISOString(),
-        content: {
-          ...loaded.content,
-          type: 'doc',
-          content: [...existingContent, citationBlock],
-        },
-      }
-      await backend.saveNote(updated)
+      let savedTitle = noteTitle
+      await noteStore.writeNoteExternally(targetNoteId, async () => {
+        const loaded = await backend.loadNoteWithContent(targetNoteId)
+        savedTitle = loaded.title || noteTitle
+        const existingContent = Array.isArray(loaded.content?.content) ? loaded.content.content : []
+        const updated = {
+          ...loaded,
+          updatedAt: new Date().toISOString(),
+          content: {
+            ...loaded.content,
+            type: 'doc',
+            content: [...existingContent, citationBlock],
+          },
+        }
+        await backend.saveNote(updated)
+      })
 
       if (noteStore.activeNote?.id === targetNoteId) {
-        noteStore.setContent(updated.content)
+        await noteStore.loadNote(targetNoteId, { force: true })
       }
 
-      showToast({ message: t('pdfViewer.citeInserted', { title: loaded.title || noteTitle }), variant: 'success' })
+      showToast({ message: t('pdfViewer.citeInserted', { title: savedTitle }), variant: 'success' })
       return true
     } catch {
       showToast({ message: t('pdfViewer.citeInsertError'), variant: 'error' })
