@@ -27,9 +27,14 @@ latest.json
 *.sw?
 
 # AI agent instructions
+AGENTS.md
+CLAUDE.md
 GEMINI.md
 
 # Personal / non-essential docs
+ARCHITECTURE.md
+DESIGN.md
+PRODUCT.md
 changes.md
 
 # Tauri (src-tauri)
@@ -52,12 +57,6 @@ scripts
 .claude
 .agents
 .codex
-!.codex/
-.codex/*
-!.codex/skills/
-.codex/skills/*
-!.codex/skills/nevo-verify-change/
-!.codex/skills/nevo-verify-change/**
 
 Nevo.html
 design-qa.md
