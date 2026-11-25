@@ -608,13 +608,11 @@
 .pdf-note-pane__select {
   flex: 1 1 auto;
   min-width: 0;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 7px;
-  border: 1px solid var(--border-default);
-  background: var(--surface-canvas);
-  color: var(--text-primary);
-  font-size: 12px;
+}
+
+.pdf-note-pane__select .nv-select,
+.pdf-note-pane__select .nv-select-trigger {
+  width: 100%;
 }
 
 .pdf-note-pane__open-btn {

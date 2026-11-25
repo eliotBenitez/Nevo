@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ExternalLink } from '../../ui/icons'
+import NvSelect from '../../ui/primitives/NvSelect.vue'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { parsePdfCitationHref } from '../../core/pdf/pdfLink'
 import type { BlockNode, NoteDocument } from '../../types/note'
@@ -29,6 +30,10 @@ const selectedTitle = computed(() =>
   props.noteOptions.find(opt => opt.id === props.targetNoteId)?.title
   ?? noteDoc.value?.title
   ?? t('workspace.untitledNote'),
+)
+
+const selectOptions = computed(() =>
+  props.noteOptions.map(opt => ({ value: opt.id, label: opt.title })),
 )
 
 interface RenderedBlock {
@@ -106,17 +111,17 @@ watch([() => props.targetNoteId, () => props.refreshTick], () => {
     :aria-label="t('pdfViewer.noteTab')"
   >
     <div class="pdf-note-pane__header">
-      <select
-        class="pdf-note-pane__select"
-        :value="targetNoteId ?? ''"
-        :aria-label="t('pdfViewer.selectNote')"
-        @change="emit('update:targetNoteId', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-if="noteOptions.length === 0" value="">{{ t('pdfViewer.noNotesAvailable') }}</option>
-        <option v-for="opt in noteOptions" :key="opt.id" :value="opt.id">
-          {{ opt.title }}
-        </option>
-      </select>
+      <div class="pdf-note-pane__select">
+        <NvSelect
+          :model-value="targetNoteId ?? ''"
+          :options="selectOptions"
+          :placeholder="t('pdfViewer.noNotesAvailable')"
+          :empty-text="t('pdfViewer.noNotesAvailable')"
+          :aria-label="t('pdfViewer.selectNote')"
+          min-width="0px"
+          @update:model-value="emit('update:targetNoteId', $event)"
+        />
+      </div>
       <button
         v-if="targetNoteId"
         type="button"
