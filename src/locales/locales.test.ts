@@ -26,7 +26,7 @@ function flattenKeys(value: unknown, prefix = ''): string[] {
 
 function compileAllMessages(
   locale: string,
-  messages: typeof en | typeof cloudEn,
+  messages: typeof en,
   skipKeys: Set<string> = new Set(),
 ) {
   const i18n = createI18n({
@@ -116,16 +116,5 @@ describe('locale messages', () => {
     })
     expect(instance.global.t('flashcards.cardModal.clozeHint')).toContain(hintToken)
     expect(instance.global.t('flashcards.cardModal.clozePlaceholder')).toContain(placeholderToken)
-  })
-
-  it.each([
-    ['en', cloudEn],
-    ['ru', cloudRu],
-    ['fr', cloudFr],
-    ['es', cloudEs],
-    ['de', cloudDe],
-    ['zh', cloudZh],
-  ] as const)('compiles all %s cloud messages with vue-i18n', (locale, messages) => {
-    compileAllMessages(locale, messages)
   })
 })

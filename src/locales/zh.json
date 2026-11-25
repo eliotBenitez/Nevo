@@ -312,7 +312,6 @@
     "back": "工作区列表",
     "localWorkspace": "本地工作区",
     "sidebarSubtitle": "{notes} 篇笔记 · 本地 | {notes} 篇笔记 · 本地",
-    "sidebarSubtitleCloud": "{notes} 篇笔记 · 云端 | {notes} 篇笔记 · 云端",
     "canvas": {
       "document": "文档",
       "canvas": "画布",
@@ -1105,7 +1104,6 @@
   "settings": {
     "title": "设置",
     "sections": {
-      "cloud": "云同步",
       "general": "通用",
       "appearance": "外观",
       "editor": "编辑器",
@@ -2111,10 +2109,6 @@
         "title": "实验性图谱工具",
         "description": "无需单独设置页的高级图谱开关"
       },
-      "cloudSync": {
-        "title": "云同步（实验性）",
-        "description": "通过你自己的 Nevo 服务器同步工作区。实验性功能。"
-      },
       "developerLogging": {
         "title": "扩展诊断日志",
         "description": "将 warn、info 和 debug 诊断信息写入轮转日志（错误日志始终开启）"
@@ -2784,7 +2778,6 @@
     "showMap": "显示地图"
   },
   "image": {
-    "notDownloaded": "文件尚未下载",
     "menu": {
       "caption": "图片说明",
       "copy": "复制",

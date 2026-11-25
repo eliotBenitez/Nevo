@@ -114,7 +114,6 @@ describe('buildWorkspaceSettingsSearchItems', () => {
       pluginValidation: {},
       locale: 'en',
       themeMode: 'system',
-      cloudAvailable: false,
     })
     expect(hiddenItems.find(item => item.id === 'appearance.showTitleBarSearch')?.value).toBe('Off')
   })
