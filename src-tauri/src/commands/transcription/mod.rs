@@ -1,5 +1,6 @@
 mod decode;
 mod model_cache;
+mod opus_decode;
 pub(crate) mod resample;
 
 use model_cache::ModelCache;

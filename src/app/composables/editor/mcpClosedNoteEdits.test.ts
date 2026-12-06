@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EditorState } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
-import { nevoBaseSchema } from '../../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import type { NoteDocument } from '../../../types/note'
 import { createExternalWriteGate } from '../../../core/document-session/externalWriteGate'
 import { clearActiveEditor, registerActiveEditor } from './activeEditorRegistry'

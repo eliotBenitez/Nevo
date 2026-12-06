@@ -181,6 +181,10 @@ export const useThemeStore = defineStore('theme', () => {
     await useWorkspaceStore().saveAppConfig({ iconSet: value })
   }
 
+  async function setShowTitleBarSearch(value: boolean) {
+    await useWorkspaceStore().saveAppConfig({ showTitleBarSearch: value })
+  }
+
   async function setThemeSchedule(patch: Partial<ThemeSchedule>) {
     schedule.value = { ...schedule.value, ...patch }
     applyTheme(theme.value)
@@ -218,6 +222,7 @@ export const useThemeStore = defineStore('theme', () => {
     reduceTransparencyEnabled,
     setInterfaceRoundness,
     setIconSet,
+    setShowTitleBarSearch,
     setThemeSchedule,
     applyAppearance,
     init,

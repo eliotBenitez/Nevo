@@ -109,6 +109,7 @@ fn normalize_locale(locale: Option<&str>) -> &'static str {
         "fr" => "fr",
         "es" => "es",
         "de" => "de",
+        "zh" => "zh",
         _ => "en",
     }
 }
@@ -275,6 +276,46 @@ fn builtin_text(locale: Option<&str>, template_id: &str) -> BuiltinTemplateText 
             date_prefix: "Datum",
             attendees_prefix: "Teilnehmer",
             source_prefix: "Quelle",
+        },
+        ("zh", "blank") => BuiltinTemplateText {
+            name: "空白笔记",
+            description: "一篇空白笔记。",
+            ..builtin_text(Some("zh"), "shared")
+        },
+        ("zh", "meeting") => BuiltinTemplateText {
+            name: "会议",
+            description: "议程、参会人、会议记录和待办事项。",
+            ..builtin_text(Some("zh"), "shared")
+        },
+        ("zh", "daily") => BuiltinTemplateText {
+            name: "每日笔记",
+            description: "包含今日重点、任务和笔记的每日页面。",
+            ..builtin_text(Some("zh"), "shared")
+        },
+        ("zh", "research") => BuiltinTemplateText {
+            name: "研究笔记",
+            description: "研究问题、来源、结论和后续步骤。",
+            ..builtin_text(Some("zh"), "shared")
+        },
+        ("zh", _) => BuiltinTemplateText {
+            name: "",
+            description: "",
+            topic: "主题",
+            date: "日期",
+            attendees: "参会人",
+            source: "来源",
+            meeting_agenda: "议程",
+            meeting_notes: "会议记录",
+            action_items: "待办事项",
+            daily_focus: "重点",
+            daily_tasks: "任务",
+            daily_notes: "笔记",
+            research_question: "研究问题",
+            research_findings: "结论",
+            research_follow_ups: "后续步骤",
+            date_prefix: "日期",
+            attendees_prefix: "参会人",
+            source_prefix: "来源",
         },
         (_, "blank") => BuiltinTemplateText {
             name: "Blank note",
@@ -1125,6 +1166,20 @@ mod tests {
         assert_eq!(meeting.name, "Встреча");
         assert_eq!(meeting.fields[0].label, "Тема");
         assert!(flatten_text(&meeting.content).contains("Повестка"));
+
+        for locale in ["zh", "zh-CN"] {
+            let zh_templates =
+                template_list_sync(Some(workspace.path_string()), Some(locale.to_string()))
+                    .expect("list zh templates");
+            let zh_meeting = zh_templates
+                .iter()
+                .find(|template| template.id == "meeting")
+                .expect("zh meeting template");
+
+            assert_eq!(zh_meeting.name, "会议");
+            assert_eq!(zh_meeting.fields[0].label, "主题");
+            assert!(flatten_text(&zh_meeting.content).contains("议程"));
+        }
     }
 
     #[test]

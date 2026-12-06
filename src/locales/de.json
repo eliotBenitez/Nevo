@@ -718,7 +718,8 @@
     },
     "tabs": {
       "label": "Geöffnete Notizen",
-      "close": "{title} schließen"
+      "close": "{title} schließen",
+      "allTabs": "Alle offenen Tabs"
     },
     "createFolderModal": {
       "title": "Ordner erstellen",
@@ -806,7 +807,8 @@
       "history": "Verlauf",
       "trash": "Archiv",
       "plugins": "Plugins",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "flashcards": "Lernkarten"
     },
     "systemView": {
       "backToWorkspace": "Zurück zum Arbeitsbereich"
@@ -864,8 +866,10 @@
       "groups": {
         "entities": "Notizen & Ordner",
         "blocks": "Blöcke",
-        "settings": "Einstellungen"
-      }
+        "settings": "Einstellungen",
+        "pdfs": "PDFs"
+      },
+      "pdfPage": "Seite {page}"
     },
     "searchOverlay": {
       "ariaLabel": "Arbeitsbereich durchsuchen",
@@ -932,6 +936,7 @@
         "changed": "geändert"
       },
       "fields": {
+        "label": "Felder",
         "title": "Titel",
         "icon": "Symbol",
         "cover": "Cover",
@@ -1037,7 +1042,8 @@
       "noticeMessage": "{migrated} Notizen wurden in das neue Format migriert. Übersprungen: {skipped}, fehlgeschlagen: {failed} — Details im App-Protokoll."
     },
     "errors": {
-      "schemaTooNew": "Dieser Arbeitsbereich wurde mit einer neueren Version von Nevo erstellt. Aktualisieren Sie Nevo, um ihn zu öffnen."
+      "schemaTooNew": "Dieser Arbeitsbereich wurde mit einer neueren Version von Nevo erstellt. Aktualisieren Sie Nevo, um ihn zu öffnen.",
+      "locked": "Dieser Arbeitsbereich ist bereits in einem anderen Nevo-Fenster oder einer anderen Nevo-App geöffnet. Schließen Sie ihn dort und versuchen Sie es erneut."
     }
   },
   "templates": {
@@ -1188,7 +1194,8 @@
         "en": "Englisch",
         "fr": "Französisch",
         "es": "Spanisch",
-        "de": "Deutsch"
+        "de": "Deutsch",
+        "zh": "Chinesisch"
       },
       "startupView": {
         "editor": "Editor (leer)",
@@ -1411,6 +1418,10 @@
       "iconSet": {
         "title": "Symbolsatz",
         "description": "Wählen Sie den Stil der Symbole in der Oberfläche"
+      },
+      "showTitleBarSearch": {
+        "title": "Suche in der Titelleiste",
+        "description": "Schnellsuchleiste in der Titelleiste des Fensters anzeigen"
       }
     },
     "editor": {
@@ -1446,7 +1457,7 @@
       },
       "spellcheck": {
         "title": "Rechtschreibprüfung",
-        "description": "Verwendet native Systemwörterbücher, wenn verfügbar"
+        "description": "Offline-Rechtschreibprüfung mit integrierten, heruntergeladenen und System-Hunspell-Wörterbüchern"
       },
       "slashCommands": {
         "title": "Slash-Befehle",
@@ -1536,6 +1547,32 @@
       "typewriterPosition": {
         "title": "Cursor-Position",
         "description": "Ziel-Viewport-Position beim Schreibmaschinen-Scrollen"
+      },
+      "spellcheckDictionaries": {
+        "title": "Rechtschreibwörterbücher",
+        "description": "Sprachen für die gleichzeitige Prüfung aktivieren und heruntergeladene Wörterbücher verwalten",
+        "download": "Herunterladen",
+        "cancel": "Abbrechen",
+        "delete": "Löschen",
+        "personalTitle": "Persönliches Wörterbuch",
+        "removeWord": "„{word}“ aus dem persönlichen Wörterbuch entfernen",
+        "sources": {
+          "bundled": "Integriert",
+          "system": "System",
+          "downloaded": "Heruntergeladen",
+          "missing": "Nicht installiert"
+        },
+        "languages": {
+          "en_US": "Englisch (USA)",
+          "ru_RU": "Russisch",
+          "de_DE": "Deutsch",
+          "es_ES": "Spanisch",
+          "fr_FR": "Französisch"
+        },
+        "errors": {
+          "integrity": "Wörterbuch-Integritätsprüfung fehlgeschlagen. Bitte erneut herunterladen.",
+          "generic": "Rechtschreibwörterbücher konnten nicht aktualisiert werden."
+        }
       }
     },
     "workspace": {
@@ -1891,6 +1928,10 @@
           "ios": "iOS",
           "all": "Alle Geräte"
         }
+      },
+      "flashcards": {
+        "title": "Lernkarten",
+        "description": "Lernkarten und Stapel mit verteilter Wiederholung (FSRS-5)."
       }
     },
     "mcp": {
@@ -1924,10 +1965,16 @@
         "title": "Lokalen Agenten verbinden",
         "description": "Registriere Nevo im installierten Agenten. Die Verbindung aktiviert keinen Workspace-Zugriff; wähle oben bei Bedarf einen Zugriffsmodus."
       },
+      "codeMode": {
+        "title": "Code Mode",
+        "description": "Isolierte JS-Ausführung statt 20 einzelner Werkzeuge nutzen, um Token zu sparen. Nach einer Änderung den Agenten neu verbinden und neu starten."
+      },
       "agents": {
         "codex": "Codex",
         "claudeCode": "Claude Code",
         "claudeDesktop": "Claude Desktop",
+        "antigravityCli": "Antigravity CLI",
+        "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "Nur in der Desktop-App verfügbar.",
         "loading": "Verbindung wird geprüft…",
         "connect": "Verbinden",
@@ -2131,6 +2178,16 @@
       "insertBlock": "Block einfügen",
       "moreFormatting": "Weitere Formatierung"
     },
+    "dateMention": {
+      "remove": "Datum entfernen",
+      "suggestHint": "Datum wählen oder eingeben, z. B. 15.11",
+      "label": "Datum"
+    },
+    "linkPreview": {
+      "loading": "Vorschau wird geladen…",
+      "empty": "Diese Notiz ist leer",
+      "error": "Vorschau konnte nicht geladen werden"
+    },
     "linkPicker": {
       "createNote": "Notiz „{title}“ erstellen",
       "anchorHint": "Anker: {anchor}",
@@ -2260,7 +2317,8 @@
         "any": "Beliebig",
         "tagsAny": "Hat einen der Tags",
         "tagsAll": "Hat alle Tags",
-        "tagsPlaceholder": "Tag1, Tag2",
+        "tagsPlaceholder": "Tags auswählen",
+        "noTags": "Keine Tags",
         "status": "Status",
         "type": "Typ",
         "dateFrom": "Datum von",
@@ -2434,6 +2492,29 @@
       "cut": "Ausschneiden",
       "paste": "Einfügen",
       "delete": "Löschen"
+    },
+    "spellcheck": {
+      "loading": "Vorschläge werden geladen…",
+      "noSuggestions": "Keine Vorschläge",
+      "addToDictionary": "Zum Wörterbuch hinzufügen",
+      "ignoreWord": "In dieser Notiz ignorieren"
+    },
+    "codeBlock": {
+      "plainText": "Klartext",
+      "languageAria": "Programmiersprache",
+      "copy": "Code kopieren",
+      "copied": "Kopiert"
+    },
+    "flashcard": {
+      "title": "Lernkarte",
+      "frontLabel": "Vorderseite",
+      "backLabel": "Rückseite",
+      "frontPlaceholder": "Frage oder Hinweis…",
+      "backPlaceholder": "Antwort…",
+      "oneSided": "1-seitig",
+      "twoSided": "2-seitig",
+      "reverseTooltip": "Auch umgekehrte Karte erstellen",
+      "removeTooltip": "Lernkarte entfernen"
     }
   },
   "version": "v{version} · Tauri",
@@ -2582,13 +2663,15 @@
       "en": "Englisch",
       "de": "Deutsch",
       "fr": "Französisch",
-      "es": "Spanisch"
+      "es": "Spanisch",
+      "zh": "Chinesisch"
     },
     "transcribing": "Wird auf diesem Gerät transkribiert…",
     "transcriptEmpty": "Keine Sprache erkannt.",
     "transcriptBusy": "Eine andere Aufnahme wird bereits transkribiert. Bitte später erneut versuchen.",
     "transcriptFailed": "Audio konnte nicht transkribiert werden. Datei prüfen und erneut versuchen.",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "openExternal": "Extern öffnen"
   },
   "voiceRecording": {
     "recording": "Aufnahme",
@@ -2637,6 +2720,7 @@
       "h5": "Überschrift 5",
       "h6": "Überschrift 6",
       "emoji": "Emoji",
+      "date": "Datum",
       "ul": "Aufzählung",
       "ol": "Nummerierte Liste",
       "checklist": "Aufgabe",
@@ -2667,7 +2751,8 @@
       "divider": "Trennlinie",
       "ai_continue": "Weiterschreiben",
       "ai_summarize": "Zusammenfassen",
-      "ai_ask": "KI fragen"
+      "ai_ask": "KI fragen",
+      "flashcard": "Lernkarte"
     }
   },
   "noteEmbed": {
@@ -2725,7 +2810,71 @@
       "list": "Liste",
       "chart": "Diagramm",
       "cards": "Karten",
+      "timeline": "Zeitleiste",
       "renamePlaceholder": "Ansichtsname"
+    },
+    "timeline": {
+      "fields": {
+        "label": "Felder",
+        "start": "Startdatum",
+        "end": "Enddatum",
+        "group": "Gruppieren nach",
+        "title": "Titel",
+        "description": "Beschreibung",
+        "none": "Keine"
+      },
+      "scale": {
+        "label": "Maßstab",
+        "day": "Tag",
+        "week": "Woche",
+        "month": "Monat",
+        "year": "Jahr"
+      },
+      "order": {
+        "label": "Reihenfolge",
+        "asc": "Älteste zuerst",
+        "desc": "Neueste zuerst"
+      },
+      "gap": {
+        "day": {
+          "one": "{n} Tag ohne Einträge",
+          "few": "{n} Tage ohne Einträge",
+          "many": "{n} Tage ohne Einträge",
+          "other": "{n} Tage ohne Einträge"
+        },
+        "week": {
+          "one": "{n} Woche ohne Einträge",
+          "few": "{n} Wochen ohne Einträge",
+          "many": "{n} Wochen ohne Einträge",
+          "other": "{n} Wochen ohne Einträge"
+        },
+        "month": {
+          "one": "{n} Monat ohne Einträge",
+          "few": "{n} Monate ohne Einträge",
+          "many": "{n} Monate ohne Einträge",
+          "other": "{n} Monate ohne Einträge"
+        },
+        "year": {
+          "one": "{n} Jahr ohne Einträge",
+          "few": "{n} Jahre ohne Einträge",
+          "many": "{n} Jahre ohne Einträge",
+          "other": "{n} Jahre ohne Einträge"
+        }
+      },
+      "today": "Heute",
+      "undated": "Ohne Datum: {n}",
+      "noDateField": "Diese Zeitleiste benötigt ein Datumsfeld.",
+      "addDateField": "Datumsfeld hinzufügen",
+      "pickStart": "Wähle ein Datumsfeld, um Einträge auf der Zeitleiste zu platzieren.",
+      "empty": "Noch keine Einträge mit Datum",
+      "truncated": "Die ersten 500 Einträge mit Datum werden angezeigt",
+      "addAtDate": "Eintrag am {date} hinzufügen",
+      "focusGroup": "Gruppe {name} hervorheben",
+      "dragHint": "Ziehen, um das Datum zu ändern. Alt+Hoch/Runter verschiebt es, Alt+Umschalt+Hoch/Runter ändert das Ende. Auf Touchscreens zum Ziehen lange drücken.",
+      "dragEnd": "Ziehen, um das Enddatum zu ändern",
+      "overflow": "{n} weitere überlappende",
+      "editRecord": "Eintrag bearbeiten",
+      "years": "Zum Jahr springen"
     },
     "toolbar": {
       "addView": "Ansicht hinzufügen",
@@ -3291,19 +3440,164 @@
       "deny": "Ablehnen"
     }
   },
-  "app": { "notebook": { "createTitle": "Notizbuch erstellen", "titleLabel": "Titel", "paperLabel": "Papier", "create": "Notizbuch erstellen", "cancel": "Abbrechen", "createError": "Das Notizbuch konnte nicht erstellt werden.", "readOnlyTitle": "Dieses Notizbuch kann nicht bearbeitet werden", "readOnlyDescription": "Dieses Format oder diese Daten können mit dieser Nevo-Version nicht sicher bearbeitet werden.", "exportJson": "Notizbuch als JSON exportieren", "exportJsonError": "Notizbuch-JSON konnte nicht exportiert werden.", "exportingJson": "Notizbuch wird exportiert…", "unsupportedTextExport": "Dieses Notizbuchformat kann nicht als Textdokument exportiert werden.", "loadErrorTitle": "Das Notizbuch konnte nicht geöffnet werden", "loadErrorDescription": "Die Notizbuchdaten konnten nicht sicher gelesen werden. Exportiere die Quelldatei zur Wiederherstellung." } },
+  "app": {
+    "notebook": {
+      "createTitle": "Notizbuch erstellen",
+      "titleLabel": "Titel",
+      "paperLabel": "Papier",
+      "create": "Notizbuch erstellen",
+      "cancel": "Abbrechen",
+      "createError": "Das Notizbuch konnte nicht erstellt werden.",
+      "readOnlyTitle": "Dieses Notizbuch kann nicht bearbeitet werden",
+      "readOnlyDescription": "Dieses Format oder diese Daten können mit dieser Nevo-Version nicht sicher bearbeitet werden.",
+      "exportJson": "Notizbuch als JSON exportieren",
+      "exportJsonError": "Notizbuch-JSON konnte nicht exportiert werden.",
+      "exportingJson": "Notizbuch wird exportiert…",
+      "unsupportedTextExport": "Dieses Notizbuchformat kann nicht als Textdokument exportiert werden.",
+      "loadErrorTitle": "Das Notizbuch konnte nicht geöffnet werden",
+      "loadErrorDescription": "Die Notizbuchdaten konnten nicht sicher gelesen werden. Exportiere die Quelldatei zur Wiederherstellung."
+    }
+  },
   "notebook": {
-    "toolbar": "Notizbuchwerkzeuge", "title": "Notizbuchtitel", "readOnlyTitle": "Dieses Notizbuch ist schreibgeschützt", "readOnlyDescription": "Dieses Format oder diese Daten können mit dieser Nevo-Version nicht sicher bearbeitet werden.", "exportPaper": "Papier einschließen", "exportSource": "Notizbuchquelle exportieren…",
-    "selection": {"label": "Auswahl", "count": "Ausgewählt: {count}", "scale": "Skalieren", "rotate": "Drehen", "move": "Auswahl verschieben", "copy": "Auswahl kopieren", "color": "Auswahlfarbe", "clear": "Auswahl aufheben", "flipHorizontal": "Horizontal spiegeln", "flipVertical": "Vertikal spiegeln", "handleHint": "Zum Transformieren ziehen oder Pfeiltasten verwenden. Umschalt rastet die Drehung in 15 Grad ein. Escape bricht das Ziehen ab.", "align": {"label": "Ausrichten", "left": "Linksbündig ausrichten", "center": "Horizontal zentrieren", "right": "Rechtsbündig ausrichten", "top": "Oben ausrichten", "middle": "Vertikal zentrieren", "bottom": "Unten ausrichten", "distributeHorizontal": "Horizontal verteilen", "distributeVertical": "Vertikal verteilen", "distributeHint": "Mindestens 3 Elemente auswählen"}},
-    "tools": { "label": "Zeichenwerkzeuge", "pen": "Stift", "marker": "Textmarker", "eraser": "Radierer", "lasso": "Lasso-Auswahl", "laser": "Laserpointer", "arrow": "Pfeil", "line": "Linie", "shapes": "Formen", "rectangle": "Rechteck", "ellipse": "Ellipse", "circle": "Kreis", "triangle": "Dreieck", "move": "Auswahl verschieben", "hand": "Handwerkzeug", "color": "Tintenfarbe", "width": "Werkzeuggröße", "lineStyle": "Linienstil", "lineSolid": "Durchgezogen", "lineDashed": "Gestrichelt", "lineDotted": "Gepunktet", "eraserMode": "Radiermodus", "eraserPartial": "Teil eines Strichs radieren", "eraserStroke": "Ganzen Strich radieren", "image": "Bild einfügen" },
-    "ruler": {"label": "Lineal", "move": "Lineal verschieben", "rotate": "Lineal drehen", "moveHint": "Zum Verschieben ziehen. Pfeiltasten verschieben; Umschalt beschleunigt.", "rotateHint": "Zum Drehen ziehen. Pfeiltasten ändern den Winkel; Umschalt nutzt 15-Grad-Schritte. Pos1 setzt den Winkel zurück."},
-    "paper": { "label": "Seitenpapier", "plain": "Blanko", "grid": "Kariert", "ruled": "Liniert" },
-    "pages": { "label": "Seiten", "open": "Seitenliste öffnen", "close": "Seitenliste schließen", "add": "Seite hinzufügen", "order": "Reihenfolge der Notizbuchseiten", "pageSummary": "Seite {page}, {marks} Striche", "accessibleSummary": "Seite {page}, {marks} Striche, Papier {paper}", "actions": "Aktionen für Seite {page}", "moveUp": "Seite nach oben", "moveDown": "Seite nach unten", "duplicate": "Seite duplizieren", "remove": "Seite löschen", "ghost": "Neue Seite — schreibe los, um sie hinzuzufügen" },
-    "undo": "Rückgängig", "redo": "Wiederholen", "zoomIn": "Vergrößern", "zoomOut": "Verkleinern", "export": "PDF exportieren",
-    "saveStatus": { "saved": "Gespeichert", "saving": "Wird gespeichert…", "unsaved": "Ungespeicherte Änderungen", "error": "Speichern fehlgeschlagen" },
-    "errors": { "pageLimit": "Das Notizbuch hat die maximale Seitenzahl erreicht.", "objectLimit": "Das Notizbuch hat die maximale Anzahl an Strichen erreicht.", "pointLimit": "Das Notizbuch hat die maximale Zeichendetailgrenze erreicht.", "serializedLimit": "Das Notizbuch hat die maximale Speichergröße erreicht.", "unsupported": "Dieses Notizbuch kann mit dieser Version nicht bearbeitet werden.", "invalid": "Die Notizbuchdaten konnten nicht sicher zum Bearbeiten geöffnet werden.", "export": "Das PDF konnte nicht exportiert werden.", "imageType": "Es werden nur PNG-, JPEG-, WebP- und GIF-Bilder unterstützt.", "imageImport": "Das Bild konnte nicht eingefügt werden." },
-    "deletePage": { "title": "Diese Seite löschen?", "message": "Diese Seite enthält Tinte. Mit Rückgängig kannst du sie wiederherstellen.", "confirm": "Seite löschen", "cancel": "Seite behalten" },
-    "palette": {"open": "Farbpalette", "builtin": "Palette", "custom": "Meine Farben", "recent": "Zuletzt verwendet", "addCurrent": "Aktuelle Farbe hinzufügen", "edit": "Bearbeiten", "done": "Fertig", "remove": "Farbe {color} entfernen", "quick": "Schnelle Farbauswahl", "colors": {"black": "Schwarz", "graphite": "Graphit", "blue": "Blau", "sky": "Himmelblau", "red": "Rot", "orange": "Orange", "yellow": "Gelb", "green": "Grün", "teal": "Türkis", "purple": "Violett", "pink": "Rosa", "brown": "Braun"}}
+    "toolbar": "Notizbuchwerkzeuge",
+    "title": "Notizbuchtitel",
+    "readOnlyTitle": "Dieses Notizbuch ist schreibgeschützt",
+    "readOnlyDescription": "Dieses Format oder diese Daten können mit dieser Nevo-Version nicht sicher bearbeitet werden.",
+    "exportPaper": "Papier einschließen",
+    "exportSource": "Notizbuchquelle exportieren…",
+    "selection": {
+      "label": "Auswahl",
+      "count": "Ausgewählt: {count}",
+      "scale": "Skalieren",
+      "rotate": "Drehen",
+      "move": "Auswahl verschieben",
+      "copy": "Auswahl kopieren",
+      "color": "Auswahlfarbe",
+      "clear": "Auswahl aufheben",
+      "flipHorizontal": "Horizontal spiegeln",
+      "flipVertical": "Vertikal spiegeln",
+      "handleHint": "Zum Transformieren ziehen oder Pfeiltasten verwenden. Umschalt rastet die Drehung in 15 Grad ein. Escape bricht das Ziehen ab.",
+      "align": {
+        "label": "Ausrichten",
+        "left": "Linksbündig ausrichten",
+        "center": "Horizontal zentrieren",
+        "right": "Rechtsbündig ausrichten",
+        "top": "Oben ausrichten",
+        "middle": "Vertikal zentrieren",
+        "bottom": "Unten ausrichten",
+        "distributeHorizontal": "Horizontal verteilen",
+        "distributeVertical": "Vertikal verteilen",
+        "distributeHint": "Mindestens 3 Elemente auswählen"
+      }
+    },
+    "tools": {
+      "label": "Zeichenwerkzeuge",
+      "pen": "Stift",
+      "marker": "Textmarker",
+      "eraser": "Radierer",
+      "lasso": "Lasso-Auswahl",
+      "laser": "Laserpointer",
+      "arrow": "Pfeil",
+      "line": "Linie",
+      "shapes": "Formen",
+      "rectangle": "Rechteck",
+      "ellipse": "Ellipse",
+      "circle": "Kreis",
+      "triangle": "Dreieck",
+      "move": "Auswahl verschieben",
+      "hand": "Handwerkzeug",
+      "color": "Tintenfarbe",
+      "width": "Werkzeuggröße",
+      "lineStyle": "Linienstil",
+      "lineSolid": "Durchgezogen",
+      "lineDashed": "Gestrichelt",
+      "lineDotted": "Gepunktet",
+      "eraserMode": "Radiermodus",
+      "eraserPartial": "Teil eines Strichs radieren",
+      "eraserStroke": "Ganzen Strich radieren",
+      "image": "Bild einfügen"
+    },
+    "ruler": {
+      "label": "Lineal",
+      "move": "Lineal verschieben",
+      "rotate": "Lineal drehen",
+      "moveHint": "Zum Verschieben ziehen. Pfeiltasten verschieben; Umschalt beschleunigt.",
+      "rotateHint": "Zum Drehen ziehen. Pfeiltasten ändern den Winkel; Umschalt nutzt 15-Grad-Schritte. Pos1 setzt den Winkel zurück."
+    },
+    "paper": {
+      "label": "Seitenpapier",
+      "plain": "Blanko",
+      "grid": "Kariert",
+      "ruled": "Liniert"
+    },
+    "pages": {
+      "label": "Seiten",
+      "open": "Seitenliste öffnen",
+      "close": "Seitenliste schließen",
+      "add": "Seite hinzufügen",
+      "order": "Reihenfolge der Notizbuchseiten",
+      "pageSummary": "Seite {page}, {marks} Striche",
+      "accessibleSummary": "Seite {page}, {marks} Striche, Papier {paper}",
+      "actions": "Aktionen für Seite {page}",
+      "moveUp": "Seite nach oben",
+      "moveDown": "Seite nach unten",
+      "duplicate": "Seite duplizieren",
+      "remove": "Seite löschen",
+      "ghost": "Neue Seite — schreibe los, um sie hinzuzufügen"
+    },
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "export": "PDF exportieren",
+    "saveStatus": {
+      "saved": "Gespeichert",
+      "saving": "Wird gespeichert…",
+      "unsaved": "Ungespeicherte Änderungen",
+      "error": "Speichern fehlgeschlagen"
+    },
+    "errors": {
+      "pageLimit": "Das Notizbuch hat die maximale Seitenzahl erreicht.",
+      "objectLimit": "Das Notizbuch hat die maximale Anzahl an Strichen erreicht.",
+      "pointLimit": "Das Notizbuch hat die maximale Zeichendetailgrenze erreicht.",
+      "serializedLimit": "Das Notizbuch hat die maximale Speichergröße erreicht.",
+      "unsupported": "Dieses Notizbuch kann mit dieser Version nicht bearbeitet werden.",
+      "invalid": "Die Notizbuchdaten konnten nicht sicher zum Bearbeiten geöffnet werden.",
+      "export": "Das PDF konnte nicht exportiert werden.",
+      "imageType": "Es werden nur PNG-, JPEG-, WebP- und GIF-Bilder unterstützt.",
+      "imageImport": "Das Bild konnte nicht eingefügt werden."
+    },
+    "deletePage": {
+      "title": "Diese Seite löschen?",
+      "message": "Diese Seite enthält Tinte. Mit Rückgängig kannst du sie wiederherstellen.",
+      "confirm": "Seite löschen",
+      "cancel": "Seite behalten"
+    },
+    "palette": {
+      "open": "Farbpalette",
+      "builtin": "Palette",
+      "custom": "Meine Farben",
+      "recent": "Zuletzt verwendet",
+      "addCurrent": "Aktuelle Farbe hinzufügen",
+      "edit": "Bearbeiten",
+      "done": "Fertig",
+      "remove": "Farbe {color} entfernen",
+      "quick": "Schnelle Farbauswahl",
+      "colors": {
+        "black": "Schwarz",
+        "graphite": "Graphit",
+        "blue": "Blau",
+        "sky": "Himmelblau",
+        "red": "Rot",
+        "orange": "Orange",
+        "yellow": "Gelb",
+        "green": "Grün",
+        "teal": "Türkis",
+        "purple": "Violett",
+        "pink": "Rosa",
+        "brown": "Braun"
+      }
+    }
   },
   "aiChat": {
     "launcher": {
@@ -3398,5 +3692,147 @@
       "actionFailed": "Die Aktion konnte nicht ausgeführt werden."
     },
     "untitled": "Unbenannt"
+  },
+  "flashcards": {
+    "title": "Lernkarten",
+    "subtitle": "Verteilte Wiederholung mit FSRS-5",
+    "defaultDeck": "Allgemein",
+    "allCards": "Alle Karten",
+    "dueBadge": "{n} fällig",
+    "confirmDeleteDeck": "Stapel „{name}“ und alle enthaltenen Karten löschen?",
+    "confirmDeleteCard": "Diese Lernkarte und ihren Wiederholungsverlauf löschen?",
+    "actions": {
+      "newDeck": "Neuer Stapel",
+      "editDeck": "Stapel bearbeiten",
+      "deleteDeck": "Stapel löschen",
+      "newCard": "Neue Karte",
+      "editCard": "Karte bearbeiten",
+      "deleteCard": "Karte löschen",
+      "browseAll": "Alle Karten",
+      "studyAll": "Lernen ({n})",
+      "studyDeck": "Stapel lernen",
+      "studyDueCount": "Lernen ({n})",
+      "practiceAhead": "Voraus lernen",
+      "create": "Erstellen",
+      "save": "Speichern",
+      "saveAndAddAnother": "Speichern & weitere",
+      "suspend": "Aussetzen",
+      "unsuspend": "Fortsetzen"
+    },
+    "stats": {
+      "due": "Fällig",
+      "new": "Neu",
+      "reviewedToday": "Heute",
+      "total": "Gesamt"
+    },
+    "sections": {
+      "decks": "Stapel",
+      "byTag": "Nach Tag"
+    },
+    "status": {
+      "new": "Neu",
+      "due": "Fällig",
+      "scheduled": "Geplant",
+      "suspended": "Ausgesetzt"
+    },
+    "browser": {
+      "searchPlaceholder": "Karten oder Tags suchen…",
+      "showSuspended": "Ausgesetzte anzeigen",
+      "loading": "Karten werden geladen…",
+      "noMatches": "Keine passenden Karten gefunden"
+    },
+    "deckModal": {
+      "createTitle": "Neuer Stapel",
+      "editTitle": "Stapel bearbeiten",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. Biologie, Spanisch…",
+      "descriptionLabel": "Beschreibung",
+      "descriptionPlaceholder": "Optionale Beschreibung…"
+    },
+    "cardModal": {
+      "createTitle": "Neue Lernkarte",
+      "editTitle": "Lernkarte bearbeiten",
+      "deckLabel": "Stapel",
+      "typeLabel": "Typ",
+      "typeQa": "F&A",
+      "typeCloze": "Lückentext",
+      "clozeInputLabel": "Text mit Lücken",
+      "clozePlaceholder": "Wasser kocht bei {'{{'}100°C{'}}'} oder {'{{'}Antwort::Hinweis{'}}'}.",
+      "clozeHint": "Antworten in {'{{'}...{'}}'} oder {'{{'}Antwort::Hinweis{'}}'} einschließen.",
+      "hintLabel": "Hinweis (optional)",
+      "hintPlaceholder": "Optionaler Hinweis…",
+      "createReversed": "Auch umgekehrte Karte erstellen",
+      "tagsLabel": "Tags",
+      "tagsPlaceholder": "Kommagetrennt, z. B. biologie, prüfung"
+    },
+    "empty": {
+      "noCardsTitle": "Noch keine Lernkarten",
+      "noCardsHint": "Erstelle einen Stapel oder füge hier deine erste Lernkarte hinzu.",
+      "noCardsInDeckTitle": "Dieser Stapel enthält noch keine Karten",
+      "allCaughtUpTitle": "Alles für heute erledigt!"
+    },
+    "session": {
+      "exit": "Zurück",
+      "showAnswer": "Antwort zeigen",
+      "suspend": "Aussetzen",
+      "suspendTooltip": "Diese Karte vorerst ausblenden",
+      "completedTitle": "Sitzung beendet",
+      "completedSummary": "{reviewed} Karten wiederholt ({again} erneut).",
+      "backToDecks": "Zurück zu den Stapeln"
+    },
+    "ratings": {
+      "again": "Nochmal",
+      "hard": "Schwer",
+      "good": "Gut",
+      "easy": "Einfach"
+    },
+    "intervals": {
+      "minutes": "{n}m",
+      "hours": "{n}Std",
+      "days": "{n}T",
+      "months": "{n}Mon",
+      "years": "{n}J"
+    }
+  },
+  "pdfViewer": {
+    "loading": "PDF wird geladen…",
+    "loadError": "PDF konnte nicht geladen werden",
+    "prevPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "pageInputAria": "Aktuelle Seite",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "searchPlaceholder": "Im PDF suchen…",
+    "prevMatch": "Vorheriger Treffer",
+    "nextMatch": "Nächster Treffer",
+    "clearSearch": "Suche löschen",
+    "togglePagesSidebar": "Seitenleiste ein-/ausblenden",
+    "pagesTitle": "Seiten",
+    "toggleAnnotations": "Anmerkungen ein-/ausblenden",
+    "selectionToolbar": "PDF-Auswahlaktionen",
+    "highlight": "Hervorheben",
+    "removeHighlight": "Markierung entfernen",
+    "addNote": "Notiz hinzufügen",
+    "citeInNote": "In Notiz zitieren",
+    "dragCite": "Ziehen",
+    "dragToTabHint": "Auf einen Notiz-Tab ziehen, um ein Zitat einzufügen",
+    "dropOnNote": "In {title} ablegen",
+    "dragCitePage": "Zitat Seite {page}",
+    "copyCitation": "Zitat kopieren",
+    "citationCopied": "Zitat kopiert",
+    "citeInserted": "Zitat in {title} eingefügt",
+    "citeInsertError": "Zitat konnte nicht eingefügt werden",
+    "annotationsTitle": "Anmerkungen",
+    "annotationsEmpty": "Text im PDF markieren, um ihn hervorzuheben oder zu kommentieren.",
+    "pageLabel": "Seite {page}",
+    "deleteAnnotation": "Anmerkung löschen",
+    "commentPlaceholder": "Notiz hinzufügen…",
+    "addComment": "Notiz hinzufügen…",
+    "noteTab": "Notiz",
+    "selectNote": "Zielnotiz",
+    "openNote": "Notiz öffnen",
+    "dropZoneHint": "Markierten PDF-Text hierher ziehen, um ein Zitat einzufügen",
+    "dropZoneActive": "Hier ablegen, um Zitat einzufügen",
+    "noNotesAvailable": "Noch keine Notizen vorhanden"
   }
 }

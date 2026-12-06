@@ -11,12 +11,12 @@ import type {
   NevoSandboxContribution,
   NevoSandboxPluginDefinition,
 } from '../../types/editor-plugin'
-import { SandboxedPluginSession } from '../../editor-core/plugin-host/sandbox'
+import { SandboxedPluginSession } from '@nevo/editor/plugin-host/sandbox'
 import {
   schemaMarkFromDescriptor,
   schemaNodeFromDescriptor,
-} from '../../editor-core/plugin-host/sandboxUi'
-import { createSchemaWithPluginSpecs } from '../../editor-core/buildSchema'
+} from '@nevo/editor/plugin-host/sandboxUi'
+import { createSchemaWithPluginSpecs } from '@nevo/editor/buildSchema'
 
 interface PluginRegistry {
   version: 1

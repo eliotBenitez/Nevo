@@ -142,10 +142,10 @@ function focusActiveNavOrTopBar() {
   nextTick(() => {
     if (isPhone.value) {
       const backBtn = dialogRef.value?.querySelector<HTMLElement>('.mobile-settings__back')
-      backBtn?.focus()
+      backBtn?.focus({ preventScroll: true })
     } else {
       const activeNav = dialogRef.value?.querySelector<HTMLElement>('.settings-nav-item.is-active')
-      activeNav?.focus()
+      activeNav?.focus({ preventScroll: true })
     }
   })
 }

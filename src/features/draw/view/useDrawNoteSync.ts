@@ -1,7 +1,7 @@
 import { useWorkspaceStore } from '../../../stores/workspace'
 import { useNoteStore } from '../../../stores/note'
-import { sanitizeSvg } from '../../../utils/sanitizeSvg'
-import { patchDrawBlockInContent } from '../../../editor-core/content/drawBlockPatch'
+import { sanitizeSvg } from '@nevo/editor/utils/sanitizeSvg'
+import { patchDrawBlockInContent } from '@nevo/editor/content/drawBlockPatch'
 
 export interface DrawNoteSyncOptions {
   drawId: string

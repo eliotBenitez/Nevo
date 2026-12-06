@@ -3,10 +3,7 @@ use std::collections::HashMap;
 use rusqlite::{Connection, ToSql};
 use serde::{Deserialize, Serialize};
 
-use super::index::reindex_all;
-use super::schema::{is_backfilled, mark_backfilled, open_notes_index};
 use crate::commands::path_utils::normalize_workspace_path;
-use crate::commands::workspace::FolderMeta;
 
 #[derive(Clone, Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -112,28 +109,11 @@ pub(crate) fn query_notes_impl(
     let workspace = normalize_workspace_path(&workspace_path)?;
     let workspace_path = workspace.to_string_lossy().into_owned();
 
-    let needs_backfill = {
-        let connection = open_notes_index(&workspace)?;
-        !is_backfilled(&connection)?
-    };
-    if needs_backfill {
-        // Run a full manifest walk exactly once per workspace so notes that
-        // predate this index (root notes, notes in folders never re-saved
-        // since the feature shipped) are indexed even though incremental
-        // create/save/move hooks may have already upserted a handful of rows
-        // (e.g. the host note being edited to add a query block). A row
-        // count > 0 is not proof the index is complete, so the trigger is a
-        // durable per-workspace flag rather than `COUNT(*) == 0`.
-        reindex_all(&workspace_path)?;
-        let connection = open_notes_index(&workspace)?;
-        mark_backfilled(&connection)?;
-    }
-
-    let connection = open_notes_index(&workspace)?;
+    let connection = super::index::open_backfilled_notes_index(&workspace, &workspace_path)?;
     let (where_clause, params) = build_where(&request.filters);
     let order_clause = build_order_by(&request.sorts);
     let sql = format!(
-        "SELECT note_id, title, folder_id, folder_path, note_type, status, date, created_at, updated_at \
+        "SELECT note_id, title, icon, folder_id, folder_path, note_type, status, date, created_at, updated_at \
          FROM notes_index{where_clause}{order_clause}"
     );
 
@@ -147,14 +127,14 @@ pub(crate) fn query_notes_impl(
                 Ok(NoteRow {
                     note_id: row.get(0)?,
                     title: row.get(1)?,
-                    icon: String::new(),
-                    folder_id: row.get(2)?,
-                    folder_path: row.get(3)?,
-                    note_type: row.get(4)?,
-                    status: row.get(5)?,
-                    date: row.get(6)?,
-                    created_at: row.get(7)?,
-                    updated_at: row.get(8)?,
+                    icon: row.get(2)?,
+                    folder_id: row.get(3)?,
+                    folder_path: row.get(4)?,
+                    note_type: row.get(5)?,
+                    status: row.get(6)?,
+                    date: row.get(7)?,
+                    created_at: row.get(8)?,
+                    updated_at: row.get(9)?,
                     tags: Vec::new(),
                 })
             },
@@ -168,10 +148,6 @@ pub(crate) fn query_notes_impl(
     }
     drop(statement);
     drop(connection);
-
-    if !rows.is_empty() {
-        attach_icons(&workspace_path, &mut rows)?;
-    }
 
     Ok(rows)
 }
@@ -305,37 +281,12 @@ fn attach_tags(connection: &Connection, rows: &mut [NoteRow]) -> Result<(), Stri
     Ok(())
 }
 
-/// Enriches rows with the icon from `NoteMeta` (the SQL index does not store
-/// it) by walking the workspace manifest once for the whole result page.
-fn attach_icons(workspace_path: &str, rows: &mut [NoteRow]) -> Result<(), String> {
-    let manifest = crate::commands::folder::load_manifest(workspace_path)?;
-    let mut icons: HashMap<String, String> = HashMap::new();
-    for note in &manifest.root_notes {
-        icons.insert(note.id.clone(), note.icon.clone());
-    }
-    collect_icons(&manifest.tree, &mut icons);
-    for row in rows.iter_mut() {
-        if let Some(icon) = icons.get(&row.note_id) {
-            row.icon = icon.clone();
-        }
-    }
-    Ok(())
-}
-
-fn collect_icons(folders: &[FolderMeta], icons: &mut HashMap<String, String>) {
-    for folder in folders {
-        for note in &folder.notes {
-            icons.insert(note.id.clone(), note.icon.clone());
-        }
-        collect_icons(&folder.children, icons);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::commands::note::{NoteDocument, NoteProperties, NoteStatus, NoteType};
     use crate::commands::note_index::index::upsert_note_document;
+    use crate::commands::note_index::schema::{is_backfilled, mark_backfilled, open_notes_index};
     use crate::commands::workspace::create_workspace_sync;
 
     struct TestWorkspace {

@@ -4,15 +4,16 @@ import { createI18n } from 'vue-i18n'
 import de from '../../../locales/de.json'
 import en from '../../../locales/en.json'
 import ru from '../../../locales/ru.json'
+import zh from '../../../locales/zh.json'
 import HomeHero from './HomeHero.vue'
 
 // `workspace.home.meta` is the only pluralized key in the catalogs, and no
 // `pluralRules` are registered in src/i18n.ts — the component compensates by hand.
 // Russian needs three forms where every other locale needs two, so these cases are
 // what keeps that compensation honest.
-const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, ru, de } })
+const i18n = createI18n({ legacy: false, locale: 'en', messages: { en, ru, de, zh } })
 
-function metaText(locale: 'en' | 'ru' | 'de', noteCount: number) {
+function metaText(locale: 'en' | 'ru' | 'de' | 'zh', noteCount: number) {
   i18n.global.locale.value = locale
   const wrapper = mount(HomeHero, {
     global: { plugins: [i18n] },
@@ -36,6 +37,9 @@ describe('HomeHero meta line', () => {
     expect(metaText('en', 5)).toContain('5 notes')
     expect(metaText('de', 1)).toContain('1 Notiz ·')
     expect(metaText('de', 4)).toContain('4 Notizen')
+    expect(metaText('zh', 0)).toContain('0 篇笔记')
+    expect(metaText('zh', 1)).toContain('1 篇笔记 ·')
+    expect(metaText('zh', 5)).toContain('5 篇笔记')
   })
 
   it('renders no meta line until both diagnostics are known', () => {

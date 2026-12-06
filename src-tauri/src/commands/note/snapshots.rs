@@ -173,9 +173,14 @@ pub(crate) fn read_snapshot_raw(
     std::fs::read_to_string(&snapshot_path).map_err(|e| e.to_string())
 }
 
-pub(crate) fn store_note_snapshot(workspace_path: &str, note: &NoteDocument) -> Result<(), String> {
+pub(crate) fn store_note_snapshot_serialized(
+    workspace_path: &str,
+    note_id: &str,
+    serialized: &str,
+) -> Result<(), String> {
+    let existing = list_snapshot_files(workspace_path, note_id)?;
     // Skip if the newest existing snapshot is younger than the throttle window.
-    if let Some(newest) = list_snapshot_files(workspace_path, &note.id)?.first() {
+    if let Some(newest) = existing.first() {
         if let Some(created) = snapshot_timestamp(newest) {
             let age = Utc::now().naive_utc().signed_duration_since(created);
             if age.num_seconds() < SNAPSHOT_MIN_INTERVAL_SECS {
@@ -184,13 +189,25 @@ pub(crate) fn store_note_snapshot(workspace_path: &str, note: &NoteDocument) -> 
         }
     }
 
+    write_snapshot_bytes(workspace_path, note_id, serialized.as_bytes())?;
+    let retention = snapshot_retention_limit(workspace_path);
+    // Prune directly from the already-listed files (plus 1 newly written file)
+    // when total exceeds retention, avoiding a second read_dir + sort.
+    if existing.len() + 1 > retention {
+        for path in existing.iter().skip(retention.saturating_sub(1)) {
+            if let Err(error) = std::fs::remove_file(path) {
+                if error.kind() != std::io::ErrorKind::NotFound {
+                    return Err(error.to_string());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn store_note_snapshot(workspace_path: &str, note: &NoteDocument) -> Result<(), String> {
     let content = serde_json::to_string(note).map_err(|e| e.to_string())?;
-    write_snapshot_bytes(workspace_path, &note.id, content.as_bytes())?;
-    prune_note_snapshots_internal(
-        workspace_path,
-        &note.id,
-        snapshot_retention_limit(workspace_path),
-    )
+    store_note_snapshot_serialized(workspace_path, &note.id, &content)
 }
 
 #[tauri::command]

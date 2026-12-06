@@ -10,7 +10,12 @@
 </p>
 
 <p align="center">
-  📖 <a href="../README.md"><strong>English version of README</strong></a>
+  📖
+  <a href="../README.md"><strong>English</strong></a> ·
+  <a href="README_DE.md"><strong>Deutsch</strong></a> ·
+  <a href="README_ES.md"><strong>Español</strong></a> ·
+  <a href="README_FR.md"><strong>Français</strong></a> ·
+  <a href="README_ZH.md"><strong>简体中文</strong></a>
 </p>
 
 <p align="center">
@@ -208,7 +213,7 @@ WebView (WKWebView) встроен в систему — отдельный дв
 Nevo придерживается строгих архитектурных границ ради поддерживаемости:
 
 - `src/app/` — основная оболочка приложения и макеты.
-- `src/editor-core/` — изолированная логика ProseMirror (схемы, плагины, команды).
+- `packages/editor/` (`@nevo/editor`) — изолированная логика ProseMirror (схемы, плагины, команды).
 - `src/features/` — модульные функции (графы, базы данных, онбординг).
 - `src/ui/` — переиспользуемые примитивы интерфейса и анимации.
 - `src-tauri/` — Rust-код десктопного бэкенда.

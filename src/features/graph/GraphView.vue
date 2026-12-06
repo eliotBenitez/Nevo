@@ -98,7 +98,7 @@ async function loadGraph() {
   }
 }
 
-const { simNodes, pinNode, unpinNode } = useGraphSimulation(snapshot, containerWidth, containerHeight)
+const { simNodes, pinNode, unpinNode, onTick } = useGraphSimulation(snapshot, containerWidth, containerHeight)
 
 const camera = useGraphCamera(() => containerWidth.value, () => containerHeight.value, () => simNodes.value)
 const focusGraph = computed(() => {
@@ -210,6 +210,7 @@ watch([simNodes, containerWidth, containerHeight], ([nodes]) => {
         :show-arrows="showArrows"
         :filters="filters"
         :search-query="searchQuery"
+        :on-tick="onTick"
         @mousemove="interaction.onMouseMove"
         @mousedown="interaction.onMouseDown"
         @mouseup="interaction.onMouseUp"

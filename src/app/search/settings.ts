@@ -102,6 +102,13 @@ export function buildWorkspaceSettingsSearchItems(options: BuildWorkspaceSetting
       value: t(`settings.options.scrollbarVisibility.${appConfig.scrollbarVisibility}`),
     },
     {
+      type: 'setting', id: 'appearance.showTitleBarSearch', section: 'appearance',
+      sectionLabel: sectionLabel(t, 'appearance'),
+      title: t('settings.appearance.showTitleBarSearch.title'),
+      description: t('settings.appearance.showTitleBarSearch.description'),
+      value: booleanLabel(t, appConfig.showTitleBarSearch),
+    },
+    {
       type: 'setting', id: 'appearance.contrastMode', section: 'appearance',
       sectionLabel: sectionLabel(t, 'appearance'),
       title: t('settings.appearance.contrastMode.title'),

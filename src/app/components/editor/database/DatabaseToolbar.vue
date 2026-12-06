@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { Table, List, BarChart3, LayoutGrid, Plus, Filter, ArrowUpDown, Settings, Trash2 } from '../../../../ui/icons'
+import { Table, List, BarChart3, LayoutGrid, GitCommitVertical, Plus, Filter, ArrowUpDown, Settings, Trash2 } from '../../../../ui/icons'
 import NvPopupMenu from '../../../../ui/primitives/NvPopupMenu.vue'
 import DatabaseFilterPanel from './DatabaseFilterPanel.vue'
 import DatabaseSortPanel from './DatabaseSortPanel.vue'
@@ -28,7 +28,7 @@ const emit = defineEmits<{
   'delete-view': [id: string]
 }>()
 
-const VIEW_TYPES: DbViewType[] = ['table', 'list', 'chart', 'cards']
+const VIEW_TYPES: DbViewType[] = ['table', 'list', 'chart', 'cards', 'timeline']
 
 const filterMenuOpen = ref(false)
 const sortMenuOpen = ref(false)
@@ -47,7 +47,7 @@ const sortCount = computed(() => props.activeView.sorts.length)
 const activeStyle = computed<DbViewStyle>(() => props.activeView.style ?? defaultViewStyle())
 
 function iconFor(type: DbViewType) {
-  return type === 'table' ? Table : type === 'list' ? List : type === 'chart' ? BarChart3 : LayoutGrid
+  return type === 'table' ? Table : type === 'list' ? List : type === 'chart' ? BarChart3 : type === 'timeline' ? GitCommitVertical : LayoutGrid
 }
 
 function addView(type: DbViewType) {

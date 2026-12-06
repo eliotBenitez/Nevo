@@ -2,16 +2,16 @@ import { reactive, nextTick, ref } from 'vue'
 import type { EditorView } from 'prosemirror-view'
 import { NodeSelection } from 'prosemirror-state'
 import { CellSelection } from 'prosemirror-tables'
-import { getSlashMenuState, getTableMenuContext, getLinkPickerState } from '../../../editor-core'
+import { getSlashMenuState, getTableMenuContext, getLinkPickerState } from '@nevo/editor'
 import type { NevoNodePopoverField, NevoSlashItem, NevoTableContext } from '../../../types/editor-plugin'
 import {
   getEditorOverlayBoundaryRect,
   placeEditorPopoverNearAnchor,
   type ClampOverlayPosition,
 } from './editorPopoverPosition'
-import { HTML_BLOCK_DEFAULT_HEIGHT } from '../../../editor-core/schema/htmlBlock'
+import { HTML_BLOCK_DEFAULT_HEIGHT } from '@nevo/editor/schema/htmlBlock'
 import type { EditorCore } from './useEditorCore'
-import { emptyQueryBlockData, type QueryBlockData } from '../../../features/query/queryBlockData'
+import { emptyQueryBlockData, type QueryBlockData } from '@nevo/editor/schema/queryBlockData'
 
 export interface OverlayPosition {
   top: number
@@ -311,7 +311,7 @@ export function useEditorOverlays(
 
     if (!slashState.open || !slashState.range) {
       slashOverlay.open = false
-      slashOverlay.items = []
+      if (slashOverlay.items.length > 0) slashOverlay.items = []
       return
     }
 
@@ -348,7 +348,7 @@ export function useEditorOverlays(
     const { selection, storedMarks } = view.state
     const current = activeMarkNames.value
     let next: Set<string> | null = null
-    let changed = current.size === 0
+    let changed = false
     for (const name of markNames) {
       const markType = view.state.schema.marks[name]
       if (!markType) continue

@@ -3,22 +3,18 @@ export interface NotionHtmlPreprocessResult {
   warnings: number
 }
 
-function decodeEntities(value: string): string {
-  return value
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-}
-
 function visibleHtmlText(value: string): string {
-  return decodeEntities(value
-    .replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(?:p|div|li|tr|h[1-6])>/gi, '\n')
-    .replace(/<[^>]+>/g, ' '))
+  const doc = new DOMParser().parseFromString(value, 'text/html')
+  for (const el of doc.querySelectorAll('script, style')) {
+    el.remove()
+  }
+  for (const br of doc.querySelectorAll('br')) {
+    br.replaceWith('\n')
+  }
+  for (const block of doc.querySelectorAll('p, div, li, tr, h1, h2, h3, h4, h5, h6')) {
+    block.append('\n')
+  }
+  return (doc.body?.textContent ?? '')
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
@@ -32,8 +28,9 @@ export function preprocessNotionHtml(markdown: string): NotionHtmlPreprocessResu
       ? `\n> [!notion]\n${visible.split('\n').map(line => `> ${line}`).join('\n')}\n`
       : '\n> [!notion]\n'
   })
-  result = result.replace(/<(?!https?:\/\/)([a-z][\w-]*)\b[^>]*>([\s\S]*?)<\/\1>/gi, (_match, _tag: string, body: string) => {
+  result = result.replace(/<(?!https?:\/\/)([a-z][\w-]*)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi, (_match, tag: string, body: string) => {
     warnings += 1
+    if (tag.toLowerCase() === 'script' || tag.toLowerCase() === 'style') return ''
     return visibleHtmlText(body)
   })
   result = result.replace(/<[^>]+>/g, match => {

@@ -43,12 +43,15 @@ interface Props {
   notePreviews?: SidebarNotePreview[]
   pluginItems?: NevoSandboxSidebarItem[]
   homeFavoriteKeys?: string[]
+  flashcardsEnabled?: boolean
+  flashcardsDueCount?: number
 }
 
 const props = defineProps<Props>()
 const route = useRoute()
 const isHomeActive = computed(() => route.path === '/workspace')
 const isGraphActive = computed(() => route.path === '/workspace/graph')
+const isFlashcardsActive = computed(() => route.path === '/workspace/flashcards')
 
 type TreeMenuAction = 'rename' | 'delete' | 'search' | 'history' | 'export'
 type ExportFormat = 'markdown' | 'html' | 'docx' | 'typst' | 'pdf'
@@ -78,6 +81,7 @@ const emit = defineEmits<{
   'open-settings': [],
   'open-trash': [],
   'open-graph': [],
+  'open-flashcards': [],
   'open-board': [boardId: string]
   'create-board': []
   'open-plugin-item': [item: NevoSandboxSidebarItem]
@@ -499,8 +503,12 @@ function toggleGenericHome() {
     <SidebarSystemNav
       :is-home-active="isHomeActive"
       :is-graph-active="isGraphActive"
+      :is-flashcards-active="isFlashcardsActive"
+      :flashcards-enabled="flashcardsEnabled"
+      :flashcards-due-count="flashcardsDueCount"
       @open-home="emit('open-home')"
       @open-graph="emit('open-graph')"
+      @open-flashcards="emit('open-flashcards')"
       @open-history="emit('open-history')"
       @open-trash="emit('open-trash')"
       @open-settings="emit('open-settings')"

@@ -3,7 +3,7 @@ import { NodeSelection, TextSelection } from 'prosemirror-state'
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorCore } from './useEditorCore'
 import { runGuardedCommand } from './prosemirrorErrors'
-import { ensureBlockId } from '../../../editor-core/commands/blockId'
+import { ensureBlockId } from '@nevo/editor/commands/blockId'
 import { encodeBlockRef } from '../../../core/blockRef/resolveBlockRef'
 import {
   buildGeomCache,
@@ -15,7 +15,7 @@ import {
   type GeomCache,
   type DropTarget,
   type DropIndicator,
-} from '../../../editor-core/dnd/blockDnd'
+} from '@nevo/editor/dnd/blockDnd'
 import {
   type BlockHandleBounds,
   type BlockHandleMenuSize,

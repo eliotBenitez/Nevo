@@ -24,7 +24,7 @@ const meta = computed(() => {
 </script>
 
 <template>
-  <header class="workspace-home__hero tw:grid tw:w-[min(var(--home-width,1040px),100%)] tw:mx-auto tw:grid-cols-[minmax(0,1fr)_minmax(240px,320px)] tw:items-end tw:gap-8 tw:text-left tw:max-[899px]:grid-cols-[minmax(0,1fr)] tw:max-[899px]:items-stretch">
+  <header class="workspace-home__hero tw:grid tw:w-[min(var(--home-width,1040px),100%)] tw:mx-auto tw:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] tw:items-end tw:gap-10 tw:text-left tw:max-[767px]:grid-cols-[minmax(0,1fr)] tw:max-[767px]:items-stretch tw:max-[767px]:gap-8">
     <div class="workspace-home__hero-copy tw:min-w-0">
       <div class="workspace-home__eyebrow tw:inline-flex tw:items-center tw:gap-1.5 tw:text-content-muted tw:font-nv-mono tw:text-[10.5px] tw:font-medium tw:tracking-[0.06em] tw:uppercase tw:max-[719px]:text-[10px]">
         <Sparkles :size="14" aria-hidden="true" />

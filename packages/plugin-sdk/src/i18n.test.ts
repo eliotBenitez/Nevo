@@ -3,7 +3,7 @@ import { createTranslator } from './i18n'
 import {
   createPluginTranslator,
   sanitizePluginMessages,
-} from '../../../src/editor-core/plugin-host/pluginTranslator'
+} from '@nevo/editor/plugin-host/pluginTranslator'
 
 type Params = Record<string, string | number> | undefined
 const cases: Array<[Record<string, string>, string, Params, string]> = [

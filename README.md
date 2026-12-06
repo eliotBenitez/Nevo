@@ -10,7 +10,12 @@
 </p>
 
 <p align="center">
-  📖 <a href="readme/README_RU.md"><strong>Русская версия README</strong></a>
+  📖
+  <a href="readme/README_RU.md"><strong>Русский</strong></a> ·
+  <a href="readme/README_DE.md"><strong>Deutsch</strong></a> ·
+  <a href="readme/README_ES.md"><strong>Español</strong></a> ·
+  <a href="readme/README_FR.md"><strong>Français</strong></a> ·
+  <a href="readme/README_ZH.md"><strong>简体中文</strong></a>
 </p>
 
 <p align="center">
@@ -226,7 +231,7 @@ Only required for `pnpm tauri build` when packaging an **AppImage** (`bundleMedi
 Nevo follows strict architectural boundaries to stay maintainable:
 
 - `src/app/` — core application shell and layouts.
-- `src/editor-core/` — isolated ProseMirror logic (schema, plugins, commands).
+- `packages/editor/` (`@nevo/editor`) — isolated ProseMirror logic (schema, plugins, commands).
 - `src/features/` — modular features (graphs, databases, onboarding).
 - `src/ui/` — reusable interface primitives and animations.
 - `src-tauri/` — Rust source for the desktop backend.

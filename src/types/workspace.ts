@@ -1,6 +1,6 @@
 import type { FolderMeta, NoteMeta } from './note'
 import type { IconSet } from '../ui/icons/iconSet'
-import type { TranscriptionLanguage } from '../core/media/transcriptionLanguage'
+import type { TranscriptionLanguage } from '@nevo/editor/media/transcriptionLanguage'
 import type {
   NevoEditorCapability,
   NevoPluginCapability,
@@ -11,7 +11,7 @@ import type {
 } from './editor-plugin'
 
 export type ThemeMode = 'dark' | 'light' | 'system'
-export type AppLocale = 'ru' | 'en' | 'fr' | 'es' | 'de'
+export type AppLocale = 'ru' | 'en' | 'fr' | 'es' | 'de' | 'zh'
 export type WorkspaceView = 'editor' | 'table' | 'kanban' | 'graph' | 'last-note' | 'specific-note'
 export type AccentPreset = 'mineral' | 'azure' | 'violet' | 'ember' | 'sage' | 'ocean' | 'rose' | (string & {})
 export type InterfaceDensity = 'comfortable' | 'compact'
@@ -411,12 +411,16 @@ export interface AppConfig {
   reduceTransparency?: boolean
   interfaceRoundness: InterfaceRoundness
   iconSet: IconSet
+  /** Show the quick search trigger in the window title bar (default: true). */
+  showTitleBarSearch: boolean
   themeSchedule: ThemeSchedule
   onboarding: OnboardingState
   /** Notebook color palette shared across workspaces: own presets and recently used ink colors (`#rrggbb`). */
   notebookPalette?: { presets: string[]; recents: string[] }
   /** Last pen/marker colors and widths (`src/core/notebook/toolPreferences.ts`). */
   notebookTools?: { penColor?: string; markerColor?: string; strokeWidth?: number; markerWidth?: number }
+  /** Register desktop MCP agents with `--code-mode` enabled. */
+  mcpCodeMode?: boolean
 }
 
 export interface WorkspaceDiagnostics {

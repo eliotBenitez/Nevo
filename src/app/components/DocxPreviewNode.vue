@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { sanitizeSvg } from '../../utils/sanitizeSvg'
+import { sanitizeSvg } from '@nevo/editor/utils/sanitizeSvg'
 import { workspaceAssetUrl } from '../../utils/workspaceAssetUrl'
 import type { ProcessedNode } from '../../utils/noteExport/docxPagination'
 import DocxPreviewDiagram from './DocxPreviewDiagram.vue'
@@ -87,6 +87,8 @@ export default {
   
   <!-- Hard break -->
   <br v-else-if="node.type === 'hard_break'" />
+
+  <span v-else-if="node.type === 'date_mention'">{{ node.attrs?.date }}</span>
 
   <!-- Paragraph -->
   <p v-else-if="node.type === 'paragraph'" class="docx-page__paragraph" :class="continuationClasses">

@@ -10,7 +10,7 @@ import {
   setFindQuery,
   type FindMatchesOutcomeReason,
   type FindQuery,
-} from '../../../editor-core'
+} from '@nevo/editor'
 
 const MAX_SEEDED_SELECTION_LENGTH = 200
 /** Approximate height of the floating find bar plus a little breathing room,
@@ -26,8 +26,8 @@ export interface UseFindInNoteOptions {
 /** Vue-side state and orchestration for "Find & Replace in the current
  *  note" (Ctrl+F / Ctrl+H). All document search/replace logic itself lives
  *  in the framework-agnostic `nevo-find-in-note` plugin and its commands
- *  (`src/editor-core/plugins/find-in-note.ts`,
- *  `src/editor-core/commands/findReplace.ts`); this composable only owns the
+ *  (`packages/editor/src/plugins/find-in-note.ts`,
+ *  `packages/editor/src/commands/findReplace.ts`); this composable only owns the
  *  UI-facing reactive state and translates it into plugin dispatches. */
 export function useFindInNote(options: UseFindInNoteOptions) {
   const open = ref(false)

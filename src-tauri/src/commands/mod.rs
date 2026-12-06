@@ -4,6 +4,7 @@ pub mod auth;
 pub mod config;
 pub mod database;
 pub mod dictation;
+pub mod flashcards;
 pub mod folder;
 pub mod fonts;
 pub mod github_sync;
@@ -20,8 +21,11 @@ pub mod note_index;
 pub mod notebook_export;
 pub mod notion_import;
 pub mod path_utils;
+pub mod pdf;
 #[cfg(desktop)]
 pub mod speech_models;
+#[cfg(desktop)]
+pub mod spellcheck;
 pub mod system;
 pub mod templates;
 #[cfg(desktop)]

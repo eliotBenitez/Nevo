@@ -4,7 +4,7 @@ use serde_json::Value;
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use crate::commands::workspace::{folder_exists, notes_dir_path, FolderMeta, NoteMeta};
+use crate::commands::workspace::{folder_exists, FolderMeta, NoteMeta};
 use crate::logging::{LogContext, LogError};
 
 mod assets;

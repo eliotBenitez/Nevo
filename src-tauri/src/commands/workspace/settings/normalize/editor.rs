@@ -65,7 +65,7 @@ pub(super) fn apply_editor(settings: &mut WorkspaceSettings, object: &Map<String
     settings.editor.dictation_language = editor
         .get("dictationLanguage")
         .and_then(|value| value.as_str())
-        .filter(|value| matches!(*value, "auto" | "ru" | "en" | "de" | "fr" | "es"))
+        .filter(|value| matches!(*value, "auto" | "ru" | "en" | "de" | "fr" | "es" | "zh"))
         .unwrap_or("auto")
         .to_string();
     settings.editor.focus_mode = editor

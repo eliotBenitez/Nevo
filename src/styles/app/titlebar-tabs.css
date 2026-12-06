@@ -119,3 +119,55 @@
     pointer-events: auto;
   }
 }
+
+.tabs-strip--fade-left {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+}
+
+.tabs-strip--fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+
+.tabs-strip--fade-left.tabs-strip--fade-right {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+
+.titlebar-tabs-overflow-btn:hover,
+.titlebar-tabs-overflow-btn:focus-visible {
+  background: var(--hover);
+  color: var(--text-secondary);
+}
+
+.titlebar-tabs-overflow-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+
+.titlebar-tabs-overflow-btn--open {
+  background: var(--island-bg);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-raised);
+}
+
+.titlebar-tabs-overflow-item--active {
+  background: var(--surface-subtle);
+}
+
+.titlebar-tabs-overflow-item--active .nv-menu-item {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.titlebar-tabs-overflow-close:hover,
+.titlebar-tabs-overflow-close:focus-visible {
+  background: var(--hover-strong);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.titlebar-tabs-overflow-close:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 1px var(--accent);
+}

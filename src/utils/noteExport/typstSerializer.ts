@@ -1,6 +1,6 @@
 import type { BlockNode, NoteDocument } from '../../types/note'
-import { getPluginNodeSerializer } from '../../editor-core/plugin-host/active-serialization'
-import { computeBlockTableValues } from '../../editor-core/tableFormula'
+import { getPluginNodeSerializer } from '@nevo/editor/plugin-host/active-serialization'
+import { computeBlockTableValues } from '@nevo/editor/tableFormula'
 import type { NevoSerializableNode } from '../../types/editor-plugin'
 import {
   DEFAULT_PDF_OPTIONS,
@@ -11,13 +11,13 @@ import {
 } from './pdfOptions'
 import { latexToTypstMath } from './latexToTypstMath'
 import { normalizeDatabaseData, type DatabaseBlockData, type DbCellValue, type DbField } from '../../types/database-block'
-import { visibleRecords } from '../../editor-core/databaseFilterSort'
-import { normalizeQueryBlockData } from '../../features/query/queryBlockData'
+import { visibleRecords } from '@nevo/editor/databaseFilterSort'
+import { normalizeQueryBlockData } from '@nevo/editor/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
-import { formatAudioTime, readAudioBookmarks } from '../../core/media/audioBookmarks'
-import { readAudioTranscript } from '../../core/media/audioTranscript'
+import { formatAudioTime, readAudioBookmarks } from '@nevo/editor/media/audioBookmarks'
+import { readAudioTranscript } from '@nevo/editor/media/audioTranscript'
 import { htmlBlockAsCodeNode } from './htmlBlockCode'
-import { formatDateOnly } from '../dateOnly'
+import { formatDateOnly } from '@nevo/editor/utils/dateOnly'
 
 export interface TypstImageAsset {
   /** Filename referenced inside the Typst source via `image("name")`. */
@@ -133,6 +133,7 @@ function inlineContent(node: BlockNode, ctx: SerializeCtx): string {
     if (child.type === 'text') return wrapMarks(escapeText(child.text ?? ''), child.marks)
     if (child.type === 'hard_break') return '#linebreak();'
     if (child.type === 'math_inline') return `$${latexToTypstMath(String(child.attrs?.latex ?? ''))}$`
+    if (child.type === 'date_mention') return escapeText(String(child.attrs?.date ?? ''))
     return inlineContent(child, ctx)
   }).join('')
 }
@@ -284,6 +285,12 @@ function nodeToTypst(node: BlockNode, ctx: SerializeCtx): string {
       // materialized into export output — only a static summary of the filters.
       const data = normalizeQueryBlockData(node.attrs?.data)
       return `#emph[Query: ${escapeText(summarizeQueryBlockFilters(data))}]`
+    }
+    case 'flashcard_block': {
+      const front = String(node.attrs?.front ?? '').trim()
+      const back = String(node.attrs?.back ?? '').trim()
+      if (!front && !back) return ''
+      return `#block(fill: luma(244), inset: 10pt, radius: 6pt, width: 100%)[#strong[Q:] ${escapeText(front)} \\\n#strong[A:] ${escapeText(back)}]`
     }
     case 'note_embed': {
       const title = String(node.attrs?.title ?? 'Note')

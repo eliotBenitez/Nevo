@@ -477,10 +477,13 @@ fn collect_full_workspace_files_excludes_host_specific_and_transient_dirs() {
     let temp = TempDir::new("nevo-transfer-collect");
     let root = temp.path.join("workspace");
     build_fake_workspace(&root);
+    // The open-workspace lock file is unreadable while held on Windows.
+    std::fs::write(root.join(".nevo/lock"), b"").unwrap();
 
     let files = collect_full_workspace_files(&root).unwrap();
     let paths: Vec<_> = files.iter().map(|f| f.archive_path.as_str()).collect();
 
+    assert!(!paths.contains(&".nevo/lock"));
     assert!(paths.contains(&"notes/note-1.nevo"));
     assert!(paths.contains(&".nevo/workspace.json"));
     assert!(paths.contains(&".nevo/assets/pic.png"));

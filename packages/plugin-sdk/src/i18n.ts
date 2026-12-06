@@ -7,7 +7,7 @@ export interface PluginTranslator {
 
 const PLACEHOLDER = /\{([A-Za-z0-9_.-]+)\}/g
 
-/** Pure translator over a resolved catalog. Keep in sync with the host copy in `src/editor-core/plugin-host/pluginTranslator.ts`. */
+/** Pure translator over a resolved catalog. Keep in sync with the host copy in `packages/editor/src/plugin-host/pluginTranslator.ts`. */
 export function createTranslator(messages: PluginMessages, locale: string): PluginTranslator {
   const has = (key: string) => Object.prototype.hasOwnProperty.call(messages, key)
   return Object.freeze({

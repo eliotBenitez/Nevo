@@ -1,5 +1,5 @@
 import type { DbAggregate, DbChartConfig, DbField, DbRecord } from '../../types/database-block'
-import { visibleRecords } from '../../editor-core/databaseFilterSort'
+import { visibleRecords } from '@nevo/editor/databaseFilterSort'
 import { detectDelimiter, inferColumnType, parseCsv } from '../../utils/csv/parseCsv'
 
 export type DatabaseWorkerRequest =

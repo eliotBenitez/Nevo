@@ -1,15 +1,15 @@
 import type { BlockNode, NoteDocument } from '../../types/note'
-import { getPluginNodeSerializer } from '../../editor-core/plugin-host/active-serialization'
-import { computeBlockTableValues, type FormulaCellResult } from '../../editor-core/tableFormula'
+import { getPluginNodeSerializer } from '@nevo/editor/plugin-host/active-serialization'
+import { computeBlockTableValues, type FormulaCellResult } from '@nevo/editor/tableFormula'
 import type { NevoSerializableNode } from '../../types/editor-plugin'
 import { normalizeDatabaseData, type DatabaseBlockData, type DbCellValue, type DbField } from '../../types/database-block'
-import { visibleRecords } from '../../editor-core/databaseFilterSort'
-import { normalizeQueryBlockData } from '../../features/query/queryBlockData'
+import { visibleRecords } from '@nevo/editor/databaseFilterSort'
+import { normalizeQueryBlockData } from '@nevo/editor/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
-import { formatAudioTime, readAudioBookmarks } from '../../core/media/audioBookmarks'
-import { readAudioTranscript } from '../../core/media/audioTranscript'
+import { formatAudioTime, readAudioBookmarks } from '@nevo/editor/media/audioBookmarks'
+import { readAudioTranscript } from '@nevo/editor/media/audioTranscript'
 import { assetBasename } from './assetBasename'
-import { clampHtmlBlockHeight, HTML_BLOCK_MD_META } from '../../editor-core/schema/htmlBlock'
+import { clampHtmlBlockHeight, HTML_BLOCK_MD_META } from '@nevo/editor/schema/htmlBlock'
 
 export interface MarkdownSerializeResult {
   markdown: string
@@ -73,6 +73,7 @@ function inlineContent(node: BlockNode, ctx: SerializeCtx): string {
     if (child.type === 'text') return textNodeToMd(child, ctx)
     if (child.type === 'hard_break') return '\n'
     if (child.type === 'math_inline') return `$${String(child.attrs?.latex ?? '')}$`
+    if (child.type === 'date_mention') return String(child.attrs?.date ?? '')
     return inlineContent(child, ctx)
   }).join('')
 }
@@ -85,6 +86,14 @@ function escapeMarkdownText(value: string): string {
   return value.replace(/[\\`*_{}[\]()#+.!|<>$~]/g, '\\$&').replace(/[\r\n]+/g, ' ')
 }
 
+function escapeMarkdownTableCell(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|')
+}
+
+function escapeMarkdownTableInline(value: string): string {
+  return value.replace(/(?<!\\)\|/g, '\\|')
+}
+
 function tableRowToMd(
   row: BlockNode,
   ctx: SerializeCtx,
@@ -93,10 +102,9 @@ function tableRowToMd(
 ): string {
   const cells = (row.content ?? []).map((cell, colIndex) => {
     const formula = typeof cell.attrs?.formula === 'string' ? cell.attrs.formula.trim() : ''
-    const text = formula
-      ? (values.get(`${rowIndex}:${colIndex}`)?.value ?? formula)
-      : inlineContent(cell, ctx)
-    return text.replace(/\|/g, '\\|')
+    return formula
+      ? escapeMarkdownTableCell(values.get(`${rowIndex}:${colIndex}`)?.value ?? formula)
+      : escapeMarkdownTableInline(inlineContent(cell, ctx))
   })
   return `| ${cells.join(' | ')} |`
 }
@@ -128,13 +136,13 @@ function databaseBlockToMd(node: BlockNode): string {
   const data = normalizeDatabaseData(node.attrs?.data)
   const title = data.title.trim()
   const lines: string[] = []
-  if (title) lines.push(`**${title.replace(/\|/g, '\\|')}**`)
+  if (title) lines.push(`**${title}**`)
   if (!data.fields.length) return lines.join('\n')
   const records = databaseBlockRecords(data)
-  lines.push(`| ${data.fields.map(f => f.name.replace(/\|/g, '\\|')).join(' | ')} |`)
+  lines.push(`| ${data.fields.map(f => escapeMarkdownTableCell(f.name)).join(' | ')} |`)
   lines.push(`| ${data.fields.map(() => '---').join(' | ')} |`)
   for (const record of records) {
-    const cells = data.fields.map(f => formatDbCellValue(record.cells[f.id] ?? null, f).replace(/\|/g, '\\|'))
+    const cells = data.fields.map(f => escapeMarkdownTableCell(formatDbCellValue(record.cells[f.id] ?? null, f)))
     lines.push(`| ${cells.join(' | ')} |`)
   }
   return lines.join('\n')
@@ -263,6 +271,12 @@ function nodeToMd(node: BlockNode, ctx: SerializeCtx): string {
       // materialized into export output — only a static summary of the filters.
       const data = normalizeQueryBlockData(node.attrs?.data)
       return `> **Query:** ${summarizeQueryBlockFilters(data)}`
+    }
+    case 'flashcard_block': {
+      const front = String(node.attrs?.front ?? '').trim()
+      const back = String(node.attrs?.back ?? '').trim()
+      if (!front && !back) return ''
+      return `> **Q:** ${front}\n>\n> **A:** ${back}`
     }
     case 'draw_block': {
       const svg = String(node.attrs?.svgPreview ?? '')

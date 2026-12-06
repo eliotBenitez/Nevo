@@ -12,9 +12,9 @@ import type {
 import type { FolderMeta, NoteDocument, NoteSnapshotMeta, ImportedImageAsset, RestoreNoteSnapshotResult, SidebarNotePreview } from '../../types/note'
 import type { TemplateDocument, TemplateFieldValues } from '../../types/template'
 import type { KanbanBoard, KanbanCard, KanbanPropertyDef, KanbanCardField, KanbanLink } from '../../types/kanban'
-import type { WorkspaceBlockSearchItem } from '../../types/search'
+import type { WorkspaceBlockSearchItem, WorkspacePdfSearchItem } from '../../types/search'
 import type { BacklinkRef, GraphEdge } from '../../types/graph'
-import type { NoteQueryRequest, NoteRow } from '../../types/note-query'
+import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { NotebookPaperKind } from '../notebook/types'
 import type { DatabaseRepository } from '../../features/database/databaseRepository'
 
@@ -157,6 +157,7 @@ export interface WorkspaceBackend {
 
   // --- search ---
   searchWorkspaceBlocks(query: string): Promise<WorkspaceBlockSearchItem[]>
+  searchWorkspacePdfs(query: string): Promise<Omit<WorkspacePdfSearchItem, 'type'>[]>
 
   // --- graph ---
   graphGetBacklinks(noteId: string): Promise<BacklinkRef[]>

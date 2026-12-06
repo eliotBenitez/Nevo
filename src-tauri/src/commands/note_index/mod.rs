@@ -10,8 +10,12 @@
 //! backfill and `query::query_notes` for the lazy-backfill-on-empty path.
 
 pub(crate) mod index;
+pub(crate) mod pdf_index;
 mod query;
-mod schema;
+pub(crate) mod schema;
+
+#[cfg(test)]
+mod perf_bench;
 
 // Glob re-exports so each command's `#[tauri::command]`-generated helper
 // item (e.g. `__cmd__query_notes`) is re-exported alongside the function —
@@ -21,4 +25,5 @@ mod schema;
 // `remove_note`, `folder_path_for_id`, `reindex_all`, and the request/row
 // types) for `note::crud`/`note::trash` and for other callers.
 pub use index::*;
+pub use pdf_index::*;
 pub use query::*;

@@ -2,7 +2,6 @@ use chrono::Utc;
 use uuid::Uuid;
 
 use super::notebook::{validate_note_for_write, validate_serialized_size, DocumentFormat};
-use super::snapshots::store_note_snapshot;
 use super::{
     empty_doc, extract_note_from_tree, folder_exists, insert_note_in_folder, note_context,
     note_error_context, note_exists_in_tree, note_lock, note_path, update_note_meta_in_manifest,
@@ -288,17 +287,17 @@ pub(crate) fn save_note_impl(workspace_path: String, note: NoteDocument) -> Resu
         }
     }
     let format = validate_note_for_write(&note)?;
-    let raw = serde_json::to_value(&note).map_err(|error| error.to_string())?;
     if format == DocumentFormat::Notebook {
         if !path.is_file() {
             return Err(
                 "unsupported-format: notebooks must be created with create_notebook".to_string(),
             );
         }
+        let raw = serde_json::to_value(&note).map_err(|error| error.to_string())?;
         validate_serialized_size(&raw)?;
-    }
-    if format == DocumentFormat::Notebook && manifest.schema_version < 2 {
-        return Err("Notebook workspace schema upgrade is required before saving".to_string());
+        if manifest.schema_version < 2 {
+            return Err("Notebook workspace schema upgrade is required before saving".to_string());
+        }
     }
 
     let content = serde_json::to_string(&note).map_err(|error| {
@@ -321,14 +320,15 @@ pub(crate) fn save_note_impl(workspace_path: String, note: NoteDocument) -> Resu
         );
         message
     })?;
-    store_note_snapshot(&workspace_path, &note).inspect_err(|message| {
-        let _ = logger.error(
-            "tauri.note",
-            "save_note",
-            "Failed to store note snapshot",
-            note_error_context(&workspace_path, "io", message.clone()),
-        );
-    })?;
+    super::snapshots::store_note_snapshot_serialized(&workspace_path, &note.id, &content)
+        .inspect_err(|message| {
+            let _ = logger.error(
+                "tauri.note",
+                "save_note",
+                "Failed to store note snapshot",
+                note_error_context(&workspace_path, "io", message.clone()),
+            );
+        })?;
 
     let updated = update_note_meta_in_manifest(
         &mut manifest.root_notes,

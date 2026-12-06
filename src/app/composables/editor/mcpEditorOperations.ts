@@ -2,7 +2,7 @@ import {
   applyTransactionIntent,
   createEditorSnapshot,
   validateTransactionIntent,
-} from '../../../editor-core/plugin-host/sandboxTransactions'
+} from '@nevo/editor/plugin-host/sandboxTransactions'
 import type { EditorState, Transaction } from 'prosemirror-state'
 import { getActiveEditor } from './activeEditorRegistry'
 import { parseMarkdownToSlice } from './markdownPaste'

@@ -1,19 +1,19 @@
 import { assetBasename } from './assetBasename'
 import type { BlockNode, NoteDocument } from '../../types/note'
-import { getPluginNodeSerializer } from '../../editor-core/plugin-host/active-serialization'
-import { computeBlockTableValues } from '../../editor-core/tableFormula'
+import { getPluginNodeSerializer } from '@nevo/editor/plugin-host/active-serialization'
+import { computeBlockTableValues } from '@nevo/editor/tableFormula'
 import type { NevoSerializableNode } from '../../types/editor-plugin'
-import { loadKatex, renderKatexToString } from '../katex'
+import { loadKatex, renderKatexToString } from '@nevo/editor/utils/katex'
 import { renderMermaidToSvg } from './mermaidToSvg'
 import { renderMarkmapToSvg } from './markmapToSvg'
 import { renderVegaToSvg } from './vegaToSvg'
 import { normalizeDatabaseData, type DatabaseBlockData, type DbCellValue, type DbField } from '../../types/database-block'
-import { visibleRecords } from '../../editor-core/databaseFilterSort'
-import { normalizeQueryBlockData } from '../../features/query/queryBlockData'
+import { visibleRecords } from '@nevo/editor/databaseFilterSort'
+import { normalizeQueryBlockData } from '@nevo/editor/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
-import { formatAudioTime, readAudioBookmarks } from '../../core/media/audioBookmarks'
-import { readAudioTranscript } from '../../core/media/audioTranscript'
-import { clampHtmlBlockHeight, HTML_BLOCK_CSP_META } from '../../editor-core/schema/htmlBlock'
+import { formatAudioTime, readAudioBookmarks } from '@nevo/editor/media/audioBookmarks'
+import { readAudioTranscript } from '@nevo/editor/media/audioTranscript'
+import { clampHtmlBlockHeight, HTML_BLOCK_CSP_META } from '@nevo/editor/schema/htmlBlock'
 
 export interface HtmlSerializeResult {
   html: string
@@ -182,6 +182,10 @@ function inlineContent(node: BlockNode, ctx: SerializeCtx): string {
 function inlineNode(node: BlockNode, ctx: SerializeCtx): string {
   if (node.type === 'text') return wrapMarks(escapeHtml(node.text ?? ''), node.marks)
   if (node.type === 'hard_break') return '<br>'
+  if (node.type === 'date_mention') {
+    const date = String(node.attrs?.date ?? '')
+    return `<time datetime="${escapeAttr(date)}">${escapeHtml(date)}</time>`
+  }
   if (node.type === 'math_inline') {
     const latex = String(node.attrs?.latex ?? '')
     return `<span class="math-inline" data-latex="${escapeAttr(latex)}">${renderMath(latex, false)}</span>`
@@ -450,6 +454,12 @@ export async function blockNode(node: BlockNode, ctx: SerializeCtx): Promise<str
       // materialized into export output — only a static summary of the filters.
       const data = normalizeQueryBlockData(node.attrs?.data)
       return `<blockquote class="query-block"><strong>Query:</strong> ${escapeHtml(summarizeQueryBlockFilters(data))}</blockquote>`
+    }
+    case 'flashcard_block': {
+      const front = String(node.attrs?.front ?? '').trim()
+      const back = String(node.attrs?.back ?? '').trim()
+      if (!front && !back) return ''
+      return `<div class="nv-export-flashcard"><p><strong>Q:</strong> ${escapeHtml(front)}</p><p><strong>A:</strong> ${escapeHtml(back)}</p></div>`
     }
     case 'note_embed': {
       const noteId = String(node.attrs?.noteId ?? '')

@@ -1,10 +1,10 @@
-import { describe, expect, it, afterEach } from 'vitest'
+import { describe, expect, it, afterEach, vi } from 'vitest'
 import { h, render } from 'vue'
 import DatabaseBlock from './DatabaseBlock.vue'
 import { createDefaultDatabaseData, type DatabaseBlockData, type DbRecord } from '../../../../types/database-block'
 import { MemoryDatabaseRepository, type DatabaseOperation } from '../../../../features/database/databaseRepository'
 
-// Mirrors exactly how src/editor-core/node-views/database.ts mounts the component:
+// Mirrors exactly how packages/editor/src/node-views/database.ts mounts the component:
 // via render(h(...)) with NO Vue app context (no i18n/pinia plugins available).
 function mount(
   data: DatabaseBlockData,
@@ -87,5 +87,69 @@ describe('DatabaseBlock (context-free mount)', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
 
     expect(container.querySelector<HTMLInputElement>('.nv-db-cell--number .nni-input')?.value).toBe('3')
+  })
+
+  describe('timeline view', () => {
+    async function timelineSetup() {
+      const data = createDefaultDatabaseData()
+      if (data.version !== 2) throw new Error('Expected v2 database data')
+      const date = { id: 'when', name: 'When', type: 'date' as const }
+      data.fields.push(date)
+      data.rowCount = 3
+      data.views = [{
+        id: 'tl', name: '', type: 'timeline', filters: [], sorts: [],
+        timeline: { startField: 'when', titleField: data.fields[0].id, order: 'asc', scale: 'month' },
+      }]
+      data.activeView = 'tl'
+      const nameId = data.fields[0].id
+      const ops: DatabaseOperation[][] = []
+      class SpyRepository extends MemoryDatabaseRepository {
+        override applyOperations(id: string, operations: DatabaseOperation[]): Promise<number> {
+          ops.push(operations)
+          return super.applyOperations(id, operations)
+        }
+      }
+      const repository = new SpyRepository()
+      await repository.importRecords(data.databaseId, [
+        { id: 'r1', cells: { [nameId]: 'First', when: '2024-01-10' } },
+        { id: 'r2', cells: { [nameId]: 'Second', when: '2024-02-10' } },
+        { id: 'r3', cells: { [nameId]: 'Floating' } },
+      ] satisfies DbRecord[], 'replace')
+      const changes: DatabaseBlockData[] = []
+      const { container, unmount } = mount(data, next => changes.push(next), () => {}, repository)
+      mounted.push(unmount)
+      await vi.waitFor(() => expect(container.querySelectorAll('[data-timeline-card]').length).toBe(2))
+      return { container, ops, changes }
+    }
+
+    it('renders dated records and the undated count without replacing rowCount', async () => {
+      const { container, changes } = await timelineSetup()
+      expect(container.textContent).toContain('First')
+      expect(container.textContent).toContain('database.timeline.undated')
+      const title = container.querySelector('input') as HTMLInputElement
+      title.value = 'x'
+      title.dispatchEvent(new Event('input', { bubbles: true }))
+      await new Promise(resolve => setTimeout(resolve, 300))
+      expect(changes.at(-1)?.version === 2 && changes.at(-1)).toMatchObject({ rowCount: 3 })
+    })
+
+    it('commits a keyboard date shift as a date-only updateCell', async () => {
+      const { container, ops } = await timelineSetup()
+      const card = container.querySelector<HTMLElement>('[data-record-id="r1"]')!
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true }))
+      await vi.waitFor(() => expect(ops.length).toBeGreaterThan(0))
+      expect(ops[0]).toEqual([{ type: 'updateCell', recordId: 'r1', fieldId: 'when', value: '2024-02-10' }])
+    })
+
+    it('keeps keyboard focus on the card after a date shift', async () => {
+      const { container } = await timelineSetup()
+      document.body.appendChild(container)
+      const card = () => container.querySelector<HTMLElement>('[data-timeline-card][data-record-id="r1"]')!
+      card().focus()
+      card().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true }))
+      await new Promise(resolve => setTimeout(resolve, 50))
+      expect(document.activeElement).toBe(card())
+      container.remove()
+    })
   })
 })

@@ -1,4 +1,4 @@
-import { visibleRecords } from '../../editor-core/databaseFilterSort'
+import { visibleRecords } from '@nevo/editor/databaseFilterSort'
 import type { DbField, DbFilterRule, DbRecord, DbSortRule } from '../../types/database-block'
 
 let sequence = 0

@@ -156,4 +156,66 @@ describe('TitleBarTabs', () => {
     expect(icons[0].props('value')).toBe('lucide:heart')
     expect(icons[1].props('value')).toBe('😊')
   })
+
+  it('keeps a minimum width on unpinned tabs and compact width on pinned tabs', () => {
+    const tabs = [
+      { ...createTab('pin', 'Pinned'), isPinned: true },
+      createTab('a', 'Alpha'),
+    ]
+    const wrapper = mountTabs(tabs)
+    const wraps = wrapper.findAll('.title-tab-wrap')
+
+    expect(wraps[0].classes()).toContain('title-tab--pinned')
+    expect(wraps[0].classes()).toContain('tw:max-w-8')
+    expect(wraps[1].classes()).toContain('tw:min-w-[104px]')
+  })
+
+  it('shows overflow menu when strip overflows and supports selecting and closing tabs from it', async () => {
+    const tabs = [
+      createTab('a', 'Alpha'),
+      createTab('b', 'Beta'),
+      createTab('c', 'Gamma'),
+    ]
+    const wrapper = mountTabs(tabs)
+    const strip = wrapper.get('.tabs-strip').element
+
+    expect(wrapper.find('.titlebar-tabs-overflow-btn').exists()).toBe(false)
+
+    Object.defineProperty(strip, 'scrollWidth', { configurable: true, get: () => 500 })
+    Object.defineProperty(strip, 'clientWidth', { configurable: true, get: () => 250 })
+    strip.dispatchEvent(new Event('scroll'))
+    await wrapper.vm.$nextTick()
+
+    const overflowBtn = wrapper.get('.titlebar-tabs-overflow-btn')
+    expect(overflowBtn.text()).toContain('3')
+
+    await overflowBtn.trigger('click')
+    await wrapper.vm.$nextTick()
+
+    const menuItems = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.titlebar-tabs-overflow-row .nv-menu-item'))
+    expect(menuItems).toHaveLength(3)
+
+    menuItems[1].click()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.emitted('select')).toEqual([['note-b']])
+
+    await overflowBtn.trigger('click')
+    await wrapper.vm.$nextTick()
+
+    const closeBtns = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.titlebar-tabs-overflow-close'))
+    expect(closeBtns).toHaveLength(3)
+    closeBtns[2].click()
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.emitted('close')).toEqual([['c']])
+    expect(wrapper.emitted('select')).toEqual([['note-b']])
+
+    // Keyboard Delete on a menuitem closes the tab (menu stays open when tabs.length > 1)
+    const freshMenuItems = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.titlebar-tabs-overflow-row .nv-menu-item'))
+    freshMenuItems[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.emitted('close')).toEqual([['c'], ['a']])
+
+    wrapper.unmount()
+  })
 })

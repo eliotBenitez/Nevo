@@ -4,9 +4,11 @@ use std::collections::{HashMap, HashSet};
 
 use serde::Serialize;
 
-use super::search::{flatten_note_blocks, load_workspace_notes};
-use super::{note_context, NoteDocument};
-use crate::commands::folder::load_manifest;
+use super::note_context;
+#[cfg(test)]
+use super::search::flatten_note_blocks;
+#[cfg(test)]
+use super::NoteDocument;
 use crate::commands::path_utils::normalize_workspace_path;
 use crate::commands::workspace;
 use crate::logging::{LogContext, LogError};
@@ -74,6 +76,7 @@ fn truncate_text(text: &str) -> String {
     out
 }
 
+#[cfg(test)]
 fn rank_notes(notes: &[NoteDocument], query: &str, limit: Option<usize>) -> Vec<NoteContextHit> {
     let keys = query_keys(query);
     if keys.is_empty() {
@@ -178,7 +181,7 @@ pub(crate) fn search_note_context_sync(
     exclude_note_id: Option<String>,
 ) -> Result<Vec<NoteContextHit>, String> {
     let logger = crate::logging::logger();
-    let workspace_path = normalize_workspace_path(&workspace_path).inspect_err(|message| {
+    let workspace = normalize_workspace_path(&workspace_path).inspect_err(|message| {
         let _ = logger.error(
             "tauri.note",
             "search_note_context",
@@ -190,22 +193,143 @@ pub(crate) fn search_note_context_sync(
             }),
         );
     })?;
-    let workspace_path = workspace_path.to_string_lossy().into_owned();
+    let workspace_path = workspace.to_string_lossy().into_owned();
     let diagnostics_enabled = workspace::is_extended_diagnostics_enabled(&workspace_path);
 
-    if query_keys(&query).is_empty() {
+    let keys = query_keys(&query);
+    if keys.is_empty() {
         return Ok(vec![]);
     }
+    let limit = limit.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT);
 
-    let mut notes = load_workspace_notes(&workspace_path, "search_note_context")?;
-    // The caller already sends the open note itself; its blocks must not take result slots.
-    notes.retain(|note| Some(&note.id) != exclude_note_id.as_ref());
-    // A trashed note keeps its file in notes/; it must not take result slots from live notes.
-    if let Ok(manifest) = load_manifest(&workspace_path) {
-        let trashed: HashSet<&str> = manifest.trash.iter().map(|item| item.id.as_str()).collect();
-        notes.retain(|note| !trashed.contains(note.id.as_str()));
+    let connection = crate::commands::note_index::index::open_backfilled_notes_index(
+        &workspace,
+        &workspace_path,
+    )?;
+
+    let total_blocks: i64 = connection
+        .query_row(
+            "SELECT COUNT(*) FROM note_blocks WHERE (?1 IS NULL OR note_id != ?1)",
+            rusqlite::params![exclude_note_id.as_deref()],
+            |row| row.get(0),
+        )
+        .map_err(|error| error.to_string())?;
+    let total_blocks = total_blocks.max(0) as usize;
+
+    let Some(fts_query) = crate::commands::note_index::index::build_fts_or_prefix_query(&keys)
+    else {
+        return Ok(vec![]);
+    };
+
+    struct Block {
+        note_id: String,
+        note_title: String,
+        folder_id: Option<String>,
+        index: usize,
+        text: String,
+        matched: Vec<usize>,
+        title_matched: Vec<usize>,
     }
-    let hits = rank_notes(&notes, &query, limit);
+
+    let mut stmt = connection
+        .prepare_cached(
+            "SELECT nb.note_id, n.title, n.folder_id, nb.block_index, nb.text
+             FROM note_blocks_fts f
+             JOIN note_blocks nb ON nb.id = f.rowid
+             JOIN notes_index n ON n.note_id = nb.note_id
+             WHERE note_blocks_fts MATCH ?1
+               AND (?2 IS NULL OR nb.note_id != ?2)
+             ORDER BY bm25(note_blocks_fts)
+             LIMIT 600",
+        )
+        .map_err(|error| error.to_string())?;
+
+    let rows = stmt
+        .query_map(
+            rusqlite::params![fts_query, exclude_note_id.as_deref()],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, Option<String>>(2)?,
+                    row.get::<_, i64>(3)? as usize,
+                    row.get::<_, String>(4)?,
+                ))
+            },
+        )
+        .map_err(|error| error.to_string())?;
+
+    let mut df = vec![0usize; keys.len()];
+    let mut title_cache: HashMap<String, Vec<usize>> = HashMap::new();
+    let mut candidates = Vec::<Block>::new();
+
+    for row in rows {
+        let (note_id, note_title, folder_id, index, text) =
+            row.map_err(|error| error.to_string())?;
+        let matched = matched_keys(&text, &keys);
+        if matched.is_empty() {
+            continue;
+        }
+        for &k in &matched {
+            df[k] += 1;
+        }
+        let title_matched = title_cache
+            .entry(note_id.clone())
+            .or_insert_with(|| matched_keys(&note_title, &keys))
+            .clone();
+        candidates.push(Block {
+            note_id,
+            note_title,
+            folder_id,
+            index,
+            text,
+            matched,
+            title_matched,
+        });
+    }
+
+    let idf = |k: usize| (1.0 + total_blocks as f64 / (1.0 + df[k] as f64)).ln();
+    let mut scored = candidates
+        .into_iter()
+        .map(|block| {
+            let score = block.matched.iter().map(|&k| idf(k)).sum::<f64>()
+                + block
+                    .title_matched
+                    .iter()
+                    .filter(|k| block.matched.contains(k))
+                    .map(|&k| 0.5 * idf(k))
+                    .sum::<f64>();
+            (score, block)
+        })
+        .collect::<Vec<_>>();
+
+    scored.sort_by(|(ls, l), (rs, r)| {
+        rs.total_cmp(ls)
+            .then_with(|| l.note_title.cmp(&r.note_title))
+            .then_with(|| l.index.cmp(&r.index))
+    });
+
+    let mut per_note = HashMap::<String, usize>::new();
+    let mut hits = Vec::new();
+    for (score, block) in scored {
+        let count = per_note.entry(block.note_id.clone()).or_insert(0);
+        if *count >= MAX_HITS_PER_NOTE {
+            continue;
+        }
+        *count += 1;
+        hits.push(NoteContextHit {
+            note_id: block.note_id,
+            note_title: block.note_title,
+            folder_id: block.folder_id,
+            block_index: block.index,
+            text: truncate_text(&block.text),
+            score,
+        });
+        if hits.len() == limit {
+            break;
+        }
+    }
+
     let _ = logger.debug(
         "tauri.note",
         "search_note_context",
@@ -318,5 +442,82 @@ mod tests {
         let hits = rank_notes(&notes, "ёёёёё", None);
         assert_eq!(hits[0].text.chars().count(), MAX_TEXT_CHARS + 1);
         assert!(hits[0].text.ends_with('…'));
+    }
+
+    #[test]
+    fn search_note_context_sync_searches_fts_excludes_note_and_trash() {
+        let dir = std::env::temp_dir().join(format!("nevo-ctx-search-{}", uuid::Uuid::new_v4()));
+        let ws_path = dir.to_string_lossy().into_owned();
+        crate::commands::workspace::create_workspace_sync(
+            ws_path.clone(),
+            "Test".to_string(),
+            "N".to_string(),
+            "violet".to_string(),
+        )
+        .expect("create workspace");
+
+        let make_doc = |blocks: &[&str]| {
+            json!({
+                "type": "doc",
+                "content": blocks.iter().map(|t| json!({
+                    "type": "paragraph",
+                    "content": [{ "type": "text", "text": t }]
+                })).collect::<Vec<_>>()
+            })
+        };
+
+        let n1 = crate::commands::note::create_note_impl(
+            ws_path.clone(),
+            None,
+            "Sensors".to_string(),
+            "📄".to_string(),
+        )
+        .expect("create n1");
+        let mut n1_doc = n1.clone();
+        n1_doc.content = make_doc(&[
+            "budget plan one",
+            "budget plan two",
+            "budget plan three",
+            "budget plan four",
+            "zeppelin calibration schedule",
+        ]);
+        crate::commands::note::save_note_impl(ws_path.clone(), n1_doc).expect("save n1");
+
+        let n2 = crate::commands::note::create_note_impl(
+            ws_path.clone(),
+            None,
+            "Excluded".to_string(),
+            "📄".to_string(),
+        )
+        .expect("create n2");
+        let mut n2_doc = n2.clone();
+        n2_doc.content = make_doc(&["zeppelin calibration excluded"]);
+        crate::commands::note::save_note_impl(ws_path.clone(), n2_doc).expect("save n2");
+
+        let n3 = crate::commands::note::create_note_impl(
+            ws_path.clone(),
+            None,
+            "Trashed".to_string(),
+            "📄".to_string(),
+        )
+        .expect("create n3");
+        let mut n3_doc = n3.clone();
+        n3_doc.content = make_doc(&["zeppelin calibration trashed"]);
+        crate::commands::note::save_note_impl(ws_path.clone(), n3_doc).expect("save n3");
+        crate::commands::note::delete_note_impl(ws_path.clone(), n3.id).expect("trash n3");
+
+        let hits = search_note_context_sync(
+            ws_path.clone(),
+            "budget zeppelin".to_string(),
+            None,
+            Some(n2.id),
+        )
+        .expect("search_note_context_sync");
+
+        assert!(hits.iter().all(|h| h.note_id == n1.id));
+        assert!(hits.len() <= MAX_HITS_PER_NOTE);
+        assert_eq!(hits[0].block_index, 4);
+
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

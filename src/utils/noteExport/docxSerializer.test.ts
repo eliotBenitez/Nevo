@@ -102,6 +102,14 @@ describe('serializeNoteToDocx', () => {
     expect(xml).toContain('<w:i/>')
   })
 
+  it('writes date mentions as ISO text runs', async () => {
+    const doc = await serializeNoteToDocx(note({ type: 'doc', content: [{ type: 'paragraph', content: [
+      { type: 'text', text: 'Due ' },
+      { type: 'date_mention', attrs: { date: '2026-11-15' } },
+    ] }] }), stubHelpers())
+    expect(await documentXml(doc)).toContain('2026-11-15')
+  })
+
   it('emits bullet and ordered list numbering references', async () => {
     const doc = await serializeNoteToDocx(note({
       type: 'doc',
@@ -306,5 +314,22 @@ describe('serializeNoteToDocx — html_block', () => {
     expect(xml).toContain('Consolas')
     expect(xml).toContain('&lt;p&gt;Hello&lt;/p&gt;')
     expect(xml).toContain('&lt;b&gt;x&lt;/b&gt;')
+  })
+})
+
+describe('serializeNoteToDocx — flashcard_block', () => {
+  it('renders Q&A paragraphs', async () => {
+    const doc = await serializeNoteToDocx(note({
+      type: 'doc',
+      content: [{
+        type: 'flashcard_block',
+        attrs: { cardId: 'c1', front: 'Question?', back: 'Answer!', reversed: false },
+      }],
+    }), stubHelpers())
+    const xml = await documentXml(doc)
+    expect(xml).toContain('Q: ')
+    expect(xml).toContain('Question?')
+    expect(xml).toContain('A: ')
+    expect(xml).toContain('Answer!')
   })
 })

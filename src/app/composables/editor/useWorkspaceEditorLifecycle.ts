@@ -1,4 +1,6 @@
 import { nextTick, onBeforeUnmount, onMounted, toRaw, watch, type Ref } from 'vue'
+import { refreshSpellcheck } from '@nevo/editor'
+import { isOfflineSpellcheckSupported } from '../../../tauri/spellcheck'
 import type { EditorCore } from './useEditorCore'
 import { applyCaretAnimation } from './caretAnimation'
 import { applyNoteViewState, captureNoteViewState, isViewUntouched, markRestoredView, noteViewEpoch, recallNoteView, rememberNoteView } from './noteViewMemory'
@@ -147,14 +149,18 @@ export function useWorkspaceEditorLifecycle(options: WorkspaceEditorLifecycleOpt
       if (!view) return
       const attrs = view.props.attributes
       const resolved = typeof attrs === 'function' ? attrs(view.state) : (attrs || {})
+      const offline = isOfflineSpellcheckSupported()
       view.setProps({
         ...view.props,
         attributes: {
           ...resolved,
-          spellcheck: spellCheck ? 'true' : 'false',
+          spellcheck: offline ? 'false' : (spellCheck ? 'true' : 'false'),
           lang: document.documentElement.lang || 'ru',
         },
       })
+      if (offline) {
+        refreshSpellcheck(view, true)
+      }
     },
     { immediate: true },
   )
@@ -175,6 +181,14 @@ export function useWorkspaceEditorLifecycle(options: WorkspaceEditorLifecycleOpt
     },
     async ({ state: noteState, ready, paused }) => {
       if (paused || !ready) return
+      if (noteState && options.core.editorView && noteState.id === options.core.lastLoadedNoteId) {
+        const rawContent = toRaw(noteState.content)
+        if (rawContent === options.core.lastSerializedContentRef
+          || JSON.stringify(rawContent) === options.core.lastSerializedContent) {
+          options.core.lastSerializedContentRef = rawContent
+          return
+        }
+      }
       options.unmountBlockHandle()
       rememberDisplayedNoteView()
       if (!noteState) {
@@ -182,15 +196,6 @@ export function useWorkspaceEditorLifecycle(options: WorkspaceEditorLifecycleOpt
         options.unmountNotePreload()
         options.editorSetup.destroyEditorView()
         return
-      }
-      if (options.core.editorView && noteState.id === options.core.lastLoadedNoteId) {
-        const rawContent = toRaw(noteState.content)
-        if (rawContent === options.core.lastSerializedContentRef
-          || JSON.stringify(rawContent) === options.core.lastSerializedContent) {
-          options.core.lastSerializedContentRef = rawContent
-          options.mountBlockHandle()
-          return
-        }
       }
       options.closeEditorUi()
       await reinitializeEditor(true)

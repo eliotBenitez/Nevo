@@ -1,12 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { nevoBaseSchema } from '../../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import {
   createVoiceRecordingPlaceholderPlugin,
   getVoiceRecordingPlaceholder,
   type VoiceRecordingPlaceholderOptions,
-} from '../../../editor-core/plugins/voice-recording-placeholder'
+} from '@nevo/editor/plugins/voice-recording-placeholder'
 import { hasActiveRecording, finalizeActiveRecording } from '../../../core/voice-recording/activeRecording'
 import type { EditorCore } from './useEditorCore'
 import { useVoiceRecording } from './useVoiceRecording'

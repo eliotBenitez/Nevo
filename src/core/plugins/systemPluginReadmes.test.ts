@@ -4,7 +4,7 @@ import { loadSystemPluginReadme } from './systemPluginReadmes'
 
 describe('loadSystemPluginReadme', () => {
   it.each(SYSTEM_PLUGIN_IDS)('bundles a README for %s in every locale', async (id) => {
-    for (const locale of ['en', 'ru', 'fr', 'es', 'de']) {
+    for (const locale of ['en', 'ru', 'fr', 'es', 'de', 'zh']) {
       expect((await loadSystemPluginReadme(id, locale))?.trim()).toBeTruthy()
     }
   })

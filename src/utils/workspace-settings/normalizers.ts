@@ -1,5 +1,5 @@
 import type { AppConfig, CaretAnimationMode, FirstStepId, FirstUseHintId, HotkeyBinding, HotkeyScope, OnboardingState, ProductTourStatus, RecentWorkspace, ThemeSchedule, WorkspaceHomeFavorite, WorkspaceSettings, WorkspaceView } from '../../types/workspace'
-import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '../../core/media/transcriptionLanguage'
+import { TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '@nevo/editor/media/transcriptionLanguage'
 import { normalizeNotebookPalette } from '../../core/notebook/palette'
 import { normalizeNotebookToolPreferences } from '../../core/notebook/toolPreferences'
 import { normalizeHotkeyChord } from '../hotkey-chords'
@@ -373,7 +373,7 @@ export function normalizeAppConfig(input: unknown): AppConfig {
   return {
     version: typeof raw.version === 'string' && raw.version.trim() ? raw.version : defaults.version,
     theme: raw.theme === 'dark' || raw.theme === 'light' || raw.theme === 'system' ? raw.theme : defaults.theme,
-    locale: raw.locale === 'en' || raw.locale === 'ru' || raw.locale === 'fr' || raw.locale === 'es' || raw.locale === 'de' ? raw.locale : defaults.locale,
+    locale: raw.locale === 'en' || raw.locale === 'ru' || raw.locale === 'fr' || raw.locale === 'es' || raw.locale === 'de' || raw.locale === 'zh' ? raw.locale : defaults.locale,
     // Drops legacy cloud/shared-storage entries (now-removed feature): those
     // carried `kind: 'cloud'`, a `storageId`, and/or a `cloud:`-prefixed
     // `path` that no longer resolves to anything openable.
@@ -387,9 +387,11 @@ export function normalizeAppConfig(input: unknown): AppConfig {
     reduceTransparency: typeof raw.reduceTransparency === 'boolean' ? raw.reduceTransparency : undefined,
     interfaceRoundness: raw.interfaceRoundness === 'sharp' || raw.interfaceRoundness === 'soft' ? raw.interfaceRoundness : defaults.interfaceRoundness,
     iconSet: raw.iconSet === 'tabler' ? 'tabler' : defaults.iconSet,
+    showTitleBarSearch: typeof raw.showTitleBarSearch === 'boolean' ? raw.showTitleBarSearch : defaults.showTitleBarSearch,
     themeSchedule: normalizeThemeSchedule(raw.themeSchedule, defaults.themeSchedule),
     onboarding: normalizeOnboardingState(raw.onboarding, recents.length > 0),
     notebookPalette: normalizeNotebookPalette(raw.notebookPalette),
     notebookTools: normalizeNotebookToolPreferences(raw.notebookTools),
+    mcpCodeMode: raw.mcpCodeMode === true ? true : undefined,
   }
 }

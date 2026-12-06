@@ -24,16 +24,17 @@ import { appLogger } from '../../../utils/logger'
 
 const { t } = useI18n()
 const workspaceStore = useWorkspaceStore()
-const { settings, activePath, backendKind, appMetadata } = storeToRefs(workspaceStore)
+const { settings, activePath, backendKind, appMetadata, appConfig } = storeToRefs(workspaceStore)
 
 const bridge = ref<McpBridgeInfo | null>(null)
-const agents = ['codex', 'claudeCode', 'claudeDesktop'] as const
+const agents = ['codex', 'claudeCode', 'claudeDesktop', 'antigravityCli', 'antigravityDesktop'] as const
 const agentStatuses = ref<McpAgentStatuses | null>(null)
 const agentError = ref<Partial<Record<McpAgent, string>>>({})
 const agentBusy = ref<Partial<Record<McpAgent, boolean>>>({})
 const confirmingReplacement = ref<McpAgent | null>(null)
 const agentRestartHint = ref<McpAgent | null>(null)
 const desktop = computed(() => appMetadata.value?.runtime === 'desktop')
+const codeMode = computed(() => appConfig.value.mcpCodeMode === true)
 
 const mode = computed<McpMode>(() => settings.value.mcp.mode)
 const writesAllowed = computed(() => mode.value === 'ask' || mode.value === 'auto')
@@ -62,7 +63,7 @@ function agentStatus(agent: McpAgent): McpAgentStatus | null {
 async function refreshAgents() {
   if (!desktop.value) return
   try {
-    agentStatuses.value = await getMcpAgentStatus()
+    agentStatuses.value = await getMcpAgentStatus(codeMode.value)
   } catch (error) {
     agentStatuses.value = null
     const message = String(error)
@@ -70,11 +71,28 @@ async function refreshAgents() {
   }
 }
 
+async function setCodeMode(value: boolean) {
+  const prev = codeMode.value
+  try {
+    await workspaceStore.saveAppConfig({ mcpCodeMode: value })
+    if (codeMode.value === prev) {
+      await refreshAgents()
+    }
+  } catch (error) {
+    await appLogger.warn({
+      source: 'frontend.settings',
+      event: 'save_mcp_code_mode',
+      message: 'Failed to save MCP code mode',
+      error,
+    })
+  }
+}
+
 async function updateAgent(agent: McpAgent, action: 'connect' | 'disconnect', replaceConflict = false) {
   agentBusy.value[agent] = true
   agentError.value[agent] = undefined
   try {
-    if (action === 'connect') await connectMcpAgent(agent, replaceConflict)
+    if (action === 'connect') await connectMcpAgent(agent, replaceConflict, codeMode.value)
     else await disconnectMcpAgent(agent)
     confirmingReplacement.value = null
     agentRestartHint.value = agent
@@ -126,7 +144,7 @@ async function setAutoSnapshot(value: boolean) {
 
 onMounted(refreshBridge)
 watch(activePath, refreshBridge)
-watch(desktop, (isDesktop) => {
+watch([desktop, codeMode], ([isDesktop]) => {
   if (isDesktop) void refreshAgents()
   else agentStatuses.value = null
 }, { immediate: true })
@@ -177,6 +195,19 @@ watch(desktop, (isDesktop) => {
           :title="t('settings.mcp.connect.title')"
           :description="t('settings.mcp.connect.description')"
         />
+
+        <SettingsRow
+          v-if="desktop"
+          :title="t('settings.mcp.codeMode.title')"
+          :description="t('settings.mcp.codeMode.description')"
+        >
+          <NvToggle
+            data-mcp-code-mode
+            :model-value="codeMode"
+            :aria-label="t('settings.mcp.codeMode.title')"
+            @update:model-value="setCodeMode"
+          />
+        </SettingsRow>
 
         <div class="mcp-agents-list">
           <SettingsMcpAgentCard

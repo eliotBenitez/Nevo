@@ -20,7 +20,7 @@ export function getMcpBridgeInfo(): Promise<McpBridgeInfo | null> {
   return invoke<McpBridgeInfo | null>('get_mcp_bridge_info')
 }
 
-export type McpAgent = 'codex' | 'claudeCode' | 'claudeDesktop'
+export type McpAgent = 'codex' | 'claudeCode' | 'claudeDesktop' | 'antigravityCli' | 'antigravityDesktop'
 
 export interface McpAgentStatus {
   kind: 'notConfigured' | 'connected' | 'needsReconnect' | 'conflict' | 'error'
@@ -31,14 +31,20 @@ export interface McpAgentStatuses {
   codex: McpAgentStatus
   claudeCode: McpAgentStatus
   claudeDesktop: McpAgentStatus
+  antigravityCli: McpAgentStatus
+  antigravityDesktop: McpAgentStatus
 }
 
-export function getMcpAgentStatus(): Promise<McpAgentStatuses> {
-  return invoke<McpAgentStatuses>('get_mcp_agent_status')
+export function getMcpAgentStatus(codeMode = false): Promise<McpAgentStatuses> {
+  return invoke<McpAgentStatuses>('get_mcp_agent_status', { codeMode })
 }
 
-export function connectMcpAgent(agent: McpAgent, replaceConflict = false): Promise<McpAgentStatus> {
-  return invoke<McpAgentStatus>('connect_mcp_agent', { agent, replaceConflict })
+export function connectMcpAgent(
+  agent: McpAgent,
+  replaceConflict = false,
+  codeMode = false,
+): Promise<McpAgentStatus> {
+  return invoke<McpAgentStatus>('connect_mcp_agent', { agent, replaceConflict, codeMode })
 }
 
 export function disconnectMcpAgent(agent: McpAgent): Promise<McpAgentStatus> {

@@ -99,7 +99,7 @@ function appConfig(recents: RecentWorkspace[]): AppConfig {
     windowChromeStyle: 'default',
     interfaceZoom: 100,
     reduceTransparency: false,
-    interfaceRoundness: 'default', iconSet: 'lucide',
+    interfaceRoundness: 'default', iconSet: 'lucide', showTitleBarSearch: true,
     themeSchedule: { enabled: false, lightTime: '07:00', darkTime: '20:00' },
     onboarding: { tourStatus: 'pending', firstSteps: [], firstStepsHidden: false, seenHints: [], hintsEnabled: true },
   }
@@ -175,6 +175,17 @@ describe('useWorkspaceStore.restoreLastWorkspace', () => {
     await expect(store.openWorkspace('/tmp/next')).rejects.toThrow('pending input')
 
     expect(store.activePath).toBe('/tmp/current')
+  })
+
+  it('keeps the previous workspace active when switching to a locked workspace fails', async () => {
+    const store = useWorkspaceStore()
+    await store.openWorkspace('/tmp/first')
+    firstBackend.open.mockRejectedValueOnce('workspace-locked')
+
+    await expect(store.openWorkspace('/tmp/second')).rejects.toBe('workspace-locked')
+
+    expect(store.activePath).toBe('/tmp/first')
+    expect(store.manifest?.name).toBe('First workspace')
   })
 
   it('refreshes an existing recent count with root and nested notes when opening', async () => {

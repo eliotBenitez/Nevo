@@ -3,7 +3,7 @@ import {
   SANDBOX_PROTOCOL_VERSION,
   type SandboxWorkerRequest,
   type SandboxWorkerResponse,
-} from '../../editor-core/plugin-host/sandboxProtocol'
+} from '@nevo/editor/plugin-host/sandboxProtocol'
 import { workspaceCommands, noteCommands } from '../../tauri/commands'
 import { collectWorkspaceNoteIds, runMarketplacePluginTransaction } from './marketplaceMigration'
 import type { PluginManifest, WorkspaceManifest } from '../../types/workspace'

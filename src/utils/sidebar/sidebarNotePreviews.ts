@@ -24,6 +24,11 @@ function appendBlockText(node: BlockNode, chunks: string[]) {
 
 function collectPreviewLines(node: BlockNode, lines: string[]) {
   if (node.type === 'text') return
+  if (node.type === 'flashcard_block') {
+    const front = typeof node.attrs?.front === 'string' ? node.attrs.front.trim() : ''
+    if (front) lines.push(front)
+    return
+  }
   if (node.type !== 'doc' && !SKIPPED_BLOCK_TYPES.has(node.type)) {
     const chunks: string[] = []
     appendBlockText(node, chunks)
@@ -56,8 +61,10 @@ export function normalizeSidebarTags(tags: readonly string[] | undefined): strin
   return normalized
 }
 
+const previewTitleCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+
 function comparePreviewTitle(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  return previewTitleCollator.compare(a, b)
 }
 
 export function sortSidebarPreviews(

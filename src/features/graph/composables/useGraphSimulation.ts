@@ -19,7 +19,14 @@ type SimLink = SimulationLinkDatum<SimNode>
 export function useGraphSimulation(snapshot: Ref<GraphSnapshot | null>, width: Ref<number>, height: Ref<number>) {
   const simNodes = shallowRef<SimNode[]>([])
   let simulation: ReturnType<typeof forceSimulation<SimNode>> | null = null
-  const rafId = 0
+  const tickListeners = new Set<() => void>()
+
+  function onTick(listener: () => void): () => void {
+    tickListeners.add(listener)
+    return () => {
+      tickListeners.delete(listener)
+    }
+  }
 
   function buildNodes(nodes: GraphNode[], cx: number, cy: number): SimNode[] {
     const existing = new Map(simNodes.value.map(n => [n.id, n]))
@@ -46,7 +53,7 @@ export function useGraphSimulation(snapshot: Ref<GraphSnapshot | null>, width: R
   }
 
   function restart(data: GraphSnapshot) {
-    if (simulation) { simulation.stop(); cancelAnimationFrame(rafId) }
+    if (simulation) { simulation.stop() }
 
     const cx = width.value / 2
     const cy = height.value / 2
@@ -68,6 +75,9 @@ export function useGraphSimulation(snapshot: Ref<GraphSnapshot | null>, width: R
     // camera fit measures the real extent, not the tiny random seed cluster.
     simulation.stop()
     simulation.tick(nodes.length <= 400 ? 150 : 30)
+    simulation.on('tick', () => {
+      for (const fn of tickListeners) fn()
+    })
     simulation.restart()
 
     // Publish the live node array once. Rendering is driven by GraphCanvas's own
@@ -107,10 +117,10 @@ export function useGraphSimulation(snapshot: Ref<GraphSnapshot | null>, width: R
 
   onUnmounted(() => {
     simulation?.stop()
-    cancelAnimationFrame(rafId)
+    tickListeners.clear()
   })
 
-  return { simNodes, reheat, pinNode, unpinNode }
+  return { simNodes, reheat, pinNode, unpinNode, onTick }
 }
 
 export function nodeRadius(node: { degree: number }): number {

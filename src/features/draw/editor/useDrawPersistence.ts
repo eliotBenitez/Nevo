@@ -8,7 +8,7 @@ import {
 } from '../../../utils/draw/drawEngine'
 import type { Ref } from 'vue'
 import type { UseDrawEditorOptions } from '../useDrawEditor'
-import { sanitizeSvg } from '../../../utils/sanitizeSvg'
+import { sanitizeSvg } from '@nevo/editor/utils/sanitizeSvg'
 
 export interface DrawPersistence {
   save(): Promise<void>

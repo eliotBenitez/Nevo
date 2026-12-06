@@ -19,7 +19,7 @@
   }
 }
 
-/* Document decorations for active matches — src/editor-core/plugins/find-in-note.ts */
+/* Document decorations for active matches — packages/editor/src/plugins/find-in-note.ts */
 .nv-find-match {
   border-radius: 2px;
   background: var(--accent-soft);

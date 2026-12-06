@@ -1,11 +1,11 @@
 import { nextTick, type Ref } from 'vue'
-import { getLinkPickerState, parseWikiQuery } from '../../../editor-core'
+import { getLinkPickerState, parseWikiQuery } from '@nevo/editor'
 import type { EditorCore } from './useEditorCore'
 import type { NoteDocument } from '../../../types/note'
 import type { WorkspaceBlockNavigationTarget } from '../../../types/search'
 import type { TemplateDocument, TemplateFieldValues } from '../../../types/template'
 import { resolveTemplateContent } from '../../../utils/templates'
-import { sanitizeSvg } from '../../../utils/sanitizeSvg'
+import { sanitizeSvg } from '@nevo/editor/utils/sanitizeSvg'
 import { focusBlockSearchTarget } from '../../components/editor/blockNavigation'
 
 export interface DrawBlockUpdate {

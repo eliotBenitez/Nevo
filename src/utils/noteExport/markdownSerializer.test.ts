@@ -15,6 +15,19 @@ function noteWith(content: unknown): NoteDocument {
   }
 }
 
+describe('serializeNoteToMarkdown — date_mention', () => {
+  it('emits the ISO date as plain text', () => {
+    const note = noteWith([{
+      type: 'paragraph',
+      content: [
+        { type: 'text', text: 'Due ' },
+        { type: 'date_mention', attrs: { date: '2026-11-15' } },
+      ],
+    }])
+    expect(serializeNoteToMarkdown(note, 'assets').markdown).toContain('Due 2026-11-15')
+  })
+})
+
 describe('serializeNoteToMarkdown — internal_link', () => {
   it('emits [[Title]] when there is no alias', () => {
     const note = noteWith([{
@@ -184,5 +197,51 @@ describe('serializeNoteToMarkdown — html_block', () => {
     expect(markdown).toContain('````html nevo-html-block height=300\n')
     const parsed = parseMarkdownToBlockNode(markdown, 'Test')
     expect(parsed.content.content).toContainEqual({ type: 'html_block', attrs: { code, height: 300 } })
+  })
+})
+
+describe('serializeNoteToMarkdown — flashcard_block', () => {
+  it('renders Q&A blockquote', () => {
+    const note = noteWith([
+      {
+        type: 'flashcard_block',
+        attrs: { cardId: 'c1', front: 'What is FSRS?', back: 'Spaced repetition', reversed: false },
+      },
+    ])
+    const { markdown } = serializeNoteToMarkdown(note, 'assets')
+    expect(markdown).toContain('> **Q:** What is FSRS?\n>\n> **A:** Spaced repetition')
+  })
+
+  it('preserves backslashes in inline math and inline code inside table cells', () => {
+    const note = noteWith([
+      {
+        type: 'table',
+        content: [
+          {
+            type: 'table_row',
+            content: [
+              { type: 'table_header', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Formula' }] }] },
+              { type: 'table_header', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Path' }] }] },
+            ],
+          },
+          {
+            type: 'table_row',
+            content: [
+              {
+                type: 'table_cell',
+                content: [{ type: 'paragraph', content: [{ type: 'math_inline', attrs: { latex: '\\alpha + \\beta | \\gamma' } }] }],
+              },
+              {
+                type: 'table_cell',
+                content: [{ type: 'paragraph', content: [{ type: 'text', text: 'C:\\path|file', marks: [{ type: 'code' }] }] }],
+              },
+            ],
+          },
+        ],
+      },
+    ])
+    const { markdown } = serializeNoteToMarkdown(note, 'assets')
+    expect(markdown).toContain('$\\alpha + \\beta \\| \\gamma$')
+    expect(markdown).toContain('`C:\\path\\|file`')
   })
 })

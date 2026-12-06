@@ -3,15 +3,15 @@ import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { mount as mountVue } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import { nevoBaseSchema } from '../../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import EditorBlockHandle from '../../components/editor/EditorBlockHandle.vue'
 import type { EditorCore } from './useEditorCore'
 import { createDeleteBlockTransaction, isPointInBlockHandleStickyArea, resolveActiveBlockPos, resolveBlockHandlePosition, resolveBlockTypeMenuPosition, resolveTurnIntoSelectionPos, useBlockHandle } from './useBlockHandle'
-import { buildDropTransaction } from '../../../editor-core/dnd/blockDnd'
+import { buildDropTransaction } from '@nevo/editor/dnd/blockDnd'
 // Referenceable blocks carry a lazy `id` attr (default null); the canonical
 // content shape strips unset ids, so assert through the same normalization the
 // persistence path uses rather than baking `id: null` into fixtures.
-import { stripNullBlockIds } from '../../../editor-core/serialization'
+import { stripNullBlockIds } from '@nevo/editor/serialization'
 import en from '../../../locales/en.json'
 
 const i18n = createI18n({

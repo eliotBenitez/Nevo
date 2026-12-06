@@ -1,17 +1,10 @@
 import type { CanvasSnapshotV1 } from '../core/canvas'
 import type { NotebookSnapshotV1 } from '../core/notebook/types'
 
-export interface BlockNode {
-  type: string
-  attrs?: Record<string, unknown>
-  content?: BlockNode[]
-  marks?: { type: string; attrs?: Record<string, unknown> }[]
-  text?: string
-}
+import type { BlockNode } from '@nevo/editor/types/content'
+import type { NoteType, NoteStatus } from '@nevo/editor/types/noteQuery'
 
-export type NoteType = 'note' | 'task' | 'idea' | 'meeting' | 'project' | 'research'
-
-export type NoteStatus = 'none' | 'draft' | 'active' | 'waiting' | 'done'
+export type { BlockNode, NoteType, NoteStatus }
 
 export interface NoteProperties {
   [key: string]: unknown

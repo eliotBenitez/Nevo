@@ -8,11 +8,11 @@ mod mobile_lifecycle;
 
 use commands::{
     ai, ai_credentials, auth, config, database, dictation, folder, fonts, github_sync, graph,
-    kanban, kanban_ops, mcp, note, note_index, notebook_export, notion_import, system, templates,
-    typst_export, voice_recording, workspace, workspace_transfer,
+    kanban, kanban_ops, mcp, note, note_index, notebook_export, notion_import, pdf, system,
+    templates, typst_export, voice_recording, workspace, workspace_transfer,
 };
 #[cfg(desktop)]
-use commands::{speech_models, transcription};
+use commands::{speech_models, spellcheck, transcription};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Emitter, Manager, WindowEvent};
 
@@ -201,6 +201,7 @@ pub fn run() {
                     transcription::TranscriptionState::default(),
                 ));
                 app.manage(speech_models::SpeechModelsState::default());
+                app.manage(spellcheck::SpellcheckState::default());
             }
             let logger = logging::AppLogger::new(logging::resolve_logs_dir(app.handle())?)?;
             logging::install_global_logger(logger)?;
@@ -384,6 +385,20 @@ pub fn run() {
             note::has_legacy_collab_dir,
             note_index::query_notes,
             note_index::reindex_notes,
+            note_index::search_workspace_pdfs,
+            pdf::load_pdf_annotations,
+            pdf::save_pdf_annotations,
+            commands::flashcards::flashcards_get_summary,
+            commands::flashcards::flashcards_list_cards,
+            commands::flashcards::flashcards_create_deck,
+            commands::flashcards::flashcards_update_deck,
+            commands::flashcards::flashcards_delete_deck,
+            commands::flashcards::flashcards_create_card,
+            commands::flashcards::flashcards_update_card,
+            commands::flashcards::flashcards_delete_card,
+            commands::flashcards::flashcards_get_due_queue,
+            commands::flashcards::flashcards_review_card,
+            commands::flashcards::flashcards_set_suspended,
             voice_recording::voice_recording_start,
             voice_recording::voice_recording_stop,
             voice_recording::voice_recording_cancel,
@@ -402,6 +417,26 @@ pub fn run() {
             speech_models::speech_model_select,
             #[cfg(desktop)]
             speech_models::speech_model_delete,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_check_blocks,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_suggest,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionaries_list,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionary_set_enabled,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionary_download,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionary_cancel_download,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_dictionary_delete,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_personal_dict_list,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_personal_dict_add,
+            #[cfg(desktop)]
+            spellcheck::spellcheck_personal_dict_remove,
             mcp::apply_mcp_mode,
             mcp::get_mcp_bridge_info,
             mcp::stop_mcp_bridge,

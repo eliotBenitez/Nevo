@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { EditorState, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { nevoBaseSchema as schema } from '../../../editor-core/schema'
+import { nevoBaseSchema as schema } from '@nevo/editor/schema/index'
 import {
   applyNoteViewState,
   captureNoteViewState,

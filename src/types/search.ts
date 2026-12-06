@@ -27,6 +27,18 @@ export interface WorkspaceBlockSearchItem {
   blockText: string
 }
 
+export interface WorkspacePdfSearchItem {
+  type: 'pdf'
+  id: string
+  assetSrc: string
+  filename: string
+  pageNumber: number
+  noteId: string
+  noteTitle: string
+  snippet: string
+  matchText: string
+}
+
 export interface WorkspaceSettingSearchItem {
   type: 'setting'
   id: string
@@ -40,6 +52,7 @@ export interface WorkspaceSettingSearchItem {
 export type TitleBarSearchResult =
   | WorkspaceEntitySearchItem
   | WorkspaceBlockSearchItem
+  | WorkspacePdfSearchItem
   | WorkspaceSettingSearchItem
 
 export interface WorkspaceBlockNavigationTarget {

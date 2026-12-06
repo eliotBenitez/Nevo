@@ -85,6 +85,7 @@ export function createDefaultAppConfig(): AppConfig {
     reduceTransparency: undefined,
     interfaceRoundness: 'default',
     iconSet: 'lucide',
+    showTitleBarSearch: true,
     themeSchedule: { enabled: false, lightTime: '07:00', darkTime: '20:00' },
     onboarding: { tourStatus: 'pending', firstSteps: [], firstStepsHidden: false, seenHints: [], hintsEnabled: true },
   }

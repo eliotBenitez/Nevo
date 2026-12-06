@@ -1,5 +1,5 @@
 import { pluginMessagesCommands } from '../../tauri/pluginMessages'
-import { createPluginTranslator } from '../../editor-core/plugin-host/pluginTranslator'
+import { createPluginTranslator } from '@nevo/editor/plugin-host/pluginTranslator'
 import type { MarketplaceCatalogItem, PluginManifest } from '../../types/workspace'
 
 export type PluginCatalogMessages = Record<string, string>

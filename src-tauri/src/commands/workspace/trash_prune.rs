@@ -68,9 +68,6 @@ pub(super) fn prune_expired_trash(
             }
             Err(message) => failures.push(message),
         }
-        if let Err(message) = note_index::remove_note(Path::new(workspace_path), id) {
-            failures.push(message);
-        }
         if !failures.is_empty() {
             let _ = logger.warn(
                 "tauri.workspace",
@@ -81,6 +78,16 @@ pub(super) fn prune_expired_trash(
                     .with_payload(serde_json::json!({ "itemId": id })),
             );
         }
+    }
+
+    if let Err(message) = note_index::remove_notes(Path::new(workspace_path), &expired_notes) {
+        let _ = logger.warn(
+            "tauri.workspace",
+            "open_workspace",
+            "Failed to remove expired trashed notes from metadata index",
+            true,
+            workspace_error_context(workspace_path, "note_index", message),
+        );
     }
 
     // The graph update can wait on the one-time backfill; release the

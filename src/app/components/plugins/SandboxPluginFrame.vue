@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { isPluginFrameUrl } from '../../../editor-core/plugin-host/pluginFrameUrl'
+import { isPluginFrameUrl } from '@nevo/editor/plugin-host/pluginFrameUrl'
 
 const props = withDefaults(defineProps<{
   src: string

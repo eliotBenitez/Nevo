@@ -28,6 +28,8 @@ defineProps<{
   camera: CanvasCamera
   viewportWidth: number
   viewportHeight: number
+  elementDrafts?: Readonly<Record<string, Partial<CanvasElement>>>
+  connectorDrafts?: Readonly<Record<string, Partial<CanvasConnector>>>
   canPresent: boolean
 }>()
 
@@ -101,5 +103,7 @@ defineEmits<{
     :camera="camera"
     :viewport-width="viewportWidth"
     :viewport-height="viewportHeight"
+    :drafts="elementDrafts"
+    :connector-drafts="connectorDrafts"
   />
 </template>

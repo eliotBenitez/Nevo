@@ -10,7 +10,7 @@ import {
   type CanvasStore,
   type CanvasStrokeElement,
 } from '../../../core/canvas'
-import { generateBlockId } from '../../../editor-core/plugins/blockIds'
+import { generateBlockId } from '@nevo/editor/plugins/blockIds'
 
 interface UseCanvasP1ElementsOptions {
   getStore: () => CanvasStore | null

@@ -130,6 +130,7 @@ export const tablerIcons: Record<string, Component> = {
   List: T.IconList,
   ListFilter: T.IconFilter,
   ListOrdered: T.IconListNumbers,
+  GitCommitVertical: T.IconTimelineEvent,
   ListTree: T.IconListTree,
   LoaderCircle: T.IconLoader2,
   Lock: T.IconLock,

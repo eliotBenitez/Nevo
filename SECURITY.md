@@ -56,7 +56,7 @@ There is no bug bounty program.
 
 - **Tauri IPC commands** (`src-tauri/src/commands`) — path traversal outside the workspace,
   argument validation gaps, unchecked filesystem writes, data-loss fallbacks.
-- **Plugin sandbox escapes** (`src/editor-core/plugin-host`) — a marketplace (SDK V2) plugin
+- **Plugin sandbox escapes** (`packages/editor/src/plugin-host`) — a marketplace (SDK V2) plugin
   reaching the DOM, the filesystem, Tauri IPC, or capabilities it was not granted.
 - **Capability enforcement** — a plugin performing an action the user never approved.
 - **Content rendering** — XSS or code execution via note content, HTML/SVG sanitization,

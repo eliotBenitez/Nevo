@@ -71,6 +71,7 @@ pub fn temp_output_base(cache_dir: &Path, id: &str) -> PathBuf {
 
 pub fn mime_for_path(path: &Path) -> Option<&'static str> {
     match path.extension()?.to_str()?.to_ascii_lowercase().as_str() {
+        "ogg" => Some("audio/ogg"),
         "wav" => Some("audio/wav"),
         _ => None,
     }
@@ -80,7 +81,7 @@ pub fn display_file_name(label: &str, timestamp: &str, recorded: &Path) -> Strin
     let ext = recorded
         .extension()
         .and_then(|e| e.to_str())
-        .unwrap_or("wav")
+        .unwrap_or("ogg")
         .to_ascii_lowercase();
     let label = label.trim();
     let label = if label.is_empty() { "Recording" } else { label };
@@ -181,41 +182,42 @@ mod tests {
 
     #[test]
     fn mime_for_extension() {
+        assert_eq!(mime_for_path(Path::new("a.ogg")), Some("audio/ogg"));
         assert_eq!(mime_for_path(Path::new("a.wav")), Some("audio/wav"));
         assert_eq!(mime_for_path(Path::new("a.exe")), None);
     }
 
     #[test]
     fn display_file_name_uses_label_and_extension() {
-        let name = display_file_name("Recording", "2026-09-27 14-05", Path::new("/c/x.wav"));
-        assert_eq!(name, "Recording 2026-09-27 14-05.wav");
+        let name = display_file_name("Recording", "2026-09-27 14-05", Path::new("/c/x.ogg"));
+        assert_eq!(name, "Recording 2026-09-27 14-05.ogg");
     }
 
     #[test]
     fn finalize_imports_and_deletes_temp_file() {
         let dir = scratch_dir("ok");
-        let temp = dir.join("rec.wav");
-        std::fs::write(&temp, b"RIFF....WAVE").unwrap();
+        let temp = dir.join("rec.ogg");
+        std::fs::write(&temp, b"OggS....OpusHead").unwrap();
         let stopped = StoppedRecording {
             file_path: temp.clone(),
             duration_ms: 1500,
         };
         let seen = Mutex::new(None);
-        let result = finalize_recording(&stopped, "Recording 1.wav", |source, name| {
+        let result = finalize_recording(&stopped, "Recording 1.ogg", |source, name| {
             *seen.lock().unwrap() = Some((source.to_string(), name.to_string()));
             Ok(ImportedAudio {
-                src: ".nevo/assets/h-recording-1.wav".into(),
-                bytes: 12,
+                src: ".nevo/assets/h-recording-1.ogg".into(),
+                bytes: 16,
             })
         })
         .unwrap();
-        assert_eq!(result.src, ".nevo/assets/h-recording-1.wav");
-        assert_eq!(result.mime, "audio/wav");
-        assert_eq!(result.size, 12);
+        assert_eq!(result.src, ".nevo/assets/h-recording-1.ogg");
+        assert_eq!(result.mime, "audio/ogg");
+        assert_eq!(result.size, 16);
         assert_eq!(result.duration_ms, 1500);
-        assert_eq!(result.name, "Recording 1.wav");
+        assert_eq!(result.name, "Recording 1.ogg");
         assert!(!temp.exists(), "temp file must be removed after import");
-        assert_eq!(seen.lock().unwrap().as_ref().unwrap().1, "Recording 1.wav");
+        assert_eq!(seen.lock().unwrap().as_ref().unwrap().1, "Recording 1.ogg");
     }
 
     #[test]

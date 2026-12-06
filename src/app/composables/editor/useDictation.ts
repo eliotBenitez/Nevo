@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { i18n } from '../../../i18n'
-import { resolveDictationLanguage, type TranscriptionLanguage } from '../../../core/media/transcriptionLanguage'
+import { resolveDictationLanguage, type TranscriptionLanguage } from '@nevo/editor/media/transcriptionLanguage'
 import { clearActiveRecording, hasActiveRecording, setActiveRecording } from '../../../core/voice-recording/activeRecording'
 import {
   commitDictatedText,
@@ -9,7 +9,7 @@ import {
   startDictationUi,
   stopDictationUi,
   type DictationPluginOptions,
-} from '../../../editor-core/plugins/dictation'
+} from '@nevo/editor/plugins/dictation'
 import {
   cancelDictation,
   dictationErrorCode,

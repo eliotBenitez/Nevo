@@ -232,6 +232,14 @@ describe('serializeNoteToHtml', () => {
     expect(html).toContain('<p>Hidden body</p>')
   })
 
+  it('exports date mentions as <time> elements with the ISO date', async () => {
+    const { html } = await serializeNoteToHtml(note({ type: 'doc', content: [{ type: 'paragraph', content: [
+      { type: 'text', text: 'Due ' },
+      { type: 'date_mention', attrs: { date: '2026-11-15' } },
+    ] }] }), 'Doc_assets')
+    expect(html).toContain('<p>Due <time datetime="2026-11-15">2026-11-15</time></p>')
+  })
+
   it('renders KaTeX output and exports local cover images', async () => {
     const { html, assetSrcs } = await serializeNoteToHtml(note({
       type: 'doc',
@@ -296,5 +304,18 @@ describe('serializeNoteToHtml — html_block', () => {
     expect(html).toContain('srcdoc="&lt;meta http-equiv=&quot;Content-Security-Policy&quot;')
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;&lt;b&gt;&quot;x&quot;&lt;/b&gt;"')
     expect(html).not.toContain('<script>alert(1)')
+  })
+})
+
+describe('serializeNoteToHtml — flashcard_block', () => {
+  it('renders Q&A and escapes HTML characters', async () => {
+    const { html } = await serializeNoteToHtml(note({
+      type: 'doc',
+      content: [{
+        type: 'flashcard_block',
+        attrs: { cardId: 'c1', front: '2 < 3?', back: '<b>Yes</b>', reversed: false },
+      }],
+    }), 'Doc_assets')
+    expect(html).toContain('<div class="nv-export-flashcard"><p><strong>Q:</strong> 2 &lt; 3?</p><p><strong>A:</strong> &lt;b&gt;Yes&lt;/b&gt;</p></div>')
   })
 })

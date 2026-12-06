@@ -10,7 +10,7 @@ import {
   defaultValueFor,
   operatorNeedsValue,
   operatorsForType,
-} from '../../../../editor-core/databaseFilterSort'
+} from '@nevo/editor/databaseFilterSort'
 
 const props = defineProps<{
   fields: DbField[]

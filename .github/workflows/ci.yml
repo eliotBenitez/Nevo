@@ -100,11 +100,17 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Stub bundled speech model
+      - name: Stub bundled resources
         # tauri-build only checks that bundled resources exist; tests needing the real
-        # Whisper model are #[ignore]d, so skip the 148 MB `pnpm model:prepare` download.
+        # Whisper model or dictionaries skip when stubbed, avoiding network downloads in CI.
         shell: bash
-        run: mkdir -p src-tauri/resources/models && touch src-tauri/resources/models/ggml-base.bin
+        run: |
+          mkdir -p src-tauri/resources/models src-tauri/resources/dictionaries
+          touch src-tauri/resources/models/ggml-base.bin \
+            src-tauri/resources/dictionaries/en_US.aff \
+            src-tauri/resources/dictionaries/en_US.dic \
+            src-tauri/resources/dictionaries/ru_RU.aff \
+            src-tauri/resources/dictionaries/ru_RU.dic
 
       - name: Format
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
@@ -134,11 +140,17 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Stub bundled speech model
+      - name: Stub bundled resources
         # tauri-build only checks that bundled resources exist; tests needing the real
-        # Whisper model are #[ignore]d, so skip the 148 MB `pnpm model:prepare` download.
+        # Whisper model or dictionaries skip when stubbed, avoiding network downloads in CI.
         shell: bash
-        run: mkdir -p src-tauri/resources/models && touch src-tauri/resources/models/ggml-base.bin
+        run: |
+          mkdir -p src-tauri/resources/models src-tauri/resources/dictionaries
+          touch src-tauri/resources/models/ggml-base.bin \
+            src-tauri/resources/dictionaries/en_US.aff \
+            src-tauri/resources/dictionaries/en_US.dic \
+            src-tauri/resources/dictionaries/ru_RU.aff \
+            src-tauri/resources/dictionaries/ru_RU.dic
 
       - name: Test atomic replacement
         run: cargo test --manifest-path src-tauri/Cargo.toml commands::path_utils::tests

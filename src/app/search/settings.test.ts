@@ -96,4 +96,25 @@ describe('buildWorkspaceSettingsSearchItems', () => {
     expect(items.find(item => item.id === 'appearance.windowChromeStyle')).toBeUndefined()
     expect(items.find(item => item.id === 'workspace.sidebarContentMode')).toBeUndefined()
   })
+
+  it('includes showTitleBarSearch in appearance settings search with its boolean label', () => {
+    const defaultItem = buildItems().find(item => item.id === 'appearance.showTitleBarSearch')
+    expect(defaultItem?.section).toBe('appearance')
+    expect(defaultItem?.value).toBe('On')
+
+    const appConfig = createDefaultAppConfig()
+    appConfig.locale = 'en'
+    appConfig.showTitleBarSearch = false
+    const hiddenItems = buildWorkspaceSettingsSearchItems({
+      t: i18n.global.t as unknown as BuildWorkspaceSettingsSearchItemsOptions['t'],
+      manifest: null,
+      settings: createDefaultWorkspaceSettings(),
+      appConfig,
+      plugins: [],
+      pluginValidation: {},
+      locale: 'en',
+      themeMode: 'system',
+    })
+    expect(hiddenItems.find(item => item.id === 'appearance.showTitleBarSearch')?.value).toBe('Off')
+  })
 })

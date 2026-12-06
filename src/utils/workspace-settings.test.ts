@@ -156,6 +156,7 @@ describe('normalizeWorkspaceSettings', () => {
     expect(normalizeWorkspaceSettings({}).editor.dictationLanguage).toBe('auto')
     expect(normalizeWorkspaceSettings({ editor: { dictationLanguage: 'klingon' } }).editor.dictationLanguage).toBe('auto')
     expect(normalizeWorkspaceSettings({ editor: { dictationLanguage: 'ru' } }).editor.dictationLanguage).toBe('ru')
+    expect(normalizeWorkspaceSettings({ editor: { dictationLanguage: 'zh' } }).editor.dictationLanguage).toBe('zh')
 
     const settings = normalizeWorkspaceSettings({
       hotkeys: { bindings: [{ commandId: 'editor.dictation.toggle', label: 'x', defaultChord: 'Ctrl+Shift+D', customChord: 'Ctrl+Alt+D', scope: 'workspace' }] },
@@ -260,6 +261,7 @@ describe('normalizeAppConfig', () => {
   it('preserves supported locales', () => {
     expect(normalizeAppConfig({ locale: 'en' }).locale).toBe('en')
     expect(normalizeAppConfig({ locale: 'ru' }).locale).toBe('ru')
+    expect(normalizeAppConfig({ locale: 'zh' }).locale).toBe('zh')
   })
 
   it('keeps a valid icon set and falls back to lucide otherwise', () => {
@@ -374,5 +376,21 @@ describe('normalizeAppConfig', () => {
   it('only an explicit false disables hints; anything else falls back to enabled', () => {
     expect(normalizeAppConfig({ onboarding: { tourStatus: 'completed', firstSteps: [], firstStepsHidden: true, hintsEnabled: false } }).onboarding.hintsEnabled).toBe(false)
     expect(normalizeAppConfig({ onboarding: { tourStatus: 'completed', firstSteps: [], firstStepsHidden: true, hintsEnabled: 'nope' } }).onboarding.hintsEnabled).toBe(true)
+  })
+
+  it('defaults showTitleBarSearch to true and preserves explicit boolean values', () => {
+    expect(createDefaultAppConfig().showTitleBarSearch).toBe(true)
+    expect(normalizeAppConfig({}).showTitleBarSearch).toBe(true)
+    expect(normalizeAppConfig({ showTitleBarSearch: 'nope' } as never).showTitleBarSearch).toBe(true)
+    expect(normalizeAppConfig({ showTitleBarSearch: false }).showTitleBarSearch).toBe(false)
+    expect(normalizeAppConfig({ showTitleBarSearch: true }).showTitleBarSearch).toBe(true)
+  })
+
+  it('normalizes mcpCodeMode to true only when explicitly enabled', () => {
+    expect(createDefaultAppConfig().mcpCodeMode).toBeUndefined()
+    expect(normalizeAppConfig({}).mcpCodeMode).toBeUndefined()
+    expect(normalizeAppConfig({ mcpCodeMode: false }).mcpCodeMode).toBeUndefined()
+    expect(normalizeAppConfig({ mcpCodeMode: 'yes' } as never).mcpCodeMode).toBeUndefined()
+    expect(normalizeAppConfig({ mcpCodeMode: true }).mcpCodeMode).toBe(true)
   })
 })

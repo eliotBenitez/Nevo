@@ -3,7 +3,7 @@ import type { TitleBarSearchResult, WorkspaceEntitySearchItem } from '../../type
 import type { WorkspaceManifest } from '../../types/workspace'
 
 export interface SearchResultGroup {
-  id: 'entities' | 'blocks' | 'settings'
+  id: 'entities' | 'blocks' | 'pdfs' | 'settings'
   title: string
   items: TitleBarSearchResult[]
 }
@@ -11,12 +11,14 @@ export interface SearchResultGroup {
 export interface SearchGroupLimits {
   entities: number
   blocks: number
+  pdfs: number
   settings: number
 }
 
 const DEFAULT_LIMITS: SearchGroupLimits = {
   entities: 6,
   blocks: 8,
+  pdfs: 6,
   settings: 4,
 }
 
@@ -74,6 +76,13 @@ function scoreResult(normalizedQuery: string, result: TitleBarSearchResult): num
     return Math.max(blockScore ?? 0, (titleScore ?? 0) - 150)
   }
 
+  if (result.type === 'pdf') {
+    const snippetScore = scoreSearchText(normalizedQuery, result.matchText || result.snippet)
+    const filenameScore = scoreSearchText(normalizedQuery, result.filename)
+    if (snippetScore === null && filenameScore === null) return null
+    return Math.max(snippetScore ?? 0, (filenameScore ?? 0) - 100)
+  }
+
   const titleScore = scoreSearchText(normalizedQuery, result.title)
   const descriptionScore = scoreSearchText(normalizedQuery, result.description)
   const valueScore = scoreSearchText(normalizedQuery, result.value)
@@ -87,7 +96,9 @@ function scoreResult(normalizedQuery: string, result: TitleBarSearchResult): num
 }
 
 function resultLabel(result: TitleBarSearchResult): string {
-  return result.type === 'block' ? result.blockText : result.title
+  if (result.type === 'block') return result.blockText
+  if (result.type === 'pdf') return `${result.filename}:${result.pageNumber}`
+  return result.title
 }
 
 export function rankTitleBarResults(query: string, results: TitleBarSearchResult[]): TitleBarSearchResult[] {
@@ -125,6 +136,9 @@ export function groupVisibleTitleBarResults(
   const blocks = ranked
     .filter(result => result.type === 'block')
     .slice(0, limits.blocks)
+  const pdfs = ranked
+    .filter(result => result.type === 'pdf')
+    .slice(0, limits.pdfs)
   const settings = ranked
     .filter(result => result.type === 'setting')
     .slice(0, limits.settings)
@@ -132,6 +146,7 @@ export function groupVisibleTitleBarResults(
   const groups: SearchResultGroup[] = []
   if (entities.length) groups.push({ id: 'entities', title: 'Notes & Folders', items: entities })
   if (blocks.length) groups.push({ id: 'blocks', title: 'Blocks', items: blocks })
+  if (pdfs.length) groups.push({ id: 'pdfs', title: 'PDFs', items: pdfs })
   if (settings.length) groups.push({ id: 'settings', title: 'Settings', items: settings })
   return groups
 }

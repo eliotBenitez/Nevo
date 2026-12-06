@@ -1,7 +1,7 @@
 // Framework-agnostic registry mapping an open note's id to a handle on its
 // live editor session, so code outside the editor (e.g. a Pinia store) can
 // reach into it without importing Vue/editor-core internals or routing
-// editor state through src/stores (see src/editor-core/AGENTS.md: editor
+// editor state through src/stores (see packages/editor/AGENTS.md: editor
 // state never lives in a store).
 //
 // `flushContent` replaces the old approach of wiring a single mutable

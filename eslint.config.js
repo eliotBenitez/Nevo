@@ -2,10 +2,36 @@ import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import vue from 'eslint-plugin-vue'
 import globals from 'globals'
+import { noRestrictedReexports } from './build-tools/eslint-no-restricted-reexports.mjs'
+import { noImportOutside } from './build-tools/eslint-no-import-outside.mjs'
+
+const nevoRules = {
+  rules: { 'no-restricted-reexports': noRestrictedReexports, 'no-import-outside': noImportOutside },
+}
 
 // Flat config for the Nevo frontend. Enables the recommended TypeScript + Vue
 // rule sets as guardrails. Purely-stylistic Vue template formatting rules are
 // disabled so the linter reports real issues, not whitespace.
+
+const lucideImportRestriction = {
+  name: '@lucide/vue',
+  message: "Import icons from the 'ui/icons' module (src/ui/icons) so the selected icon set applies.",
+}
+
+// editor-core imports nothing from src/ outside itself (only npm packages), so
+// it can move to packages/editor. App UI, Tauri and feature services are
+// injected through node view and plugin host options (see node-views/uiHost.ts).
+const editorCoreImportRestrictions = [
+  'error',
+  {
+    paths: [
+      lucideImportRestriction,
+      { name: 'pinia', message: 'editor-core must not use Pinia stores.' },
+      { name: 'vue', message: 'editor-core must stay framework-agnostic. Render through plain DOM or an injected node view.' },
+    ],
+  },
+]
+
 export default tseslint.config(
   {
     ignores: [
@@ -21,6 +47,7 @@ export default tseslint.config(
       // Local git worktrees carry their own tsconfig and confuse the TS parser.
       '.worktrees/**',
       '.claude/**',
+      '.agents/**',
       // Local visual-QA sessions, probes and build output (git-ignored).
       '.qa/**',
     ],
@@ -68,16 +95,30 @@ export default tseslint.config(
       'src/ui/primitives/NvNoteIcon.vue',
     ],
     rules: {
-      'no-restricted-imports': [
+      'no-restricted-imports': ['error', { paths: [lucideImportRestriction] }],
+    },
+  },
+  {
+    // editor-core stays independent of the app shell so it can become a
+    // standalone package. Flat config replaces the rule, so keep the icon path.
+    files: ['packages/editor/src/**/*.{ts,vue}'],
+    ignores: ['packages/editor/src/**/__tests__/**', 'packages/editor/src/**/*.test.ts'],
+    plugins: { nevo: nevoRules },
+    rules: {
+      'no-restricted-imports': editorCoreImportRestrictions,
+      // Resolves each relative path: editor-core/types is inside, src/types is not.
+      'nevo/no-import-outside': [
         'error',
         {
-          paths: [
-            {
-              name: '@lucide/vue',
-              message: "Import icons from the 'ui/icons' module (src/ui/icons) so the selected icon set applies.",
-            },
-          ],
+          root: 'packages/editor/src',
+          message: 'Move editor-owned code into editor-core, or inject app services through editor options.',
         },
+      ],
+      // Keeps an eslint-disabled Vue/Pinia import from being passed on to the
+      // rest of editor-core, directly or via import + export.
+      'nevo/no-restricted-reexports': [
+        'error',
+        { source: '^(vue|pinia)$', message: 'editor-core must not expose Vue or Pinia.' },
       ],
     },
   },

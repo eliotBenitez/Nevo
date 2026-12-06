@@ -1,7 +1,7 @@
 import { reactive, ref, shallowRef, type Ref } from 'vue'
 import type { Command } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import type { NevoCoreCommands } from '../../../editor-core/commands'
+import type { NevoCoreCommands } from '@nevo/editor/commands/index'
 import type { NevoSlashItem } from '../../../types/editor-plugin'
 
 export interface UseMiniEditorViewOptions {

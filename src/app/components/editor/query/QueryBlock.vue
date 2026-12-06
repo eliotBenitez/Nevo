@@ -5,10 +5,10 @@ import DatabaseTableView from '../database/DatabaseTableView.vue'
 import DatabaseListView from '../database/DatabaseListView.vue'
 import DatabaseCardsView from '../database/DatabaseCardsView.vue'
 import { defaultViewStyle } from '../../../../types/database-block'
-import type { NoteQueryRequest, NoteRow } from '../../../../types/note-query'
+import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import { noteQueryFieldsForView, noteRowsToDbRecords } from '../../../../features/query/noteQueryProjection'
 import { summarizeQueryBlockFilters } from '../../../../features/query/queryBlockSummary'
-import type { QueryBlockData } from '../../../../features/query/queryBlockData'
+import type { QueryBlockData } from '@nevo/editor/schema/queryBlockData'
 
 const props = defineProps<{
   data: QueryBlockData

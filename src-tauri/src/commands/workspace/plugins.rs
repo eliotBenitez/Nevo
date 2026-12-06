@@ -58,6 +58,8 @@ export default {
 
 const GITHUB_SYNC_INDEX_JS: &str = "export default {};\n";
 
+const FLASHCARDS_INDEX_JS: &str = "export default {};\n";
+
 const MARKMAP_INDEX_JS: &str = r#"function insertBlock(state, dispatch, nodeName, attrs) {
   const nodeType = state.schema.nodes[nodeName];
   if (!nodeType) return;
@@ -265,6 +267,35 @@ fn bundled_system_plugins() -> Vec<(PluginManifest, &'static str)> {
             },
             GITHUB_SYNC_INDEX_JS,
         ),
+        (
+            PluginManifest {
+                id: "nevo.flashcards".to_string(),
+                name: "Flashcards".to_string(),
+                version: SYSTEM_PLUGIN_VERSION.to_string(),
+                description: "Spaced repetition flashcards and decks (FSRS-5).".to_string(),
+                enabled: false,
+                kind: "system".to_string(),
+                source: "bundled".to_string(),
+                entry_point: "index.js".to_string(),
+                api_version: "1.0.0".to_string(),
+                execution_mode: PluginExecutionMode::TrustedWebview,
+                data_version: 1,
+                capabilities: None,
+                editor_capabilities: vec![],
+                ui_capabilities: vec![
+                    "workspace.view.register".to_string(),
+                    "workspace.navigation".to_string(),
+                ],
+                workspace_capabilities: vec![],
+                network: None,
+                nevo_version_range: Some("^1.0.0".to_string()),
+                runtimes: None,
+                default_locale: None,
+                priority: Some(20),
+                settings_schema: vec![],
+            },
+            FLASHCARDS_INDEX_JS,
+        ),
     ]
 }
 
@@ -277,6 +308,7 @@ pub(crate) fn ensure_bundled_system_plugins(workspace_path: &str) -> Result<(), 
         let manifest_path = plugin_dir.join("manifest.json");
         let mut should_write = true;
 
+        let mut existing_manifest_content: Option<String> = None;
         if manifest_path.exists() {
             let existing_content =
                 std::fs::read_to_string(&manifest_path).map_err(|error| error.to_string())?;
@@ -287,16 +319,28 @@ pub(crate) fn ensure_bundled_system_plugins(workspace_path: &str) -> Result<(), 
                     manifest.enabled = existing.enabled;
                 }
             }
+            existing_manifest_content = Some(existing_content);
         }
 
         if !should_write {
             continue;
         }
 
-        std::fs::create_dir_all(&plugin_dir).map_err(|error| error.to_string())?;
         let content = serde_json::to_string_pretty(&manifest).map_err(|error| error.to_string())?;
-        std::fs::write(&manifest_path, content).map_err(|error| error.to_string())?;
-        std::fs::write(plugin_dir.join("index.js"), index_js).map_err(|error| error.to_string())?;
+        let index_path = plugin_dir.join("index.js");
+        let manifest_matches = existing_manifest_content.as_deref() == Some(content.as_str());
+        let index_matches = std::fs::read_to_string(&index_path).ok().as_deref() == Some(index_js);
+        if manifest_matches && index_matches {
+            continue;
+        }
+
+        std::fs::create_dir_all(&plugin_dir).map_err(|error| error.to_string())?;
+        if !manifest_matches {
+            std::fs::write(&manifest_path, content).map_err(|error| error.to_string())?;
+        }
+        if !index_matches {
+            std::fs::write(&index_path, index_js).map_err(|error| error.to_string())?;
+        }
     }
 
     Ok(())

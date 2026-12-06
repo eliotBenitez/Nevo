@@ -9,8 +9,8 @@ import {
   createDefaultCanvasFrame,
   type CanvasSnapshotV1,
 } from '../../../core/canvas'
-import { nevoBaseSchema } from '../../../editor-core/schema'
-import { createNevoEditorState } from '../../../editor-core/state'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
+import { createNevoEditorState } from '@nevo/editor/state'
 import type { BlockNode } from '../../../types/note'
 
 class ResizeObserverStub {

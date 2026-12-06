@@ -7,7 +7,17 @@ const APP_ID: &str = "com.eliotBenitezhvat.nevo";
 
 pub fn is_managed_launcher(command: &str, args: &[String]) -> bool {
     args == ["--mcp-server"]
-        || (command == "flatpak" && args == ["run", "--command=nevo", APP_ID, "--mcp-server"])
+        || args == ["--mcp-server", "--code-mode"]
+        || (command == "flatpak"
+            && (args == ["run", "--command=nevo", APP_ID, "--mcp-server"]
+                || args
+                    == [
+                        "run",
+                        "--command=nevo",
+                        APP_ID,
+                        "--mcp-server",
+                        "--code-mode",
+                    ]))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,10 +27,19 @@ pub struct Launcher {
 }
 
 impl Launcher {
+    #[cfg(test)]
     pub fn native(path: PathBuf) -> Self {
+        Self::native_with_mode(path, false)
+    }
+
+    pub fn native_with_mode(path: PathBuf, code_mode: bool) -> Self {
+        let mut args = vec!["--mcp-server".to_string()];
+        if code_mode {
+            args.push("--code-mode".to_string());
+        }
         Self {
             command: path.to_string_lossy().into_owned(),
-            args: vec!["--mcp-server".to_string()],
+            args,
         }
     }
 }
@@ -28,27 +47,35 @@ impl Launcher {
 pub fn resolve_launcher(
     env: &HashMap<String, String>,
     executable: &Path,
+    code_mode: bool,
 ) -> Result<Launcher, String> {
     if env.get("FLATPAK_ID").is_some_and(|value| value == APP_ID) {
+        let mut args = vec![
+            "run".to_string(),
+            "--command=nevo".to_string(),
+            APP_ID.to_string(),
+            "--mcp-server".to_string(),
+        ];
+        if code_mode {
+            args.push("--code-mode".to_string());
+        }
         return Ok(Launcher {
             command: "flatpak".to_string(),
-            args: vec![
-                "run".to_string(),
-                "--command=nevo".to_string(),
-                APP_ID.to_string(),
-                "--mcp-server".to_string(),
-            ],
+            args,
         });
     }
     if let Some(appimage) = env.get("APPIMAGE") {
         let path = PathBuf::from(appimage);
         if path.is_absolute() && path.is_file() {
-            return Ok(Launcher::native(path));
+            return Ok(Launcher::native_with_mode(path, code_mode));
         }
         return Err("AppImage path is unavailable".to_string());
     }
     if executable.is_absolute() && executable.is_file() {
-        return Ok(Launcher::native(executable.to_path_buf()));
+        return Ok(Launcher::native_with_mode(
+            executable.to_path_buf(),
+            code_mode,
+        ));
     }
     Err("Installed Nevo executable is unavailable".to_string())
 }
@@ -107,6 +134,11 @@ pub fn config_path_for(
             }
             directory.join("claude_desktop_config.json")
         }
+        Agent::AntigravityCli => home.join(".gemini").join("config").join("mcp_config.json"),
+        Agent::AntigravityDesktop => home
+            .join(".gemini")
+            .join("antigravity")
+            .join("mcp_config.json"),
     };
     Ok(path)
 }

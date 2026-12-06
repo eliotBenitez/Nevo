@@ -1,7 +1,7 @@
 import { reactive, toRaw } from 'vue'
 import type { NoteDocument } from '../types/note'
 import { noteCommands, type InlineExportAsset } from '../tauri/commands'
-import { loadHyperformula } from '../editor-core/tableFormula'
+import { loadHyperformula } from '@nevo/editor/tableFormula'
 import type { DocxExportOptions } from '../utils/noteExport/docxOptions'
 import { DEFAULT_PDF_OPTIONS } from '../utils/noteExport/pdfOptions'
 import { i18n } from '../i18n'

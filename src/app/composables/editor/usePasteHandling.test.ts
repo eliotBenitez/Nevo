@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { EditorState } from 'prosemirror-state'
 import { Slice } from 'prosemirror-model'
 import type { EditorView } from 'prosemirror-view'
-import { nevoBaseSchema } from '../../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import { createPasteHandler } from './usePasteHandling'
 import { looksLikeMarkdown, parseMarkdownToSlice } from './markdownPaste'
 

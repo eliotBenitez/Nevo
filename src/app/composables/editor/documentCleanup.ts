@@ -1,6 +1,6 @@
 import type { Node } from 'prosemirror-model'
 import type { Transaction } from 'prosemirror-state'
-import { collectRemovedDatabaseIds, collectDatabaseIds } from '../../../editor-core/databaseCleanup'
+import { collectRemovedDatabaseIds, collectDatabaseIds } from '@nevo/editor/databaseCleanup'
 import type { DatabaseRepository } from '../../../features/database/databaseRepository'
 import { appLogger } from '../../../utils/logger'
 
@@ -29,9 +29,9 @@ function collectAssetSrcs(doc: Node): Set<string> {
  */
 export function collectRemovedAssetSrcs(prevDoc: Node, transaction: Transaction): string[] {
   const candidates = new Set<string>()
-  let doc = prevDoc
-  for (const step of transaction.steps) {
-    const map = step.getMap()
+  for (let i = 0; i < transaction.steps.length; i += 1) {
+    const doc = i === 0 ? prevDoc : (transaction.docs[i] ?? prevDoc)
+    const map = transaction.steps[i].getMap()
     map.forEach((oldStart, oldEnd) => {
       if (oldEnd <= oldStart) return
       doc.nodesBetween(oldStart, oldEnd, (node) => {
@@ -39,8 +39,6 @@ export function collectRemovedAssetSrcs(prevDoc: Node, transaction: Transaction)
         if (src) candidates.add(src)
       })
     })
-    const result = step.apply(doc)
-    if (result.doc) doc = result.doc
   }
   if (candidates.size === 0) return []
   // The same asset may still be referenced elsewhere or have been re-inserted,

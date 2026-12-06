@@ -28,7 +28,7 @@ const workspaceStore = useWorkspaceStore()
 const { appConfig, appMetadata, recents } = storeToRefs(workspaceStore)
 const { openingId, openRecent } = useOpenRecentWorkspace(() => emit('done'))
 
-const LOCALE_OPTIONS: AppLocale[] = ['ru', 'en', 'fr', 'es', 'de']
+const LOCALE_OPTIONS: AppLocale[] = ['ru', 'en', 'fr', 'es', 'de', 'zh']
 
 const useCommand = computed(() => usesCommandKey(runtime.value.platform))
 const openShortcut = computed(() => formatModShortcut('O', useCommand.value))

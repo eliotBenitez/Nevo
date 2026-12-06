@@ -9,25 +9,35 @@ interface SelectOption {
 }
 
 interface Props {
-  modelValue: string
+  modelValue?: string
+  selectedValues?: readonly string[]
+  multiple?: boolean
   options: readonly SelectOption[]
   placeholder?: string
+  emptyText?: string
   disabled?: boolean
   minWidth?: number | string
   maxMenuHeight?: number
   ariaLabel?: string
+  triggerId?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  modelValue: '',
+  selectedValues: undefined,
+  multiple: false,
   placeholder: 'Select…',
+  emptyText: undefined,
   disabled: false,
   minWidth: 188,
   maxMenuHeight: 280,
   ariaLabel: undefined,
+  triggerId: undefined,
 })
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
+  'update:selectedValues': [value: string[]]
 }>()
 
 const triggerRef = ref<HTMLButtonElement | null>(null)
@@ -44,8 +54,28 @@ const menuPosition = ref({
 const menuId = `nv-select-${Math.random().toString(36).slice(2, 10)}`
 const menuZIndex = 2000
 
-const selectedIndex = computed(() => props.options.findIndex(option => option.value === props.modelValue))
-const selectedOption = computed(() => props.options[selectedIndex.value] ?? null)
+const selectedValueSet = computed(() => new Set(props.selectedValues ?? []))
+
+function isOptionSelected(value: string): boolean {
+  return props.multiple ? selectedValueSet.value.has(value) : value === props.modelValue
+}
+
+const selectedIndex = computed(() => (
+  props.multiple
+    ? props.options.findIndex(option => selectedValueSet.value.has(option.value))
+    : props.options.findIndex(option => option.value === props.modelValue)
+))
+const selectedOption = computed(() => (!props.multiple && selectedIndex.value >= 0 ? props.options[selectedIndex.value] : null))
+const optionLabelMap = computed(() => new Map(props.options.map(option => [option.value, option.label])))
+const selectedLabels = computed(() => (props.selectedValues ?? []).map(value => optionLabelMap.value.get(value) ?? value))
+const hasSelection = computed(() => (props.multiple ? selectedLabels.value.length > 0 : Boolean(selectedOption.value)))
+const triggerLabel = computed(() => {
+  if (props.multiple) {
+    return selectedLabels.value.length > 0 ? selectedLabels.value.join(', ') : props.placeholder
+  }
+  return selectedOption.value?.label ?? props.placeholder
+})
+const canOpen = computed(() => props.options.length > 0 || Boolean(props.emptyText))
 const triggerMinWidth = computed(() => {
   return typeof props.minWidth === 'number' ? `${props.minWidth}px` : props.minWidth
 })
@@ -147,10 +177,10 @@ function updateMenuPosition() {
 }
 
 async function openMenu() {
-  if (props.disabled || isOpen.value || props.options.length === 0) return
+  if (props.disabled || isOpen.value || !canOpen.value) return
 
   isOpen.value = true
-  activeIndex.value = selectedIndex.value >= 0 ? selectedIndex.value : 0
+  activeIndex.value = props.options.length === 0 ? -1 : (selectedIndex.value >= 0 ? selectedIndex.value : 0)
   markBodyOpen()
   attachListeners()
 
@@ -175,6 +205,15 @@ function closeMenu(options?: { restoreFocus?: boolean }) {
 }
 
 function selectValue(value: string) {
+  if (props.multiple) {
+    const current = props.selectedValues ?? []
+    const next = current.includes(value)
+      ? current.filter(item => item !== value)
+      : [...current, value]
+    emit('update:selectedValues', next)
+    return
+  }
+
   emit('update:modelValue', value)
   closeMenu({ restoreFocus: true })
 }
@@ -267,8 +306,30 @@ function onMenuKeydown(event: KeyboardEvent) {
 watch(
   () => props.modelValue,
   () => {
-    if (!isOpen.value) return
+    if (!isOpen.value || props.multiple) return
     activeIndex.value = selectedIndex.value >= 0 ? selectedIndex.value : activeIndex.value
+  },
+)
+
+watch(
+  () => props.options.length,
+  (len) => {
+    if (!isOpen.value) return
+    if (!canOpen.value) {
+      closeMenu({ restoreFocus: true })
+      return
+    }
+    if (len === 0) {
+      activeIndex.value = -1
+    } else if (activeIndex.value >= len) {
+      activeIndex.value = len - 1
+    }
+    nextTick(() => {
+      updateMenuPosition()
+      if (isOpen.value && document.activeElement !== menuRef.value) {
+        menuRef.value?.focus()
+      }
+    })
   },
 )
 
@@ -289,6 +350,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="nv-select tw:min-w-(--nv-select-min-width)" :style="{ '--nv-select-min-width': triggerMinWidth }">
     <button
+      :id="triggerId"
       ref="triggerRef"
       type="button"
       class="nv-select__trigger tw:group tw:inline-flex tw:h-8 tw:w-full tw:cursor-pointer tw:items-center tw:justify-between tw:gap-2.5 tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:pr-2.5 tw:pl-[11px] tw:font-nv-ui tw:text-[12.5px] tw:font-medium tw:text-content-primary tw:transition-[background-color,box-shadow,color] tw:duration-150 tw:focus-visible:bg-(--surface-raised) tw:focus-visible:shadow-[0_0_0_2px_var(--input-ring)] tw:focus-visible:outline-none tw:disabled:cursor-not-allowed tw:disabled:opacity-60"
@@ -306,8 +368,8 @@ onBeforeUnmount(() => {
       @click="isOpen ? closeMenu() : openMenu()"
       @keydown="onTriggerKeydown"
     >
-      <span class="nv-select__value tw:min-w-0 tw:truncate tw:text-left" :class="[!selectedOption && 'is-placeholder tw:text-content-muted']">
-        {{ selectedOption?.label ?? placeholder }}
+      <span class="nv-select__value tw:min-w-0 tw:truncate tw:text-left" :class="[!hasSelection && 'is-placeholder tw:text-content-muted']">
+        {{ triggerLabel }}
       </span>
       <ChevronDown :size="14" class="nv-select__chevron tw:shrink-0 tw:transition-[color,transform] tw:duration-150 tw:group-hover:text-accent" :class="isOpen ? 'tw:rotate-180 tw:text-accent' : 'tw:text-content-muted'" />
     </button>
@@ -320,6 +382,7 @@ onBeforeUnmount(() => {
         class="nv-select__menu tw:fixed tw:min-w-[140px] tw:overflow-auto tw:rounded-[calc(12px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:bg-(--menu-bg) tw:p-1 tw:shadow-(--menu-shadow) tw:focus:outline-none"
         tabindex="-1"
         role="listbox"
+        :aria-multiselectable="multiple || undefined"
         :aria-activedescendant="activeIndex >= 0 ? `${menuId}-option-${activeIndex}` : undefined"
         :style="{
           top: `${menuPosition.top}px`,
@@ -331,24 +394,33 @@ onBeforeUnmount(() => {
         }"
         @keydown="onMenuKeydown"
       >
+        <div
+          v-if="options.length === 0 && emptyText"
+          class="nv-select__empty tw:px-2.5 tw:py-2 tw:font-nv-ui tw:text-[12px] tw:text-content-muted"
+          role="status"
+        >
+          {{ emptyText }}
+        </div>
         <button
           v-for="(option, index) in options"
           :id="`${menuId}-option-${index}`"
           :key="option.value"
           type="button"
+          tabindex="-1"
           class="nv-select__option tw:flex tw:min-h-[34px] tw:w-full tw:cursor-pointer tw:items-start tw:justify-between tw:gap-3 tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border-0 tw:px-2.5 tw:py-2 tw:text-left tw:text-inherit"
-          :class="[index === activeIndex ? 'is-active tw:bg-surface-subtle' : 'tw:bg-transparent', option.value === modelValue && 'is-selected']"
+          :class="[index === activeIndex ? 'is-active tw:bg-surface-subtle' : 'tw:bg-transparent', isOptionSelected(option.value) && 'is-selected']"
           role="option"
-          :aria-selected="option.value === modelValue"
+          :aria-selected="isOptionSelected(option.value)"
           :data-index="index"
+          @mousedown.prevent
           @mouseenter="setActiveIndex(index)"
           @click="selectValue(option.value)"
         >
           <span class="nv-select__option-copy tw:flex tw:min-w-0 tw:flex-col tw:gap-0.5">
-            <span class="nv-select__option-label tw:font-nv-ui tw:text-[12.5px] tw:font-medium" :class="option.value === modelValue ? 'tw:text-content-primary' : 'tw:text-content-secondary'">{{ option.label }}</span>
+            <span class="nv-select__option-label tw:font-nv-ui tw:text-[12.5px] tw:font-medium" :class="isOptionSelected(option.value) ? 'tw:text-content-primary' : 'tw:text-content-secondary'">{{ option.label }}</span>
             <span v-if="option.description" class="nv-select__option-description tw:text-[11px] tw:leading-[1.4] tw:text-content-muted">{{ option.description }}</span>
           </span>
-          <Check v-if="option.value === modelValue" :size="14" class="nv-select__check tw:mt-px tw:shrink-0 tw:text-accent" />
+          <Check v-if="isOptionSelected(option.value)" :size="14" class="nv-select__check tw:mt-px tw:shrink-0 tw:text-accent" />
         </button>
       </div>
     </Teleport>

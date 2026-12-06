@@ -14,7 +14,8 @@ import { useTreeStore } from '../../../stores/tree'
 import type { BlockNode } from '../../../types/note'
 import type { PluginManifest, WorkspaceSettings } from '../../../types/workspace'
 import type { NevoToolbarAction } from '../../../types/editor-plugin'
-import { getLinkPickerState, parseWikiQuery } from '../../../editor-core'
+import { getLinkPickerState, parseWikiQuery, refreshSpellcheck } from '@nevo/editor'
+import { isOfflineSpellcheckSupported } from '../../../tauri/spellcheck'
 import { createEditorCore, useEditorCore } from '../../composables/editor/useEditorCore'
 import { applyCaretAnimation } from '../../composables/editor/caretAnimation'
 import { useEditorOverlays } from '../../composables/editor/useEditorOverlays'
@@ -726,14 +727,18 @@ watch(
     if (!core.editorView) return
     const attrs = core.editorView.props.attributes
     const resolved = typeof attrs === 'function' ? attrs(core.editorView.state) : (attrs || {})
+    const offline = isOfflineSpellcheckSupported()
     core.editorView.setProps({
       ...core.editorView.props,
       attributes: {
         ...resolved,
-        spellcheck: spellCheck ? 'true' : 'false',
+        spellcheck: offline ? 'false' : (spellCheck ? 'true' : 'false'),
         lang: document.documentElement.lang || 'ru',
       },
     })
+    if (offline) {
+      refreshSpellcheck(core.editorView, true)
+    }
   },
   { immediate: true },
 )

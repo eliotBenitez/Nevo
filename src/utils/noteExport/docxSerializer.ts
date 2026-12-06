@@ -43,16 +43,16 @@ import {
   type DocxTextStyle,
 } from './docxTypography'
 import type { BlockNode, NoteDocument } from '../../types/note'
-import { computeBlockTableValues } from '../../editor-core/tableFormula'
+import { computeBlockTableValues } from '@nevo/editor/tableFormula'
 import { mathBlockLatex, renderBlockSvg } from './blockSvg'
 import { renderMathToSvg } from './mathToSvg'
 import type { RasterPng } from './svgRaster'
 import { normalizeDatabaseData, type DatabaseBlockData } from '../../types/database-block'
 import { databaseBlockRecords, formatDbCellValue } from './databaseBlockExport'
-import { normalizeQueryBlockData } from '../../features/query/queryBlockData'
+import { normalizeQueryBlockData } from '@nevo/editor/schema/queryBlockData'
 import { summarizeQueryBlockFilters } from '../../features/query/queryBlockSummary'
-import { formatAudioTime, readAudioBookmarks } from '../../core/media/audioBookmarks'
-import { readAudioTranscript } from '../../core/media/audioTranscript'
+import { formatAudioTime, readAudioBookmarks } from '@nevo/editor/media/audioBookmarks'
+import { readAudioTranscript } from '@nevo/editor/media/audioTranscript'
 import { htmlBlockAsCodeNode } from './htmlBlockCode'
 
 /** Raster image type accepted by docx's ImageRun (excludes SVG; we rasterize). */
@@ -243,6 +243,8 @@ async function inlineChildren(node: BlockNode, ctx: Ctx, forceBold = false): Pro
       else out.push(...runs)
     } else if (child.type === 'hard_break') {
       out.push(new TextRun({ break: 1 }))
+    } else if (child.type === 'date_mention') {
+      out.push(new TextRun({ text: String(child.attrs?.date ?? '') }))
     } else if (child.type === 'math_inline') {
       const latex = String(child.attrs?.latex ?? '')
       const run = await mathRun(latex, false, ctx)
@@ -579,6 +581,15 @@ async function blocksFor(node: BlockNode, ctx: Ctx): Promise<(Paragraph | Table)
       // materialized into export output — only a static summary of the filters.
       const data = normalizeQueryBlockData(node.attrs?.data)
       return [new Paragraph({ children: textRuns(`Query: ${summarizeQueryBlockFilters(data)}`, { italics: true }), ...calloutShade('F5F7FB') })]
+    }
+    case 'flashcard_block': {
+      const front = String(node.attrs?.front ?? '').trim()
+      const back = String(node.attrs?.back ?? '').trim()
+      if (!front && !back) return []
+      return [
+        new Paragraph({ children: [...textRuns('Q: ', { bold: true }), ...textRuns(front)], ...calloutShade('F5F7FB') }),
+        new Paragraph({ children: [...textRuns('A: ', { bold: true }), ...textRuns(back)], ...calloutShade('F5F7FB') }),
+      ]
     }
     case 'markmap_block':
       return rasterBlock(await renderBlockSvg(node), ctx)

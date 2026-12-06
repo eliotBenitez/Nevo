@@ -88,6 +88,7 @@ function createBlockResult(): WorkspaceBlockSearchItem {
 }
 
 async function flushSearch() {
+  await vi.advanceTimersByTimeAsync(130)
   await Promise.resolve()
   await Promise.resolve()
   await nextTick()
@@ -104,6 +105,7 @@ function getInput(): DOMWrapper<HTMLInputElement> {
 
 describe('WorkspaceSearchOverlay', () => {
   beforeEach(() => {
+    vi.useFakeTimers()
     setActivePinia(createPinia())
     // Search routes through the workspace backend; a local handle makes it
     // delegate to the mocked noteCommands.searchWorkspaceBlocks.
@@ -113,6 +115,7 @@ describe('WorkspaceSearchOverlay', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     document.body.innerHTML = ''
   })
 

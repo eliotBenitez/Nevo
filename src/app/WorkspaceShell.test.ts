@@ -23,6 +23,14 @@ vi.mock('../composables/useMobileBackButton', () => ({
   useMobileBackButton: (handler: () => void | Promise<void>) => { mobileBack.handlers.push(handler) },
 }))
 
+vi.mock('../tauri/pdf', () => ({
+  pdfCommands: {
+    loadAnnotations: vi.fn().mockResolvedValue({ version: 1, assetSrc: '', annotations: [] }),
+    saveAnnotations: vi.fn().mockResolvedValue(undefined),
+    searchWorkspacePdfs: vi.fn().mockResolvedValue([]),
+  },
+}))
+
 vi.mock('../tauri/commands', async () => {
   const actual = await vi.importActual<typeof import('../tauri/commands')>('../tauri/commands')
   return {
@@ -760,6 +768,7 @@ describe('WorkspaceShell', () => {
     const input = document.body.querySelector<HTMLInputElement>('.search-overlay__input')
     input!.value = 'alpha'
     input!.dispatchEvent(new Event('input', { bubbles: true }))
+    await new Promise(resolve => setTimeout(resolve, 130))
     await flushUi()
 
     const resultButton = Array.from(document.body.querySelectorAll<HTMLButtonElement>('button'))
@@ -1190,6 +1199,25 @@ describe('WorkspaceShell', () => {
     await flushUi()
 
     expect(updateSpy).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('hides TitleBarSearch when appConfig.showTitleBarSearch is false while keeping search shortcut working', async () => {
+    const { wrapper, workspaceStore } = await mountShell({ initialRoute: '/workspace' })
+
+    expect(wrapper.find('.titlebar-search').exists()).toBe(true)
+    expect(wrapper.get('.workspace-titlebar').classes()).not.toContain('workspace-titlebar--no-search')
+
+    workspaceStore.appConfig.showTitleBarSearch = false
+    await flushUi()
+
+    expect(wrapper.find('.titlebar-search').exists()).toBe(false)
+    expect(wrapper.get('.workspace-titlebar').classes()).toContain('workspace-titlebar--no-search')
+
+    dispatchHotkeyCommand('workspace.search')
+    await flushUi()
+    expect(document.body.querySelector('.search-overlay__input')).toBeTruthy()
+
     wrapper.unmount()
   })
 

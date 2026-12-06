@@ -49,6 +49,22 @@ describe('SettingsMcpAgentCard', () => {
     expect(wrapper.find('svg').exists()).toBe(true)
   })
 
+  it('renders Antigravity CLI with icon, title, and config path', () => {
+    const wrapper = mountCard({ agent: 'antigravityCli' })
+
+    expect(wrapper.find('.row-title').text()).toBe('Antigravity CLI')
+    expect(wrapper.find('.mcp-agent-meta').text()).toContain('~/.gemini/config/mcp_config.json')
+    expect(wrapper.find('svg').exists()).toBe(true)
+  })
+
+  it('renders Antigravity Desktop with icon, title, and config path', () => {
+    const wrapper = mountCard({ agent: 'antigravityDesktop' })
+
+    expect(wrapper.find('.row-title').text()).toBe('Antigravity Desktop')
+    expect(wrapper.find('.mcp-agent-meta').text()).toContain('~/.gemini/antigravity/mcp_config.json')
+    expect(wrapper.find('svg').exists()).toBe(true)
+  })
+
   it('displays status badge with semantic dot and status text', () => {
     const wrapper = mountCard({
       status: { kind: 'connected', message: null },

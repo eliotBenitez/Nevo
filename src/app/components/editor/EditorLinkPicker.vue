@@ -3,7 +3,7 @@ import { computed, ref, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useWorkspaceStore } from '../../../stores/workspace'
 import type { NoteMeta, FolderMeta } from '../../../types/note'
-import { parseWikiQuery } from '../../../editor-core'
+import { parseWikiQuery } from '@nevo/editor'
 
 interface PickerNote {
   id: string

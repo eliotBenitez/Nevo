@@ -167,6 +167,9 @@ function buildRun(node: BlockNode): HistoryInlineRun {
   if (node.type === 'hard_break') {
     return { kind: 'break', text: '', marks: [] }
   }
+  if (node.type === 'date_mention') {
+    return { kind: 'text', text: normalizeStringAttr(node.attrs?.date) ?? '', marks: [] }
+  }
   if (node.type === 'math_inline') {
     return { kind: 'math', text: normalizeStringAttr(node.attrs?.latex) ?? '', marks: [] }
   }

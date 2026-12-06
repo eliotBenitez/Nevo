@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nevoBaseSchema as schema } from '../../../editor-core/schema'
+import { nevoBaseSchema as schema } from '@nevo/editor/schema/index'
 import { collectHeadingOutline, findActiveHeadingIndex } from './headingOutline'
 
 describe('collectHeadingOutline', () => {

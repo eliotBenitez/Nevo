@@ -1,8 +1,11 @@
+import { getCurrentInstance } from 'vue'
 import { EditorView } from 'prosemirror-view'
+import { workspaceAssetUrl } from '../../../utils/workspaceAssetUrl'
+import { parsePdfCitationHref } from '../../../core/pdf/pdfLink'
 import { AllSelection, NodeSelection, TextSelection, type Command, type EditorState, type Transaction } from 'prosemirror-state'
 import { Slice, type Node } from 'prosemirror-model'
 import { cellAround, CellSelection } from 'prosemirror-tables'
-import type { NevoCoreCommands } from '../../../editor-core/commands'
+import type { NevoCoreCommands } from '@nevo/editor/commands/index'
 import type { PluginManifest, WorkspaceSettings } from '../../../types/workspace'
 import type {
   NevoEditorPluginManifest,
@@ -19,14 +22,19 @@ import {
   executeSlashItem,
   getSlashMenuState,
   getLinkPickerState,
+  getDateSuggestState,
   nevoSlashPluginKey,
   brokenLinkPluginKey,
   parseNoteContentToDoc,
   parseNoteContentToDocSafe,
   serializeDocToNoteContent,
   setActivePluginSerialization,
-} from '../../../editor-core'
+} from '@nevo/editor'
+import { checkSpellBlocks, isOfflineSpellcheckSupported } from '../../../tauri/spellcheck'
 import { registerEditorPersistence } from '../../../core/document-session/editorSessionRegistry'
+import { createEditorUiHost } from '../../components/editor/editorUiHost'
+import { systemCommands } from '../../../tauri/commands'
+import { ensureMediaServer, youTubeEmbedUrl } from '../../../tauri/mediaServer'
 import type { VoiceRecordingEditorBindings } from './useVoiceRecording'
 import type { DictationEditorBindings } from './useDictation'
 import { useToast } from '../../../ui/composables/useToast'
@@ -122,6 +130,7 @@ export interface EditorCoreCallbacks {
   onContentUpdate: (content: NoteDocument['content']) => void
   onDocDirty?: () => void
   onInternalLinkOpen: (noteId: string, anchor: string | null) => void
+  onPdfLinkOpen?: (assetSrc: string, page: number) => void
   /** Existence check used to mark `internal_link` marks pointing at missing
    *  notes as broken. When omitted, no broken-link decoration is applied. */
   internalLinkExists?: (noteId: string) => boolean
@@ -146,7 +155,8 @@ export interface EditorCoreCallbacks {
     view: EditorView
   }) => void
   onFilePickerRequest: (pos: number) => void
-  onFileOpenRequest: (src: string) => void
+  onFileOpenRequest: (src: string, attrs?: Record<string, unknown>) => void
+  onFileOpenExternalRequest?: (src: string) => void
   onMediaPickerRequest: (pos: number, kind: 'audio' | 'video') => void
   onNoteEmbedPickRequest: (pos: number, anchorRect: DOMRect) => void
   onEmbedUrlRequest: (pos: number, anchorRect: DOMRect, mode?: EmbedUrlMode) => void
@@ -160,6 +170,9 @@ export interface EditorCoreCallbacks {
   onSubscribeNoteSaved?: (noteId: string, callback: () => void) => () => void
   onMathEditRequest: (pos: number, rect?: DOMRect) => void
   onFormulaEditRequest: (cellPos: number, formula: string, rect?: DOMRect) => void
+  /** Hosts that render the date popup/calendar set this; it also enables the `@` date suggestions. */
+  onDateMentionEditRequest?: (pos: number, rect?: DOMRect) => void
+  onSlashDateItemRan?: () => void
   onMathInlineInsert: () => boolean
   onMathBlockInsert: () => boolean
   onSlashMathItemRan: () => void
@@ -180,6 +193,7 @@ export interface EditorCoreCallbacks {
   onAfterTransaction?: (view: EditorView) => void
   onAssetSrcsRemoved?: (srcs: string[]) => void
   onAiAskRequest?: (onSubmit: (instruction: string) => void) => void
+  isSpellCheckEnabled?: () => boolean
 }
 
 export function createEditorCore(): EditorCore {
@@ -292,12 +306,23 @@ function shouldRefreshOverlays(prevState: EditorState, nextState: EditorState, t
     || prevLinkPicker.range?.to !== nextLinkPicker.range?.to
   ) return true
 
+  const prevDate = getDateSuggestState(prevState)
+  const nextDate = getDateSuggestState(nextState)
+  if (
+    prevDate.open !== nextDate.open
+    || prevDate.query !== nextDate.query
+    || prevDate.activeIndex !== nextDate.activeIndex
+    || prevDate.range?.from !== nextDate.range?.from
+    || prevDate.range?.to !== nextDate.range?.to
+  ) return true
+
   return false
 }
 
 export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) {
-  // Captured synchronously (Pinia active during component setup) for use in
-  // the async note-setup path.
+  // Captured synchronously (Pinia & Vue app context active during component setup)
+  // for use in the async note-setup path.
+  const appContext = getCurrentInstance()?.appContext ?? null
   const workspaceStore = useWorkspaceStore()
   const onboardingStore = useOnboardingStore()
   const ai = useAiCompletion()
@@ -325,10 +350,10 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
     contentUpdateTask.cancel()
     if (!pendingContentDoc) return null
 
-    const content = serializeDocToNoteContent(pendingContentDoc)
+    const doc = pendingContentDoc
+    const content = serializeDocToNoteContent(doc)
     pendingContentDoc = null
-    const serialized = JSON.stringify(content)
-    core.lastSerializedContent = serialized
+    core.setLastSerializedFromDoc(doc)
     core.lastSerializedContentRef = content
     // Never write back over a note whose content had to be parsed in
     // degraded (plain-text fallback) form — see contentPersistenceDisabled.
@@ -476,6 +501,7 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
     if (item.id === 'math-inline' || item.id === 'math') {
       callbacks.onSlashMathItemRan()
     }
+    if (item.id === 'date') callbacks.onSlashDateItemRan?.()
     if (item.id === 'embed' || item.id === 'map') {
       requestEmbedUrlForSelectedBlock(item.id === 'map' ? 'map' : 'embed')
     }
@@ -532,6 +558,7 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
       workspacePath: pluginPath,
       manifests,
       nevoVersion: '1.0.0',
+      resolveAssetUrl: workspaceAssetUrl,
       runtime: buildPluginRuntime(pluginPath, workspaceStore),
     })
     host.setNodeEditRequestHandler((_view, position, nodeName, anchorRect) =>
@@ -613,14 +640,27 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
     if (!(target instanceof Element)) return false
 
     const linkEl = target.closest('a[data-note-id]')
-    if (!linkEl || !view.dom.contains(linkEl)) return false
+    if (linkEl && view.dom.contains(linkEl)) {
+      const noteId = linkEl.getAttribute('data-note-id')?.trim() ?? ''
+      if (!noteId) return false
 
-    const noteId = linkEl.getAttribute('data-note-id')?.trim() ?? ''
-    if (!noteId) return false
+      event.preventDefault()
+      callbacks.onInternalLinkOpen(noteId, linkEl.getAttribute('data-anchor') || null)
+      return true
+    }
 
-    event.preventDefault()
-    callbacks.onInternalLinkOpen(noteId, linkEl.getAttribute('data-anchor') || null)
-    return true
+    const pdfAnchor = target.closest('a[href]')
+    if (pdfAnchor && view.dom.contains(pdfAnchor)) {
+      const href = pdfAnchor.getAttribute('href') ?? ''
+      const parsedPdf = parsePdfCitationHref(href)
+      if (parsedPdf && callbacks.onPdfLinkOpen) {
+        event.preventDefault()
+        callbacks.onPdfLinkOpen(parsedPdf.assetSrc, parsedPdf.page)
+        return true
+      }
+    }
+
+    return false
   }
 
   /**
@@ -695,10 +735,20 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
       enableVega: core.systemPlugins.vega,
       enableMarkmap: core.systemPlugins.markmap,
       enableDraw: settings.features?.draw !== false,
+      enableDateSuggest: Boolean(callbacks.onDateMentionEditRequest),
       pluginHost: core.pluginHost ?? undefined,
       preParsedDoc: options.preParsedDoc,
       nodeViewOptions: {
-        databaseRepository,
+        ui: createEditorUiHost({
+          databaseRepository,
+          appContext,
+          workspacePath: core.workspacePath,
+          sourceNoteId: documentId,
+          onOpenNote: (noteId) => callbacks.onNoteEmbedOpen(noteId),
+        }),
+        onOpenExternalUrl: (url) => { void systemCommands.openExternalUrl(url) },
+        prepareEmbedProxy: ensureMediaServer,
+        youTubeEmbedUrl,
         onRequestCalloutIconPick: ({ position, node, anchorRect }) => {
           callbacks.onCalloutIconPickRequest(position, anchorRect, typeof node.attrs.icon === 'string' ? node.attrs.icon : '💡')
         },
@@ -707,8 +757,14 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
         onRequestImageAsset: ({ position }) => callbacks.onImagePickerRequest(position),
         onRequestImageContextMenu: (ctx) => callbacks.onImageContextMenuRequest(ctx),
         onRequestFileAsset: ({ position }) => callbacks.onFilePickerRequest(position),
-        onOpenFileAsset: ({ src }) => callbacks.onFileOpenRequest(src),
+        onOpenFileAsset: ({ src, attrs }) => callbacks.onFileOpenRequest(src, attrs),
+        onOpenFileExternal: callbacks.onFileOpenExternalRequest
+          ? ({ src }) => callbacks.onFileOpenExternalRequest?.(src)
+          : undefined,
         onRequestMathEdit: ({ position, anchorRect }) => callbacks.onMathEditRequest(position, anchorRect),
+        onRequestDateMentionEdit: callbacks.onDateMentionEditRequest
+          ? ({ position, anchorRect }) => callbacks.onDateMentionEditRequest?.(position, anchorRect)
+          : undefined,
         onRequestFormulaEdit: ({ cellPos, formula, anchorRect }) => callbacks.onFormulaEditRequest(cellPos, formula, anchorRect),
         onRequestMermaidEdit: ({ position, anchorRect }) => callbacks.onMermaidEditRequest(position, anchorRect),
         onRequestQueryEdit: ({ position, anchorRect }) => callbacks.onQueryEditRequest(position, anchorRect),
@@ -729,10 +785,16 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
         },
         onOpenBlockRefSource: (noteId) => callbacks.onOpenBlockRefSource?.(noteId),
         onSubscribeNoteSaved: callbacks.onSubscribeNoteSaved,
-        t: (key: string) => i18n.global.t(key),
+        t: (key: string, params?: Record<string, unknown>) => i18n.global.t(key, params ?? {}),
       },
       aiSlashItems,
       internalLinkExists: callbacks.internalLinkExists,
+      spellcheck: isOfflineSpellcheckSupported()
+        ? {
+            enabled: () => callbacks.isSpellCheckEnabled?.() ?? settings.editor.spellCheck,
+            checkBlocks: (blocks) => checkSpellBlocks(blocks, document.documentElement.lang || undefined),
+          }
+        : undefined,
     })
 
     core.commandRegistry = setup.commands
@@ -824,7 +886,9 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
         },
         attributes: {
           class: 'nv-prosemirror',
-          spellcheck: settings.editor.spellCheck ? 'true' : 'false',
+          spellcheck: isOfflineSpellcheckSupported()
+            ? 'false'
+            : (settings.editor.spellCheck ? 'true' : 'false'),
           lang: resolveEditorLanguage(),
         },
         handleDOMEvents: {

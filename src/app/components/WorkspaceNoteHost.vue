@@ -55,6 +55,7 @@ const emit = defineEmits<{
   'consumed-pending-target': []
   'consumed-draw-update': []
   'open-note': [noteId: string, anchor?: string | null]
+  'open-pdf': [payload: { assetSrc: string; page?: number; title?: string }]
   'open-folder': [folderId: string]
   'request-export': [format: 'markdown' | 'html' | 'docx' | 'typst' | 'pdf']
   'request-import-md': []
@@ -87,6 +88,10 @@ const resolvedFormat = shallowRef<NoteFormatResult | null>(null)
 watch(() => [props.note, props.formatResult] as const, ([note, suppliedFormat]) => {
   resolvedFormat.value = note ? suppliedFormat ?? decodeNoteFormat(note) : null
 }, { immediate: true })
+
+watch(() => props.noteId, () => {
+  sourceExportError.value = null
+})
 
 const renderer = computed(() => {
   if (!props.note && props.loadError) return 'load-error'
@@ -126,6 +131,10 @@ function openFindInNote(withReplace = false): boolean {
 
 function forwardOpenNote(noteId: string, anchor?: string | null): void {
   emit('open-note', noteId, anchor)
+}
+
+function forwardOpenPdf(payload: { assetSrc: string; page?: number; title?: string }): void {
+  emit('open-pdf', payload)
 }
 
 function forwardOpenDraw(noteId: string, drawId: string): void {
@@ -185,6 +194,7 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
     @consumed-pending-target="emit('consumed-pending-target')"
     @consumed-draw-update="emit('consumed-draw-update')"
     @open-note="forwardOpenNote"
+    @open-pdf="forwardOpenPdf"
     @open-folder="emit('open-folder', $event)"
     @request-export="emit('request-export', $event)"
     @request-import-md="emit('request-import-md')"
@@ -193,6 +203,7 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
   />
   <NotebookView
     v-else-if="renderer === 'notebook' && note"
+    :key="note.id"
     ref="notebookRef"
     :note="note"
     :workspace-path="workspacePath ?? ''"

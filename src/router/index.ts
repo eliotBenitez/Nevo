@@ -46,6 +46,10 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../app/WorkspaceShell.vue'),
   },
   {
+    path: '/workspace/flashcards',
+    component: () => import('../app/WorkspaceShell.vue'),
+  },
+  {
     path: '/workspace/folder/:folderId',
     component: () => import('../app/WorkspaceShell.vue'),
   },
@@ -67,6 +71,10 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/workspace/draw/:noteId/:drawId',
+    component: () => import('../app/WorkspaceShell.vue'),
+  },
+  {
+    path: '/workspace/pdf/:assetKey',
     component: () => import('../app/WorkspaceShell.vue'),
   },
   {

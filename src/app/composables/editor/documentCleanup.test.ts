@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Schema, type Node } from 'prosemirror-model'
 import { EditorState } from 'prosemirror-state'
-import { collectRemovedDatabaseIds, collectDatabaseIds } from '../../../editor-core/databaseCleanup'
+import { collectRemovedDatabaseIds, collectDatabaseIds } from '@nevo/editor/databaseCleanup'
 import type { DatabaseRepository } from '../../../features/database/databaseRepository'
 import { collectRemovedAssetSrcs, createDatabaseCleanup } from './documentCleanup'
 
-vi.mock('../../../editor-core/databaseCleanup', () => ({
+vi.mock('@nevo/editor/databaseCleanup', () => ({
   collectRemovedDatabaseIds: vi.fn(() => [] as string[]),
   collectDatabaseIds: vi.fn(() => new Set<string>()),
 }))

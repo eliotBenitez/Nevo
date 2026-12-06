@@ -1,4 +1,4 @@
-/* Block reference transclusion (`block_embed`) — src/editor-core/node-views/blockEmbed.ts.
+/* Block reference transclusion (`block_embed`) — packages/editor/src/node-views/blockEmbed.ts.
    Read-only render of a resolved block subtree from another (or the same)
    note; visually mirrors the note_embed card (prose-links-embeds.css) but
    scoped under its own nv-block-embed-* classes since it's a distinct node

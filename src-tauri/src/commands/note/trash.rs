@@ -239,16 +239,19 @@ pub fn empty_trash_sync(workspace_path: String) -> Result<(), String> {
                 continue;
             }
             purged_note_ids.push(item.id.clone());
-            if let Err(message) = note_index::remove_note(Path::new(&workspace_path), &item.id) {
-                let _ = logger.warn(
-                    "tauri.note",
-                    "empty_trash",
-                    "Failed to remove note from metadata index",
-                    true,
-                    note_error_context(&workspace_path, "note_index", message)
-                        .with_payload(serde_json::json!({ "itemId": item.id })),
-                );
-            }
+        }
+    }
+
+    if !purged_note_ids.is_empty() {
+        if let Err(message) = note_index::remove_notes(Path::new(&workspace_path), &purged_note_ids)
+        {
+            let _ = logger.warn(
+                "tauri.note",
+                "empty_trash",
+                "Failed to remove purged notes from metadata index",
+                true,
+                note_error_context(&workspace_path, "note_index", message),
+            );
         }
     }
 

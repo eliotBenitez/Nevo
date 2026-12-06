@@ -8,6 +8,7 @@ import { useTreeStore } from '../../../stores/tree'
 import { useWorkspaceStore } from '../../../stores/workspace'
 import { useToast } from '../../../ui/composables/useToast'
 import { readRememberedNoteView, rememberNoteView, type NoteViewMode } from '../../../features/canvas/canvasPreferences'
+import { extractPdfAssetKey } from '../../../core/pdf/pdfLink'
 import type { WorkspaceRouteState } from './useWorkspaceRouteState'
 
 export interface UseWorkspaceNavigationOptions {
@@ -125,10 +126,66 @@ export function useWorkspaceNavigation(options: UseWorkspaceNavigationOptions) {
     // user out of the note they were editing — unloading it and reloading it on
     // the way back, which is expensive on large documents.
     const wasActive = tabsStore.activeTabId === tabId
-    const nextNoteId = tabsStore.closeTab(tabId)
+    const nextTab = tabsStore.closeTabEntry(tabId)
     if (!wasActive) return
-    if (nextNoteId) router.push(routeForNote(nextNoteId))
-    else router.push('/workspace')
+    if (!nextTab) {
+      router.push('/workspace')
+      return
+    }
+    if (nextTab.kind === 'pdf' && nextTab.assetSrc) {
+      openPdf(nextTab.assetSrc, {
+        page: nextTab.page,
+        title: nextTab.title,
+        sourceNoteId: nextTab.sourceNoteId ?? null,
+      })
+      return
+    }
+    router.push(routeForNote(nextTab.noteId))
+  }
+  function openPdf(
+    assetSrc: string,
+    options?: { page?: number; title?: string; sourceNoteId?: string | null },
+  ) {
+    mobileSidebarOpen.value = false
+    const key = extractPdfAssetKey(assetSrc)
+    if (!key) return
+    const existing = tabsStore.tabByAssetSrc(assetSrc)
+    const resolvedTitle = options?.title?.trim() || existing?.title || key
+    const resolvedPage = typeof options?.page === 'number' && options.page >= 1
+      ? Math.floor(options.page)
+      : (existing?.page ?? 1)
+    const resolvedSourceNoteId = options?.sourceNoteId !== undefined
+      ? options.sourceNoteId
+      : (existing?.sourceNoteId ?? activeNoteId.value ?? null)
+    tabsStore.openPdfTab(assetSrc, resolvedTitle, {
+      page: resolvedPage,
+      sourceNoteId: resolvedSourceNoteId,
+    })
+    flushSave()
+    void router.push({
+      path: `/workspace/pdf/${encodeURIComponent(key)}`,
+      query: {
+        page: String(resolvedPage),
+        title: resolvedTitle,
+        ...(resolvedSourceNoteId ? { sourceNoteId: resolvedSourceNoteId } : {}),
+      },
+    })
+  }
+  function selectTab(tabId: string) {
+    const tab = tabsStore.tabs.find(t => t.id === tabId)
+    if (!tab) {
+      openNote(tabId)
+      return
+    }
+    if (tab.kind === 'pdf' && tab.assetSrc) {
+      openPdf(tab.assetSrc, {
+        page: tab.page,
+        title: tab.title,
+        sourceNoteId: tab.sourceNoteId ?? null,
+      })
+      return
+    }
+    openNote(tab.noteId)
   }
   function closeNoteTab(noteId: string) {
     const tab = tabsStore.tabByNoteId(noteId)
@@ -137,6 +194,11 @@ export function useWorkspaceNavigation(options: UseWorkspaceNavigationOptions) {
   function openFolder(folderId: string) { mobileSidebarOpen.value = false; if (activeFolderId.value === folderId) return; flushSave(); router.push(`/workspace/folder/${folderId}`) }
   function openWorkspaceHome() { mobileSidebarOpen.value = false; flushSave(); router.push('/workspace') }
   function openGraph() { mobileSidebarOpen.value = false; if (isGraphView.value) return; flushSave(); router.push('/workspace/graph') }
+  function openFlashcards() {
+    mobileSidebarOpen.value = false
+    flushSave()
+    void router.push('/workspace/flashcards')
+  }
   function openBoard(boardId: string) { mobileSidebarOpen.value = false; flushSave(); router.push(`/workspace/plugin/nevo.kanban/${boardId}`) }
   // Opens an arbitrary in-app route (plugin sidebar items, home favorites).
   function openRoute(path: string) {
@@ -160,12 +222,15 @@ export function useWorkspaceNavigation(options: UseWorkspaceNavigationOptions) {
     toggleHistory,
     routeForNote,
     openNote,
+    openPdf,
+    selectTab,
     changeNoteView,
     closeTab,
     closeNoteTab,
     openFolder,
     openWorkspaceHome,
     openGraph,
+    openFlashcards,
     openBoard,
     openRoute,
     openDraw,

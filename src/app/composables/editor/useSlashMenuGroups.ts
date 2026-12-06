@@ -19,6 +19,7 @@ import {
   Pilcrow,
   Quote,
   Sigma,
+  Calendar,
   SmilePlus,
   SquareCode,
   Table,
@@ -66,6 +67,7 @@ const slashIconById: Record<string, Component> = {
   code: SquareCode,
   math: Sigma,
   'math-inline': Sigma,
+  date: Calendar,
   table: Table,
   database: Database,
   query: ListFilter,
@@ -93,7 +95,7 @@ const slashIconById: Record<string, Component> = {
 }
 
 // Must match the category order the slash plugin flattens items in
-// (`groupAndFlatSlashItems` in src/editor-core/slash.ts), otherwise the
+// (`groupAndFlatSlashItems` in packages/editor/src/slash.ts), otherwise the
 // highlighted entry and `activeIndex` drift apart.
 const CATEGORY_ORDER = ['text', 'lists', 'code', 'media', 'layout']
 

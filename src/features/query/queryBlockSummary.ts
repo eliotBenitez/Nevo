@@ -2,7 +2,7 @@
 // static export placeholder (markdown/html/typst/docx never run a live query)
 // and by the node view's header while results are loading.
 
-import type { QueryBlockData } from './queryBlockData'
+import type { QueryBlockData } from '@nevo/editor/schema/queryBlockData'
 
 export function summarizeQueryBlockFilters(data: QueryBlockData): string {
   const { filters } = data

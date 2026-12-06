@@ -32,7 +32,7 @@ const editorCoreMocks = vi.hoisted(() => {
   }
   type MockCallbacks = {
     onInternalLinkOpen: (noteId: string, anchor: string | null) => void
-    onFileOpenRequest: (src: string) => void
+    onFileOpenRequest: (src: string, attrs?: Record<string, unknown>) => void
     onImageContextMenuRequest: (ctx: {
       position: number
       attrs: Record<string, unknown>
@@ -662,14 +662,19 @@ describe('WorkspaceEditorPane scrollbar overlay', () => {
     expect(noteCommands.deleteUnreferencedAsset).toHaveBeenCalledWith('/workspace', '.nevo/assets/old-cover.jpg')
   })
 
-  it('opens an attached file through the OS opener', async () => {
-    mountPane()
+  it('opens a non-PDF attached file through the OS opener and PDFs in the built-in viewer', async () => {
+    const wrapper = mountPane()
     await flushPane()
 
-    editorCoreMocks.callbacks?.onFileOpenRequest('.nevo/assets/doc.pdf')
+    editorCoreMocks.callbacks?.onFileOpenRequest('.nevo/assets/archive.zip')
     await flushPane()
 
-    expect(noteCommands.openWorkspaceAsset).toHaveBeenCalledWith('/workspace', '.nevo/assets/doc.pdf')
+    expect(noteCommands.openWorkspaceAsset).toHaveBeenCalledWith('/workspace', '.nevo/assets/archive.zip')
+
+    editorCoreMocks.callbacks?.onFileOpenRequest('.nevo/assets/doc.pdf', { filename: 'Paper.pdf', mime: 'application/pdf' })
+    await flushPane()
+
+    expect(wrapper.emitted('open-pdf')).toEqual([[{ assetSrc: '.nevo/assets/doc.pdf', title: 'Paper.pdf' }]])
   })
 
   it('keeps the embed URL popover open through the slash menu opening click', async () => {

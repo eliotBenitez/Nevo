@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
 import { prosemirrorJSONToYDoc, yDocToProsemirrorJSON } from 'y-prosemirror'
-import { nevoBaseSchema } from '../../editor-core/schema'
+import { nevoBaseSchema } from '@nevo/editor/schema/index'
 import {
   LEGACY_Y_FRAGMENT_NAME,
   decodeLegacyPersistedNoteYDoc,

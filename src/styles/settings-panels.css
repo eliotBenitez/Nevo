@@ -1,14 +1,7 @@
-.panel-body {
-  contain: paint;
-  /* The settings window has `border-radius` + `overflow: hidden`; a rounded-corner
-     clipping ancestor disables WebKit's accelerated overflow scrolling, forcing slow
-     main-thread repaints on every scroll frame. `will-change: transform` is the
-     documented hint that pushes this scroller onto WebKit's composited scroll path
-     independent of that clip (the editor's `.doc-body` is smooth precisely because it
-     has no rounded-clip ancestor). Unlike the permanent full-viewport `.nv-canvas`
-     layer, this scroller only exists while the modal is open, so the hint is transient. */
-  will-change: transform;
-}
+/* Keep .panel-body off forced compositor layer promotion (`will-change: transform` /
+   `contain: paint`): inside the rounded `.settings-view` island, forcing a separate
+   compositing layer triggers vertical wrap-around and surface duplication glitches
+   in WebKitGTK 2.54's Skia/DMA-BUF compositor. */
 
 /* Keep settings scrolling visually consistent across WebView2, WebKitGTK and
    WKWebView. The app-wide preference can hide regular workspace scrollbars, but the

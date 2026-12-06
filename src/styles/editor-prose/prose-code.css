@@ -1,6 +1,19 @@
-/* Code block: layout, syntax highlight, light theme */
+/* Code block: CodeMirror 6 layout, syntax tokens, light/dark themes */
 
 .doc-editor .nv-prosemirror .nv-code-block {
+  --nv-code-fg: oklch(0.92 0 0);
+  --nv-code-caret: oklch(0.9 0 0);
+  --nv-code-keyword: oklch(0.72 0.08 305);
+  --nv-code-string: oklch(0.78 0.08 78);
+  --nv-code-number: oklch(0.66 0.1 258);
+  --nv-code-title: oklch(0.72 0.06 210);
+  --nv-code-type: oklch(0.72 0.05 155);
+  --nv-code-comment: var(--text-muted);
+  --nv-code-attr: oklch(0.76 0.07 235);
+  --nv-code-operator: oklch(0.76 0.03 260);
+  --nv-code-tag: oklch(0.72 0.09 20);
+  --nv-code-meta: oklch(0.74 0.07 140);
+
   border: 1px solid transparent;
   border-radius: calc(12px * var(--radius-scale, 1));
   overflow: hidden;
@@ -11,12 +24,30 @@
   box-shadow: none;
 }
 
+.theme-light .doc-editor .nv-prosemirror .nv-code-block {
+  --nv-code-fg: oklch(0.22 0.012 270);
+  --nv-code-caret: oklch(0.22 0.012 270);
+  --nv-code-keyword: oklch(0.46 0.13 305);
+  --nv-code-string: oklch(0.5 0.1 60);
+  --nv-code-number: oklch(0.43 0.12 258);
+  --nv-code-title: oklch(0.4 0.09 210);
+  --nv-code-type: oklch(0.42 0.08 155);
+  --nv-code-comment: var(--text-muted);
+  --nv-code-attr: oklch(0.42 0.1 240);
+  --nv-code-operator: oklch(0.44 0.03 260);
+  --nv-code-tag: oklch(0.46 0.12 20);
+  --nv-code-meta: oklch(0.44 0.09 140);
+}
+
 .doc-editor .nv-prosemirror .nv-code-controls {
   position: absolute;
   top: 6px;
-  right: 16px;
+  right: 12px;
   z-index: 10;
-  opacity: 0.4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.45;
   transition: opacity 0.16s ease;
 }
 
@@ -26,7 +57,14 @@
 }
 
 .theme-dark .doc-editor .nv-prosemirror .nv-code-controls {
-  opacity: 0.9;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-editor .nv-prosemirror .nv-code-controls,
+  .doc-editor .nv-prosemirror .nv-code-copy-btn {
+    transition: none;
+  }
 }
 
 /* Style NvSelect trigger to be a minimalist label */
@@ -58,181 +96,51 @@
   display: none;
 }
 
+.doc-editor .nv-prosemirror .nv-code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: calc(4px * var(--radius-scale, 1));
+  background: color-mix(in oklab, var(--surface-canvas) 40%, transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.doc-editor .nv-prosemirror .nv-code-copy-btn:hover {
+  background: color-mix(in oklab, var(--surface-canvas) 80%, transparent);
+  color: var(--text-secondary);
+}
+
+.doc-editor .nv-prosemirror .nv-code-copy-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.doc-editor .nv-prosemirror .nv-code-copy-btn[data-copied='true'] {
+  color: var(--accent);
+}
+
 .doc-editor .nv-prosemirror .nv-code-surface {
   position: relative;
   overflow: hidden;
   border-radius: 0;
 }
 
-.doc-editor .nv-prosemirror .nv-code-editor,
-.doc-editor .nv-prosemirror .nv-code-highlight {
-  margin: 0;
-  padding: 14px 18px 18px;
-  font: 12.8px/1.65 var(--font-mono);
-  overflow-x: auto;
-  white-space: pre;
-  tab-size: 2;
-}
-
-.doc-editor .nv-prosemirror .nv-code-editor {
-  position: relative;
-  z-index: 2;
-  background: transparent;
-  color: transparent;
-  caret-color: oklch(0.9 0 0);
-  padding-left: 54px;
-}
-
-.doc-editor .nv-prosemirror .nv-code-block[data-editing='true'] .nv-code-editor {
-  color: oklch(0.92 0 0);
-}
-
-.doc-editor .nv-prosemirror .nv-code-block[data-editing='true'] .nv-code-line-content {
-  opacity: 0;
-}
-
-.doc-editor .nv-prosemirror .nv-code-highlight {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  color: oklch(0.92 0 0);
-  z-index: 1;
-}
-
-.doc-editor .nv-prosemirror .nv-code-highlight code {
-  display: block;
-  min-height: 1.6em;
-  margin: 0;
-  padding: 0;
-  font: inherit;
-  line-height: inherit;
-  white-space: inherit;
+.doc-editor .nv-prosemirror .nv-code-surface .cm-editor {
   background: transparent;
 }
 
-.doc-editor .nv-prosemirror .nv-code-content {
-  display: block;
-  min-height: 1.6em;
+.doc-editor .nv-prosemirror .nv-code-surface .cm-content .nv-find-match {
+  background: color-mix(in oklab, var(--accent) 26%, transparent);
+  border-radius: 2px;
 }
 
-.doc-editor .nv-prosemirror .nv-code-line {
-  position: relative;
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  gap: 14px;
-  align-items: baseline;
-  margin-left: -14px;
-  margin-right: -14px;
-  padding-left: 14px;
-  padding-right: 14px;
-}
-
-.doc-editor .nv-prosemirror .nv-code-line-no {
-  width: 18px;
-  text-align: right;
-  color: var(--text-muted);
-  font-size: 12px;
-  opacity: 0.7;
-  user-select: none;
-}
-
-.theme-dark .doc-editor .nv-prosemirror .nv-code-line-no {
-  opacity: 0.9;
-}
-
-.doc-editor .nv-prosemirror .nv-code-line-content {
-  white-space: pre;
-}
-
-.doc-editor .nv-prosemirror .nv-code-line.is-active {
-  background: color-mix(in oklab, var(--accent) 8%, transparent);
-}
-
-.doc-editor .nv-prosemirror .nv-code-line.is-active::before {
-  content: '';
-  position: absolute;
-  left: -18px;
-  top: 2px;
-  bottom: 2px;
-  width: 2px;
-  background: var(--accent);
-}
-
-.doc-editor .nv-prosemirror .nv-code-block[data-wrap='true'] .nv-code-editor,
-.doc-editor .nv-prosemirror .nv-code-block[data-wrap='true'] .nv-code-highlight {
-  white-space: pre-wrap;
-}
-
-.doc-editor .nv-prosemirror .nv-code-block[data-wrap='true'] .nv-code-line-content {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.doc-editor .nv-prosemirror .nv-code-highlight .hljs-keyword {
-  color: oklch(0.72 0.08 305);
-}
-
-.doc-editor .nv-prosemirror .nv-code-highlight .hljs-string {
-  color: oklch(0.78 0.08 78);
-}
-
-.doc-editor .nv-prosemirror .nv-code-highlight .hljs-number {
-  color: oklch(0.66 0.1 258);
-}
-
-.doc-editor .nv-prosemirror .nv-code-highlight .hljs-title,
-.doc-editor .nv-prosemirror .nv-code-highlight .hljs-function .hljs-title {
-  color: oklch(0.72 0.06 210);
-}
-
-.doc-editor .nv-prosemirror .nv-code-highlight .hljs-type,
-.doc-editor .nv-prosemirror .nv-code-highlight .hljs-built_in {
-  color: oklch(0.72 0.05 155);
-}
-
-.doc-editor .nv-prosemirror .nv-code-highlight .hljs-comment {
-  color: var(--text-muted);
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-editor {
-  caret-color: oklch(0.22 0.012 270);
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-block[data-editing='true'] .nv-code-editor {
-  color: oklch(0.22 0.012 270);
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-block[data-editing='true'] .nv-code-line-content {
-  opacity: 0;
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-highlight {
-  color: oklch(0.22 0.012 270);
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-highlight .hljs-keyword {
-  color: oklch(0.46 0.13 305);
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-highlight .hljs-string {
-  color: oklch(0.50 0.10 60);
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-highlight .hljs-number {
-  color: oklch(0.43 0.12 258);
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-highlight .hljs-title,
-.theme-light .doc-editor .nv-prosemirror .nv-code-highlight .hljs-function .hljs-title {
-  color: oklch(0.40 0.09 210);
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-highlight .hljs-type,
-.theme-light .doc-editor .nv-prosemirror .nv-code-highlight .hljs-built_in {
-  color: oklch(0.42 0.08 155);
-}
-
-.theme-light .doc-editor .nv-prosemirror .nv-code-highlight .hljs-comment {
-  color: var(--text-muted);
-  font-style: italic;
+.doc-editor .nv-prosemirror .nv-code-surface .cm-content .nv-find-match--active {
+  background: color-mix(in oklab, var(--accent) 48%, transparent);
+  outline: 1px solid var(--accent);
 }

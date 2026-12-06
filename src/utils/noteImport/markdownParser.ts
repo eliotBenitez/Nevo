@@ -4,9 +4,9 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import type { Root, Content, PhrasingContent, ListItem } from 'mdast'
 import type { BlockNode } from '../../types/note'
-import { getPluginNodeImporter } from '../../editor-core/plugin-host/active-serialization'
+import { getPluginNodeImporter } from '@nevo/editor/plugin-host/active-serialization'
 import { normalizeDisplayMath } from './markdownMath'
-import { clampHtmlBlockHeight, HTML_BLOCK_MD_META } from '../../editor-core/schema/htmlBlock'
+import { clampHtmlBlockHeight, HTML_BLOCK_MD_META } from '@nevo/editor/schema/htmlBlock'
 
 export interface ParsedMarkdown {
   title: string

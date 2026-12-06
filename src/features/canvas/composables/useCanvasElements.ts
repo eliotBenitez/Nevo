@@ -16,7 +16,7 @@ import {
   type CanvasShapeElement,
   type CanvasStore,
 } from '../../../core/canvas'
-import { generateBlockId } from '../../../editor-core/plugins/blockIds'
+import { generateBlockId } from '@nevo/editor/plugins/blockIds'
 
 interface UseCanvasElementsOptions {
   getStore: () => CanvasStore | null

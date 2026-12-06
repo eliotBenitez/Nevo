@@ -13,7 +13,9 @@ export function swallowNextClick() {
   const timer = setTimeout(cleanup, 120)
   function cleanup() {
     clearTimeout(timer)
-    target.removeEventListener('click', swallow, true)
+    if (typeof target?.removeEventListener === 'function') {
+      target.removeEventListener('click', swallow, true)
+    }
   }
   target.addEventListener('click', swallow, true)
 }

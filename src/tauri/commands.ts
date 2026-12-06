@@ -14,7 +14,7 @@ import type {
 import type { FolderMeta, ImportedImageAsset, NoteDocument, NoteSnapshotMeta, NoteSnapshotsEntry, PickedImportedAsset, RestoreNoteSnapshotResult, SidebarNotePreview, VaultManifest } from '../types/note'
 import type { WorkspaceBlockSearchItem } from '../types/search'
 import type { BacklinkRef, GraphEdge } from '../types/graph'
-import type { NoteQueryRequest, NoteRow } from '../types/note-query'
+import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { KanbanBoard, KanbanCard } from '../types/kanban'
 import type { TemplateDocument, TemplateFieldValues } from '../types/template'
 import type { NotionAssetImportResult, NotionExportManifest } from '../types/notion-import'
@@ -45,7 +45,7 @@ function extractWorkspacePath(args: unknown): string | undefined {
   return undefined
 }
 
-async function invokeCommand<T>(command: string, args?: InvokeArgs, options?: InvokeOptions) {
+export async function invokeCommand<T>(command: string, args?: InvokeArgs, options?: InvokeOptions) {
   try {
     return await (options ? invoke<T>(command, args, options) : invoke<T>(command, args))
   } catch (error) {

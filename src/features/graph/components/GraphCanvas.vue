@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { GraphEdge, EdgeKind } from '../../../types/graph'
 import type { SimNode } from '../composables/useGraphSimulation'
 import type { CameraState } from '../composables/useGraphCamera'
@@ -18,6 +18,7 @@ interface Props {
   showArrows?: boolean
   filters: Set<EdgeKind>
   searchQuery?: string
+  onTick?: (listener: () => void) => () => void
 }
 
 const props = defineProps<Props>()
@@ -33,6 +34,7 @@ const emit = defineEmits<{
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 let rafId = 0
 let running = true
+let drawPending = false
 
 // Custom properties can alias other custom properties (e.g. the active accent
 // preset is `oklch(var(--accent-l) c h)` — see src/utils/workspace-settings).
@@ -41,8 +43,15 @@ let running = true
 // "oklch(var(--accent-l) 0.075 185)". Resolving through a real color property
 // on a probe element forces the browser to fully substitute and compute it.
 let colorProbe: HTMLElement | null = null
+let cachedColors = {
+  accentColor: 'oklch(0.66 0.18 280)',
+  edgeBase: 'oklch(0.52 0.01 268)',
+  textColor: 'oklch(0.96 0 0)',
+  labelBorder: 'oklch(0.32 0.015 270)',
+  labelTextMuted: 'oklch(0.86 0.01 270)',
+}
 
-function getVar(variable: string): string {
+function resolveVar(variable: string): string {
   if (!colorProbe) {
     colorProbe = document.createElement('span')
     colorProbe.style.display = 'none'
@@ -52,9 +61,27 @@ function getVar(variable: string): string {
   return getComputedStyle(colorProbe).color.trim()
 }
 
-function matchesSearch(node: SimNode): boolean {
-  if (!props.searchQuery) return true
-  return node.title.toLowerCase().includes(props.searchQuery.toLowerCase())
+function refreshThemeColors() {
+  cachedColors = {
+    accentColor: resolveVar('--accent') || 'oklch(0.66 0.18 280)',
+    edgeBase: resolveVar('--text-muted') || 'oklch(0.52 0.01 268)',
+    textColor: resolveVar('--text-primary') || 'oklch(0.96 0 0)',
+    labelBorder: resolveVar('--border-default') || 'oklch(0.32 0.015 270)',
+    labelTextMuted: resolveVar('--text-secondary') || 'oklch(0.86 0.01 270)',
+  }
+}
+
+const nodeMap = computed(() => new Map(props.nodes.map(n => [n.id, n])))
+
+function scheduleDraw() {
+  if (!running || drawPending) return
+  drawPending = true
+  rafId = requestAnimationFrame(draw)
+}
+
+function matchesSearch(node: SimNode, lowerQuery: string): boolean {
+  if (!lowerQuery) return true
+  return node.title.toLowerCase().includes(lowerQuery)
 }
 
 const EDGE_ALPHA: Record<EdgeKind, number> = { link: 0.35, embed: 0.22, mention: 0.18, parent: 0.18 }
@@ -66,8 +93,8 @@ function truncateLabel(label: string, maxLength = 24): string {
 }
 
 function draw() {
+  drawPending = false
   if (!running) return
-  rafId = requestAnimationFrame(draw)
 
   const canvas = canvasRef.value
   if (!canvas) return
@@ -76,7 +103,8 @@ function draw() {
 
   const { scale, tx, ty } = props.camera
   const dpr = window.devicePixelRatio || 1
-  const hasSearch = !!props.searchQuery
+  const lowerQuery = props.searchQuery ? props.searchQuery.toLowerCase() : ''
+  const hasSearch = !!lowerQuery
   const focusActive = !!props.focusedNodeId
   const focusedNeighborIds = props.focusedNeighborIds ?? new Set<string>()
 
@@ -86,12 +114,8 @@ function draw() {
   ctx.translate(tx, ty)
   ctx.scale(scale, scale)
 
-  const nodeMap = new Map(props.nodes.map(n => [n.id, n]))
-  const accentColor = getVar('--accent') || 'oklch(0.66 0.18 280)'
-  const edgeBase = getVar('--text-muted') || 'oklch(0.52 0.01 268)'
-  const textColor = getVar('--text-primary') || 'oklch(0.96 0 0)'
-  const labelBorder = getVar('--border-default') || 'oklch(0.32 0.015 270)'
-  const labelTextMuted = getVar('--text-secondary') || 'oklch(0.86 0.01 270)'
+  const currentNodeMap = nodeMap.value
+  const { accentColor, edgeBase, textColor, labelBorder, labelTextMuted } = cachedColors
   const mutedRing = 'oklch(0.78 0.01 270 / 0.55)'
 
   function isFocusedNode(node: SimNode): boolean {
@@ -115,7 +139,7 @@ function draw() {
 
   // --- 1. Focus halos (drawn behind edges) ---
   for (const node of props.nodes) {
-    if (hasSearch && !matchesSearch(node)) continue
+    if (hasSearch && !matchesSearch(node, lowerQuery)) continue
     const r = nodeRadius(node)
     const isActive = node.id === props.activeNodeId
     const isFocused = isFocusedNode(node)
@@ -138,8 +162,8 @@ function draw() {
   // --- 2. Edges ---
   for (const edge of props.edges) {
     if (!props.filters.has(edge.kind)) continue
-    const src = nodeMap.get(edge.source)
-    const tgt = nodeMap.get(edge.target)
+    const src = currentNodeMap.get(edge.source)
+    const tgt = currentNodeMap.get(edge.target)
     if (!src || !tgt) continue
 
     const isHL = !focusActive && (
@@ -147,7 +171,7 @@ function draw() {
       src.id === props.activeNodeId || tgt.id === props.activeNodeId
     )
     const isFocused = isFocusedEdge(edge)
-    const dimmedBySearch = hasSearch && !matchesSearch(src) && !matchesSearch(tgt)
+    const dimmedBySearch = hasSearch && !matchesSearch(src, lowerQuery) && !matchesSearch(tgt, lowerQuery)
     const dimmed = dimmedBySearch || (focusActive && !isFocused)
 
     ctx.save()
@@ -207,7 +231,7 @@ function draw() {
     const isHovered = node.id === props.hoveredNodeId
     const isFocused = isFocusedNode(node)
     const isAdjacent = isAdjacentNode(node)
-    const dimmedBySearch = hasSearch && !matchesSearch(node)
+    const dimmedBySearch = hasSearch && !matchesSearch(node, lowerQuery)
     const dimmed = dimmedBySearch || isDimmedByFocus(node)
     const fillColor = isFocused || isActive ? accentColor : graphNodeColor(node.id, node.folderId)
 
@@ -263,7 +287,7 @@ function draw() {
     const isActive = node.id === props.activeNodeId
     const isFocused = isFocusedNode(node)
     const isAdjacent = isAdjacentNode(node)
-    const dimmed = (hasSearch && !matchesSearch(node)) || isDimmedByFocus(node)
+    const dimmed = (hasSearch && !matchesSearch(node, lowerQuery)) || isDimmedByFocus(node)
     if (!props.showLabels && !isHovered && !isActive && !isFocused && !isAdjacent) continue
     if (dimmed) continue
 
@@ -315,20 +339,65 @@ function resizeCanvas() {
   const rect = canvas.getBoundingClientRect()
   canvas.width = rect.width * dpr
   canvas.height = rect.height * dpr
+  scheduleDraw()
 }
 
 const ro = new ResizeObserver(resizeCanvas)
+let themeObserver: MutationObserver | null = null
+let unsubscribeTick: (() => void) | null = null
+
+watch(
+  () => props.onTick,
+  (register) => {
+    unsubscribeTick?.()
+    unsubscribeTick = register ? register(() => scheduleDraw()) : null
+  },
+  { immediate: true },
+)
+
+watch(
+  () => [
+    props.nodes,
+    props.edges,
+    props.camera.scale,
+    props.camera.tx,
+    props.camera.ty,
+    props.hoveredNodeId,
+    props.activeNodeId,
+    props.focusedNodeId,
+    props.focusedNeighborIds,
+    props.showLabels,
+    props.showArrows,
+    props.filters,
+    props.searchQuery,
+  ],
+  () => scheduleDraw(),
+  { flush: 'post' },
+)
 
 onMounted(() => {
+  refreshThemeColors()
+  themeObserver = new MutationObserver(() => {
+    refreshThemeColors()
+    scheduleDraw()
+  })
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-theme', 'style'],
+  })
   if (canvasRef.value) { resizeCanvas(); ro.observe(canvasRef.value) }
   running = true
-  rafId = requestAnimationFrame(draw)
+  scheduleDraw()
 })
 
 onBeforeUnmount(() => {
   running = false
   cancelAnimationFrame(rafId)
+  unsubscribeTick?.()
+  unsubscribeTick = null
   ro.disconnect()
+  themeObserver?.disconnect()
+  themeObserver = null
   colorProbe?.remove()
   colorProbe = null
 })

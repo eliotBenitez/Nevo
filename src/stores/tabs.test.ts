@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { useTabsStore } from './tabs'
+import { pdfTabId, useTabsStore } from './tabs'
 
 function openTabs() {
   const tabsStore = useTabsStore()
@@ -36,5 +36,22 @@ describe('useTabsStore', () => {
     tabsStore.moveTab(1, 3)
 
     expect(tabsStore.tabs.map(tab => tab.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('opens and updates PDF tabs alongside note tabs', () => {
+    const store = useTabsStore()
+    store.openTab('note-1', 'Research Note', '📄')
+    store.openPdfTab('.nevo/assets/paper.pdf', 'Paper.pdf', { page: 4, sourceNoteId: 'note-1' })
+
+    expect(store.tabs).toHaveLength(2)
+    expect(store.activeTabId).toBe(pdfTabId('.nevo/assets/paper.pdf'))
+    expect(store.tabByAssetSrc('.nevo/assets/paper.pdf')?.page).toBe(4)
+
+    store.updatePdfTabPage('.nevo/assets/paper.pdf', 12)
+    expect(store.tabByAssetSrc('.nevo/assets/paper.pdf')?.page).toBe(12)
+
+    const next = store.closeTabEntry(pdfTabId('.nevo/assets/paper.pdf'))
+    expect(next?.id).toBe('note-1')
+    expect(store.activeTabId).toBe('note-1')
   })
 })

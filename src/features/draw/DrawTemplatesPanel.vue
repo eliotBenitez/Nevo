@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { X } from '../../ui/icons'
 import { DRAW_TEMPLATES, type DrawTemplate, type DrawTemplateCategory } from '../../utils/draw/drawTemplates'
 import { renderDrawToSvgString, DEFAULT_DRAW_DATA, type DrawStroke } from '../../utils/draw/drawEngine'
-import { sanitizeSvg } from '../../utils/sanitizeSvg'
+import { sanitizeSvg } from '@nevo/editor/utils/sanitizeSvg'
 
 const emit = defineEmits<{
   insert: [strokes: DrawStroke[]]

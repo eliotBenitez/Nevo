@@ -1,6 +1,6 @@
 import type { NevoSlashItem } from '../../../types/editor-plugin'
 import type { useAiCompletion } from '../../../composables/useAiCompletion'
-import { startAiStreaming, stopAiStreaming } from '../../../editor-core/plugins/ai-streaming'
+import { startAiStreaming, stopAiStreaming } from '@nevo/editor/plugins/ai-streaming'
 
 export interface AiSlashItemDeps {
   ai: ReturnType<typeof useAiCompletion>

@@ -2,11 +2,19 @@ import { computed, markRaw, reactive } from 'vue'
 import type { EditorView } from 'prosemirror-view'
 import { TextSelection } from 'prosemirror-state'
 import { useI18n } from 'vue-i18n'
-import { Copy, Scissors, Clipboard, Trash2, Pilcrow, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6, SquareCode, MessageSquareQuote, CheckSquare, Link, List, ListOrdered } from '../../../ui/icons'
+import { Copy, Scissors, Clipboard, Trash2, Pilcrow, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6, SquareCode, MessageSquareQuote, CheckSquare, Link, List, ListOrdered, Plus, EyeOff, Check } from '../../../ui/icons'
 import type { NvMenuItemDef } from '../../../ui/primitives/menu-types'
 import type { EditorCore } from './useEditorCore'
 import { runGuardedCommand } from './prosemirrorErrors'
-import { ensureBlockId } from '../../../editor-core/commands/blockId'
+import { ensureBlockId } from '@nevo/editor/commands/blockId'
+import {
+  getSpellErrorAtPos,
+  ignoreSpellWord,
+  refreshSpellcheck,
+  replaceSpellRange,
+  type SpellErrorInfo,
+} from '@nevo/editor'
+import { addPersonalDictionaryWord, suggestSpellWord } from '../../../tauri/spellcheck'
 import { encodeBlockRef } from '../../../core/blockRef/resolveBlockRef'
 import { resolveTurnIntoSelectionPos, createDeleteBlockTransaction } from './blockHandlePosition'
 
@@ -15,6 +23,9 @@ export interface EditorContextMenuState {
   pos: { top: number; left: number }
   blockPos: number | null
   blockNodeType: string | null
+  spellError: SpellErrorInfo | null
+  spellSuggestions: string[]
+  spellLoading: boolean
 }
 
 const TURN_INTO_CAPABLE = new Set(['paragraph', 'heading', 'code_block', 'callout', 'checklist_item', 'bullet_list', 'ordered_list'])
@@ -27,20 +38,47 @@ export function useEditorContextMenu(core: EditorCore, getCurrentNoteId: () => s
     pos: { top: 0, left: 0 },
     blockPos: null,
     blockNodeType: null,
+    spellError: null,
+    spellSuggestions: [],
+    spellLoading: false,
   })
 
   let activeView: EditorView | null = null
+  let suggestSeq = 0
 
   function openContextMenu(view: EditorView, event: MouseEvent) {
     activeView = view
     ctxMenu.pos = { top: event.clientY, left: event.clientX }
     ctxMenu.blockPos = null
     ctxMenu.blockNodeType = null
+    ctxMenu.spellError = null
+    ctxMenu.spellSuggestions = []
+    ctxMenu.spellLoading = false
+    suggestSeq++
     
     const coords = { left: event.clientX, top: event.clientY }
     const posAtCoords = view.posAtCoords(coords)
     
     if (posAtCoords) {
+      const spellHit = getSpellErrorAtPos(view.state, posAtCoords.pos)
+      if (spellHit) {
+        ctxMenu.spellError = spellHit
+        ctxMenu.spellLoading = true
+        const seq = ++suggestSeq
+        const locale = document.documentElement.lang || undefined
+        void suggestSpellWord(spellHit.word, 5, locale)
+          .then((suggestions) => {
+            if (seq !== suggestSeq || !ctxMenu.open) return
+            ctxMenu.spellSuggestions = suggestions
+            ctxMenu.spellLoading = false
+          })
+          .catch(() => {
+            if (seq !== suggestSeq || !ctxMenu.open) return
+            ctxMenu.spellSuggestions = []
+            ctxMenu.spellLoading = false
+          })
+      }
+
       const selection = view.state.selection
       const isInside = !selection.empty && posAtCoords.pos >= selection.from && posAtCoords.pos <= selection.to
       
@@ -171,13 +209,76 @@ export function useEditorContextMenu(core: EditorCore, getCurrentNoteId: () => s
     { labelKey: 'workspace.blockMenu.checklist', commandId: 'core.checklistItem', icon: markRaw(CheckSquare) },
   ]
 
+  function applySpellSuggestion(replacement: string) {
+    const view = activeView
+    const err = ctxMenu.spellError
+    ctxMenu.open = false
+    if (!view || !err) return
+    replaceSpellRange(view, err.from, err.to, replacement)
+    view.focus()
+  }
+
+  async function addSpellToDictionary() {
+    const view = activeView
+    const err = ctxMenu.spellError
+    ctxMenu.open = false
+    if (!err) return
+    try {
+      await addPersonalDictionaryWord(err.word)
+    } finally {
+      if (view) {
+        refreshSpellcheck(view, true)
+        view.focus()
+      }
+    }
+  }
+
+  function ignoreSpellError() {
+    const view = activeView
+    const err = ctxMenu.spellError
+    ctxMenu.open = false
+    if (view && err) {
+      ignoreSpellWord(view, err.word)
+      view.focus()
+    }
+  }
+
   const menuItems = computed<NvMenuItemDef[]>(() => {
-    const items: NvMenuItemDef[] = [
+    const items: NvMenuItemDef[] = []
+
+    if (ctxMenu.spellError) {
+      if (ctxMenu.spellLoading) {
+        items.push({ label: t('editor.spellcheck.loading'), disabled: true })
+      } else if (ctxMenu.spellSuggestions.length === 0) {
+        items.push({ label: t('editor.spellcheck.noSuggestions'), disabled: true })
+      } else {
+        for (const suggestion of ctxMenu.spellSuggestions) {
+          items.push({
+            label: suggestion,
+            icon: markRaw(Check),
+            action: () => applySpellSuggestion(suggestion),
+          })
+        }
+      }
+      items.push({
+        label: t('editor.spellcheck.addToDictionary'),
+        icon: markRaw(Plus),
+        action: () => { void addSpellToDictionary() },
+      })
+      items.push({
+        label: t('editor.spellcheck.ignoreWord'),
+        icon: markRaw(EyeOff),
+        action: ignoreSpellError,
+      })
+      items.push({ type: 'separator' })
+    }
+
+    items.push(
       { label: t('editor.menu.copy'), icon: markRaw(Copy), action: copyAction },
       { label: t('editor.menu.cut'), icon: markRaw(Scissors), action: cutAction },
       { label: t('editor.menu.paste'), icon: markRaw(Clipboard), action: pasteAction },
-      { type: 'separator' }
-    ]
+      { type: 'separator' },
+    )
     
     if (ctxMenu.blockPos !== null) {
       if (ctxMenu.blockNodeType && TURN_INTO_CAPABLE.has(ctxMenu.blockNodeType)) {

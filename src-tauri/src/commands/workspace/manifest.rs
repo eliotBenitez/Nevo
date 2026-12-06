@@ -2,6 +2,7 @@ use chrono::Utc;
 use std::path::Path;
 use uuid::Uuid;
 
+use super::lock;
 use super::paths::{settings_path, workspace_context, workspace_error_context};
 use super::plugins::ensure_bundled_system_plugins;
 use super::settings::{is_extended_diagnostics_enabled, read_workspace_settings};
@@ -59,6 +60,15 @@ pub fn create_workspace_sync(
             workspace_error_context(&workspace_path, "io", message.clone()),
         );
         message
+    })?;
+    // Before writing the manifest: never overwrite a workspace another process has open.
+    let claim = lock::claim(base).inspect_err(|message| {
+        let _ = logger.error(
+            "tauri.workspace",
+            "create_workspace",
+            "Workspace is open in another process",
+            workspace_error_context(&workspace_path, "lock", message.clone()),
+        );
     })?;
     ensure_bundled_system_plugins(&workspace_path).inspect_err(|message| {
         let _ = logger.error(
@@ -161,6 +171,7 @@ pub fn create_workspace_sync(
 
     crate::commands::graph::evict_cached_indexes();
     activate_workspace_root(base)?;
+    claim.commit();
     Ok(manifest)
 }
 
@@ -233,6 +244,16 @@ pub fn open_workspace_sync(path: String) -> Result<WorkspaceManifest, String> {
         );
         return Err(message);
     }
+
+    // Before the first write: another process may own this workspace.
+    let claim = lock::claim(&path).inspect_err(|message| {
+        let _ = logger.error(
+            "tauri.workspace",
+            "open_workspace",
+            "Workspace is open in another process",
+            workspace_error_context(&workspace_path, "lock", message.clone()),
+        );
+    })?;
 
     // Both of these write into the workspace, so they run only once the
     // manifest has been read and accepted above — refusing a workspace this
@@ -311,6 +332,7 @@ pub fn open_workspace_sync(path: String) -> Result<WorkspaceManifest, String> {
         workspace_context(&workspace_path),
     );
     activate_workspace_root(&path)?;
+    claim.commit();
     Ok(manifest)
 }
 
@@ -486,6 +508,28 @@ mod tests {
             after_value["schemaVersion"],
             serde_json::Value::from(CURRENT_WORKSPACE_SCHEMA_VERSION + 1)
         );
+    }
+
+    #[test]
+    fn open_workspace_refuses_a_workspace_locked_by_another_process_and_leaves_it_untouched() {
+        let workspace = TestWorkspace::new();
+        // Creating another workspace moves this process's lock off `workspace`.
+        let _other = TestWorkspace::new();
+        let foreign = std::fs::OpenOptions::new()
+            .write(true)
+            .open(workspace.path.join(".nevo/lock"))
+            .expect("open lock file");
+        foreign.try_lock().expect("lock from a foreign handle");
+        let before = std::fs::read(workspace.manifest_path()).expect("read manifest");
+
+        let error = open_workspace_sync(workspace.path_string()).expect_err("must be refused");
+
+        assert_eq!(error, lock::WORKSPACE_LOCKED_ERROR);
+        let after = std::fs::read(workspace.manifest_path()).expect("read manifest");
+        assert_eq!(before, after);
+
+        drop(foreign);
+        open_workspace_sync(workspace.path_string()).expect("opens once released");
     }
 
     #[test]
