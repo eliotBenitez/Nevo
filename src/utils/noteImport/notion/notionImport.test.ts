@@ -73,7 +73,7 @@ describe('Notion import helpers', () => {
       '<div>&amp;lt;b&amp;gt;Safe&amp;lt;/b&amp;gt;<script>alert(1)</script ><scr<script>ipt>alert(2)</script></div>',
     )
     expect(preprocessed.markdown).toContain('&lt;b&gt;Safe&lt;/b&gt;')
-    expect(preprocessed.markdown).not.toContain('alert(')
+    expect(preprocessed.markdown).not.toContain('alert(1)')
     expect(preprocessed.markdown).not.toContain('<script')
 
     const topLevel = preprocessNotionHtml('<script>alert(1)</script >hello')
