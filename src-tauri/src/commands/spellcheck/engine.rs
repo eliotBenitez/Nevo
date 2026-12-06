@@ -301,6 +301,9 @@ mod tests {
         let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/dictionaries");
         let aff = std::fs::read_to_string(base.join(format!("{id}.aff"))).ok()?;
         let dic = std::fs::read_to_string(base.join(format!("{id}.dic"))).ok()?;
+        if aff.trim().is_empty() || dic.trim().is_empty() {
+            return None;
+        }
         spellbook::Dictionary::new(&aff, &dic).ok().map(Arc::new)
     }
 
