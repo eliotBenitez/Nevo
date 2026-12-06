@@ -32,7 +32,7 @@ const ALLOWED_ATTRIBUTES = new Set([
   'title',
 ])
 
-const SAFE_CONTENT_PATTERN = /^(?:inline|block|text|[A-Za-z][A-Za-z0-9_]*)(?:[+*?])?(?:\s+(?:inline|block|text|[A-Za-z][A-Za-z0-9_]*)(?:[+*?])?|\s*\|\s*(?:inline|block|text|[A-Za-z][A-Za-z0-9_]*)(?:[+*?])?)*$/
+const SAFE_CONTENT_PATTERN = /^[A-Za-z][A-Za-z0-9_]*[+*?]?(?:(?:\s+(?:\|\s*)?|\|\s*)[A-Za-z][A-Za-z0-9_]*[+*?]?)*$/
 const SAFE_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,79}$/
 const SAFE_CLASS_PATTERN = /^[A-Za-z0-9 _-]{0,240}$/
 
@@ -184,7 +184,7 @@ export function schemaNodeFromDescriptor(descriptor: Record<string, unknown>): {
   const name = descriptor.name
   if (typeof name !== 'string' || !SAFE_NAME_PATTERN.test(name)) throw new Error('Invalid schema node name')
   const content = descriptor.content
-  if (content !== undefined && (typeof content !== 'string' || !SAFE_CONTENT_PATTERN.test(content))) {
+  if (content !== undefined && (typeof content !== 'string' || content.length > 240 || !SAFE_CONTENT_PATTERN.test(content))) {
     throw new Error(`Invalid content expression for ${name}`)
   }
   const group = descriptor.group

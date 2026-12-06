@@ -311,7 +311,7 @@ export function useEditorOverlays(
 
     if (!slashState.open || !slashState.range) {
       slashOverlay.open = false
-      slashOverlay.items = []
+      if (slashOverlay.items.length > 0) slashOverlay.items = []
       return
     }
 
@@ -348,7 +348,7 @@ export function useEditorOverlays(
     const { selection, storedMarks } = view.state
     const current = activeMarkNames.value
     let next: Set<string> | null = null
-    let changed = current.size === 0
+    let changed = false
     for (const name of markNames) {
       const markType = view.state.schema.marks[name]
       if (!markType) continue

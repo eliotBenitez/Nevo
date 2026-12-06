@@ -1,5 +1,5 @@
-import { h, markRaw, render, type Component, type VNodeChild } from 'vue'
-import type { EditorDatabaseBlockProps, EditorIconName, EditorMenuItem, EditorPopupMenuProps, EditorQueryBlockProps, EditorSelectProps, EditorUiHost, MountedWidget, WidgetMount } from '@nevo/editor/node-views/uiHost'
+import { defineAsyncComponent, h, markRaw, render, type AppContext, type Component, type VNodeChild } from 'vue'
+import type { EditorDatabaseBlockProps, EditorIconName, EditorMenuItem, EditorPdfPreviewProps, EditorPopupMenuProps, EditorQueryBlockProps, EditorSelectProps, EditorUiHost, MountedWidget, WidgetMount } from '@nevo/editor/node-views/uiHost'
 import { createDatabaseRepository, type DatabaseRepository } from '../../../features/database/databaseRepository'
 import * as icons from '../../../ui/icons'
 import { mountIcon } from '../../../ui/icons/dom'
@@ -9,6 +9,8 @@ import type { NvMenuItemDef } from '../../../ui/primitives/menu-types'
 import DatabaseBlock from './database/DatabaseBlock.vue'
 import QueryBlock from './query/QueryBlock.vue'
 
+const PdfViewerView = defineAsyncComponent(() => import('../../../features/pdf/PdfViewerView.vue'))
+
 // A missing icon is a type error here.
 const iconComponents: Record<EditorIconName, Component> = icons
 
@@ -16,9 +18,16 @@ function mountVue<P>(
   component: Component,
   toVueProps: (props: P) => Record<string, unknown>,
   toSlots?: (props: P) => Record<string, () => VNodeChild>,
+  appContext?: AppContext | null,
 ): WidgetMount<P> {
   return (target, props) => {
-    const draw = (next: P) => render(h(component, toVueProps(next), toSlots?.(next)), target)
+    const draw = (next: P) => {
+      const vnode = h(component, toVueProps(next), toSlots?.(next))
+      if (appContext) {
+        vnode.appContext = appContext
+      }
+      render(vnode, target)
+    }
     draw(props)
     const widget: MountedWidget<P> = {
       update: draw,
@@ -54,24 +63,58 @@ const triggerButton = (className: string) => h('button', { type: 'button', class
   ]),
 ])
 
-export function createEditorUiHost({ databaseRepository }: { databaseRepository?: DatabaseRepository } = {}): EditorUiHost {
+export interface CreateEditorUiHostOptions {
+  databaseRepository?: DatabaseRepository
+  appContext?: AppContext | null
+  workspacePath?: string | null
+  sourceNoteId?: string | null
+  onOpenNote?: (noteId: string) => void
+}
+
+export function createEditorUiHost({
+  databaseRepository,
+  appContext,
+  workspacePath,
+  sourceNoteId,
+  onOpenNote,
+}: CreateEditorUiHostOptions = {}): EditorUiHost {
   return {
     icon: (target, name, size) => mountIcon(name, target, size),
     select: mountVue<EditorSelectProps>(NvSelect, ({ value, onChange, ...rest }) => ({
       ...rest,
       modelValue: value,
       'onUpdate:modelValue': onChange,
-    })),
+    }), undefined, appContext),
     popupMenu: mountVue<EditorPopupMenuProps>(
       NvPopupMenu,
       ({ items, placement }) => ({ items: toMenuItems(items), placement }),
       ({ triggerClassName }) => ({ trigger: () => triggerButton(triggerClassName) }),
+      appContext,
     ),
     databaseBlock: mountVue<EditorDatabaseBlockProps>(DatabaseBlock, (props) => ({
       ...props,
       t: markRaw(props.t),
       repository: databaseRepository ?? createDatabaseRepository(null),
-    })),
-    queryBlock: mountVue<EditorQueryBlockProps>(QueryBlock, (props) => ({ ...props, t: markRaw(props.t) })),
+    }), undefined, appContext),
+    queryBlock: mountVue<EditorQueryBlockProps>(
+      QueryBlock,
+      (props) => ({ ...props, t: markRaw(props.t) }),
+      undefined,
+      appContext,
+    ),
+    pdfPreview: mountVue<EditorPdfPreviewProps>(
+      PdfViewerView,
+      ({ src, filename }) => ({
+        workspacePath: workspacePath ?? null,
+        assetSrc: src,
+        initialPage: 1,
+        title: filename,
+        sourceNoteId: sourceNoteId ?? null,
+        embedded: true,
+        onOpenNote,
+      }),
+      undefined,
+      appContext,
+    ),
   }
 }

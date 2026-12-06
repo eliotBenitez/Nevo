@@ -86,6 +86,14 @@ function escapeMarkdownText(value: string): string {
   return value.replace(/[\\`*_{}[\]()#+.!|<>$~]/g, '\\$&').replace(/[\r\n]+/g, ' ')
 }
 
+function escapeMarkdownTableCell(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|')
+}
+
+function escapeMarkdownTableInline(value: string): string {
+  return value.replace(/(?<!\\)\|/g, '\\|')
+}
+
 function tableRowToMd(
   row: BlockNode,
   ctx: SerializeCtx,
@@ -94,10 +102,9 @@ function tableRowToMd(
 ): string {
   const cells = (row.content ?? []).map((cell, colIndex) => {
     const formula = typeof cell.attrs?.formula === 'string' ? cell.attrs.formula.trim() : ''
-    const text = formula
-      ? (values.get(`${rowIndex}:${colIndex}`)?.value ?? formula)
-      : inlineContent(cell, ctx)
-    return text.replace(/\|/g, '\\|')
+    return formula
+      ? escapeMarkdownTableCell(values.get(`${rowIndex}:${colIndex}`)?.value ?? formula)
+      : escapeMarkdownTableInline(inlineContent(cell, ctx))
   })
   return `| ${cells.join(' | ')} |`
 }
@@ -129,13 +136,13 @@ function databaseBlockToMd(node: BlockNode): string {
   const data = normalizeDatabaseData(node.attrs?.data)
   const title = data.title.trim()
   const lines: string[] = []
-  if (title) lines.push(`**${title.replace(/\|/g, '\\|')}**`)
+  if (title) lines.push(`**${title}**`)
   if (!data.fields.length) return lines.join('\n')
   const records = databaseBlockRecords(data)
-  lines.push(`| ${data.fields.map(f => f.name.replace(/\|/g, '\\|')).join(' | ')} |`)
+  lines.push(`| ${data.fields.map(f => escapeMarkdownTableCell(f.name)).join(' | ')} |`)
   lines.push(`| ${data.fields.map(() => '---').join(' | ')} |`)
   for (const record of records) {
-    const cells = data.fields.map(f => formatDbCellValue(record.cells[f.id] ?? null, f).replace(/\|/g, '\\|'))
+    const cells = data.fields.map(f => escapeMarkdownTableCell(formatDbCellValue(record.cells[f.id] ?? null, f)))
     lines.push(`| ${cells.join(' | ')} |`)
   }
   return lines.join('\n')

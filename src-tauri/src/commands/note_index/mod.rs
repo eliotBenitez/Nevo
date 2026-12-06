@@ -12,7 +12,10 @@
 pub(crate) mod index;
 pub(crate) mod pdf_index;
 mod query;
-mod schema;
+pub(crate) mod schema;
+
+#[cfg(test)]
+mod perf_bench;
 
 // Glob re-exports so each command's `#[tauri::command]`-generated helper
 // item (e.g. `__cmd__query_notes`) is re-exported alongside the function —

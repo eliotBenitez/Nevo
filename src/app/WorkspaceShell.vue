@@ -137,7 +137,7 @@ const {
   isKanbanView, isDrawView, isHistoryView, isHistoryIndex, isFlashcardsView, noteViewMode, isSandboxPluginRoute,
   routePdfAssetSrc, routePdfPage, routePdfTitle, routePdfSourceNoteId, isPdfView,
 } = routeState
-const workspaceNoteHostKey = computed(() => `${workspaceStore.backendKind ?? 'none'}:${workspaceStore.activePath ?? ''}:${activeNoteId.value ?? 'empty'}`)
+const workspaceNoteHostKey = computed(() => `${workspaceStore.backendKind ?? 'none'}:${workspaceStore.activePath ?? ''}`)
 const isNotebookNote = computed(() => activeNote.value?.documentKind === 'notebook')
 const activeNoteFormat = computed(() => noteStore.getActiveNoteFormat(activeNoteId.value ?? undefined))
 const { flushSave } = useNotePersistence()

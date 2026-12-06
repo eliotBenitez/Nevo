@@ -1,6 +1,6 @@
 [package]
 name = "nevo"
-version = "0.2.6"
+version = "0.2.7"
 description = "Nevo editor"
 authors = ["eliotBenitez"]
 edition = "2021"
@@ -69,7 +69,7 @@ symphonia = { version = "0.5.5", default-features = false, features = ["aac", "m
 hound = "3.5"
 
 [target."cfg(target_os = \"linux\")".dependencies]
-webkit2gtk = "2.0.2"
+webkit2gtk = "3.1"
 
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }

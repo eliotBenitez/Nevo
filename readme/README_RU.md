@@ -10,7 +10,12 @@
 </p>
 
 <p align="center">
-  📖 <a href="../README.md"><strong>English version of README</strong></a>
+  📖
+  <a href="../README.md"><strong>English</strong></a> ·
+  <a href="README_DE.md"><strong>Deutsch</strong></a> ·
+  <a href="README_ES.md"><strong>Español</strong></a> ·
+  <a href="README_FR.md"><strong>Français</strong></a> ·
+  <a href="README_ZH.md"><strong>简体中文</strong></a>
 </p>
 
 <p align="center">

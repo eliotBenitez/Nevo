@@ -76,12 +76,12 @@ import EditorFindBar from './editor/EditorFindBar.vue'
 import EditorOutlineRail from './editor/EditorOutlineRail.vue'
 import MobileEditorTabBar from './editor/MobileEditorTabBar.vue'
 import type { WorkspaceBlockNavigationTarget } from '../../types/search'
-import LocalGraphPanel from '../../features/graph/LocalGraphPanel.vue'
 import { ChevronRight, EllipsisVertical } from '../../ui/icons'
 import type { TreeNode } from '../../types/note'
 import NoteBreadcrumb from './NoteBreadcrumb.vue'
-import EdgelessCanvasView from '../../features/canvas/EdgelessCanvasView.vue'
 
+const LocalGraphPanel = defineAsyncComponent(() => import('../../features/graph/LocalGraphPanel.vue'))
+const EdgelessCanvasView = defineAsyncComponent(() => import('../../features/canvas/EdgelessCanvasView.vue'))
 const TemplatePickerModal = defineAsyncComponent(() => import('./templates/TemplatePickerModal.vue'))
 
 interface Props {

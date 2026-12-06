@@ -1,13 +1,11 @@
 use serde::Serialize;
 use serde_json::Value;
 
-use super::{note_context, note_error_context, note_path, NoteDocument};
-use crate::commands::folder::load_manifest;
+use super::note_error_context;
 use crate::commands::path_utils::normalize_workspace_path;
-use crate::commands::workspace::{FolderMeta, NoteMeta};
 use crate::logging::{LogContext, LogError};
 
-const PREVIEW_LIMIT: usize = 180;
+pub(crate) const PREVIEW_LIMIT: usize = 180;
 
 #[derive(Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -40,7 +38,7 @@ pub(crate) fn list_sidebar_note_previews_impl(
     workspace_path: String,
 ) -> Result<Vec<SidebarNotePreview>, String> {
     let logger = crate::logging::logger();
-    let workspace_path = normalize_workspace_path(&workspace_path).inspect_err(|message| {
+    let workspace = normalize_workspace_path(&workspace_path).inspect_err(|message| {
         let _ = logger.error(
             "tauri.note",
             "list_sidebar_note_previews",
@@ -52,104 +50,87 @@ pub(crate) fn list_sidebar_note_previews_impl(
             }),
         );
     })?;
-    let workspace_path = workspace_path.to_string_lossy().into_owned();
-    let manifest = load_manifest(&workspace_path).inspect_err(|message| {
-        let _ = logger.error(
-            "tauri.note",
-            "list_sidebar_note_previews",
-            "Failed to load workspace manifest",
-            note_error_context(&workspace_path, "io", message.clone()),
-        );
-    })?;
-
-    let mut entries: Vec<(NoteMeta, String)> = manifest
-        .root_notes
-        .iter()
-        .cloned()
-        .map(|note| (note, String::new()))
-        .collect();
-    collect_folder_notes(&manifest.tree, &mut Vec::new(), &mut entries);
-
-    let mut previews = Vec::with_capacity(entries.len());
-    for (meta, folder_path) in entries {
-        match read_preview(&workspace_path, &meta, folder_path) {
-            Ok(preview) => previews.push(preview),
-            Err(message) => {
-                let _ = logger.warn(
+    let workspace_str = workspace.to_string_lossy().into_owned();
+    let connection =
+        crate::commands::note_index::index::open_backfilled_notes_index(&workspace, &workspace_str)
+            .inspect_err(|message| {
+                let _ = logger.error(
                     "tauri.note",
                     "list_sidebar_note_previews",
-                    "Skipped invalid note while building sidebar preview",
-                    false,
-                    note_context(&workspace_path)
-                        .with_error(LogError {
-                            kind: Some("note".to_string()),
-                            message,
-                            details: None,
-                        })
-                        .with_payload(serde_json::json!({ "noteId": meta.id })),
+                    "Failed to open note index",
+                    note_error_context(&workspace_str, "note_index", message.clone()),
                 );
+            })?;
+
+    let mut stmt = connection
+        .prepare_cached(
+            "SELECT note_id, title, icon, folder_path, updated_at, preview_text, document_kind, notebook_page_count
+             FROM notes_index
+             ORDER BY updated_at DESC",
+        )
+        .map_err(|error| error.to_string())?;
+
+    let mut previews = stmt
+        .query_map([], |row| {
+            let doc_kind: Option<String> = row.get(6)?;
+            let page_count: Option<i64> = row.get(7)?;
+            Ok(SidebarNotePreview {
+                note_id: row.get(0)?,
+                title: row.get(1)?,
+                icon: row.get(2)?,
+                folder_path: row.get(3)?,
+                updated_at: row.get(4)?,
+                tags: Vec::new(),
+                preview_text: row.get(5)?,
+                document_kind: match doc_kind.as_deref() {
+                    Some("notebook") => Some("notebook"),
+                    _ => None,
+                },
+                notebook_page_count: page_count.and_then(|n| usize::try_from(n).ok()),
+            })
+        })
+        .map_err(|error| error.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| error.to_string())?;
+
+    if !previews.is_empty() {
+        let mut tag_stmt = connection
+            .prepare_cached("SELECT note_id, tag FROM note_tags ORDER BY note_id, tag")
+            .map_err(|error| error.to_string())?;
+        let mut tags_by_note: std::collections::HashMap<String, Vec<String>> =
+            std::collections::HashMap::with_capacity(previews.len());
+        let mapped = tag_stmt
+            .query_map([], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })
+            .map_err(|error| error.to_string())?;
+        for entry in mapped {
+            let (note_id, tag) = entry.map_err(|error| error.to_string())?;
+            tags_by_note.entry(note_id).or_default().push(tag);
+        }
+        for preview in &mut previews {
+            if let Some(tags) = tags_by_note.remove(&preview.note_id) {
+                preview.tags = tags;
             }
         }
     }
 
-    previews.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
     Ok(previews)
-}
-
-fn collect_folder_notes(
-    folders: &[FolderMeta],
-    parents: &mut Vec<String>,
-    entries: &mut Vec<(NoteMeta, String)>,
-) {
-    for folder in folders {
-        parents.push(folder.title.clone());
-        let folder_path = parents.join(" / ");
-        for note in &folder.notes {
-            entries.push((note.clone(), folder_path.clone()));
-        }
-        collect_folder_notes(&folder.children, parents, entries);
-        parents.pop();
-    }
-}
-
-fn read_preview(
-    workspace_path: &str,
-    meta: &NoteMeta,
-    folder_path: String,
-) -> Result<SidebarNotePreview, String> {
-    let path = note_path(workspace_path, &meta.id)?;
-    let content = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
-    let note: NoteDocument = serde_json::from_str(&content).map_err(|error| error.to_string())?;
-    let tags = note
-        .properties
-        .as_ref()
-        .map(|properties| normalize_tags(&properties.tags))
-        .unwrap_or_default();
-
-    Ok(SidebarNotePreview {
-        note_id: note.id,
-        title: note.title,
-        icon: note.icon,
-        folder_path,
-        updated_at: note.updated_at,
-        tags,
-        preview_text: build_preview_text(&note.content, PREVIEW_LIMIT),
-        document_kind: preview_document_kind(&note.extra),
-        notebook_page_count: notebook_page_count(&note.extra),
-    })
 }
 
 /// The manifest does not record a note's kind, so the preview carries it for
 /// surfaces such as Home that label notebooks. Only the known value is passed
 /// through; anything else is treated as an ordinary document.
-fn preview_document_kind(extra: &serde_json::Map<String, Value>) -> Option<&'static str> {
+pub(crate) fn preview_document_kind(
+    extra: &serde_json::Map<String, Value>,
+) -> Option<&'static str> {
     match extra.get("documentKind").and_then(Value::as_str) {
         Some("notebook") => Some("notebook"),
         _ => None,
     }
 }
 
-fn notebook_page_count(extra: &serde_json::Map<String, Value>) -> Option<usize> {
+pub(crate) fn notebook_page_count(extra: &serde_json::Map<String, Value>) -> Option<usize> {
     preview_document_kind(extra)?;
     extra
         .get("notebook")
@@ -158,7 +139,7 @@ fn notebook_page_count(extra: &serde_json::Map<String, Value>) -> Option<usize> 
         .map(Vec::len)
 }
 
-fn normalize_tags(tags: &[String]) -> Vec<String> {
+pub(crate) fn normalize_tags(tags: &[String]) -> Vec<String> {
     let mut normalized: Vec<String> = Vec::new();
     for tag in tags {
         let trimmed = tag.trim();
@@ -176,13 +157,22 @@ fn normalize_tags(tags: &[String]) -> Vec<String> {
     normalized
 }
 
-fn build_preview_text(content: &Value, max_len: usize) -> String {
+pub(crate) fn build_preview_text(content: &Value, max_len: usize) -> String {
     let mut lines = Vec::new();
-    collect_preview_lines(content, &mut lines);
+    let mut approx_chars = 0usize;
+    collect_preview_lines(content, &mut lines, &mut approx_chars, max_len);
     truncate_preview(&lines.join(" · "), max_len)
 }
 
-fn collect_preview_lines(node: &Value, lines: &mut Vec<String>) {
+fn collect_preview_lines(
+    node: &Value,
+    lines: &mut Vec<String>,
+    approx_chars: &mut usize,
+    max_len: usize,
+) {
+    if *approx_chars >= max_len {
+        return;
+    }
     let node_type = node.get("type").and_then(Value::as_str).unwrap_or_default();
     if node_type == "text" {
         return;
@@ -195,23 +185,35 @@ fn collect_preview_lines(node: &Value, lines: &mut Vec<String>) {
             .map(str::trim)
             .unwrap_or_default();
         if !front.is_empty() {
+            *approx_chars += front.chars().count() + 3;
             lines.push(front.to_string());
         }
         return;
     }
-    if node_type != "doc" && !is_skipped_block(node_type) {
-        let mut chunks = Vec::new();
-        collect_text(node, &mut chunks);
-        let line = chunks.join(" ");
-        let compact = line.split_whitespace().collect::<Vec<_>>().join(" ");
-        if !compact.is_empty() {
-            lines.push(compact);
-        }
+    if is_skipped_block(node_type) {
+        return;
     }
 
     if let Some(children) = node.get("content").and_then(Value::as_array) {
+        let has_inline_text = children
+            .iter()
+            .any(|child| child.get("type").and_then(Value::as_str) == Some("text"));
+        if node_type != "doc" && has_inline_text {
+            let mut chunks = Vec::new();
+            collect_text(node, &mut chunks);
+            let line = chunks.join(" ");
+            let compact = line.split_whitespace().collect::<Vec<_>>().join(" ");
+            if !compact.is_empty() {
+                *approx_chars += compact.chars().count() + 3;
+                lines.push(compact);
+            }
+            return;
+        }
         for child in children {
-            collect_preview_lines(child, lines);
+            if *approx_chars >= max_len {
+                break;
+            }
+            collect_preview_lines(child, lines, approx_chars, max_len);
         }
     }
 }

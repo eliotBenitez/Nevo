@@ -72,10 +72,14 @@ function normalizeBlockNode(node: BlockNode): BlockNode {
     }
   }
 
-  return {
-    ...node,
-    content: node.content?.map(normalizeBlockNode),
-  }
+  if (!node.content) return node
+  let changed = false
+  const nextContent = node.content.map((child) => {
+    const normalizedChild = normalizeBlockNode(child)
+    if (normalizedChild !== child) changed = true
+    return normalizedChild
+  })
+  return changed ? { ...node, content: nextContent } : node
 }
 
 function normalizeNoteContent(content: unknown): unknown {

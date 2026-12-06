@@ -181,6 +181,14 @@ export function useWorkspaceEditorLifecycle(options: WorkspaceEditorLifecycleOpt
     },
     async ({ state: noteState, ready, paused }) => {
       if (paused || !ready) return
+      if (noteState && options.core.editorView && noteState.id === options.core.lastLoadedNoteId) {
+        const rawContent = toRaw(noteState.content)
+        if (rawContent === options.core.lastSerializedContentRef
+          || JSON.stringify(rawContent) === options.core.lastSerializedContent) {
+          options.core.lastSerializedContentRef = rawContent
+          return
+        }
+      }
       options.unmountBlockHandle()
       rememberDisplayedNoteView()
       if (!noteState) {
@@ -188,15 +196,6 @@ export function useWorkspaceEditorLifecycle(options: WorkspaceEditorLifecycleOpt
         options.unmountNotePreload()
         options.editorSetup.destroyEditorView()
         return
-      }
-      if (options.core.editorView && noteState.id === options.core.lastLoadedNoteId) {
-        const rawContent = toRaw(noteState.content)
-        if (rawContent === options.core.lastSerializedContentRef
-          || JSON.stringify(rawContent) === options.core.lastSerializedContent) {
-          options.core.lastSerializedContentRef = rawContent
-          options.mountBlockHandle()
-          return
-        }
       }
       options.closeEditorUi()
       await reinitializeEditor(true)

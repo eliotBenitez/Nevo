@@ -1,8 +1,6 @@
 use serde_json::Value;
 
-use super::{
-    note_context, note_error_context, notes_dir_path, NoteDocument, WorkspaceBlockSearchResult,
-};
+use super::{note_context, WorkspaceBlockSearchResult};
 use crate::commands::path_utils::normalize_workspace_path;
 use crate::commands::workspace;
 use crate::logging::{LogContext, LogError};
@@ -47,23 +45,22 @@ fn ordered_fuzzy_score(query: &str, text: &str) -> Option<i64> {
     }
 }
 
-fn text_search_score(query: &str, text: &str) -> Option<i64> {
-    let normalized_query = normalize_search_text(query);
+fn text_search_score_normalized(normalized_query: &str, text: &str) -> Option<i64> {
     let normalized_text = normalize_search_text(text);
 
     if normalized_query.is_empty() || normalized_text.is_empty() {
         return None;
     }
 
-    if normalized_text.starts_with(&normalized_query) {
+    if normalized_text.starts_with(normalized_query) {
         return Some(3_000 - normalized_text.len() as i64);
     }
 
-    if let Some(index) = normalized_text.find(&normalized_query) {
+    if let Some(index) = normalized_text.find(normalized_query) {
         return Some(2_000 - index as i64 * 8 - normalized_text.len() as i64);
     }
 
-    ordered_fuzzy_score(&normalized_query, &normalized_text)
+    ordered_fuzzy_score(normalized_query, &normalized_text)
 }
 
 fn get_attr_str<'a>(map: &'a serde_json::Map<String, Value>, key: &str) -> &'a str {
@@ -136,7 +133,7 @@ fn flatten_block_text(node: &Value) -> String {
     }
 }
 
-pub(super) fn flatten_note_blocks(content: &Value) -> Vec<String> {
+pub(crate) fn flatten_note_blocks(content: &Value) -> Vec<String> {
     let blocks = content
         .get("content")
         .and_then(|value| value.as_array())
@@ -151,12 +148,11 @@ pub(super) fn flatten_note_blocks(content: &Value) -> Vec<String> {
         .collect()
 }
 
-fn build_match_snippet(block_text: &str, query: &str) -> String {
-    let normalized_query = normalize_search_text(query);
+fn build_match_snippet_normalized(block_text: &str, normalized_query: &str) -> String {
     let normalized_text = normalize_search_text(block_text);
     let text_chars = block_text.chars().collect::<Vec<_>>();
 
-    if let Some(byte_index) = normalized_text.find(&normalized_query) {
+    if let Some(byte_index) = normalized_text.find(normalized_query) {
         let prefix_chars = normalized_text[..byte_index].chars().count();
         let start = prefix_chars.saturating_sub(28);
         let end = (prefix_chars + normalized_query.chars().count() + 44).min(text_chars.len());
@@ -175,71 +171,48 @@ fn build_match_snippet(block_text: &str, query: &str) -> String {
     format!("{}…", text_chars[..96].iter().collect::<String>().trim())
 }
 
-fn collect_block_matches(
-    note: &NoteDocument,
-    query: &str,
-) -> Vec<(i64, WorkspaceBlockSearchResult)> {
-    flatten_note_blocks(&note.content)
-        .into_iter()
-        .enumerate()
-        .filter_map(|(block_index, block_text)| {
-            let score = text_search_score(query, &block_text)?;
-            let snippet = build_match_snippet(&block_text, query);
-            let result = WorkspaceBlockSearchResult {
-                id: format!("{}:{}", note.id, block_index),
-                note_id: note.id.clone(),
-                note_title: note.title.clone(),
-                folder_id: note.folder_id.clone(),
+fn collect_block_search_rows<P: rusqlite::Params>(
+    stmt: &mut rusqlite::CachedStatement<'_>,
+    query_params: P,
+    normalized_query: &str,
+    matches: &mut Vec<(i64, WorkspaceBlockSearchResult)>,
+) -> Result<(), String> {
+    let rows = stmt
+        .query_map(query_params, |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, Option<String>>(2)?,
+                row.get::<_, i64>(3)? as usize,
+                row.get::<_, String>(4)?,
+            ))
+        })
+        .map_err(|error| error.to_string())?;
+    for row in rows {
+        let (note_id, note_title, folder_id, block_index, block_text) =
+            row.map_err(|error| error.to_string())?;
+        let Some(score) = text_search_score_normalized(normalized_query, &block_text) else {
+            continue;
+        };
+        let snippet = build_match_snippet_normalized(&block_text, normalized_query);
+        matches.push((
+            score,
+            WorkspaceBlockSearchResult {
+                id: format!("{note_id}:{block_index}"),
+                note_id,
+                note_title,
+                folder_id,
                 block_index,
                 snippet,
                 block_text,
-            };
-            Some((score, result))
-        })
-        .collect()
+            },
+        ));
+    }
+    Ok(())
 }
 
-/// Parses every note file in the workspace, skipping unreadable or unparseable ones.
-/// `event` names the calling command in the error log.
-pub(super) fn load_workspace_notes(
-    workspace_path: &str,
-    event: &str,
-) -> Result<Vec<NoteDocument>, String> {
-    let notes_dir = notes_dir_path(workspace_path);
-    if !notes_dir.exists() {
-        return Ok(vec![]);
-    }
-
-    let entries = std::fs::read_dir(notes_dir).map_err(|error| {
-        let message = error.to_string();
-        let _ = crate::logging::logger().error(
-            "tauri.note",
-            event,
-            "Failed to read notes directory",
-            note_error_context(workspace_path, "io", message.clone()),
-        );
-        message
-    })?;
-
-    let mut notes = Vec::new();
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.extension().and_then(|value| value.to_str()) != Some("nevo") {
-            continue;
-        }
-        let Ok(content) = std::fs::read_to_string(&path) else {
-            continue;
-        };
-        if let Ok(note) = serde_json::from_str::<NoteDocument>(&content) {
-            notes.push(note);
-        }
-    }
-    Ok(notes)
-}
-
-// Offload to a blocking thread: this walks and parses every note file in the
-// workspace, which would otherwise freeze the WebKitGTK UI thread on large
-// workspaces (see AGENTS.md "Platform Gotchas").
+// Offload to a blocking thread: queries the SQLite FTS5 block index so the UI
+// thread is never blocked.
 #[tauri::command]
 pub async fn search_workspace_blocks(
     workspace_path: String,
@@ -257,7 +230,7 @@ pub(crate) fn search_workspace_blocks_sync(
     query: String,
 ) -> Result<Vec<WorkspaceBlockSearchResult>, String> {
     let logger = crate::logging::logger();
-    let workspace_path = normalize_workspace_path(&workspace_path).inspect_err(|message| {
+    let workspace = normalize_workspace_path(&workspace_path).inspect_err(|message| {
         let _ = logger.error(
             "tauri.note",
             "search_workspace_blocks",
@@ -269,7 +242,7 @@ pub(crate) fn search_workspace_blocks_sync(
             }),
         );
     })?;
-    let workspace_path = workspace_path.to_string_lossy().into_owned();
+    let workspace_path = workspace.to_string_lossy().into_owned();
     let normalized_query = normalize_search_text(&query);
     let diagnostics_enabled = workspace::is_extended_diagnostics_enabled(&workspace_path);
 
@@ -277,9 +250,45 @@ pub(crate) fn search_workspace_blocks_sync(
         return Ok(vec![]);
     }
 
+    let connection = crate::commands::note_index::index::open_backfilled_notes_index(
+        &workspace,
+        &workspace_path,
+    )?;
+
     let mut matches = Vec::<(i64, WorkspaceBlockSearchResult)>::new();
-    for note in load_workspace_notes(&workspace_path, "search_workspace_blocks")? {
-        matches.extend(collect_block_matches(&note, &normalized_query));
+    let fts_query = crate::commands::note_index::index::build_fts_prefix_query(&normalized_query);
+    let mut used_fts = false;
+    if let Some(ref fts) = fts_query {
+        used_fts = true;
+        let mut stmt = connection
+            .prepare_cached(
+                "SELECT nb.note_id, n.title, n.folder_id, nb.block_index, nb.text
+                 FROM note_blocks_fts f
+                 JOIN note_blocks nb ON nb.id = f.rowid
+                 JOIN notes_index n ON n.note_id = nb.note_id
+                 WHERE note_blocks_fts MATCH ?1
+                 ORDER BY bm25(note_blocks_fts)
+                 LIMIT 300",
+            )
+            .map_err(|error| error.to_string())?;
+        collect_block_search_rows(
+            &mut stmt,
+            rusqlite::params![fts],
+            &normalized_query,
+            &mut matches,
+        )?;
+    }
+
+    // Fallback to indexed note_blocks scan if FTS returned 0 hits (e.g. mid-word substring or fuzzy subsequence).
+    if !used_fts || matches.is_empty() {
+        let mut stmt = connection
+            .prepare_cached(
+                "SELECT nb.note_id, n.title, n.folder_id, nb.block_index, nb.text
+                 FROM note_blocks nb
+                 JOIN notes_index n ON n.note_id = nb.note_id",
+            )
+            .map_err(|error| error.to_string())?;
+        collect_block_search_rows(&mut stmt, [], &normalized_query, &mut matches)?;
     }
 
     matches.sort_by(|(left_score, left), (right_score, right)| {

@@ -116,8 +116,23 @@ export function usePdfAnnotations(
     await persist()
   }
 
+  async function updateAnnotationColor(id: string, color: PdfHighlightColor | string) {
+    const now = new Date().toISOString()
+    annotations.value = annotations.value.map(item =>
+      item.id === id ? { ...item, color, updatedAt: now } : item,
+    )
+    await persist()
+  }
+
   async function deleteAnnotation(id: string) {
     annotations.value = annotations.value.filter(item => item.id !== id)
+    await persist()
+  }
+
+  async function deleteAnnotations(ids: string[]) {
+    if (ids.length === 0) return
+    const idSet = new Set(ids)
+    annotations.value = annotations.value.filter(item => !idSet.has(item.id))
     await persist()
   }
 
@@ -132,6 +147,8 @@ export function usePdfAnnotations(
     saving,
     addAnnotation,
     updateAnnotationComment,
+    updateAnnotationColor,
     deleteAnnotation,
+    deleteAnnotations,
   }
 }

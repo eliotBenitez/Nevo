@@ -1,4 +1,4 @@
-import { computed, getCurrentInstance, ref, watch, type Ref } from 'vue'
+import { computed, getCurrentInstance, onScopeDispose, ref, watch, type Ref } from 'vue'
 import { useWorkspaceStore } from '../../stores/workspace'
 import type { WorkspaceManifest } from '../../types/workspace'
 import { appLogger } from '../../utils/logger'
@@ -54,6 +54,7 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
   })
 
   function clearBlockSearchState() {
+    cancelBlockSearchTimer()
     latestSearchToken += 1
     isLoadingBlocks.value = false
     blockResults.value = []
@@ -63,7 +64,8 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
   async function runBlockSearch(queryText: string) {
     // Gated on the backend rather than the workspace path: a cloud workspace
     // has no path but searches its own client-side index.
-    if (!workspaceStore.backend || !queryText) {
+    const currentBackend = workspaceStore.backend
+    if (!currentBackend || !queryText) {
       blockResults.value = []
       pdfResults.value = []
       isLoadingBlocks.value = false
@@ -74,22 +76,24 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
     isLoadingBlocks.value = true
 
     try {
-      const blocks = await workspaceStore.backend.searchWorkspaceBlocks(queryText)
+      const blocksPromise = currentBackend.searchWorkspaceBlocks(queryText)
+      const pdfsPromise = typeof currentBackend.searchWorkspacePdfs === 'function'
+        ? Promise.resolve().then(() => currentBackend.searchWorkspacePdfs(queryText)).catch(() => [])
+        : Promise.resolve([])
+
+      const [blocks, pdfs] = await Promise.all([blocksPromise, pdfsPromise])
       if (currentToken !== latestSearchToken) return
+
       blockResults.value = blocks.map(result => ({
         ...result,
         type: 'block',
         id: result.id || `${result.noteId}:${result.blockIndex}`,
       }))
-      if (typeof workspaceStore.backend.searchWorkspacePdfs === 'function') {
-        const pdfs = await Promise.resolve(workspaceStore.backend.searchWorkspacePdfs(queryText)).catch(() => [])
-        if (currentToken !== latestSearchToken) return
-        if (Array.isArray(pdfs)) {
-          pdfResults.value = pdfs.map(result => ({
-            ...result,
-            type: 'pdf',
-          }))
-        }
+      if (Array.isArray(pdfs)) {
+        pdfResults.value = pdfs.map(result => ({
+          ...result,
+          type: 'pdf',
+        }))
       }
     } catch (error) {
       if (currentToken !== latestSearchToken) return
@@ -131,13 +135,25 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
     reset()
   }
 
+  let blockSearchTimer: ReturnType<typeof setTimeout> | null = null
+  function cancelBlockSearchTimer() {
+    if (blockSearchTimer !== null) {
+      clearTimeout(blockSearchTimer)
+      blockSearchTimer = null
+    }
+  }
+
   watch(normalizedQuery, (nextQuery) => {
     activeIndex.value = -1
+    cancelBlockSearchTimer()
     if (!nextQuery) {
       clearBlockSearchState()
       return
     }
-    void runBlockSearch(nextQuery)
+    blockSearchTimer = setTimeout(() => {
+      blockSearchTimer = null
+      void runBlockSearch(nextQuery)
+    }, 120)
   })
 
   watch(visibleGroups, () => {
@@ -152,6 +168,8 @@ export function useWorkspaceSearch(opts: UseWorkspaceSearchOptions) {
   watch(opts.workspacePath, () => {
     clearBlockSearchState()
   })
+
+  onScopeDispose(cancelBlockSearchTimer)
 
   return {
     instanceId,

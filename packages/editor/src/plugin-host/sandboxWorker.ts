@@ -307,7 +307,19 @@ async function processRequest(message: SandboxWorkerRequest): Promise<void> {
     return
   }
   if (message.type === 'lifecycle') {
-    await plugin[message.phase]?.()
+    switch (message.phase) {
+      case 'activate':
+        await plugin.activate?.()
+        break
+      case 'deactivate':
+        await plugin.deactivate?.()
+        break
+      case 'dispose':
+        await plugin.dispose?.()
+        break
+      default:
+        throw new Error(`Unknown lifecycle phase: ${String((message as { phase?: unknown }).phase)}`)
+    }
     success(message.requestId, null)
     return
   }
@@ -325,8 +337,13 @@ async function processRequest(message: SandboxWorkerRequest): Promise<void> {
       dataVersion <= message.targetDataVersion;
       dataVersion += 1
     ) {
-      const migration = plugin.migrations?.[dataVersion]
-      if (!migration) throw new Error(`Missing plugin migration for dataVersion ${dataVersion}`)
+      const migrations = plugin.migrations
+      const migration = migrations && Object.prototype.hasOwnProperty.call(migrations, dataVersion)
+        ? migrations[dataVersion]
+        : undefined
+      if (typeof migration !== 'function') {
+        throw new Error(`Missing plugin migration for dataVersion ${dataVersion}`)
+      }
       const result = await migration({
         fromDataVersion: current.dataVersion,
         storage: current.storage,
@@ -348,7 +365,9 @@ async function processRequest(message: SandboxWorkerRequest): Promise<void> {
     return
   }
   const handler = handlers.get(message.invocation.handlerId)
-  if (!handler) throw new Error(`Unknown sandbox handler: ${message.invocation.handlerId}`)
+  if (typeof handler !== 'function') {
+    throw new Error(`Unknown sandbox handler: ${message.invocation.handlerId}`)
+  }
   const controller = new AbortController()
   pending.set(message.requestId, controller)
   try {

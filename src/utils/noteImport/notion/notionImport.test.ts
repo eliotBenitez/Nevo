@@ -68,6 +68,18 @@ describe('Notion import helpers', () => {
     expect(JSON.stringify(callout)).toContain('Remember')
   })
 
+  it('strips script/style tags with malformed closing tags and avoids double-unescaping entities', () => {
+    const preprocessed = preprocessNotionHtml(
+      '<div>&amp;lt;b&amp;gt;Safe&amp;lt;/b&amp;gt;<script>alert(1)</script ><scr<script>ipt>alert(2)</script></div>',
+    )
+    expect(preprocessed.markdown).toContain('&lt;b&gt;Safe&lt;/b&gt;')
+    expect(preprocessed.markdown).not.toContain('alert(')
+    expect(preprocessed.markdown).not.toContain('<script')
+
+    const topLevel = preprocessNotionHtml('<script>alert(1)</script >hello')
+    expect(topLevel.markdown).toBe('hello')
+  })
+
   it('removes only the leading H1 that duplicates the Notion page title', () => {
     const parsed = parseMarkdownToBlockNode('# Page\n\nIntro\n\n# Section', 'Page', undefined, { extractTitle: false })
     const normalized = normalizeNotionDocument(parsed.content, 'Page')

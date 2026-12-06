@@ -17,8 +17,11 @@ export function createChecklistItemNodeView(node: PMNode, view: EditorView, getP
 
   let currentNode = node
 
+  let lastChecked: boolean | null = null
   const sync = () => {
     const checked = currentNode.attrs.checked === true
+    if (checked === lastChecked) return
+    lastChecked = checked
     dom.dataset.checked = checked ? 'true' : 'false'
     checkbox.textContent = checked ? '☑' : '☐'
   }
@@ -69,11 +72,19 @@ export function createCalloutNodeView(node: PMNode, view: EditorView, getPos: No
 
   let currentNode = node
 
+  let lastIcon: string | null = null
+  let lastVariant: string | null = null
   const sync = () => {
     const iconValue = typeof currentNode.attrs.icon === 'string' ? currentNode.attrs.icon : '💡'
     const variantValue = typeof currentNode.attrs.variant === 'string' ? currentNode.attrs.variant : 'info'
-    dom.dataset.variant = variantValue
-    icon.textContent = iconValue
+    if (variantValue !== lastVariant) {
+      lastVariant = variantValue
+      dom.dataset.variant = variantValue
+    }
+    if (iconValue !== lastIcon) {
+      lastIcon = iconValue
+      icon.textContent = iconValue
+    }
   }
 
   const onMouseDown = (event: MouseEvent) => { event.preventDefault() }

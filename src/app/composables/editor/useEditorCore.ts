@@ -1,3 +1,4 @@
+import { getCurrentInstance } from 'vue'
 import { EditorView } from 'prosemirror-view'
 import { workspaceAssetUrl } from '../../../utils/workspaceAssetUrl'
 import { parsePdfCitationHref } from '../../../core/pdf/pdfLink'
@@ -319,8 +320,9 @@ function shouldRefreshOverlays(prevState: EditorState, nextState: EditorState, t
 }
 
 export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) {
-  // Captured synchronously (Pinia active during component setup) for use in
-  // the async note-setup path.
+  // Captured synchronously (Pinia & Vue app context active during component setup)
+  // for use in the async note-setup path.
+  const appContext = getCurrentInstance()?.appContext ?? null
   const workspaceStore = useWorkspaceStore()
   const onboardingStore = useOnboardingStore()
   const ai = useAiCompletion()
@@ -348,10 +350,10 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
     contentUpdateTask.cancel()
     if (!pendingContentDoc) return null
 
-    const content = serializeDocToNoteContent(pendingContentDoc)
+    const doc = pendingContentDoc
+    const content = serializeDocToNoteContent(doc)
     pendingContentDoc = null
-    const serialized = JSON.stringify(content)
-    core.lastSerializedContent = serialized
+    core.setLastSerializedFromDoc(doc)
     core.lastSerializedContentRef = content
     // Never write back over a note whose content had to be parsed in
     // degraded (plain-text fallback) form — see contentPersistenceDisabled.
@@ -737,7 +739,13 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
       pluginHost: core.pluginHost ?? undefined,
       preParsedDoc: options.preParsedDoc,
       nodeViewOptions: {
-        ui: createEditorUiHost({ databaseRepository }),
+        ui: createEditorUiHost({
+          databaseRepository,
+          appContext,
+          workspacePath: core.workspacePath,
+          sourceNoteId: documentId,
+          onOpenNote: (noteId) => callbacks.onNoteEmbedOpen(noteId),
+        }),
         onOpenExternalUrl: (url) => { void systemCommands.openExternalUrl(url) },
         prepareEmbedProxy: ensureMediaServer,
         youTubeEmbedUrl,

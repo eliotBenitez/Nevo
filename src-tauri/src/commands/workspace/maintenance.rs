@@ -19,46 +19,47 @@ fn count_notes(tree: &[FolderMeta]) -> usize {
         .sum()
 }
 
-fn count_files_in_dir(dir: &Path) -> usize {
-    if !dir.exists() {
-        return 0;
-    }
-
-    std::fs::read_dir(dir)
-        .ok()
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| {
-            let path = entry.path();
-            if path.is_dir() {
-                count_files_in_dir(&path)
-            } else {
-                1
-            }
-        })
-        .sum()
+#[derive(Default)]
+struct WorkspaceStorageStats {
+    workspace_bytes: u64,
+    notes_bytes: u64,
+    assets_bytes: u64,
+    assets_count: usize,
+    snapshots_bytes: u64,
+    snapshots_count: usize,
 }
 
-fn dir_size_bytes(dir: &Path) -> u64 {
-    if !dir.exists() {
-        return 0;
-    }
-
-    std::fs::read_dir(dir)
-        .ok()
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| {
-            let path = entry.path();
-            if path.is_dir() {
-                dir_size_bytes(&path)
-            } else {
-                std::fs::metadata(path).map(|meta| meta.len()).unwrap_or(0)
+fn collect_storage_stats_dir(
+    dir: &Path,
+    notes_dir: &Path,
+    assets_dir: &Path,
+    snapshots_dir: &Path,
+    stats: &mut WorkspaceStorageStats,
+) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(meta) = entry.metadata() else {
+            continue;
+        };
+        if meta.is_dir() {
+            collect_storage_stats_dir(&path, notes_dir, assets_dir, snapshots_dir, stats);
+        } else {
+            let len = meta.len();
+            stats.workspace_bytes += len;
+            if path.starts_with(notes_dir) {
+                stats.notes_bytes += len;
+            } else if path.starts_with(assets_dir) {
+                stats.assets_bytes += len;
+                stats.assets_count += 1;
+            } else if path.starts_with(snapshots_dir) {
+                stats.snapshots_bytes += len;
+                stats.snapshots_count += 1;
             }
-        })
-        .sum()
+        }
+    }
 }
 
 fn prune_snapshot_files(
@@ -212,7 +213,9 @@ pub async fn get_workspace_diagnostics(
         .map_err(|e| e.to_string())?
 }
 
-fn get_workspace_diagnostics_sync(workspace_path: String) -> Result<WorkspaceDiagnostics, String> {
+pub(crate) fn get_workspace_diagnostics_sync(
+    workspace_path: String,
+) -> Result<WorkspaceDiagnostics, String> {
     let logger = crate::logging::logger();
     let workspace_path = normalize_workspace_path(&workspace_path).inspect_err(|message| {
         let _ = logger.error(
@@ -260,6 +263,15 @@ fn get_workspace_diagnostics_sync(workspace_path: String) -> Result<WorkspaceDia
         .map(|path| path.to_string_lossy().into_owned())
         .unwrap_or_default();
 
+    let mut storage_stats = WorkspaceStorageStats::default();
+    collect_storage_stats_dir(
+        Path::new(&workspace_str),
+        &notes_dir,
+        &assets_dir,
+        &snapshots_dir,
+        &mut storage_stats,
+    );
+
     let diagnostics = WorkspaceDiagnostics {
         workspace_path: workspace_str.clone(),
         notes_folder_path: notes_dir.to_string_lossy().into_owned(),
@@ -270,12 +282,12 @@ fn get_workspace_diagnostics_sync(workspace_path: String) -> Result<WorkspaceDia
         note_count: manifest.root_notes.len() + count_notes(&manifest.tree),
         folder_count: count_folders(&manifest.tree),
         plugin_count: list_plugins_sync(workspace_str.clone())?.len(),
-        snapshot_count: count_files_in_dir(&snapshots_dir),
-        asset_count: count_files_in_dir(&assets_dir),
-        workspace_bytes: dir_size_bytes(Path::new(&workspace_str)),
-        notes_bytes: dir_size_bytes(&notes_dir),
-        assets_bytes: dir_size_bytes(&assets_dir),
-        snapshots_bytes: dir_size_bytes(&snapshots_dir),
+        snapshot_count: storage_stats.snapshots_count,
+        asset_count: storage_stats.assets_count,
+        workspace_bytes: storage_stats.workspace_bytes,
+        notes_bytes: storage_stats.notes_bytes,
+        assets_bytes: storage_stats.assets_bytes,
+        snapshots_bytes: storage_stats.snapshots_bytes,
     };
 
     let _ = logger.debug(

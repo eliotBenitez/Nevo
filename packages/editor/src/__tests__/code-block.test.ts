@@ -301,4 +301,97 @@ describe('code-block CodeMirror 6 node view', () => {
       destroy()
     }
   })
+
+  it('lazy-mounts placeholder, activates on viewport intersection, and syncs state on setSelection', async () => {
+    vi.useFakeTimers()
+    const callbacks: IntersectionObserverCallback[] = []
+    const origIo = globalThis.IntersectionObserver
+    const origGetRect = HTMLElement.prototype.getBoundingClientRect
+
+    HTMLElement.prototype.getBoundingClientRect = () =>
+      ({ top: 5000, bottom: 5200, left: 0, right: 400, width: 400, height: 200, x: 0, y: 5000, toJSON: () => ({}) }) as DOMRect
+
+    class MockIntersectionObserver {
+      callback: IntersectionObserverCallback
+      constructor(cb: IntersectionObserverCallback) {
+        this.callback = cb
+        callbacks.push(cb)
+      }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+
+    globalThis.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver
+
+    const codeBlocks = Array.from({ length: 9 }, (_, i) => ({
+      type: 'code_block',
+      attrs: { language: 'ts' },
+      content: [{ type: 'text', text: `const x${i} = ${i}` }],
+    }))
+    const { view, mount, destroy } = mountEditor({
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'intro' }] },
+        ...codeBlocks,
+      ],
+    })
+
+    try {
+      await Promise.resolve()
+      const doms = Array.from(mount.querySelectorAll('.nv-code-block')) as HTMLElement[]
+      const dom = doms[0]
+      expect(dom).not.toBeNull()
+      expect(dom.dataset.viewportRenderState).toBe('suspended')
+      expect(mount.querySelector('.cm-editor')).toBeNull()
+      expect(dom.querySelector('.nv-code-placeholder')?.textContent).toContain('const x0 = 0')
+
+      // update() while suspended updates placeholder
+      view.dispatch(view.state.tr.insertText('2', 19))
+      expect(dom.querySelector('.nv-code-placeholder')?.textContent).toContain('const x0 = 20')
+
+      // setSelection() while suspended mounts CodeMirror AND marks viewport controller active
+      view.focus()
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 9)))
+      expect(dom.querySelector('.cm-editor')).not.toBeNull()
+      expect(dom.dataset.viewportRenderState).toBe('active')
+      expect(dom.style.minHeight).toBe('')
+
+      // Activate remaining 8 code blocks, then move selection/focus outside and scroll all offscreen
+      // so the LRU viewportRenderBudget (size 8) evicts and suspends the first block.
+      for (let i = 1; i < doms.length; i += 1) {
+        callbacks[i](
+          [{ isIntersecting: true, intersectionRatio: 1, target: doms[i] } as unknown as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        )
+      }
+      await Promise.resolve()
+
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2)))
+      ;(document.activeElement as HTMLElement | null)?.blur?.()
+      window.getSelection()?.removeAllRanges()
+      for (let i = 0; i < doms.length; i += 1) {
+        callbacks[i](
+          [{ isIntersecting: false, intersectionRatio: 0, target: doms[i] } as unknown as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        )
+      }
+      await vi.advanceTimersByTimeAsync(6_500)
+      expect(dom.dataset.viewportRenderState).toBe('suspended')
+      expect(dom.querySelector('.cm-editor')).toBeNull()
+
+      // Scrolling back into view re-mounts CodeMirror
+      callbacks[0](
+        [{ isIntersecting: true, intersectionRatio: 1, target: dom } as unknown as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      )
+      await Promise.resolve()
+      expect(dom.querySelector('.cm-editor')).not.toBeNull()
+    } finally {
+      destroy()
+      HTMLElement.prototype.getBoundingClientRect = origGetRect
+      globalThis.IntersectionObserver = origIo
+      vi.useRealTimers()
+    }
+  })
 })

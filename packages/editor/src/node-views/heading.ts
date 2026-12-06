@@ -27,8 +27,11 @@ export function createHeadingNodeView(node: PMNode, view: EditorView, getPos: No
 
   let currentNode = node
 
+  let lastCollapsed: boolean | null = null
   const sync = () => {
     const collapsed = currentNode.attrs.collapsed === true
+    if (collapsed === lastCollapsed) return
+    lastCollapsed = collapsed
     dom.dataset.collapsed = collapsed ? 'true' : 'false'
     chevron.style.transform = collapsed ? '' : 'rotate(90deg)'
     chevron.style.display = 'inline-block'

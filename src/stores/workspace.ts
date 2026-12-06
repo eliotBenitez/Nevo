@@ -28,6 +28,7 @@ import {
 import { appLogger } from '../utils/logger'
 import { applyWorkspaceStyle } from '../utils/apply-workspace-style'
 import { expandHomePath } from '../utils/workspacePath'
+import { buildSidebarPreviewText, normalizeSidebarTags } from '../utils/sidebar/sidebarNotePreviews'
 import { workspaceNoteCount } from '../utils/workspace-note-count'
 import { pauseMarketplaceRuntime } from '../core/plugins/marketplaceRuntime'
 import { isPluginAvailableForApp } from '../core/plugins/runtimeAvailability'
@@ -284,8 +285,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       manifest.value = loadedManifest
       await migrateLegacyYjsState(path, loadedManifest)
       await hydrateWorkspaceState()
-      await syncGithubAutoState()
-      await _persistRecent(path, loadedManifest)
+      void syncGithubAutoState()
+      void _persistRecent(path, loadedManifest)
       isOnboarded.value = true
     } catch (error) {
       await appLogger.error({
@@ -349,19 +350,29 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   async function hydrateWorkspaceState() {
     if (!backend.value) return
     try {
-      const [ws, pluginList, workspaceDiagnostics, previews] = await Promise.all([
+      const [ws, pluginList] = await Promise.all([
         backend.value.loadSettings(),
         backend.value.listPlugins(),
-        backend.value.getDiagnostics(),
-        backend.value.listSidebarNotePreviews(),
       ])
 
       settings.value = normalizeWorkspaceSettings(ws)
       applyWorkspaceStyle(settings.value.appearance)
       plugins.value = pluginList
-      sidebarNotePreviews.value = previews
-      diagnostics.value = workspaceDiagnostics
-      await loadCustomCss()
+
+      if (settings.value.workspace?.sidebarContentMode === 'tag-preview') {
+        await refreshSidebarNotePreviews()
+      } else {
+        void refreshSidebarNotePreviews()
+      }
+
+      if (settings.value.appearance?.customCssEnabled) {
+        await loadCustomCss()
+      } else {
+        customCss.value = ''
+        applyCustomCssStyle('', false)
+      }
+
+      void loadDiagnostics().catch(() => {})
     } catch (error) {
       await appLogger.error({
         source: 'frontend.workspace',
@@ -594,14 +605,66 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }
   }
 
+  function patchSidebarNotePreview(note: {
+    id: string
+    title: string
+    icon: string
+    updatedAt: string
+    properties?: { tags?: string[] } | null
+    content?: Parameters<typeof buildSidebarPreviewText>[0]
+    pages?: unknown[]
+  }) {
+    const existing = sidebarNotePreviews.value
+    const idx = existing.findIndex(item => item.noteId === note.id)
+    if (idx === -1) {
+      if (existing.length > 0) {
+        void refreshSidebarNotePreviews()
+      }
+      return
+    }
+    const current = existing[idx]
+    const tags = Array.isArray(note.properties?.tags)
+      ? normalizeSidebarTags(note.properties.tags)
+      : current.tags
+    const previewText = note.content !== undefined
+      ? buildSidebarPreviewText(note.content)
+      : current.previewText
+    const notebookPageCount = Array.isArray(note.pages)
+      ? note.pages.length
+      : current.notebookPageCount
+    const updated = {
+      ...current,
+      title: note.title,
+      icon: note.icon,
+      updatedAt: note.updatedAt,
+      tags,
+      previewText,
+      ...(notebookPageCount !== undefined ? { notebookPageCount } : {}),
+    }
+    // Move updated item to front if it is now the newest (usual autosave case),
+    // or replace in-place otherwise.
+    if (idx === 0 || updated.updatedAt >= existing[0].updatedAt) {
+      const next = [updated, ...existing.slice(0, idx), ...existing.slice(idx + 1)]
+      sidebarNotePreviews.value = next
+    } else {
+      const next = existing.slice()
+      next[idx] = updated
+      sidebarNotePreviews.value = next
+    }
+  }
+
   async function refreshSidebarNotePreviews() {
-    if (!backend.value) {
+    const targetBackend = backend.value
+    if (!targetBackend) {
       sidebarNotePreviews.value = []
       return
     }
     try {
-      sidebarNotePreviews.value = await backend.value.listSidebarNotePreviews()
+      const previews = await targetBackend.listSidebarNotePreviews()
+      if (backend.value !== targetBackend) return
+      sidebarNotePreviews.value = previews
     } catch (error) {
+      if (backend.value !== targetBackend) return
       await appLogger.warn({
         source: 'frontend.workspace',
         event: 'refresh_sidebar_note_previews',
@@ -769,13 +832,17 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function loadDiagnostics() {
-    if (!backend.value) {
+    const targetBackend = backend.value
+    if (!targetBackend) {
       diagnostics.value = null
       return
     }
     try {
-      diagnostics.value = await backend.value.getDiagnostics()
+      const nextDiagnostics = await targetBackend.getDiagnostics()
+      if (backend.value !== targetBackend) return
+      diagnostics.value = nextDiagnostics
     } catch (error) {
+      if (backend.value !== targetBackend) return
       await appLogger.error({
         source: 'frontend.workspace',
         event: 'load_diagnostics',
@@ -850,6 +917,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     saveCustomCss,
     updateLastContext,
     saveWorkspaceManifest,
+    patchSidebarNotePreview,
     refreshSidebarNotePreviews,
     reloadPlugins,
     setPluginEnabled,

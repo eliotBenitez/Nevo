@@ -308,6 +308,7 @@ pub(crate) fn ensure_bundled_system_plugins(workspace_path: &str) -> Result<(), 
         let manifest_path = plugin_dir.join("manifest.json");
         let mut should_write = true;
 
+        let mut existing_manifest_content: Option<String> = None;
         if manifest_path.exists() {
             let existing_content =
                 std::fs::read_to_string(&manifest_path).map_err(|error| error.to_string())?;
@@ -318,16 +319,28 @@ pub(crate) fn ensure_bundled_system_plugins(workspace_path: &str) -> Result<(), 
                     manifest.enabled = existing.enabled;
                 }
             }
+            existing_manifest_content = Some(existing_content);
         }
 
         if !should_write {
             continue;
         }
 
-        std::fs::create_dir_all(&plugin_dir).map_err(|error| error.to_string())?;
         let content = serde_json::to_string_pretty(&manifest).map_err(|error| error.to_string())?;
-        std::fs::write(&manifest_path, content).map_err(|error| error.to_string())?;
-        std::fs::write(plugin_dir.join("index.js"), index_js).map_err(|error| error.to_string())?;
+        let index_path = plugin_dir.join("index.js");
+        let manifest_matches = existing_manifest_content.as_deref() == Some(content.as_str());
+        let index_matches = std::fs::read_to_string(&index_path).ok().as_deref() == Some(index_js);
+        if manifest_matches && index_matches {
+            continue;
+        }
+
+        std::fs::create_dir_all(&plugin_dir).map_err(|error| error.to_string())?;
+        if !manifest_matches {
+            std::fs::write(&manifest_path, content).map_err(|error| error.to_string())?;
+        }
+        if !index_matches {
+            std::fs::write(&index_path, index_js).map_err(|error| error.to_string())?;
+        }
     }
 
     Ok(())

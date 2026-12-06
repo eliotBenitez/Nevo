@@ -38,18 +38,27 @@ interface UseWorkspaceHomeOptions {
 function collectWorkspaceEntities(manifest: WorkspaceManifest | null) {
   const notes: NoteMeta[] = []
   const folders: FolderMeta[] = []
-  if (!manifest) return { notes, folders }
+  const noteMap = new Map<string, NoteMeta>()
+  const folderMap = new Map<string, FolderMeta>()
+  if (!manifest) return { notes, folders, noteMap, folderMap }
 
-  notes.push(...manifest.rootNotes)
+  for (const note of manifest.rootNotes) {
+    notes.push(note)
+    noteMap.set(note.id, note)
+  }
   const visitFolders = (items: FolderMeta[]) => {
     for (const folder of items) {
       folders.push(folder)
-      notes.push(...folder.notes)
+      folderMap.set(folder.id, folder)
+      for (const note of folder.notes) {
+        notes.push(note)
+        noteMap.set(note.id, note)
+      }
       visitFolders(folder.children)
     }
   }
   visitFolders(manifest.tree)
-  return { notes, folders }
+  return { notes, folders, noteMap, folderMap }
 }
 
 function validTimestamp(value: string | null | undefined): number | null {
@@ -86,6 +95,15 @@ export function useWorkspaceHome(options: UseWorkspaceHomeOptions) {
   function resolveFavorite(favorite: WorkspaceHomeFavorite): WorkspaceHomeItem {
     return { ...resolveFavoriteTarget(favorite), typeLabel: typeLabel(favorite) }
   }
+
+  const boardMap = computed(() => {
+    const map = new Map<string, KanbanBoardMeta>()
+    if (!options.kanbanEnabled.value) return map
+    for (const board of options.boards.value) {
+      map.set(board.id, board)
+    }
+    return map
+  })
 
   function resolveFavoriteTarget(favorite: WorkspaceHomeFavorite): Omit<WorkspaceHomeItem, 'typeLabel'> {
     const key = workspaceHomeFavoriteKey(favorite)
@@ -137,7 +155,7 @@ export function useWorkspaceHome(options: UseWorkspaceHomeOptions) {
     }
 
     if (favorite.kind === 'note') {
-      const note = entities.value.notes.find(item => item.id === favorite.id)
+      const note = entities.value.noteMap.get(favorite.id)
       return {
         key,
         favorite,
@@ -152,7 +170,7 @@ export function useWorkspaceHome(options: UseWorkspaceHomeOptions) {
     }
 
     if (favorite.kind === 'folder') {
-      const folder = entities.value.folders.find(item => item.id === favorite.id)
+      const folder = entities.value.folderMap.get(favorite.id)
       return {
         key,
         favorite,
@@ -166,9 +184,7 @@ export function useWorkspaceHome(options: UseWorkspaceHomeOptions) {
       }
     }
 
-    const board = options.kanbanEnabled.value
-      ? options.boards.value.find(item => item.id === favorite.id)
-      : undefined
+    const board = boardMap.value.get(favorite.id)
     return {
       key,
       favorite,

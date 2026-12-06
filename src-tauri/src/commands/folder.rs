@@ -187,7 +187,10 @@ pub(crate) fn rename_folder_sync(
     let _manifest_guard = manifest_lock.lock().map_err(|error| error.to_string())?;
     let mut manifest = load_manifest(&workspace_path)?;
     rename_in_tree(&mut manifest.tree, &folder_id, &title);
-    save_manifest(&workspace_path, &manifest)
+    save_manifest(&workspace_path, &manifest)?;
+    let _ =
+        crate::commands::note_index::index::update_folder_paths(&workspace_path, &manifest.tree);
+    Ok(())
 }
 
 #[tauri::command]
@@ -324,15 +327,16 @@ fn unindex_trashed_notes(workspace_path: &str, folder_id: &str, trashed_note_ids
     // (note_index::reindex_all), and restoring one of these notes later
     // already re-upserts it via note::trash::restore_from_trash, so a
     // failure here must not fail the folder delete.
-    for note_id in trashed_note_ids {
-        if let Err(message) = note_index::remove_note(Path::new(workspace_path), note_id) {
+    if !trashed_note_ids.is_empty() {
+        if let Err(message) = note_index::remove_notes(Path::new(workspace_path), trashed_note_ids)
+        {
             let _ = crate::logging::logger().warn(
                 "tauri.folder",
                 "delete_folder",
-                "Failed to remove note from metadata index",
+                "Failed to remove notes from metadata index",
                 true,
                 note_error_context(workspace_path, "note_index", message)
-                    .with_payload(serde_json::json!({ "noteId": note_id, "folderId": folder_id })),
+                    .with_payload(serde_json::json!({ "folderId": folder_id })),
             );
         }
     }
@@ -452,5 +456,56 @@ mod tests {
 
         let manifest_after = load_manifest(&workspace_path).expect("load manifest");
         assert!(find_in_tree(&manifest_after.tree, &folder.id).is_none());
+    }
+
+    #[test]
+    fn rename_folder_updates_sidebar_note_previews_folder_paths() {
+        let ws = TestWorkspace::new();
+        let workspace_path = ws.path_string();
+
+        let parent = create_folder_sync(
+            workspace_path.clone(),
+            None,
+            "Old Parent".to_string(),
+            "📁".to_string(),
+        )
+        .expect("create parent folder");
+        let child = create_folder_sync(
+            workspace_path.clone(),
+            Some(parent.id.clone()),
+            "Child".to_string(),
+            "📁".to_string(),
+        )
+        .expect("create child folder");
+        let note = crate::commands::note::create_note_impl(
+            workspace_path.clone(),
+            Some(child.id),
+            "Nested Note".to_string(),
+            "📄".to_string(),
+        )
+        .expect("create nested note");
+
+        let before = crate::commands::note::list_sidebar_note_previews_impl(workspace_path.clone())
+            .expect("list previews before rename");
+        assert_eq!(
+            before
+                .iter()
+                .find(|p| p.note_id == note.id)
+                .map(|p| p.folder_path.as_str()),
+            Some("Old Parent / Child")
+        );
+
+        rename_folder_sync(workspace_path.clone(), parent.id, "New Parent".to_string())
+            .expect("rename parent folder");
+
+        let after = crate::commands::note::list_sidebar_note_previews_impl(workspace_path)
+            .expect("list previews after rename");
+        assert_eq!(
+            after
+                .iter()
+                .find(|p| p.note_id == note.id)
+                .map(|p| p.folder_path.as_str()),
+            Some("New Parent / Child")
+        );
     }
 }

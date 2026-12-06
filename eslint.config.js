@@ -47,6 +47,7 @@ export default tseslint.config(
       // Local git worktrees carry their own tsconfig and confuse the TS parser.
       '.worktrees/**',
       '.claude/**',
+      '.agents/**',
       // Local visual-QA sessions, probes and build output (git-ignored).
       '.qa/**',
     ],

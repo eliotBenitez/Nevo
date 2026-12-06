@@ -25,10 +25,10 @@ export function collectDatabaseIds(doc: PMNode): Set<string> {
  */
 export function collectRemovedDatabaseIds(previousDoc: PMNode, transaction: Transaction): string[] {
   const candidates = new Set<string>()
-  let doc = previousDoc
 
-  for (const step of transaction.steps) {
-    const map = step.getMap()
+  for (let i = 0; i < transaction.steps.length; i += 1) {
+    const doc = i === 0 ? previousDoc : (transaction.docs[i] ?? previousDoc)
+    const map = transaction.steps[i].getMap()
     map.forEach((oldStart, oldEnd) => {
       if (oldEnd <= oldStart) return
       doc.nodesBetween(oldStart, oldEnd, node => {
@@ -36,10 +36,9 @@ export function collectRemovedDatabaseIds(previousDoc: PMNode, transaction: Tran
         if (id) candidates.add(id)
       })
     })
-    const result = step.apply(doc)
-    if (result.doc) doc = result.doc
   }
 
+  if (candidates.size === 0) return []
   const retained = collectDatabaseIds(transaction.doc)
   return [...candidates].filter(id => !retained.has(id))
 }

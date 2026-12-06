@@ -2,7 +2,8 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
 import { loadPdfJs } from './pdfjsLoader'
-import type { PdfAnnotation } from '../../types/pdf'
+import { applyTextLayerHighlights } from './pdfSearch'
+import type { PdfAnnotation, PdfHighlightRect } from '../../types/pdf'
 
 const props = defineProps<{
   pdfDoc: PDFDocumentProxy
@@ -10,11 +11,13 @@ const props = defineProps<{
   scale: number
   annotations: PdfAnnotation[]
   activeAnnotationId?: string | null
+  selectionRects?: PdfHighlightRect[]
+  searchQuery?: string
+  activeSearchMatchIndex?: number | null
   scrollRoot: HTMLElement | null
 }>()
 
 const emit = defineEmits<{
-  'select-annotation': [id: string]
   'page-visible': [pageNumber: number]
 }>()
 
@@ -25,11 +28,25 @@ const textLayerRef = ref<HTMLElement | null>(null)
 const pageWidth = ref(612)
 const pageHeight = ref(792)
 const isVisible = ref(false)
+const textLayerRendered = ref(false)
 
 let observer: IntersectionObserver | null = null
 let activeRenderTask: RenderTask | null = null
 let activeTextLayer: { cancel: () => void } | null = null
 let renderSeq = 0
+let renderedKey = ''
+
+function syncSearchHighlights(scrollToActive: boolean) {
+  if (!textLayerRendered.value || !textLayerRef.value) return
+  const activeMark = applyTextLayerHighlights(
+    textLayerRef.value,
+    props.searchQuery ?? '',
+    props.activeSearchMatchIndex ?? null,
+  )
+  if (scrollToActive && activeMark) {
+    activeMark.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' })
+  }
+}
 
 function cancelActiveRender() {
   if (activeRenderTask) {
@@ -48,8 +65,11 @@ async function renderPage() {
   const textLayerEl = textLayerRef.value
   if (!canvas || !textLayerEl) return
 
+  const key = `${props.pageNumber}:${props.scale}`
   const seq = ++renderSeq
   cancelActiveRender()
+  renderedKey = ''
+  textLayerRendered.value = false
 
   try {
     const page: PDFPageProxy = await props.pdfDoc.getPage(props.pageNumber)
@@ -81,6 +101,9 @@ async function renderPage() {
 
     textLayerEl.innerHTML = ''
     textLayerEl.style.setProperty('--scale-factor', String(props.scale))
+    textLayerEl.style.setProperty('--total-scale-factor', String(props.scale))
+    textLayerEl.style.setProperty('--scale-round-x', '1px')
+    textLayerEl.style.setProperty('--scale-round-y', '1px')
     const pdfjs = await loadPdfJs()
     if (seq !== renderSeq) return
     const textContent = await page.getTextContent()
@@ -95,6 +118,9 @@ async function renderPage() {
     await textLayer.render()
     if (seq !== renderSeq) return
     activeTextLayer = null
+    renderedKey = key
+    textLayerRendered.value = true
+    syncSearchHighlights(props.activeSearchMatchIndex != null)
   } catch {
     // Rendering can be cancelled on rapid zoom/scroll; ignore cancelled renders.
   }
@@ -113,7 +139,9 @@ function setupObserver() {
           if (entry.intersectionRatio >= 0.35) {
             emit('page-visible', props.pageNumber)
           }
-          void renderPage()
+          if (renderedKey !== `${props.pageNumber}:${props.scale}`) {
+            void renderPage()
+          }
         }
       }
     },
@@ -135,9 +163,14 @@ watch(() => props.scrollRoot, () => {
 })
 
 watch([() => props.pdfDoc, () => props.pageNumber, () => props.scale], () => {
+  renderedKey = ''
   if (isVisible.value) {
     void renderPage()
   }
+})
+
+watch([() => props.searchQuery, () => props.activeSearchMatchIndex], () => {
+  syncSearchHighlights(props.activeSearchMatchIndex != null)
 })
 
 onBeforeUnmount(() => {
@@ -158,10 +191,9 @@ onBeforeUnmount(() => {
     <canvas ref="canvasRef" class="pdf-page__canvas" />
     <div class="pdf-page__highlights" aria-hidden="true">
       <template v-for="ann in annotations" :key="ann.id">
-        <button
+        <div
           v-for="(rect, idx) in ann.rects"
           :key="`${ann.id}-${idx}`"
-          type="button"
           class="pdf-highlight-rect"
           :class="[`pdf-highlight-rect--${ann.color}`, { 'is-active': activeAnnotationId === ann.id }]"
           :style="{
@@ -170,9 +202,19 @@ onBeforeUnmount(() => {
             width: `${rect.width * 100}%`,
             height: `${rect.height * 100}%`,
           }"
-          @click.stop="emit('select-annotation', ann.id)"
         />
       </template>
+      <div
+        v-for="(rect, idx) in selectionRects ?? []"
+        :key="`sel-${idx}`"
+        class="pdf-selection-rect"
+        :style="{
+          left: `${rect.x * 100}%`,
+          top: `${rect.y * 100}%`,
+          width: `${rect.width * 100}%`,
+          height: `${rect.height * 100}%`,
+        }"
+      />
     </div>
     <div ref="textLayerRef" class="pdf-page__text-layer textLayer" />
   </div>

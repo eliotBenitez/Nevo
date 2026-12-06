@@ -76,6 +76,11 @@ export interface EditorQueryBlockProps {
   onEditRequest: (event?: MouseEvent) => void
 }
 
+export interface EditorPdfPreviewProps {
+  src: string
+  filename: string
+}
+
 export interface EditorUiHost {
   /** Mounts an icon into `target`; returns its cleanup. */
   icon(target: HTMLElement, name: EditorIconName, size?: number): () => void
@@ -83,4 +88,5 @@ export interface EditorUiHost {
   popupMenu: WidgetMount<EditorPopupMenuProps>
   databaseBlock: WidgetMount<EditorDatabaseBlockProps>
   queryBlock: WidgetMount<EditorQueryBlockProps>
+  pdfPreview?: WidgetMount<EditorPdfPreviewProps>
 }

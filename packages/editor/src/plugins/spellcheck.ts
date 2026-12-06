@@ -249,8 +249,12 @@ export function createSpellcheckPlugin(options: SpellcheckPluginOptions): Plugin
           try {
             const results = await options.checkBlocks(Array.from(uncachedMap.values()))
             if (destroyed || currentSeq !== requestSeq) return
+            const uncachedById = new Map<string, SpellcheckBlockInput>()
+            for (const input of uncachedMap.values()) {
+              uncachedById.set(input.id, input)
+            }
             for (const res of results) {
-              const input = Array.from(uncachedMap.values()).find(b => b.id === res.id)
+              const input = uncachedById.get(res.id)
               if (input) {
                 setBoundedCache(blockCache, input.text, res.errors)
               }

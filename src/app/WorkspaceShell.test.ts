@@ -768,6 +768,7 @@ describe('WorkspaceShell', () => {
     const input = document.body.querySelector<HTMLInputElement>('.search-overlay__input')
     input!.value = 'alpha'
     input!.dispatchEvent(new Event('input', { bubbles: true }))
+    await new Promise(resolve => setTimeout(resolve, 130))
     await flushUi()
 
     const resultButton = Array.from(document.body.querySelectorAll<HTMLButtonElement>('button'))

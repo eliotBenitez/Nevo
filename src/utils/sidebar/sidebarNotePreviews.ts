@@ -61,8 +61,10 @@ export function normalizeSidebarTags(tags: readonly string[] | undefined): strin
   return normalized
 }
 
+const previewTitleCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+
 function comparePreviewTitle(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  return previewTitleCollator.compare(a, b)
 }
 
 export function sortSidebarPreviews(

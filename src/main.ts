@@ -48,7 +48,14 @@ async function bootstrap() {
   window.addEventListener('dragover', blockUnhandledFileDrop)
   window.addEventListener('drop', blockUnhandledFileDrop)
 
-  const restored = await workspaceStore.restoreLastWorkspace()
+  const hasLastWorkspace = workspaceStore.recents.length > 0
+  const shellPrefetch = hasLastWorkspace
+    ? import('./app/WorkspaceShell.vue').catch(() => null)
+    : Promise.resolve(null)
+  const [restored] = await Promise.all([
+    workspaceStore.restoreLastWorkspace(),
+    shellPrefetch,
+  ])
   await router.replace(restored ? '/workspace' : '/onboarding')
 
   app.mount('#app')

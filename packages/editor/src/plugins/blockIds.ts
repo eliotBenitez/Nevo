@@ -1,5 +1,25 @@
-import { Plugin } from 'prosemirror-state'
+import { Plugin, type Transaction } from 'prosemirror-state'
 import type { Node as PMNode } from 'prosemirror-model'
+import { ReplaceStep, type Step } from 'prosemirror-transform'
+
+function isPureInlineOrDeleteStep(step: Step): boolean {
+  if (!(step instanceof ReplaceStep)) return false
+  const { slice } = step
+  if (slice.size === 0) return true
+  if (slice.openStart !== 0 || slice.openEnd !== 0) return false
+  for (let i = 0; i < slice.content.childCount; i += 1) {
+    if (!slice.content.child(i).isInline) return false
+  }
+  return true
+}
+
+function canTransactionDuplicateBlockIds(tr: Transaction): boolean {
+  if (!tr.docChanged) return false
+  for (const step of tr.steps) {
+    if (!isPureInlineOrDeleteStep(step)) return true
+  }
+  return false
+}
 
 /**
  * Generates a fresh stable block id. Mirrors the `crypto.randomUUID`-with-
@@ -52,7 +72,7 @@ function collectAttrDuplicatePositions(
 export function createBlockIdRekeyPlugin(): Plugin {
   return new Plugin({
     appendTransaction(transactions, _oldState, newState) {
-      if (!transactions.some((tr) => tr.docChanged)) return null
+      if (!transactions.some(canTransactionDuplicateBlockIds)) return null
 
       const patches = new Map<number, Record<string, unknown>>()
       const collectDuplicates = (attrName: string, nodeTypeName?: string) => {

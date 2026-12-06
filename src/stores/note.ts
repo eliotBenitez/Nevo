@@ -357,7 +357,7 @@ export const useNoteStore = defineStore('note', () => {
         lastSavedAt.value = note.updatedAt
         noteCache.set(handleKey, note)
         useTreeStore().syncNoteMeta(note.id, { title: note.title, icon: note.icon }, note.updatedAt)
-        void workspaceStore.refreshSidebarNotePreviews()
+        workspaceStore.patchSidebarNotePreview(note)
       } else {
         isDirty.value = true
         saveStatus.value = 'unsaved'
@@ -454,7 +454,7 @@ export const useNoteStore = defineStore('note', () => {
   function setCanvas(canvas: CanvasSnapshotV1) {
     const note = activeNote.value
     if (!note || formatFor(note).status !== 'document' || note.canvas === canvas) return
-    note.canvas = canvas
+    note.canvas = markRaw(canvas)
     isDirty.value = true
     dirtyRevision.value += 1
     saveStatus.value = 'unsaved'

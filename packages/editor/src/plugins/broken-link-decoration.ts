@@ -33,7 +33,8 @@ export interface BrokenLinkPluginOptions {
 function transactionTouchesInternalLink(prevDoc: PMNode, tr: Transaction, internalLinkType: MarkType): boolean {
   const hasMark = (node: PMNode) => node.isText && internalLinkType.isInSet(node.marks)
   let doc = prevDoc
-  for (const step of tr.steps) {
+  for (let i = 0; i < tr.steps.length; i += 1) {
+    const step = tr.steps[i]
     const anyStep = step as unknown as { slice?: Slice; mark?: { type: MarkType } }
     if (anyStep.mark && anyStep.mark.type === internalLinkType) return true
 
@@ -59,8 +60,9 @@ function transactionTouchesInternalLink(prevDoc: PMNode, tr: Transaction, intern
       if (found) return true
     }
 
-    const result = step.apply(doc)
-    if (result.doc) doc = result.doc
+    if (i + 1 < tr.steps.length && tr.docs[i + 1]) {
+      doc = tr.docs[i + 1]
+    }
   }
   return false
 }

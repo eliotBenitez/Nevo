@@ -32,7 +32,8 @@ function hasColumnAncestor(doc: PMNode, pos: number, isColumnNode: (node: PMNode
 function transactionTouchesColumns(prevDoc: PMNode, tr: Transaction, columnType: NodeType, columnListType: NodeType): boolean {
   const isColumnNode = (node: PMNode) => node.type === columnType || node.type === columnListType
   let doc = prevDoc
-  for (const step of tr.steps) {
+  for (let i = 0; i < tr.steps.length; i += 1) {
+    const step = tr.steps[i]
     const stepMap = step.getMap()
     let touched = false
     stepMap.forEach((oldStart, oldEnd) => {
@@ -61,8 +62,9 @@ function transactionTouchesColumns(prevDoc: PMNode, tr: Transaction, columnType:
       })
       if (found) return true
     }
-    const result = step.apply(doc)
-    if (result.doc) doc = result.doc
+    if (i + 1 < tr.steps.length && tr.docs[i + 1]) {
+      doc = tr.docs[i + 1]
+    }
   }
   return false
 }

@@ -2,8 +2,10 @@ import type { FolderMeta, NoteMeta, TreeNode } from '../../types/note'
 
 export type SortMode = 'manual' | 'name-asc' | 'name-desc' | 'updated'
 
+const titleCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+
 function compareTitle(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  return titleCollator.compare(a, b)
 }
 
 function sortFolders(folders: FolderMeta[], mode: SortMode): FolderMeta[] {
@@ -62,30 +64,26 @@ export function collectFolderIds(nodes: TreeNode[]): string[] {
 export function filterTree(nodes: TreeNode[], showEmpty: boolean): TreeNode[] {
   if (showEmpty) return nodes
 
-  function hasNotesOrSubnotes(folder: FolderMeta): boolean {
-    if (folder.notes.length > 0) return true
-    return folder.children.some(hasNotesOrSubnotes)
-  }
-
-  function filterFolders(folders: FolderMeta[]): FolderMeta[] {
-    return folders
-      .filter(hasNotesOrSubnotes)
-      .map(folder => ({
-        ...folder,
-        children: filterFolders(folder.children),
-      }))
+  function filterFolder(folder: FolderMeta): FolderMeta | null {
+    const filteredChildren: FolderMeta[] = []
+    for (const child of folder.children) {
+      const kept = filterFolder(child)
+      if (kept) filteredChildren.push(kept)
+    }
+    if (folder.notes.length === 0 && filteredChildren.length === 0) {
+      return null
+    }
+    return {
+      ...folder,
+      children: filteredChildren,
+    }
   }
 
   const result: TreeNode[] = []
   for (const node of nodes) {
     if (node.kind === 'folder') {
-      if (hasNotesOrSubnotes(node.meta)) {
-        const clonedFolder = {
-          ...node.meta,
-          children: filterFolders(node.meta.children),
-        }
-        result.push({ kind: 'folder', meta: clonedFolder })
-      }
+      const kept = filterFolder(node.meta)
+      if (kept) result.push({ kind: 'folder', meta: kept })
     } else {
       result.push(node)
     }

@@ -7,6 +7,7 @@ import { isElementWithinViewportMargin } from './viewportVisibility'
 export interface ViewportRenderController {
   isActive: () => boolean
   requestRender: () => void
+  ensureActive: () => void
   destroy: () => void
 }
 
@@ -206,6 +207,19 @@ export function createViewportRenderController(
     })
   }
 
+  function ensureActive() {
+    if (destroyed) return
+    cancelSuspend()
+    budget.release(budgetEntry)
+    if (!active) {
+      active = true
+      renderGeneration++
+      cancelPlaceholderClear()
+      dom.dataset.viewportRenderState = 'active'
+      dom.style.minHeight = ''
+    }
+  }
+
   function destroy() {
     destroyed = true
     active = false
@@ -223,6 +237,7 @@ export function createViewportRenderController(
   return {
     isActive: () => active,
     requestRender,
+    ensureActive,
     destroy,
   }
 }

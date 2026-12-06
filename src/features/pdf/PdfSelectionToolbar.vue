@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Copy, GripVertical, PenLine, Quote } from '../../ui/icons'
+import { Copy, GripVertical, PenLine, Quote, Trash2 } from '../../ui/icons'
+import NvSelect from '../../ui/primitives/NvSelect.vue'
 import { trackPointerDrag } from '../../utils/pointerDrag'
 import type { PdfHighlightColor } from '../../types/pdf'
 import { PDF_HIGHLIGHT_COLORS } from './usePdfAnnotations'
@@ -21,11 +22,14 @@ const props = defineProps<{
   activeColor: PdfHighlightColor
   noteTargets: PdfNoteTargetOption[]
   defaultTargetNoteId: string | null
+  canRemoveHighlight?: boolean
+  highlightedColor?: PdfHighlightColor | string | null
 }>()
 
 const emit = defineEmits<{
   highlight: [color: PdfHighlightColor]
   'add-note': [color: PdfHighlightColor]
+  'remove-highlight': []
   'cite-in-note': [targetNoteId: string]
   'copy-citation': []
   'drag-start': []
@@ -34,7 +38,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const notePickerOpen = ref(false)
 const dragging = ref(false)
 const dragX = ref(0)
 const dragY = ref(0)
@@ -47,6 +50,10 @@ const primaryTargetId = computed(() =>
   props.defaultTargetNoteId
   ?? props.noteTargets[0]?.noteId
   ?? null,
+)
+
+const citeSelectOptions = computed(() =>
+  props.noteTargets.map(tab => ({ value: tab.noteId, label: tab.title })),
 )
 
 function resolveDropTarget(clientX: number, clientY: number): { el: HTMLElement; noteId: string; title: string } | null {
@@ -134,12 +141,14 @@ function onDragPointerDown(event: PointerEvent) {
 }
 
 function onCiteClick() {
-  if (props.noteTargets.length > 1) {
-    notePickerOpen.value = !notePickerOpen.value
-    return
-  }
   if (primaryTargetId.value) {
     emit('cite-in-note', primaryTargetId.value)
+  }
+}
+
+function onCiteSelect(noteId: string) {
+  if (noteId) {
+    emit('cite-in-note', noteId)
   }
 }
 
@@ -164,11 +173,21 @@ onBeforeUnmount(() => {
         :key="color"
         type="button"
         class="pdf-color-dot"
-        :class="[`pdf-color-dot--${color}`, { 'is-active': activeColor === color }]"
+        :class="[`pdf-color-dot--${color}`, { 'is-active': (highlightedColor ?? activeColor) === color }]"
         :title="t('pdfViewer.highlight')"
         :aria-label="t('pdfViewer.highlight')"
         @click="emit('highlight', color)"
       />
+      <button
+        v-if="canRemoveHighlight"
+        type="button"
+        class="pdf-selection-toolbar__icon-btn pdf-selection-toolbar__remove-btn"
+        :title="t('pdfViewer.removeHighlight')"
+        :aria-label="t('pdfViewer.removeHighlight')"
+        @click="emit('remove-highlight')"
+      >
+        <Trash2 :size="14" />
+      </button>
     </div>
     <span class="pdf-selection-toolbar__sep" aria-hidden="true" />
     <button
@@ -179,29 +198,28 @@ onBeforeUnmount(() => {
       <PenLine :size="14" />
       <span>{{ t('pdfViewer.addNote') }}</span>
     </button>
-    <div class="pdf-selection-toolbar__cite-wrap">
-      <button
-        type="button"
-        class="pdf-selection-toolbar__btn"
-        :disabled="!primaryTargetId"
-        @click="onCiteClick"
-      >
-        <Quote :size="14" />
-        <span>{{ t('pdfViewer.citeInNote') }}</span>
-      </button>
-      <div v-if="notePickerOpen && noteTargets.length > 0" class="pdf-cite-picker" role="menu">
-        <button
-          v-for="tab in noteTargets"
-          :key="tab.id"
-          type="button"
-          role="menuitem"
-          class="pdf-cite-picker__item"
-          @click="notePickerOpen = false; emit('cite-in-note', tab.noteId)"
-        >
-          {{ tab.title }}
-        </button>
-      </div>
+    <div v-if="noteTargets.length > 1" class="pdf-selection-toolbar__cite-select">
+      <Quote :size="14" class="pdf-selection-toolbar__cite-icon" aria-hidden="true" />
+      <NvSelect
+        :model-value="''"
+        :options="citeSelectOptions"
+        :placeholder="t('pdfViewer.citeInNote')"
+        :aria-label="t('pdfViewer.citeInNote')"
+        min-width="0px"
+        :max-menu-height="240"
+        @update:model-value="onCiteSelect"
+      />
     </div>
+    <button
+      v-else
+      type="button"
+      class="pdf-selection-toolbar__btn"
+      :disabled="!primaryTargetId"
+      @click="onCiteClick"
+    >
+      <Quote :size="14" />
+      <span>{{ t('pdfViewer.citeInNote') }}</span>
+    </button>
     <button
       type="button"
       class="pdf-selection-toolbar__btn pdf-selection-toolbar__drag"

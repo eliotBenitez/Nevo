@@ -1,7 +1,7 @@
 import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
 import { resolveNodePosition, getStringAttr, renderNodeOverflowMenu, type CoreNodeViewOptions, type NodeViewPosition } from './utils'
-import type { EditorPopupMenuProps, MountedWidget } from './uiHost'
+import type { EditorPdfPreviewProps, EditorPopupMenuProps, MountedWidget } from './uiHost'
 
 function getMimeCategory(mime: string): string {
   if (mime === 'application/pdf') return 'pdf'
@@ -65,18 +65,84 @@ export function createFileNodeView(
 
   let currentNode = node
   let previewEl: HTMLIFrameElement | null = null
+  let previewContainer: HTMLDivElement | null = null
+  let previewWidget: MountedWidget<EditorPdfPreviewProps> | null = null
   let previewRetry: ReturnType<typeof setTimeout> | null = null
 
   const clearPreviewRetry = () => {
     if (previewRetry) { clearTimeout(previewRetry); previewRetry = null }
   }
 
-  // Served over the localhost media server: the webview PDF viewer needs real HTTP, and CSP frame-src allows it.
+  const onPreviewMouseDown = (event: MouseEvent) => {
+    const target = event.target instanceof Element ? event.target : null
+    if (target?.closest('input, textarea, select, button')) return
+    if (document.activeElement === view.dom) {
+      ;(view.dom as HTMLElement).blur()
+    }
+  }
+
+  let pressedInsidePreview = false
+
+  const syncDomDraggableForPress = (event: Event) => {
+    pressedInsidePreview = Boolean(previewContainer?.contains(event.target as Node | null))
+    dom.draggable = !pressedInsidePreview
+  }
+
+  const onDomDragStart = (event: DragEvent) => {
+    if (pressedInsidePreview || previewContainer?.contains(event.target as Node | null)) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
+
+  const onPreviewDragStart = (event: DragEvent) => {
+    event.preventDefault()
+  }
+
+  const teardownPreviewContainer = () => {
+    pressedInsidePreview = false
+    dom.draggable = true
+    previewWidget?.destroy()
+    previewWidget = null
+    if (previewContainer) {
+      previewContainer.removeEventListener('mousedown', onPreviewMouseDown)
+      previewContainer.removeEventListener('dragstart', onPreviewDragStart)
+      previewContainer.remove()
+      previewContainer = null
+    }
+  }
+
+  // Prefer the app-supplied PdfViewerView widget; fall back to the localhost media iframe when absent.
   const syncPreview = (src: string, show: boolean, attempt = 0) => {
     clearPreviewRetry()
     if (!show) {
+      teardownPreviewContainer()
       previewEl?.remove()
       previewEl = null
+      return
+    }
+    if (options?.ui?.pdfPreview) {
+      previewEl?.remove()
+      previewEl = null
+      if (!previewContainer) {
+        previewContainer = document.createElement('div')
+        previewContainer.className = 'nv-file-preview nv-file-preview--pdf'
+        previewContainer.contentEditable = 'false'
+        previewContainer.tabIndex = -1
+        previewContainer.draggable = false
+        previewContainer.addEventListener('mousedown', onPreviewMouseDown)
+        previewContainer.addEventListener('dragstart', onPreviewDragStart)
+        dom.append(previewContainer)
+      }
+      const previewProps: EditorPdfPreviewProps = {
+        src,
+        filename: getStringAttr(currentNode, 'filename') || 'PDF',
+      }
+      if (previewWidget) {
+        previewWidget.update(previewProps)
+      } else {
+        previewWidget = options.ui.pdfPreview(previewContainer, previewProps)
+      }
       return
     }
     const url = options?.resolveMediaSrc?.(src) ?? null
@@ -195,13 +261,17 @@ export function createFileNodeView(
 
   card.addEventListener('mousedown', onCardMouseDown)
   card.addEventListener('click', onCardClick)
+  dom.addEventListener('pointerdown', syncDomDraggableForPress, true)
+  dom.addEventListener('mousedown', syncDomDraggableForPress, true)
+  dom.addEventListener('dragstart', onDomDragStart)
 
   sync()
 
   return {
     dom,
     stopEvent(event) {
-      return card.contains(event.target as Node)
+      const target = event.target as Node | null
+      return card.contains(target) || Boolean(previewContainer?.contains(target))
     },
     update(nextNode) {
       if (nextNode.type !== currentNode.type) return false
@@ -215,7 +285,11 @@ export function createFileNodeView(
     destroy() {
       card.removeEventListener('mousedown', onCardMouseDown)
       card.removeEventListener('click', onCardClick)
+      dom.removeEventListener('pointerdown', syncDomDraggableForPress, true)
+      dom.removeEventListener('mousedown', syncDomDraggableForPress, true)
+      dom.removeEventListener('dragstart', onDomDragStart)
       clearPreviewRetry()
+      teardownPreviewContainer()
       overflowMenu?.destroy()
       overflowMenu = null
     },

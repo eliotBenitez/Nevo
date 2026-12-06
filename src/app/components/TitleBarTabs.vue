@@ -111,11 +111,11 @@ onBeforeUnmount(() => cancelDrag?.())
       <div
         v-for="tab in tabs"
         :key="tab.id"
-        class="title-tab-wrap tw:relative tw:min-w-0"
+        class="title-tab-wrap tw:relative"
         :class="{
           'title-tab--active': tab.id === activeTabId,
           'title-tab--hovered': tab.id !== activeTabId && tab.id === hoveredTabId,
-          'title-tab--pinned tw:w-8 tw:max-w-8 tw:flex-none': tab.isPinned,
+          'title-tab--pinned tw:w-8 tw:max-w-8 tw:min-w-0 tw:flex-none': tab.isPinned,
           'tw:min-w-[104px] tw:max-w-[180px] tw:flex-[0_1_auto]': !tab.isPinned,
           'title-tab--dirty': tab.isDirty,
           'title-tab--dragging': tab.id === draggedTabId,

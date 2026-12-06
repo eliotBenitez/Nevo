@@ -17,7 +17,9 @@ export const headingFoldingKey = new PluginKey('headingFolding')
 function transactionAffectsHeadings(tr: Transaction): boolean {
   let affects = false
   let before = tr.before
-  for (const step of tr.steps) {
+  for (let i = 0; i < tr.steps.length; i += 1) {
+    const step = tr.steps[i]
+    const after = i + 1 < tr.steps.length ? (tr.docs[i + 1] ?? tr.doc) : tr.doc
     step.getMap().forEach((oldStart, oldEnd, newStart, newEnd) => {
       if (affects) return
       if (oldEnd > oldStart) {
@@ -27,14 +29,14 @@ function transactionAffectsHeadings(tr: Transaction): boolean {
         })
       }
       if (!affects && newEnd > newStart) {
-        tr.doc.nodesBetween(newStart, newEnd, (node) => {
+        after.nodesBetween(newStart, newEnd, (node) => {
           if (node.type.name === 'heading') { affects = true; return false }
           return true
         })
       }
     })
     if (affects) return true
-    before = step.apply(before).doc ?? before
+    before = after
   }
   return false
 }

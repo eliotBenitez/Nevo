@@ -63,6 +63,7 @@ design-qa.md
 IDEA.md
 
 dist-android
+dist-arch
 fix
 # Local visual-QA sessions, profiles and screenshots (tools/visual-qa)
 .qa/

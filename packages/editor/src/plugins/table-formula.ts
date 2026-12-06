@@ -81,9 +81,7 @@ function findTouchedTableStarts(prevDoc: PMNode, tr: Transaction, tableType: Nod
       recordAt(doc, oldStart, i)
       if (oldEnd > oldStart) recordAt(doc, oldEnd, i)
     })
-    const result = step.apply(doc)
-    if (!result.doc) continue
-    const nextDoc = result.doc
+    const nextDoc = i + 1 < tr.steps.length ? (tr.docs[i + 1] ?? tr.doc) : tr.doc
     stepMap.forEach((_oldStart, _oldEnd, newStart, newEnd) => {
       recordAt(nextDoc, newStart, i + 1)
       if (newEnd > newStart) recordAt(nextDoc, newEnd, i + 1)

@@ -6,8 +6,6 @@ use rusqlite::{params, OptionalExtension, Transaction};
 use serde::Serialize;
 use serde_json::Value;
 
-use super::index::reindex_all;
-use super::schema::{is_backfilled, mark_backfilled, open_notes_index};
 use crate::commands::path_utils::normalize_workspace_path;
 use crate::commands::pdf::{extract_pdf_pages, resolve_workspace_pdf_path, validate_pdf_asset_src};
 
@@ -127,16 +125,34 @@ fn ensure_pdf_extracted_tx(
             params![asset_src],
         )
         .map_err(|error| error.to_string())?;
+    transaction
+        .execute(
+            "DELETE FROM pdf_pages_fts WHERE asset_src = ?1",
+            params![asset_src],
+        )
+        .map_err(|error| error.to_string())?;
+
+    let mut insert_page = transaction
+        .prepare_cached(
+            "INSERT INTO pdf_pages(asset_src, page_number, content) VALUES (?1, ?2, ?3)",
+        )
+        .map_err(|error| error.to_string())?;
+    let mut insert_fts = transaction
+        .prepare_cached(
+            "INSERT INTO pdf_pages_fts(asset_src, page_number, filename, content) VALUES (?1, ?2, ?3, ?4)",
+        )
+        .map_err(|error| error.to_string())?;
 
     for (idx, text) in pages.iter().enumerate() {
         if text.is_empty() {
             continue;
         }
-        transaction
-            .execute(
-                "INSERT INTO pdf_pages(asset_src, page_number, content) VALUES (?1, ?2, ?3)",
-                params![asset_src, (idx + 1) as i64, text],
-            )
+        let page_num = (idx + 1) as i64;
+        insert_page
+            .execute(params![asset_src, page_num, text])
+            .map_err(|error| error.to_string())?;
+        insert_fts
+            .execute(params![asset_src, page_num, filename, text])
             .map_err(|error| error.to_string())?;
     }
     Ok(())
@@ -147,8 +163,8 @@ pub(crate) fn sync_note_pdf_links_tx(
     workspace_root: &Path,
     note_id: &str,
     content: &Value,
-) -> Result<(), String> {
-    transaction
+) -> Result<bool, String> {
+    let deleted = transaction
         .execute(
             "DELETE FROM note_pdf_links WHERE note_id = ?1",
             params![note_id],
@@ -156,6 +172,7 @@ pub(crate) fn sync_note_pdf_links_tx(
         .map_err(|error| error.to_string())?;
 
     let attachments = collect_note_pdf_attachments(content);
+    let had_attachments = !attachments.is_empty();
     for (asset_src, filename) in attachments {
         transaction
             .execute(
@@ -167,10 +184,17 @@ pub(crate) fn sync_note_pdf_links_tx(
             .map_err(|error| error.to_string())?;
         ensure_pdf_extracted_tx(transaction, workspace_root, &asset_src, &filename)?;
     }
-    Ok(())
+    Ok(deleted > 0 || had_attachments)
 }
 
 pub(crate) fn prune_unreferenced_pdfs_tx(transaction: &Transaction) -> Result<(), String> {
+    transaction
+        .execute(
+            "DELETE FROM pdf_pages_fts
+             WHERE asset_src NOT IN (SELECT DISTINCT asset_src FROM note_pdf_links)",
+            [],
+        )
+        .map_err(|error| error.to_string())?;
     transaction
         .execute(
             "DELETE FROM pdf_pages
@@ -198,7 +222,7 @@ pub(crate) fn remove_note_pdf_links_tx(
             params![note_id],
         )
         .map_err(|error| error.to_string())?;
-    prune_unreferenced_pdfs_tx(transaction)
+    Ok(())
 }
 
 fn build_pdf_snippet(page_text: &str, query: &str) -> String {
@@ -235,47 +259,15 @@ fn score_pdf_match(normalized_query: &str, filename: &str, content: &str) -> Opt
     None
 }
 
-pub(crate) fn search_workspace_pdfs_impl(
-    workspace_path: String,
-    query: String,
-) -> Result<Vec<WorkspacePdfSearchResult>, String> {
-    let trimmed = query.trim();
-    if trimmed.is_empty() {
-        return Ok(Vec::new());
-    }
-    let normalized_query = trimmed.to_lowercase();
-    let workspace = normalize_workspace_path(&workspace_path)?;
-    let workspace_str = workspace.to_string_lossy().into_owned();
-
-    let needs_backfill = {
-        let connection = open_notes_index(&workspace)?;
-        !is_backfilled(&connection)?
-    };
-    if needs_backfill {
-        reindex_all(&workspace_str)?;
-        let connection = open_notes_index(&workspace)?;
-        mark_backfilled(&connection)?;
-    }
-
-    let connection = open_notes_index(&workspace)?;
-    let mut statement = connection
-        .prepare(
-            "SELECT
-               p.asset_src,
-               COALESCE(NULLIF(l.filename, ''), m.filename, '') AS filename,
-               p.page_number,
-               p.content,
-               l.note_id,
-               COALESCE(n.title, '') AS note_title
-             FROM pdf_pages p
-             JOIN note_pdf_links l ON l.asset_src = p.asset_src
-             LEFT JOIN pdf_meta m ON m.asset_src = p.asset_src
-             LEFT JOIN notes_index n ON n.note_id = l.note_id",
-        )
-        .map_err(|error| error.to_string())?;
-
+fn collect_pdf_search_rows<P: rusqlite::Params>(
+    statement: &mut rusqlite::CachedStatement<'_>,
+    query_params: P,
+    normalized_query: &str,
+    trimmed_query: &str,
+    scored: &mut Vec<(i64, WorkspacePdfSearchResult)>,
+) -> Result<(), String> {
     let rows = statement
-        .query_map([], |row| {
+        .query_map(query_params, |row| {
             Ok((
                 row.get::<_, String>(0)?,
                 row.get::<_, String>(1)?,
@@ -287,14 +279,13 @@ pub(crate) fn search_workspace_pdfs_impl(
         })
         .map_err(|error| error.to_string())?;
 
-    let mut scored: Vec<(i64, WorkspacePdfSearchResult)> = Vec::new();
     for entry in rows {
         let (asset_src, filename, page_number, content, note_id, note_title) =
             entry.map_err(|error| error.to_string())?;
-        let Some(score) = score_pdf_match(&normalized_query, &filename, &content) else {
+        let Some(score) = score_pdf_match(normalized_query, &filename, &content) else {
             continue;
         };
-        let snippet = build_pdf_snippet(&content, trimmed);
+        let snippet = build_pdf_snippet(&content, trimmed_query);
         scored.push((
             score,
             WorkspacePdfSearchResult {
@@ -308,6 +299,73 @@ pub(crate) fn search_workspace_pdfs_impl(
                 match_text: snippet,
             },
         ));
+    }
+    Ok(())
+}
+
+pub(crate) fn search_workspace_pdfs_impl(
+    workspace_path: String,
+    query: String,
+) -> Result<Vec<WorkspacePdfSearchResult>, String> {
+    let trimmed = query.trim();
+    if trimmed.is_empty() {
+        return Ok(Vec::new());
+    }
+    let normalized_query = trimmed.to_lowercase();
+    let workspace = normalize_workspace_path(&workspace_path)?;
+    let workspace_str = workspace.to_string_lossy().into_owned();
+
+    let connection = super::index::open_backfilled_notes_index(&workspace, &workspace_str)?;
+
+    let mut scored: Vec<(i64, WorkspacePdfSearchResult)> = Vec::new();
+    let fts_query = super::index::build_fts_prefix_query(&normalized_query);
+    let mut used_fts = false;
+    if let Some(ref fts) = fts_query {
+        used_fts = true;
+        let mut statement = connection
+            .prepare_cached(
+                "SELECT
+                   f.asset_src,
+                   COALESCE(NULLIF(l.filename, ''), m.filename, '') AS filename,
+                   f.page_number,
+                   f.content,
+                   l.note_id,
+                   COALESCE(n.title, '') AS note_title
+                 FROM pdf_pages_fts f
+                 JOIN note_pdf_links l ON l.asset_src = f.asset_src
+                 LEFT JOIN pdf_meta m ON m.asset_src = f.asset_src
+                 LEFT JOIN notes_index n ON n.note_id = l.note_id
+                 WHERE pdf_pages_fts MATCH ?1
+                 ORDER BY bm25(pdf_pages_fts)
+                 LIMIT 200",
+            )
+            .map_err(|error| error.to_string())?;
+        collect_pdf_search_rows(
+            &mut statement,
+            params![fts],
+            &normalized_query,
+            trimmed,
+            &mut scored,
+        )?;
+    }
+
+    if !used_fts || scored.is_empty() {
+        let mut statement = connection
+            .prepare_cached(
+                "SELECT
+                   p.asset_src,
+                   COALESCE(NULLIF(l.filename, ''), m.filename, '') AS filename,
+                   p.page_number,
+                   p.content,
+                   l.note_id,
+                   COALESCE(n.title, '') AS note_title
+                 FROM pdf_pages p
+                 JOIN note_pdf_links l ON l.asset_src = p.asset_src
+                 LEFT JOIN pdf_meta m ON m.asset_src = p.asset_src
+                 LEFT JOIN notes_index n ON n.note_id = l.note_id",
+            )
+            .map_err(|error| error.to_string())?;
+        collect_pdf_search_rows(&mut statement, [], &normalized_query, trimmed, &mut scored)?;
     }
 
     scored.sort_by(|(ls, lr), (rs, rr)| {
@@ -334,6 +392,7 @@ mod tests {
     use super::*;
     use crate::commands::note::NoteDocument;
     use crate::commands::note_index::index::{remove_note, upsert_note_document};
+    use crate::commands::note_index::schema::{mark_backfilled, open_notes_index};
     use crate::commands::workspace::create_workspace_sync;
 
     fn minimal_pdf(text: &str) -> Vec<u8> {

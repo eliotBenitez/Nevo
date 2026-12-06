@@ -89,6 +89,10 @@ watch(() => [props.note, props.formatResult] as const, ([note, suppliedFormat]) 
   resolvedFormat.value = note ? suppliedFormat ?? decodeNoteFormat(note) : null
 }, { immediate: true })
 
+watch(() => props.noteId, () => {
+  sourceExportError.value = null
+})
+
 const renderer = computed(() => {
   if (!props.note && props.loadError) return 'load-error'
   if (!props.note) return 'empty'
@@ -199,6 +203,7 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
   />
   <NotebookView
     v-else-if="renderer === 'notebook' && note"
+    :key="note.id"
     ref="notebookRef"
     :note="note"
     :workspace-path="workspacePath ?? ''"

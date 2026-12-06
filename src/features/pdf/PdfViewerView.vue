@@ -2,13 +2,17 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   ExternalLink,
   Highlighter,
   Minus,
+  PanelLeft,
   Plus,
   Search,
+  X,
 } from '../../ui/icons'
 import { safeWorkspaceAssetUrl } from '../../utils/workspaceAssetUrl'
 import { noteCommands } from '../../tauri/commands'
@@ -20,7 +24,10 @@ import { usePdfCitationInsert } from '../../app/composables/pdf/usePdfCitationIn
 import type { PdfAnnotation, PdfHighlightColor, PdfHighlightRect } from '../../types/pdf'
 import { usePdfDocument } from './usePdfDocument'
 import { usePdfAnnotations } from './usePdfAnnotations'
+import { resolveHighlightAction } from './pdfHighlightGeometry'
+import { usePdfSelection } from './usePdfSelection'
 import PdfPageCanvas from './PdfPageCanvas.vue'
+import PdfPagesSidebar from './PdfPagesSidebar.vue'
 import PdfSelectionToolbar, { type PdfNoteTargetOption } from './PdfSelectionToolbar.vue'
 import PdfAnnotationsSidebar from './PdfAnnotationsSidebar.vue'
 import PdfNoteSidePane from './PdfNoteSidePane.vue'
@@ -32,6 +39,7 @@ const props = defineProps<{
   initialPage: number
   title?: string | null
   sourceNoteId?: string | null
+  embedded?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -44,29 +52,18 @@ const tabsStore = useTabsStore()
 const treeStore = useTreeStore()
 const { insertCitationIntoNote } = usePdfCitationInsert()
 
+const viewerRootRef = ref<HTMLElement | null>(null)
 const scrollContainerRef = ref<HTMLElement | null>(null)
-const sidebarOpen = ref(true)
-const sidebarTab = ref<'note' | 'annotations'>('note')
+const pagesSidebarOpen = ref(false)
+const sidebarOpen = ref(!props.embedded)
+const sidebarTab = ref<'note' | 'annotations'>(props.embedded ? 'annotations' : 'note')
 const activeAnnotationId = ref<string | null>(null)
 const pageInput = ref(String(props.initialPage || 1))
+const EMPTY_RECTS: PdfHighlightRect[] = []
+const EMPTY_ANNOTATIONS: PdfAnnotation[] = []
+
 const noteRefreshTick = ref(0)
 const isDraggingCitation = ref(false)
-
-const selectionState = ref<{
-  visible: boolean
-  x: number
-  y: number
-  page: number
-  quote: string
-  rects: PdfHighlightRect[]
-}>({
-  visible: false,
-  x: 0,
-  y: 0,
-  page: 1,
-  quote: '',
-  rects: [],
-})
 
 const displayTitle = computed(() =>
   props.title?.trim() || extractPdfAssetKey(props.assetSrc) || 'PDF',
@@ -129,18 +126,26 @@ const {
   currentPage,
   zoom,
   searchQuery,
-  searchMatchPages,
+  appliedSearchQuery,
+  searchMatches,
+  searchLoading,
+  searchMatchPageSet,
   searchActiveIdx,
+  activeSearchMatch,
   setCurrentPage,
+  stepSearchMatch,
   zoomIn,
   zoomOut,
   resetZoom,
 } = usePdfDocument({
   mediaUrl,
   initialPage: toRef(props, 'initialPage'),
+  initialZoom: props.embedded ? 1 : 1.15,
   onPageChange: (page) => {
     pageInput.value = String(page)
-    tabsStore.updatePdfTabPage(props.assetSrc, page)
+    if (!props.embedded) {
+      tabsStore.updatePdfTabPage(props.assetSrc, page)
+    }
   },
 })
 
@@ -149,7 +154,9 @@ const {
   activeColor,
   addAnnotation,
   updateAnnotationComment,
+  updateAnnotationColor,
   deleteAnnotation,
+  deleteAnnotations,
 } = usePdfAnnotations(toRef(props, 'workspacePath'), toRef(props, 'assetSrc'))
 
 const annotationsByPage = computed(() => {
@@ -161,6 +168,22 @@ const annotationsByPage = computed(() => {
   }
   return map
 })
+
+const { selectionState, liveSelection, clearSelectionToolbar } = usePdfSelection({
+  scrollContainerRef,
+  annotationsByPage,
+  activeAnnotationId,
+})
+
+function selectionRectsForPage(pageNum: number): PdfHighlightRect[] {
+  if (selectionState.value.visible && !selectionState.value.editingAnnotationId && selectionState.value.page === pageNum) {
+    return selectionState.value.rects
+  }
+  if (liveSelection.value && liveSelection.value.page === pageNum) {
+    return liveSelection.value.rects
+  }
+  return EMPTY_RECTS
+}
 
 function scrollToPage(page: number) {
   const container = scrollContainerRef.value
@@ -187,81 +210,101 @@ function onPageInputSubmit() {
 }
 
 function jumpSearchMatch(delta: number) {
-  const total = searchMatchPages.value.length
-  if (!total) return
-  const nextIdx = (searchActiveIdx.value + delta + total) % total
-  searchActiveIdx.value = nextIdx
-  scrollToPage(searchMatchPages.value[nextIdx])
+  stepSearchMatch(delta)
 }
 
-function clearSelectionToolbar() {
-  selectionState.value.visible = false
-}
-
-function captureTextSelection() {
-  const sel = window.getSelection()
-  const container = scrollContainerRef.value
-  if (!sel || sel.isCollapsed || !container || sel.rangeCount === 0) {
-    clearSelectionToolbar()
-    return
-  }
-  const text = sel.toString().trim()
-  if (!text) {
-    clearSelectionToolbar()
-    return
-  }
-  const range = sel.getRangeAt(0)
-  const anchorEl = range.commonAncestorContainer instanceof Element
-    ? range.commonAncestorContainer
-    : range.commonAncestorContainer.parentElement
-  const pageEl = anchorEl?.closest<HTMLElement>('[data-pdf-page]') ?? null
-  if (!pageEl || !container.contains(pageEl)) {
-    clearSelectionToolbar()
-    return
-  }
-
-  const pageNumber = Number.parseInt(pageEl.dataset.pdfPage ?? '1', 10) || 1
-  const pageRect = pageEl.getBoundingClientRect()
-  if (pageRect.width <= 0 || pageRect.height <= 0) {
-    clearSelectionToolbar()
-    return
-  }
-
-  const clientRects = Array.from(range.getClientRects()).filter(r => r.width > 1 && r.height > 1)
-  const rects: PdfHighlightRect[] = clientRects.map(r => ({
-    x: Math.max(0, Math.min(1, (r.left - pageRect.left) / pageRect.width)),
-    y: Math.max(0, Math.min(1, (r.top - pageRect.top) / pageRect.height)),
-    width: Math.max(0.002, Math.min(1, r.width / pageRect.width)),
-    height: Math.max(0.002, Math.min(1, r.height / pageRect.height)),
-  }))
-
-  const rangeBox = range.getBoundingClientRect()
-  const x = Math.max(16, Math.min(window.innerWidth - 360, rangeBox.left + rangeBox.width / 2 - 150))
-  const y = Math.max(56, rangeBox.top - 48)
-
-  selectionState.value = {
-    visible: true,
-    x,
-    y,
-    page: pageNumber,
-    quote: text,
-    rects,
-  }
-}
+watch(
+  activeSearchMatch,
+  (match) => {
+    if (!match) return
+    const container = scrollContainerRef.value
+    const activeEl = container?.querySelector<HTMLElement>(
+      `[data-pdf-page="${match.page}"] mark.pdf-search-highlight.is-active`,
+    )
+    if (!activeEl || match.page !== currentPage.value) {
+      scrollToPage(match.page)
+    }
+  },
+  { flush: 'post' },
+)
 
 async function handleHighlight(color: PdfHighlightColor, openSidebar = false) {
-  if (!selectionState.value.quote) return
-  activeColor.value = color
-  const created = await addAnnotation({
-    page: selectionState.value.page,
+  const { editingAnnotationId, page, quote, rects } = selectionState.value
+  const pageAnnotations = annotationsByPage.value.get(page) ?? EMPTY_ANNOTATIONS
+  const action = resolveHighlightAction({
     color,
-    quote: selectionState.value.quote,
-    rects: selectionState.value.rects,
+    openSidebar,
+    editingAnnotationId,
+    quote,
+    rects,
+    pageAnnotations,
+  })
+
+  if (action.type === 'noop') return
+
+  if (action.type === 'focus') {
+    activeAnnotationId.value = action.id
+    sidebarOpen.value = true
+    sidebarTab.value = 'annotations'
+    if (!editingAnnotationId) {
+      window.getSelection()?.removeAllRanges()
+    }
+    clearSelectionToolbar()
+    return
+  }
+
+  if (action.type === 'delete') {
+    await deleteAnnotations(action.ids)
+    if (activeAnnotationId.value && action.ids.includes(activeAnnotationId.value)) {
+      activeAnnotationId.value = null
+    }
+    if (!editingAnnotationId) {
+      window.getSelection()?.removeAllRanges()
+    }
+    clearSelectionToolbar()
+    return
+  }
+
+  if (action.type === 'recolor') {
+    await updateAnnotationColor(action.id, action.color)
+    activeColor.value = action.color
+    activeAnnotationId.value = action.id
+    if (!editingAnnotationId) {
+      window.getSelection()?.removeAllRanges()
+    }
+    clearSelectionToolbar()
+    return
+  }
+
+  if (action.replaceIds.length > 0) {
+    await deleteAnnotations(action.replaceIds)
+  }
+  activeColor.value = action.color
+  const created = await addAnnotation({
+    page,
+    color: action.color,
+    quote,
+    comment: action.preservedComment,
+    rects,
   })
   activeAnnotationId.value = created.id
   if (openSidebar) {
     sidebarOpen.value = true
     sidebarTab.value = 'annotations'
+  }
+  window.getSelection()?.removeAllRanges()
+  clearSelectionToolbar()
+}
+
+async function handleRemoveHighlight() {
+  const ids = selectionState.value.overlappingIds.length > 0
+    ? selectionState.value.overlappingIds
+    : (selectionState.value.editingAnnotationId ? [selectionState.value.editingAnnotationId] : [])
+  if (ids.length > 0) {
+    await deleteAnnotations(ids)
+    if (activeAnnotationId.value && ids.includes(activeAnnotationId.value)) {
+      activeAnnotationId.value = null
+    }
   }
   window.getSelection()?.removeAllRanges()
   clearSelectionToolbar()
@@ -320,16 +363,12 @@ function handleOpenExternal() {
   void noteCommands.openWorkspaceAsset(props.workspacePath, props.assetSrc)
 }
 
-function onSelectAnnotation(id: string) {
-  activeAnnotationId.value = id
-  sidebarOpen.value = true
-  sidebarTab.value = 'annotations'
-}
-
 function onDragStart() {
   isDraggingCitation.value = true
-  sidebarOpen.value = true
-  sidebarTab.value = 'note'
+  if (!props.embedded) {
+    sidebarOpen.value = true
+    sidebarTab.value = 'note'
+  }
 }
 
 function onDragEnd() {
@@ -341,25 +380,69 @@ function onJumpToAnnotation(page: number, id: string) {
   scrollToPage(page)
 }
 
-function onDocumentMouseUp() {
-  setTimeout(captureTextSelection, 0)
+function onWindowKeydown(event: KeyboardEvent) {
+  if (
+    event.key === 'Escape'
+    && selectionState.value.visible
+    && !document.body.classList.contains('nv-select-open')
+  ) {
+    clearSelectionToolbar()
+    return
+  }
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return
+  if (props.embedded && !viewerRootRef.value?.contains(document.activeElement)) return
+  if (event.key === '+' || event.key === '=' || event.code === 'Equal' || event.code === 'NumpadAdd') {
+    event.preventDefault()
+    event.stopPropagation()
+    zoomIn()
+    return
+  }
+  if (event.key === '-' || event.key === '_' || event.code === 'Minus' || event.code === 'NumpadSubtract') {
+    event.preventDefault()
+    event.stopPropagation()
+    zoomOut()
+    return
+  }
+  if (event.key === '0' || event.code === 'Digit0' || event.code === 'Numpad0') {
+    event.preventDefault()
+    event.stopPropagation()
+    resetZoom()
+  }
 }
 
 onMounted(() => {
-  document.addEventListener('mouseup', onDocumentMouseUp)
+  window.addEventListener('keydown', onWindowKeydown, true)
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('mouseup', onDocumentMouseUp)
+  window.removeEventListener('keydown', onWindowKeydown, true)
 })
 </script>
 
 <template>
-  <section class="pdf-viewer" :aria-label="displayTitle">
+  <section
+    ref="viewerRootRef"
+    class="pdf-viewer"
+    :class="{ 'pdf-viewer--embedded': embedded }"
+    :aria-label="displayTitle"
+  >
     <header class="pdf-viewer__toolbar">
       <div class="pdf-viewer__title-group">
-        <span class="pdf-viewer__badge">PDF</span>
-        <h1 class="pdf-viewer__title" :title="displayTitle">{{ displayTitle }}</h1>
+        <button
+          type="button"
+          class="pdf-viewer__icon-btn"
+          :class="{ 'is-active': pagesSidebarOpen }"
+          :aria-pressed="pagesSidebarOpen"
+          :title="t('pdfViewer.togglePagesSidebar')"
+          :aria-label="t('pdfViewer.togglePagesSidebar')"
+          @click="pagesSidebarOpen = !pagesSidebarOpen"
+        >
+          <PanelLeft :size="15" />
+        </button>
+        <template v-if="!embedded">
+          <span class="pdf-viewer__badge">PDF</span>
+          <h1 class="pdf-viewer__title" :title="displayTitle">{{ displayTitle }}</h1>
+        </template>
       </div>
 
       <div class="pdf-viewer__controls">
@@ -431,11 +514,47 @@ onBeforeUnmount(() => {
             class="pdf-viewer__search-input"
             type="search"
             :placeholder="t('pdfViewer.searchPlaceholder')"
-            @keydown.enter.prevent="jumpSearchMatch(1)"
+            @keydown.enter.exact.prevent="jumpSearchMatch(1)"
+            @keydown.shift.enter.prevent="jumpSearchMatch(-1)"
+            @keydown.escape="searchQuery = ''"
           />
-          <span v-if="searchMatchPages.length > 0" class="pdf-viewer__search-count">
-            {{ searchActiveIdx + 1 }}/{{ searchMatchPages.length }}
-          </span>
+          <template v-if="searchQuery.trim().length > 0">
+            <span
+              class="pdf-viewer__search-count"
+              :class="{ 'is-empty': !searchLoading && searchMatches.length === 0 }"
+            >
+              {{ searchMatches.length > 0 ? `${searchActiveIdx + 1}/${searchMatches.length}` : (searchLoading ? '…' : '0/0') }}
+            </span>
+            <button
+              type="button"
+              class="pdf-viewer__search-nav-btn"
+              :disabled="searchMatches.length === 0"
+              :title="t('pdfViewer.prevMatch')"
+              :aria-label="t('pdfViewer.prevMatch')"
+              @click="jumpSearchMatch(-1)"
+            >
+              <ChevronUp :size="13" />
+            </button>
+            <button
+              type="button"
+              class="pdf-viewer__search-nav-btn"
+              :disabled="searchMatches.length === 0"
+              :title="t('pdfViewer.nextMatch')"
+              :aria-label="t('pdfViewer.nextMatch')"
+              @click="jumpSearchMatch(1)"
+            >
+              <ChevronDown :size="13" />
+            </button>
+            <button
+              type="button"
+              class="pdf-viewer__search-nav-btn"
+              :title="t('pdfViewer.clearSearch')"
+              :aria-label="t('pdfViewer.clearSearch')"
+              @click="searchQuery = ''"
+            >
+              <X :size="13" />
+            </button>
+          </template>
         </div>
       </div>
 
@@ -463,6 +582,15 @@ onBeforeUnmount(() => {
     </header>
 
     <div class="pdf-viewer__body">
+      <PdfPagesSidebar
+        v-if="pagesSidebarOpen && pdfDoc && !loading && !error"
+        :pdf-doc="pdfDoc"
+        :page-count="pageCount"
+        :current-page="currentPage"
+        :search-match-pages="searchMatchPageSet"
+        @select-page="scrollToPage"
+      />
+
       <div ref="scrollContainerRef" class="pdf-viewer__scroll" @scroll="clearSelectionToolbar">
         <div v-if="loading" class="pdf-viewer__status" role="status">
           {{ t('pdfViewer.loading') }}
@@ -477,17 +605,19 @@ onBeforeUnmount(() => {
             :pdf-doc="pdfDoc"
             :page-number="pageNum"
             :scale="zoom"
-            :annotations="annotationsByPage.get(pageNum) ?? []"
+            :annotations="annotationsByPage.get(pageNum) ?? EMPTY_ANNOTATIONS"
             :active-annotation-id="activeAnnotationId"
+            :selection-rects="selectionRectsForPage(pageNum)"
+            :search-query="appliedSearchQuery"
+            :active-search-match-index="activeSearchMatch?.page === pageNum ? activeSearchMatch.pageMatchIndex : null"
             :scroll-root="scrollContainerRef"
-            @select-annotation="onSelectAnnotation"
             @page-visible="(p) => { setCurrentPage(p) }"
           />
         </div>
       </div>
 
       <aside v-if="sidebarOpen" class="pdf-sidebar">
-        <div class="pdf-sidebar__tabs" role="tablist">
+        <div v-if="!embedded" class="pdf-sidebar__tabs" role="tablist">
           <button
             type="button"
             role="tab"
@@ -511,7 +641,7 @@ onBeforeUnmount(() => {
         </div>
 
         <PdfNoteSidePane
-          v-if="sidebarTab === 'note'"
+          v-if="!embedded && sidebarTab === 'note'"
           :target-note-id="selectedTargetNoteId"
           :note-options="noteOptions"
           :refresh-tick="noteRefreshTick"
@@ -543,8 +673,11 @@ onBeforeUnmount(() => {
       :active-color="activeColor"
       :note-targets="noteTargets"
       :default-target-note-id="defaultTargetNoteId"
+      :can-remove-highlight="selectionState.overlappingIds.length > 0 || Boolean(selectionState.editingAnnotationId)"
+      :highlighted-color="selectionState.highlightedColor"
       @highlight="handleHighlight($event, false)"
       @add-note="handleHighlight($event, true)"
+      @remove-highlight="handleRemoveHighlight"
       @cite-in-note="handleCiteInNote"
       @copy-citation="handleCopyCitation"
       @drag-start="onDragStart"

@@ -211,4 +211,37 @@ describe('serializeNoteToMarkdown — flashcard_block', () => {
     const { markdown } = serializeNoteToMarkdown(note, 'assets')
     expect(markdown).toContain('> **Q:** What is FSRS?\n>\n> **A:** Spaced repetition')
   })
+
+  it('preserves backslashes in inline math and inline code inside table cells', () => {
+    const note = noteWith([
+      {
+        type: 'table',
+        content: [
+          {
+            type: 'table_row',
+            content: [
+              { type: 'table_header', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Formula' }] }] },
+              { type: 'table_header', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Path' }] }] },
+            ],
+          },
+          {
+            type: 'table_row',
+            content: [
+              {
+                type: 'table_cell',
+                content: [{ type: 'paragraph', content: [{ type: 'math_inline', attrs: { latex: '\\alpha + \\beta | \\gamma' } }] }],
+              },
+              {
+                type: 'table_cell',
+                content: [{ type: 'paragraph', content: [{ type: 'text', text: 'C:\\path|file', marks: [{ type: 'code' }] }] }],
+              },
+            ],
+          },
+        ],
+      },
+    ])
+    const { markdown } = serializeNoteToMarkdown(note, 'assets')
+    expect(markdown).toContain('$\\alpha + \\beta \\| \\gamma$')
+    expect(markdown).toContain('`C:\\path\\|file`')
+  })
 })

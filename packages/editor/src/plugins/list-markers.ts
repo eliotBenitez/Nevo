@@ -75,7 +75,8 @@ function transactionTouchesLists(
   const isListNode = (node: PMNode) =>
     node.type === listItemType || node.type === bulletListType || node.type === orderedListType
   let doc = prevDoc
-  for (const step of tr.steps) {
+  for (let i = 0; i < tr.steps.length; i += 1) {
+    const step = tr.steps[i]
     const stepMap = step.getMap()
     let touched = false
     stepMap.forEach((oldStart, oldEnd) => {
@@ -97,8 +98,9 @@ function transactionTouchesLists(
       })
       if (found) return true
     }
-    const result = step.apply(doc)
-    if (result.doc) doc = result.doc
+    if (i + 1 < tr.steps.length && tr.docs[i + 1]) {
+      doc = tr.docs[i + 1]
+    }
   }
   return false
 }

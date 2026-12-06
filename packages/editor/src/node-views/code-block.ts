@@ -16,6 +16,7 @@ import type { Node as PMNode } from 'prosemirror-model'
 import type { EditorView as PMView, NodeView } from 'prosemirror-view'
 import { findInNotePluginKey } from '../plugins/find-in-note'
 import type { EditorIconName, EditorSelectProps, MountedWidget } from './uiHost'
+import { createViewportRenderController } from './viewportRenderController'
 import {
   addClickHandler,
   getStringAttr,
@@ -97,6 +98,8 @@ export function createCodeBlockNodeView(
   let copyTimer: number | null = null
   let copyIconCleanup: (() => void) | null = null
   let select: MountedWidget<EditorSelectProps> | null = null
+  let cm: CMView | null = null
+  let placeholder: HTMLPreElement | null = null
 
   const languageCompartment = new Compartment()
   const readOnlyCompartment = new Compartment()
@@ -171,80 +174,49 @@ export function createCodeBlockNodeView(
     pmView: view,
     getPos,
     getNode: () => currentNode,
-    getCm: () => cm,
+    getCm: () => cm!,
   })
 
-  const cm = new CMView({
-    parent: surface,
-    state: EditorState.create({
-      doc: currentNode.textContent,
-      extensions: [
-        lineNumbers(),
-        highlightActiveLine(),
-        highlightActiveLineGutter(),
-        drawSelection(),
-        indentUnit.of('  '),
-        indentOnInput(),
-        bracketMatching(),
-        closeBrackets(),
-        codeFolding(),
-        foldGutter(),
-        nevoCodeMirrorTheme,
-        nevoHighlightStyle,
-        languageCompartment.of([]),
-        readOnlyCompartment.of([
-          EditorState.readOnly.of(!view.editable),
-          CMView.editable.of(view.editable),
-        ]),
-        findHighlightField,
-        cmKeymap.of([
-          { key: 'ArrowUp', run: () => bridge.maybeEscape('line', -1) },
-          { key: 'ArrowDown', run: () => bridge.maybeEscape('line', 1) },
-          { key: 'ArrowLeft', run: () => bridge.maybeEscape('char', -1) },
-          { key: 'ArrowRight', run: () => bridge.maybeEscape('char', 1) },
-          { key: 'Mod-Enter', run: () => bridge.exitCodeBlock() },
-          { key: 'Ctrl-Enter', run: () => bridge.exitCodeBlock() },
-          { key: 'Shift-Enter', run: insertNewlineAndIndent },
-          { key: 'Backspace', run: () => bridge.deleteEmptyOnBackspace() },
-          { key: 'Mod-z', run: () => bridge.forwardUndo() },
-          { key: 'Mod-Shift-z', run: () => bridge.forwardRedo() },
-          { key: 'Mod-y', run: () => bridge.forwardRedo() },
-          indentWithTab,
-          ...closeBracketsKeymap,
-          ...foldKeymap,
-          ...defaultKeymap,
-        ]),
-        CMView.updateListener.of((update) => {
-          if (updating) return
-          if (update.docChanged) {
-            bridge.forwardDocUpdate(update)
-          } else if (update.selectionSet) {
-            bridge.forwardSelection()
-          }
-        }),
-      ],
-    }),
-  })
+  const renderPlaceholder = () => {
+    if (!placeholder) {
+      placeholder = document.createElement('pre')
+      placeholder.className = 'nv-code-placeholder'
+      placeholder.style.margin = '0'
+      placeholder.style.padding = '12px 16px'
+      placeholder.style.overflow = 'hidden'
+      placeholder.style.fontFamily = 'var(--font-mono, monospace)'
+      placeholder.style.fontSize = '13px'
+      placeholder.style.lineHeight = '1.5'
+      const code = document.createElement('code')
+      placeholder.append(code)
+      surface.append(placeholder)
+    }
+    const codeEl = placeholder.firstElementChild
+    if (codeEl) codeEl.textContent = currentNode.textContent
+  }
 
   const syncLanguage = async () => {
+    if (!cm) return
+    const activeCm = cm
     const langKey = getNormalizedLanguage()
     if (langKey === loadedLanguageKey) return
     loadedLanguageKey = langKey
     const reqId = ++languageRequestSeq
 
     if (!langKey) {
-      cm.dispatch({ effects: languageCompartment.reconfigure([]) })
+      activeCm.dispatch({ effects: languageCompartment.reconfigure([]) })
       return
     }
 
     const extension = await loadCodeMirrorLanguage(langKey)
-    if (destroyed || reqId !== languageRequestSeq) return
-    cm.dispatch({ effects: languageCompartment.reconfigure(extension ? [extension] : []) })
+    if (destroyed || reqId !== languageRequestSeq || cm !== activeCm) return
+    activeCm.dispatch({ effects: languageCompartment.reconfigure(extension ? [extension] : []) })
   }
 
   let lastFindSignature = ''
 
   const syncFindHighlights = () => {
+    if (!cm) return
     const findState = findInNotePluginKey.getState(view.state)
     const currentDecos = cm.state.field(findHighlightField)
 
@@ -286,6 +258,85 @@ export function createCodeBlockNodeView(
     cm.dispatch({ effects: setFindDecorations.of(Decoration.set(ranges, true)) })
   }
 
+  const ensureMounted = (): CMView => {
+    viewportController?.ensureActive()
+    if (cm) return cm
+    placeholder?.remove()
+    placeholder = null
+    lastEditable = view.editable
+    loadedLanguageKey = null
+    lastFindSignature = ''
+
+    cm = new CMView({
+      parent: surface,
+      state: EditorState.create({
+        doc: currentNode.textContent,
+        extensions: [
+          lineNumbers(),
+          highlightActiveLine(),
+          highlightActiveLineGutter(),
+          drawSelection(),
+          indentUnit.of('  '),
+          indentOnInput(),
+          bracketMatching(),
+          closeBrackets(),
+          codeFolding(),
+          foldGutter(),
+          nevoCodeMirrorTheme,
+          nevoHighlightStyle,
+          languageCompartment.of([]),
+          readOnlyCompartment.of([
+            EditorState.readOnly.of(!view.editable),
+            CMView.editable.of(view.editable),
+          ]),
+          findHighlightField,
+          cmKeymap.of([
+            { key: 'ArrowUp', run: () => bridge.maybeEscape('line', -1) },
+            { key: 'ArrowDown', run: () => bridge.maybeEscape('line', 1) },
+            { key: 'ArrowLeft', run: () => bridge.maybeEscape('char', -1) },
+            { key: 'ArrowRight', run: () => bridge.maybeEscape('char', 1) },
+            { key: 'Mod-Enter', run: () => bridge.exitCodeBlock() },
+            { key: 'Ctrl-Enter', run: () => bridge.exitCodeBlock() },
+            { key: 'Shift-Enter', run: insertNewlineAndIndent },
+            { key: 'Backspace', run: () => bridge.deleteEmptyOnBackspace() },
+            { key: 'Mod-z', run: () => bridge.forwardUndo() },
+            { key: 'Mod-Shift-z', run: () => bridge.forwardRedo() },
+            { key: 'Mod-y', run: () => bridge.forwardRedo() },
+            indentWithTab,
+            ...closeBracketsKeymap,
+            ...foldKeymap,
+            ...defaultKeymap,
+          ]),
+          CMView.updateListener.of((update) => {
+            if (updating) return
+            if (update.docChanged) {
+              bridge.forwardDocUpdate(update)
+            } else if (update.selectionSet) {
+              bridge.forwardSelection()
+            }
+          }),
+        ],
+      }),
+    })
+
+    updateSelect()
+    void syncLanguage()
+    syncFindHighlights()
+    return cm
+  }
+
+  const suspendMounted = () => {
+    if (cm) {
+      cm.destroy()
+      cm = null
+    }
+    select?.destroy()
+    select = null
+    loadedLanguageKey = null
+    lastFindSignature = ''
+    renderPlaceholder()
+  }
+
   const onCopyClick = (event: MouseEvent) => {
     event.preventDefault()
     event.stopPropagation()
@@ -309,7 +360,7 @@ export function createCodeBlockNodeView(
   }
 
   const syncEditable = () => {
-    if (view.editable === lastEditable) return
+    if (!cm || view.editable === lastEditable) return
     lastEditable = view.editable
     cm.dispatch({
       effects: readOnlyCompartment.reconfigure([
@@ -321,6 +372,7 @@ export function createCodeBlockNodeView(
   }
 
   const onContainerInteractionCapture = () => {
+    ensureMounted()
     syncEditable()
   }
 
@@ -330,9 +382,23 @@ export function createCodeBlockNodeView(
 
   updateLanguageAttribute()
   renderCopyButton(false)
-  updateSelect()
-  void syncLanguage()
-  syncFindHighlights()
+
+  let viewportController: ReturnType<typeof createViewportRenderController> | null = null
+  if (typeof IntersectionObserver === 'undefined') {
+    ensureMounted()
+  } else {
+    renderPlaceholder()
+    const lineCount = Math.max(1, currentNode.textContent.split('\n').length)
+    viewportController = createViewportRenderController(dom, {
+      initialPlaceholderHeight: Math.min(480, Math.max(76, lineCount * 20 + 44)),
+      render: () => {
+        ensureMounted()
+      },
+      suspend: () => {
+        suspendMounted()
+      },
+    })
+  }
 
   return {
     dom,
@@ -344,35 +410,39 @@ export function createCodeBlockNodeView(
 
       updateLanguageAttribute()
 
-      updating = true
-      try {
-        applyExternalTextToCodeMirror(cm, currentNode.textContent)
-      } finally {
-        updating = false
+      if (cm) {
+        updating = true
+        try {
+          applyExternalTextToCodeMirror(cm, currentNode.textContent)
+        } finally {
+          updating = false
+        }
+
+        if (nextLanguage !== prevLanguage) {
+          void syncLanguage()
+          updateSelect()
+        }
+
+        syncEditable()
+        syncFindHighlights()
+      } else {
+        renderPlaceholder()
       }
-
-      if (nextLanguage !== prevLanguage) {
-        void syncLanguage()
-        updateSelect()
-      }
-
-      syncEditable()
-
-      syncFindHighlights()
       return true
     },
     setSelection(anchor, head) {
+      const activeCm = ensureMounted()
       syncEditable()
-      if (cm.composing) return
-      const max = cm.state.doc.length
+      if (activeCm.composing) return
+      const max = activeCm.state.doc.length
       const clampedAnchor = Math.max(0, Math.min(anchor, max))
       const clampedHead = Math.max(0, Math.min(head, max))
-      if (!cm.hasFocus) cm.focus()
-      const current = cm.state.selection.main
+      if (!activeCm.hasFocus) activeCm.focus()
+      const current = activeCm.state.selection.main
       if (current.anchor === clampedAnchor && current.head === clampedHead) return
       updating = true
       try {
-        cm.dispatch({ selection: { anchor: clampedAnchor, head: clampedHead } })
+        activeCm.dispatch({ selection: { anchor: clampedAnchor, head: clampedHead } })
       } finally {
         updating = false
       }
@@ -392,6 +462,7 @@ export function createCodeBlockNodeView(
     },
     destroy() {
       destroyed = true
+      viewportController?.destroy()
       if (copyTimer !== null) {
         window.clearTimeout(copyTimer)
         copyTimer = null
@@ -403,7 +474,8 @@ export function createCodeBlockNodeView(
       copyIconCleanup = null
       select?.destroy()
       select = null
-      cm.destroy()
+      cm?.destroy()
+      cm = null
     },
   }
 }
