@@ -197,7 +197,9 @@ export function createPageBreaksPlugin(): Plugin<PageBreaksPluginState> {
           const pageHeight = currentSheet.getBoundingClientRect().width * (297 / 210)
           if (!Number.isFinite(pageHeight) || pageHeight <= 0) return
           const pageCount = Math.max(1, pageBreaksPluginKey.getState(view.state)?.totalPages ?? 1)
-          const sheetHeight = pageHeight * pageCount
+          const firstSpacer = view.dom.querySelector<HTMLElement>('.nv-page-break-spacer')
+          const gapHeight = firstSpacer?.querySelector<HTMLElement>('.nv-page-break-gap')?.getBoundingClientRect().height ?? 18
+          const sheetHeight = pageHeight * pageCount + gapHeight * (pageCount - 1)
           const currentMinHeight = Number.parseFloat(currentSheet.style.minHeight)
           if (!Number.isFinite(currentMinHeight) || Math.abs(currentMinHeight - sheetHeight) > 1) {
             currentSheet.style.minHeight = `${sheetHeight}px`
@@ -206,12 +208,14 @@ export function createPageBreaksPlugin(): Plugin<PageBreaksPluginState> {
           for (const spacer of view.dom.querySelectorAll<HTMLElement>('.nv-page-break-spacer')) {
             const fill = spacer.querySelector<HTMLElement>('.nv-page-break-fill')
             const foot = spacer.querySelector<HTMLElement>('.nv-page-break-foot')
-            if (!fill || !foot) continue
-            const margins = getComputedStyle(spacer)
-            const marginHeight = Number.parseFloat(margins.marginTop) + Number.parseFloat(margins.marginBottom)
+            const gap = spacer.querySelector<HTMLElement>('.nv-page-break-gap')
+            const head = spacer.querySelector<HTMLElement>('.nv-page-break-head')
+            if (!fill || !foot || !gap || !head) continue
             const offset = spacer.getBoundingClientRect().top - sheetTop
             const footerHeight = foot.getBoundingClientRect().height
-            const nextFillHeight = Math.max(0, pageHeight - (offset % pageHeight) - footerHeight - marginHeight)
+            const page = Math.max(2, Number(spacer.dataset.page) || 2)
+            const targetGapY = (page - 1) * pageHeight + (page - 2) * gap.getBoundingClientRect().height
+            const nextFillHeight = Math.max(0, targetGapY - offset - footerHeight)
             const fillHeight = fill.getBoundingClientRect().height
             if (Math.abs(nextFillHeight - fillHeight) > 1) fill.style.height = `${nextFillHeight}px`
           }

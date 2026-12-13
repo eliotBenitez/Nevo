@@ -767,6 +767,21 @@ describe('WorkspaceEditorPane scrollbar overlay', () => {
     expect(getMenuButton('Graph')).toBeTruthy()
   })
 
+  it('moves alternate views into the keyboard accessible overflow menu in sheet mode', async () => {
+    const note = createNote()
+    note.pageLayout = { enabled: true, profile: 'academic', margins: 'normal' }
+    const wrapper = mountPane(note)
+    await flushPane()
+
+    expect(wrapper.find('.note-view-switcher').exists()).toBe(false)
+    await openOverflowMenu(wrapper)
+    expect(getMenuButton('Canvas')).toBeTruthy()
+    expect(getMenuButton('Proof')).toBeTruthy()
+
+    await activateMenuButton('Canvas')
+    expect(wrapper.emitted('change-view')).toContainEqual(['canvas'])
+  })
+
   it('opens an export format submenu from the overflow menu', async () => {
     const wrapper = mountPane()
 

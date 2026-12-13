@@ -70,9 +70,21 @@ const pageColumnWidth = ref(0)
 let pageColumnObserver: ResizeObserver | null = null
 let proofTextObserver: MutationObserver | null = null
 const pageScale = computed(() => Math.min(0.92, Math.max(0.2, pageColumnWidth.value / 612)))
+
+function proofPdfOptions(note: NoteDocument) {
+  const options = note.pageLayout?.enabled
+    ? pageLayoutToPdfOptions(note.pageLayout, {
+        tocTitle: t('export.tableOfContents'),
+        transcriptLabel: t('media.transcript'),
+      })
+    : { ...DEFAULT_PDF_OPTIONS, marginPreset: 'narrow' as const }
+  return { ...options, fontSize: 13.5 }
+}
+
 const { loading, error, token: previewToken, pdfDoc, totalPages, anchors, compile: compileProof } = useProofPreview({
   getNote: () => props.note,
   getWorkspacePath: () => props.workspacePath,
+  getPdfOptions: () => proofPdfOptions(props.note),
   translate: key => t(key),
 })
 const proofSheetsRef = ref<HTMLElement | null>(null)
@@ -129,15 +141,6 @@ const blockOrderList = computed(() => {
 const deletedBlocks = computed(() => [...proofCompare.blocks.value.entries()]
   .filter(([blockId]) => !currentBlockTexts.value.has(blockId)))
 
-function proofPdfOptions(note: NoteDocument) {
-  return note.pageLayout?.enabled
-    ? pageLayoutToPdfOptions(note.pageLayout, {
-        tocTitle: t('export.tableOfContents'),
-        transcriptLabel: t('media.transcript'),
-      })
-    : DEFAULT_PDF_OPTIONS
-}
-
 const proofCompare = useProofCompare({
   getNoteId: () => props.note.id,
   listSnapshots: async () => {
@@ -150,7 +153,7 @@ const proofCompare = useProofCompare({
     return backend.loadNoteSnapshot(props.note.id, snapshotId)
   },
   prepare: async note => {
-    const { source, assets } = await buildTypstExport(note, proofPdfOptions(note), { emitBlockAnchors: true })
+    const { source, assets } = await buildTypstExport(note, proofPdfOptions(note), { emitBlockAnchors: true, proofEdition: true })
     return (await noteCommands.prepareNotePdfPreview(props.workspacePath, source, assets)).anchors
   },
 })
@@ -373,7 +376,7 @@ async function exportPdf() {
         if (!/stale/i.test(msg)) throw err
       }
     }
-    const { source, assets } = await buildTypstExport(props.note, proofPdfOptions(props.note), { emitBlockAnchors: false })
+    const { source, assets } = await buildTypstExport(props.note, proofPdfOptions(props.note), { emitBlockAnchors: false, proofEdition: true })
     await noteCommands.exportNotePdf(props.workspacePath, fileName, source, assets)
   } catch (err) {
     error.value = err instanceof Error ? err.message : t('export.pdfSaveError')
@@ -566,7 +569,7 @@ watch(
             :key="mark.id"
             class="proof-mark-card"
             :class="{ 'is-resolved': mark.resolved, 'is-active': activeMarkId === mark.id }"
-            :style="{ top: `${cardLayout.positions.value.get(mark.id) ?? 0}px` }"
+            :style="cardLayout.cardStyle(mark.id)"
             :data-proof-card="mark.id"
             @click="activeMarkId = mark.id"
           >

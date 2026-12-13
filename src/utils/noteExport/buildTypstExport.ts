@@ -20,6 +20,7 @@ export interface TypstExportPayload {
 
 export interface BuildTypstExportOptions {
   assetPathPrefix?: string
+  proofEdition?: boolean
   /** Emit `#metadata <nevo-block>` anchors before blocks carrying `attrs.id`. */
   emitBlockAnchors?: boolean
   emitBlockEnds?: boolean
@@ -154,6 +155,7 @@ export async function buildTypstExport(
 ): Promise<TypstExportPayload> {
   const { source, images, mermaid, markmap, vega, draw } = await serializeNoteToTypstAsync(note, options, {
     assetPathPrefix: buildOptions.assetPathPrefix,
+    proofEdition: buildOptions.proofEdition,
     emitBlockAnchors: buildOptions.emitBlockAnchors,
     emitBlockEnds: buildOptions.emitBlockEnds,
   })

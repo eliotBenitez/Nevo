@@ -443,6 +443,7 @@
   flex: 1;
   min-height: 0;
   width: 100%;
+  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -452,9 +453,11 @@
 }
 
 .edition-page-frame {
-  height: 100%;
+  width: min(368px, calc((100% - 4px) / 2), calc(100cqh * 210 / 297));
+  height: auto;
   max-height: 520px;
   aspect-ratio: 210 / 297;
+  flex: 0 1 auto;
   background: var(--edition-paper-bg);
   border-radius: 3px;
   box-shadow: var(--shadow-paper, 0 2px 8px rgb(0 0 0 / 8%), 0 10px 26px rgb(0 0 0 / 10%));
@@ -605,7 +608,7 @@
   }
 
   .edition-page-frame {
-    width: min(74vw, 300px);
+    width: min(74vw, 300px, calc(100cqh * 210 / 297));
     height: auto;
     max-height: min(68vh, 520px);
     flex: 0 0 auto;

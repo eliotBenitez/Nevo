@@ -1,8 +1,7 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { buildTypstExport } from '../../../utils/noteExport/buildTypstExport'
-import { DEFAULT_PDF_OPTIONS } from '../../../utils/noteExport/pdfOptions'
-import { pageLayoutToPdfOptions } from '../../../core/pageLayout'
+import type { PdfExportOptions } from '../../../utils/noteExport/pdfOptions'
 import { noteCommands, type BlockLayoutAnchor } from '../../../tauri/commands'
 import type { NoteDocument } from '../../../types/note'
 import { loadPdfJs } from '../../../features/pdf/pdfjsLoader'
@@ -10,6 +9,7 @@ import { loadPdfJs } from '../../../features/pdf/pdfjsLoader'
 export function useProofPreview(options: {
   getNote: () => NoteDocument
   getWorkspacePath: () => string
+  getPdfOptions: () => PdfExportOptions
   translate: (key: string) => string
 }) {
   const loading = ref(false)
@@ -44,13 +44,8 @@ export function useProofPreview(options: {
     pdfDoc.value?.cleanup()
     pdfDoc.value = null
     try {
-      const pdfOptions = note.pageLayout?.enabled
-        ? pageLayoutToPdfOptions(note.pageLayout, {
-            tocTitle: options.translate('export.tableOfContents'),
-            transcriptLabel: options.translate('media.transcript'),
-          })
-        : DEFAULT_PDF_OPTIONS
-      const { source, assets } = await buildTypstExport(note, pdfOptions, { emitBlockAnchors: true })
+      const pdfOptions = options.getPdfOptions()
+      const { source, assets } = await buildTypstExport(note, pdfOptions, { emitBlockAnchors: true, proofEdition: true })
       if (gen !== generation) return
       const info = await noteCommands.prepareNotePdfPreview(workspacePath, source, assets)
       if (gen !== generation) return

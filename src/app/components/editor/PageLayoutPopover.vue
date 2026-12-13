@@ -82,7 +82,7 @@ function setMargins(margins: PageLayoutMargins) {
 
     <div class="page-layout-footer">
       <span class="mono page-layout-pages">
-        {{ layout.enabled ? (compiling ? '...' : t('app.pageLayout.pagesCount', { count: totalPages })) : 'A4' }}
+        {{ layout.enabled ? t('app.pageLayout.pagesCount', { count: totalPages }) : 'A4' }}
       </span>
       <button
         type="button"

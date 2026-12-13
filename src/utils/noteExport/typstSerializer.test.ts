@@ -27,6 +27,28 @@ describe('serializeNoteToTypst', () => {
     expect(source).not.toContain('#outline()')
   })
 
+  it('uses the centered proof title and italic lead only for proof previews', () => {
+    const doc = note({ type: 'doc', content: [{
+      type: 'paragraph',
+      content: [{ type: 'text', text: 'Introductory lead.' }],
+    }] })
+    const { source: regular } = serializeNoteToTypst(doc)
+    const { source: proof } = serializeNoteToTypst(doc, undefined, { proofEdition: true })
+    expect(regular).toContain('#heading(level: 1, numbering: none, outlined: false)[Doc]')
+    expect(proof).toContain('#align(center)[#text(23.5pt, weight: "bold")[Doc]]')
+    expect(proof).toContain('#align(center)[#text(13.5pt, style: "italic", fill: luma(95))[Introductory lead.]]')
+    expect(proof).toContain('footer: context [#align(right)[#counter(page).display("1 / 1", both: true)]]')
+  })
+
+  it('does not add automatic heading numbers on top of proof headings', () => {
+    const { source } = serializeNoteToTypst(note({ type: 'doc', content: [] }), {
+      paperFormat: 'A4', orientation: 'portrait', fontSize: 11, fontFamily: '',
+      marginPreset: 'narrow', lineSpacing: 'normal', pageNumbers: false,
+      headingNumbers: true, tableOfContents: false, titlePage: false, runningHeader: false,
+    }, { proofEdition: true })
+    expect(source).not.toContain('#set heading(numbering: "1.1.")')
+  })
+
   it('reflects document options in the preamble', () => {
     const { source } = serializeNoteToTypst(note({ type: 'doc', content: [] }), {
       paperFormat: 'A4', orientation: 'portrait', fontSize: 11, fontFamily: 'Times New Roman',

@@ -76,6 +76,7 @@ export interface TypstSerializeOptions {
   assetPathPrefix?: string
   emitBlockAnchors?: boolean
   emitBlockEnds?: boolean
+  proofEdition?: boolean
 }
 
 interface SerializeCtx {
@@ -94,6 +95,7 @@ interface SerializeCtx {
   noteId: string
   emitBlockAnchors: boolean
   emitBlockEnds: boolean
+  proofEdition: boolean
 }
 
 /** Escape a literal string for a Typst double-quoted string token. */
@@ -159,7 +161,12 @@ function codeText(node: BlockNode): string {
 function blockChildren(node: BlockNode, ctx: SerializeCtx, sep = '\n\n'): string {
   const isDocRoot = node.type === 'doc'
   return (node.content ?? [])
-    .map((child, index) => nodeToTypst(child, ctx, isDocRoot ? index : undefined))
+    .map((child, index) => {
+      const body = nodeToTypst(child, ctx, isDocRoot ? index : undefined)
+      return ctx.proofEdition && isDocRoot && index === 0 && child.type === 'paragraph'
+        ? `#align(center)[#text(13.5pt, style: "italic", fill: luma(95))[${body}]]`
+        : body
+    })
     .filter(Boolean)
     .join(sep)
 }
@@ -457,12 +464,15 @@ function registerDraw(svg: string, ctx: SerializeCtx): string {
   return `${ctx.assetPathPrefix}${name}`
 }
 
-function buildPreamble(title: string, options: PdfExportOptions): string {
+function buildPreamble(title: string, options: PdfExportOptions, proofEdition: boolean): string {
   const paper = options.paperFormat === 'Letter' ? 'us-letter' : 'a4'
   const flipped = options.orientation === 'landscape'
   const [top, right, bottom, left] = MARGIN_PRESETS_MM[options.marginPreset]
   // `numbering: "1"` renders a centered page number in the page footer.
-  const numbering = options.pageNumbers ? ', numbering: "1"' : ''
+  const numbering = options.pageNumbers && !proofEdition ? ', numbering: "1"' : ''
+  const footer = proofEdition
+    ? ', footer: context [#align(right)[#counter(page).display("1 / 1", both: true)]]'
+    : ''
   // Running header: note title (left) + export date (right), small and muted.
   const header = options.runningHeader
     ? `, header: [#text(8pt, fill: luma(120))[${escapeText(title)} #h(1fr) ${formatDateOnly(new Date())}]]`
@@ -477,13 +487,13 @@ function buildPreamble(title: string, options: PdfExportOptions): string {
   const lines = [
     // Sets the PDF metadata title (shown in viewers / file properties).
     `#set document(title: ${quote(title)})`,
-    `#set page(paper: ${quote(paper)}, flipped: ${flipped}, margin: (top: ${top}mm, right: ${right}mm, bottom: ${bottom}mm, left: ${left}mm)${numbering}${header})`,
+    `#set page(paper: ${quote(paper)}, flipped: ${flipped}, margin: (top: ${top}mm, right: ${right}mm, bottom: ${bottom}mm, left: ${left}mm)${numbering}${header}${footer})`,
     `#set text(size: ${options.fontSize}pt, font: ${font})`,
     `#set par(justify: true, leading: ${leading}, spacing: ${spacing})`,
     // Render all hyperlinks (external + internal note links) in a link colour.
     '#show link: set text(fill: rgb("#2f6fdb"))',
   ]
-  if (options.headingNumbers) lines.push('#set heading(numbering: "1.1.")')
+  if (options.headingNumbers && !proofEdition) lines.push('#set heading(numbering: "1.1.")')
 
   if (options.titlePage) {
     lines.push(
@@ -492,7 +502,9 @@ function buildPreamble(title: string, options: PdfExportOptions): string {
     )
   } else {
     // The document title is unnumbered and excluded from the outline (it is the doc itself).
-    lines.push(`#heading(level: 1, numbering: none, outlined: false)[${escapeText(title)}]`)
+    lines.push(proofEdition
+      ? `#align(center)[#text(23.5pt, weight: "bold")[${escapeText(title)}]]`
+      : `#heading(level: 1, numbering: none, outlined: false)[${escapeText(title)}]`)
   }
 
   // Separate the table of contents from the note body with a page break.
@@ -525,9 +537,10 @@ export function serializeNoteToTypst(
     noteId: note.id,
     emitBlockAnchors: serializeOptions.emitBlockAnchors ?? false,
     emitBlockEnds: serializeOptions.emitBlockEnds ?? false,
+    proofEdition: serializeOptions.proofEdition ?? false,
   }
   const body = nodeToTypst(note.content, ctx)
-  const source = `${buildPreamble(note.title, options)}\n\n${body}\n`
+  const source = `${buildPreamble(note.title, options, ctx.proofEdition)}\n\n${body}\n`
   return { source, images: ctx.images, mermaid: ctx.mermaid, markmap: ctx.markmap, vega: ctx.vega, draw: ctx.draw }
 }
 
@@ -582,6 +595,7 @@ export async function serializeNoteBodyToTypstAsync(
     noteId: note.id,
     emitBlockAnchors: serializeOptions.emitBlockAnchors ?? false,
     emitBlockEnds: serializeOptions.emitBlockEnds ?? false,
+    proofEdition: serializeOptions.proofEdition ?? false,
   }
   const replacements = new Map<string, string>()
   const resolved = await resolveAsyncTypstPlugins(note.content, ctx, replacements, { value: 0 })
@@ -607,7 +621,7 @@ export async function serializeNoteToTypstAsync(
     options,
     serializeOptions,
   )
-  const source = `${buildPreamble(note.title, options)}\n\n${body}\n`
+  const source = `${buildPreamble(note.title, options, serializeOptions.proofEdition ?? false)}\n\n${body}\n`
   return {
     source,
     images,

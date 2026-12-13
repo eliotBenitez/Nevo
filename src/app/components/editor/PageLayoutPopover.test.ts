@@ -72,8 +72,8 @@ describe('PageLayoutPopover', () => {
     await exportBtn.trigger('click')
     expect(idleWrapper.emitted('export-pdf')).toEqual([[]])
 
-    const compilingWrapper = mountPopover({ enabled: true, profile: 'brief', margins: 'normal' }, { compiling: true })
-    expect(compilingWrapper.find('.page-layout-pages').text()).toBe('...')
+    const compilingWrapper = mountPopover({ enabled: true, profile: 'brief', margins: 'normal' }, { compiling: true, totalPages: 3 })
+    expect(compilingWrapper.find('.page-layout-pages').text()).toBe('3 pp.')
     expect(compilingWrapper.get('[data-page-layout-export]').attributes('disabled')).toBeDefined()
 
     const exportingWrapper = mountPopover({ enabled: true, profile: 'brief', margins: 'normal' }, { exporting: true })

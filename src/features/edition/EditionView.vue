@@ -111,6 +111,12 @@ const chapterPageRanges = computed(() => {
   return ranges
 })
 
+function chapterPageRangeLabel(chapterId: string): string {
+  const range = chapterPageRanges.value.get(chapterId)
+  if (!range) return ''
+  return range.start === range.end ? String(range.start) : `${range.start}–${range.end}`
+}
+
 const maxSpreadIndex = computed(() => Math.max(0, Math.ceil(totalPages.value / 2) - 1))
 const leftPageNum = computed(() => spreadIndex.value * 2 + 1)
 const rightPageNum = computed(() => {
@@ -291,6 +297,7 @@ const {
     loadedNotes.value = next
   },
   tocTitle: () => t('export.tableOfContents'),
+  coverEyebrow: () => `${t(`app.edition.profiles.${edition.value.profile}`)} · Nevo`,
   unavailableMessage: () => t('app.edition.unavailableChapters'),
   fallbackError: () => t('export.pdfGenerateError'),
   spreadIndex,
@@ -330,7 +337,11 @@ async function exportPdf() {
         { ...props.note, title: titleInput.value },
         edition.value,
         builtChapters,
-        { tocTitle: t('export.tableOfContents'), emitBlockAnchors: false },
+        {
+          tocTitle: t('export.tableOfContents'),
+          coverEyebrow: `${t(`app.edition.profiles.${edition.value.profile}`)} · Nevo`,
+          emitBlockAnchors: false,
+        },
       )
       saved = await noteCommands.exportNotePdf(props.workspacePath, fileName, payload.source, payload.assets)
     }
@@ -496,7 +507,7 @@ defineExpose({
                 {{ chapterTitle(ch) }}
               </button>
               <span v-if="chapterPageRanges.get(ch.id)" class="edition-range mono">
-                {{ chapterPageRanges.get(ch.id)!.start }}–{{ chapterPageRanges.get(ch.id)!.end }}
+                {{ chapterPageRangeLabel(ch.id) }}
               </span>
               <details class="edition-chapter-menu">
                 <summary :aria-label="t('app.edition.chapterActions')" :title="t('app.edition.chapterActions')">

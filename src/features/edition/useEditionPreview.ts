@@ -12,6 +12,7 @@ export function useEditionPreview(options: {
   resolveChapters: () => Promise<ResolvedEditionChapter[]>
   onChaptersResolved: (chapters: ResolvedEditionChapter[]) => void
   tocTitle: () => string
+  coverEyebrow: () => string
   unavailableMessage: () => string
   fallbackError: () => string
   spreadIndex: Ref<number>
@@ -72,7 +73,7 @@ export function useEditionPreview(options: {
         { ...options.getNote(), title: options.getTitle() },
         options.getEdition(),
         chapters,
-        { tocTitle: options.tocTitle(), emitBlockAnchors: true },
+        { tocTitle: options.tocTitle(), coverEyebrow: options.coverEyebrow(), emitBlockAnchors: true },
       )
       if (gen !== generation) return
       const info = await noteCommands.prepareNotePdfPreview(workspacePath, payload.source, payload.assets)

@@ -3,6 +3,7 @@ import type { BlockNode } from '@nevo/editor/types/content'
 import {
   arePageLayoutsEqual,
   computePageBreakGuides,
+  computeMeasuredPageBreaks,
   normalizePageLayout,
   pageLayoutToPdfOptions,
 } from '../pageLayoutMapping'
@@ -40,6 +41,38 @@ describe('pageLayout core', () => {
     const brief = pageLayoutToPdfOptions({ enabled: true, profile: 'brief', margins: 'narrow' })
     expect(brief.fontFamily).toBe('Geist')
     expect(brief.headingNumbers).toBe(false)
+  })
+
+  it('paginates by rendered heights and keeps headings with the following block', () => {
+    const result = computeMeasuredPageBreaks([
+      { id: 'intro', type: 'paragraph', top: 80, height: 45 },
+      { id: 'heading', type: 'heading', top: 125, height: 35 },
+      { id: 'body', type: 'paragraph', top: 160, height: 30 },
+      { id: 'table', type: 'table', top: 385, height: 90, gapBefore: 195 },
+    ], 200, 20, 80, 52)
+
+    expect(result.breaksByBlockId.get('heading')).toEqual({
+      blockId: 'heading',
+      page: 2,
+      guardText: 'heading kept with next block',
+    })
+    expect(result.breaksByBlockId.get('table')?.page).toBe(3)
+    expect(result.guardsByBlockId.get('heading')).toBe('heading kept with next block')
+  })
+
+  it('assigns unique sequential page numbers for a long measured document', () => {
+    const blocks = Array.from({ length: 90 }, (_, index) => ({
+      id: `block-${index}`,
+      type: 'paragraph',
+      top: index * 110,
+      height: 100,
+      gapBefore: index ? 10 : 0,
+    }))
+    const { breaksByBlockId } = computeMeasuredPageBreaks(blocks, 500, 35, 80, 48)
+    const pages = [...breaksByBlockId.values()].map(item => item.page)
+
+    expect(new Set(pages).size).toBe(pages.length)
+    expect(pages).toEqual(Array.from({ length: pages.length }, (_, index) => index + 2))
   })
 
   it('computes page breaks and heading keep-with-next guards from anchors', () => {

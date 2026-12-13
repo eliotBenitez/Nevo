@@ -77,10 +77,13 @@ describe('buildEditionTypstExport', () => {
   it('assembles cover, outline, odd pagebreak, chapter anchors, and prefixed assets', async () => {
     const edition = createEdition('book')
     edition.cover.subtitle = 'A subtitle'
+    edition.cover.year = '2026'
     const editionNote = makeNote('ed-1', 'Nevo Book', { type: 'doc', content: [] })
     const ch1 = makeNote('n1', 'First Chapter', {
       type: 'doc',
       content: [
+        { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Chapter section' }] },
+        { type: 'code_block', attrs: { language: 'text' }, content: [{ type: 'text', text: '= Literal heading text' }] },
         { type: 'paragraph', attrs: { id: 'b1' }, content: [{ type: 'text', text: 'Alpha' }] },
         { type: 'vega_block', attrs: { spec: '{"mark":"bar"}' } },
       ],
@@ -106,17 +109,25 @@ describe('buildEditionTypstExport', () => {
         { ref: { id: 'c3', noteId: 'missing', startOnOddPage: false, excluded: true }, note: null },
         { ref: { id: 'c4', noteId: 'n2', startOnOddPage: true, excluded: false }, note: ch2 },
       ],
-      { tocTitle: 'Содержание' },
+      { tocTitle: 'Содержание', coverEyebrow: 'Книга · Nevo' },
     )
 
     expect(renderVegaToSvg).toHaveBeenCalledTimes(2)
-    expect(payload.source).toContain('#align(left)[#set par(justify: false)\n#text(46pt, font: ("Times New Roman", "Libertinus Serif"))[Nevo Book]')
-    expect(payload.source).toContain('#text(16pt, fill: luma(90))[A subtitle]')
+    expect(payload.source).toContain('#align(left)[#set par(justify: false)\n#text(12pt, font: ("Geist", "Libertinus Serif"), fill: luma(75))[Книга · Nevo]')
+    expect(payload.source).toContain('#text(46pt, font: ("Times New Roman", "Libertinus Serif"))[Nevo Book]')
+    expect(payload.source).toContain('#text(18pt, fill: luma(90))[A subtitle]')
+    expect(payload.source).toContain('#text(16pt, font: ("Geist Mono", "Libertinus Serif"), fill: luma(80))[2026]')
     expect(payload.source).toContain('#v(1fr)')
-    expect(payload.source).toContain('#set text(size: 12pt)')
-    expect(payload.source).toContain('#outline(title: [Содержание])')
+    expect(payload.source).toContain('#set text(size: 20pt)')
+    expect(payload.source).toContain('#show outline.entry: it => { v(0.45em); it }')
+    expect(payload.source).toContain('#outline(title: [Содержание], depth: 1)')
+    expect(payload.source).toContain('#set heading(numbering: "1.")')
+    expect(payload.source).toContain('#show heading.where(level: 2): set heading(numbering: none)')
     expect(payload.source).toContain('#pagebreak(to: "odd")')
     expect(payload.source).toContain('= First Chapter')
+    expect(payload.source).toContain('#block[\n#set heading(offset: 1)\n#metadata')
+    expect(payload.source).toContain('= Chapter section')
+    expect(payload.source).toContain('#raw(block: true, lang: "text", "= Literal heading text")')
     expect(payload.source).toContain('= Second Chapter')
     expect(payload.source).not.toContain('Hidden Chapter')
     expect(payload.source).toContain('#metadata((noteId: "n1", blockId: "__chapter_start__:c1")) <nevo-block>')

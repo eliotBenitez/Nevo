@@ -81,6 +81,7 @@ import MobileEditorTabBar from './editor/MobileEditorTabBar.vue'
 import type { WorkspaceBlockNavigationTarget } from '../../types/search'
 import { ChevronRight, EllipsisVertical, FileDown, FileText } from '../../ui/icons'
 import type { TreeNode } from '../../types/note'
+import type { NvMenuItemDef } from '../../ui/primitives/menu-types'
 import NoteBreadcrumb from './NoteBreadcrumb.vue'
 
 const LocalGraphPanel = defineAsyncComponent(() => import('../../features/graph/LocalGraphPanel.vue'))
@@ -825,6 +826,15 @@ const {
     }
   },
 })
+const compactBreadcrumbMenuItems = computed<NvMenuItemDef[]>(() => {
+  if (!isPageSheetMode.value) return breadcrumbMenuItems.value
+  return [
+    ...breadcrumbMenuItems.value,
+    { type: 'separator' },
+    { label: t('workspace.canvas.canvas'), action: () => emit('change-view', 'canvas') },
+    { label: t('app.proof.tab'), action: () => emit('change-view', 'proof') },
+  ]
+})
 
 function openFindInNote(withReplace?: boolean): boolean {
   return findInNote.openFind({ withReplace })
@@ -960,7 +970,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
     <div v-else class="editor-doc tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:overflow-hidden tw:bg-(--workspace-editor-surface)">
       <NoteBreadcrumb v-if="props.viewMode !== 'proof'" :note="note">
         <template #actions>
-          <div data-hint="editorCanvas" class="note-view-switcher tw:inline-flex tw:min-h-8 tw:items-center tw:gap-0.5 tw:rounded-[10px] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-surface-subtle tw:p-[3px]" role="group" :aria-label="t('workspace.canvas.viewSwitcher')">
+          <div v-if="!isPageSheetMode" data-hint="editorCanvas" class="note-view-switcher tw:inline-flex tw:min-h-8 tw:items-center tw:gap-0.5 tw:rounded-[10px] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-surface-subtle tw:p-[3px]" role="group" :aria-label="t('workspace.canvas.viewSwitcher')">
             <button
               type="button"
               class="tw:min-h-[26px] tw:rounded-[7px] tw:border-0 tw:px-[9px] tw:font-nv-ui tw:text-xs tw:hover:text-content-primary tw:focus-visible:outline-2 tw:focus-visible:outline-offset-1 tw:focus-visible:outline-accent tw:max-[719px]:min-h-[34px] tw:max-[719px]:min-w-[42px] tw:max-[719px]:px-2"
@@ -1000,7 +1010,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
               <span class="tw:max-[719px]:hidden">{{ isPageSheetMode ? `A4 · ${t(`app.pageLayout.profiles.${pageLayout.profile}`)}` : t('app.pageLayout.button') }}</span>
             </button>
             <span v-if="isPageSheetMode" class="page-layout-page-count mono" data-page-layout-count>
-              {{ pageLayoutPreview.compiling.value ? '…' : t('app.pageLayout.pagesCount', { count: pageLayoutPreview.totalPages.value }) }}
+              {{ t('app.pageLayout.pagesCount', { count: pageLayoutPreview.totalPages.value }) }}
             </span>
             <button
               v-if="isPageSheetMode"
@@ -1030,7 +1040,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
           </Teleport>
           <NvPopupMenu
             v-model:open="breadcrumbMenuOpen"
-            :items="breadcrumbMenuItems"
+            :items="compactBreadcrumbMenuItems"
             placement="bottom-end"
             width="224px"
           >
@@ -1161,7 +1171,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
                 @drop="imageUpload.onEditorDrop"
               />
               <div v-if="isPageSheetMode" class="doc-sheet-running-foot" aria-hidden="true">
-                <span>1 / {{ pageLayoutPreview.totalPages.value }}</span>
+                <span>{{ pageLayoutPreview.totalPages.value }} / {{ pageLayoutPreview.totalPages.value }}</span>
                 <span>A4 · {{ t(`app.pageLayout.profiles.${pageLayout.profile}`) }}</span>
               </div>
             </div>

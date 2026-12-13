@@ -41,6 +41,7 @@ vi.mock('../../stores/workspace', () => ({
 }))
 
 let prepareCount = 0
+let previewSource = ''
 vi.mock('../../tauri/commands', () => ({
   noteCommands: {
     loadProofMarks: vi.fn(async () => ({
@@ -63,7 +64,8 @@ vi.mock('../../tauri/commands', () => ({
     })),
     saveProofMarks: vi.fn(async () => undefined),
     createProofRecoverySnapshot: vi.fn(async () => 'snapshot-1'),
-    prepareNotePdfPreview: vi.fn(async () => {
+    prepareNotePdfPreview: vi.fn(async (_workspacePath: string, source: string) => {
+      previewSource = source
       prepareCount += 1
       return {
         token: prepareCount,
@@ -110,6 +112,7 @@ describe('ProofView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prepareCount = 0
+    previewSource = ''
   })
 
   afterEach(() => {
@@ -128,6 +131,9 @@ describe('ProofView', () => {
     await flushProof()
 
     expect(noteCommands.loadProofMarks).toHaveBeenCalledWith('/workspace', 'n1')
+    expect(previewSource).toContain('margin: (top: 16mm, right: 16mm, bottom: 16mm, left: 16mm)')
+    expect(previewSource).toContain('#set text(size: 13.5pt')
+    expect(previewSource).toContain('#text(23.5pt, weight: "bold")')
     expect(wrapper.text()).toContain('1 open · 0 resolved')
 
     await wrapper.get('[data-proof-apply]').trigger('click')

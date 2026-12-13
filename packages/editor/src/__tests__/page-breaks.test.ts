@@ -148,4 +148,60 @@ describe('page-breaks plugin', () => {
     sheet.remove()
     vi.restoreAllMocks()
   })
+
+  it('fills only to the footer and following page header', () => {
+    const callbacks: FrameRequestCallback[] = []
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      callbacks.push(callback)
+      return callbacks.length
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+    const setup = createNevoEditorState({
+      schema: nevoBaseSchema,
+      content: { type: 'doc', content: [{ type: 'paragraph' }, { type: 'paragraph', attrs: { id: 'next' } }] },
+    })
+    const sheet = document.createElement('div')
+    sheet.className = 'doc-content--page-sheet'
+    vi.spyOn(sheet, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 0, top: 0, left: 0, right: 210, bottom: 594, width: 210, height: 594,
+      toJSON: () => ({}),
+    } as DOMRect)
+    const host = document.createElement('div')
+    sheet.appendChild(host)
+    document.body.appendChild(sheet)
+    const view = new EditorView(host, { state: setup.state })
+
+    setPageBreaksState(view, {
+      enabled: true,
+      totalPages: 2,
+      title: 'Note',
+      profileLabel: 'academic',
+      breaksByBlockId: new Map([['next', { blockId: 'next', page: 2 }]]),
+      guardsByBlockId: new Map(),
+    })
+    const spacer = host.querySelector<HTMLElement>('.nv-page-break-spacer')!
+    vi.spyOn(spacer, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 100, top: 100, left: 0, right: 210, bottom: 100, width: 210, height: 0,
+      toJSON: () => ({}),
+    } as DOMRect)
+    vi.spyOn(spacer.querySelector('.nv-page-break-foot')!, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 0, top: 0, left: 0, right: 210, bottom: 20, width: 210, height: 20,
+      toJSON: () => ({}),
+    } as DOMRect)
+    vi.spyOn(spacer.querySelector('.nv-page-break-gap')!, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 0, top: 0, left: 0, right: 210, bottom: 18, width: 210, height: 18,
+      toJSON: () => ({}),
+    } as DOMRect)
+    vi.spyOn(spacer.querySelector('.nv-page-break-head')!, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 0, top: 0, left: 0, right: 210, bottom: 10, width: 210, height: 10,
+      toJSON: () => ({}),
+    } as DOMRect)
+    callbacks.splice(0).forEach(callback => callback(0))
+    expect(spacer.querySelector<HTMLElement>('.nv-page-break-fill')?.style.height).toBe('177px')
+    expect(sheet.style.minHeight).toBe('612px')
+
+    view.destroy()
+    sheet.remove()
+    vi.restoreAllMocks()
+  })
 })

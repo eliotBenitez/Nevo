@@ -12,6 +12,7 @@ export interface ResolvedEditionChapter {
 
 export interface BuildEditionTypstOptions {
   tocTitle?: string
+  coverEyebrow?: string
   assetBytes?: Map<string, Uint8Array>
   emitBlockAnchors?: boolean
 }
@@ -24,36 +25,43 @@ function escapeText(value: string): string {
   return value.replace(/([\\/#$*_`<>@[\]()])/g, '\\$1')
 }
 
+function chapterHeadingNumbering(): string[] {
+  return [
+    '#set heading(numbering: "1.")',
+    ...Array.from({ length: 5 }, (_, index) => `#show heading.where(level: ${index + 2}): set heading(numbering: none)`),
+  ]
+}
+
 function buildEditionPreamble(title: string, profile: EditionProfile): string {
   const safeTitle = title.trim() || 'Edition'
   if (profile === 'report') {
     return [
       `#set document(title: ${quote(safeTitle)})`,
-      `#set page(paper: "a4", margin: (top: 22mm, right: 20mm, bottom: 22mm, left: 20mm), numbering: "1", header: [#text(8pt, fill: luma(120))[${escapeText(safeTitle)}]])`,
+      `#set page(paper: "a4", margin: (top: 22mm, right: 20mm, bottom: 22mm, left: 20mm), numbering: "1")`,
       `#set text(size: 10.5pt, font: ("Geist", ${quote(FALLBACK_FONT)}))`,
       '#set par(justify: false, leading: 0.65em, spacing: 0.9em)',
       '#show heading.where(level: 1): set text(fill: rgb("#206a6e"))',
       '#show link: set text(fill: rgb("#2f6fdb"))',
-      '#set heading(numbering: "1.1.")',
+      ...chapterHeadingNumbering(),
     ].join('\n')
   }
   if (profile === 'article') {
     return [
       `#set document(title: ${quote(safeTitle)})`,
-      `#set page(paper: "a4", margin: (top: 20mm, right: 18mm, bottom: 20mm, left: 18mm), numbering: "1", header: [#text(8pt, fill: luma(120))[${escapeText(safeTitle)}]])`,
+      `#set page(paper: "a4", margin: (top: 20mm, right: 18mm, bottom: 20mm, left: 18mm), numbering: "1")`,
       `#set text(size: 10.5pt, font: ("Times New Roman", ${quote(FALLBACK_FONT)}))`,
       '#set par(justify: true, leading: 0.6em, spacing: 0.85em)',
       '#show link: set text(fill: rgb("#2f6fdb"))',
-      '#set heading(numbering: "1.1.")',
+      ...chapterHeadingNumbering(),
     ].join('\n')
   }
   return [
     `#set document(title: ${quote(safeTitle)})`,
-    `#set page(paper: "a4", margin: (top: 25mm, right: 22mm, bottom: 25mm, left: 24mm), numbering: "1", header: [#text(8pt, fill: luma(120))[${escapeText(safeTitle)}]])`,
+    `#set page(paper: "a4", margin: (top: 25mm, right: 22mm, bottom: 25mm, left: 24mm), numbering: "1")`,
     `#set text(size: 11pt, font: ("Times New Roman", ${quote(FALLBACK_FONT)}))`,
     '#set par(justify: true, leading: 0.68em, spacing: 1em)',
     '#show link: set text(fill: rgb("#2f6fdb"))',
-    '#set heading(numbering: "1.1.")',
+    ...chapterHeadingNumbering(),
   ].join('\n')
 }
 
@@ -73,9 +81,11 @@ export async function buildEditionTypstExport(
   if (edition.cover.enabled) {
     const subtitle = (edition.cover.subtitle ?? '').trim()
     const year = (edition.cover.year ?? '').trim() || String(new Date().getFullYear())
-    const subLine = subtitle ? `\n#v(0.6em)\n#text(16pt, fill: luma(90))[${escapeText(subtitle)}]` : ''
+    const eyebrow = options.coverEyebrow?.trim()
+    const eyebrowLine = eyebrow ? `#text(12pt, font: ("Geist", ${quote(FALLBACK_FONT)}), fill: luma(75))[${escapeText(eyebrow)}]\n#v(0.7em)\n` : ''
+    const subLine = subtitle ? `\n#v(0.6em)\n#text(18pt, fill: luma(90))[${escapeText(subtitle)}]` : ''
     parts.push(
-      `#align(left)[#set par(justify: false)\n#text(46pt, font: ("Times New Roman", ${quote(FALLBACK_FONT)}))[${escapeText(title)}]${subLine}]\n#v(1fr)\n#text(9pt, font: ("Geist Mono", ${quote(FALLBACK_FONT)}), fill: luma(120))[${escapeText(year)}]`,
+      `#align(left)[#set par(justify: false)\n${eyebrowLine}#text(46pt, font: ("Times New Roman", ${quote(FALLBACK_FONT)}))[${escapeText(title)}]${subLine}]\n#v(1fr)\n#text(16pt, font: ("Geist Mono", ${quote(FALLBACK_FONT)}), fill: luma(80))[${escapeText(year)}]`,
       '#pagebreak()',
     )
   }
@@ -89,7 +99,7 @@ export async function buildEditionTypstExport(
     const firstChapterBreak = activeChapters[0].ref.startOnOddPage
       ? '#pagebreak(to: "odd")'
       : '#pagebreak()'
-    parts.push(`#block[\n#set text(size: 12pt)\n#outline(${tocTitle})\n]`, firstChapterBreak)
+    parts.push(`#block[\n#set text(size: 20pt)\n#show outline.entry: it => { v(0.45em); it }\n#outline(${tocTitle}${tocTitle ? ', ' : ''}depth: 1)\n]`, firstChapterBreak)
   }
 
   const allAssets: TypstAsset[] = []
@@ -120,7 +130,7 @@ export async function buildEditionTypstExport(
     })
 
     if (serialized.body.trim()) {
-      parts.push(serialized.body)
+      parts.push(`#block[\n#set heading(offset: 1)\n${serialized.body}\n]`)
     }
     if (emitAnchors) {
       parts.push(`#metadata((noteId: ${quote(note.id)}, blockId: ${quote(`__chapter_end__:${ref.id}`)})) <nevo-block>`)

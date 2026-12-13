@@ -91,6 +91,61 @@ export interface PageLayoutComputationResult {
   guardsByBlockId: Map<string, string>
 }
 
+export interface MeasuredPageBlock {
+  id: string
+  type: string
+  top: number
+  height: number
+  gapBefore?: number
+  marginTop?: number
+  marginBottom?: number
+}
+
+/** Paginates whole top-level editor blocks using their rendered heights. */
+export function computeMeasuredPageBreaks(
+  blocks: MeasuredPageBlock[],
+  pageHeight: number,
+  bottomInset: number,
+  firstPageInset: number,
+  nextPageInset: number,
+  texts: PageLayoutTexts = DEFAULT_GUARD_TEXTS,
+): PageLayoutComputationResult {
+  const breaksByBlockId = new Map<string, PageBreakInfo>()
+  const guardsByBlockId = new Map<string, string>()
+  if (!Number.isFinite(pageHeight) || pageHeight <= 0) return { breaksByBlockId, guardsByBlockId }
+
+  let page = 1
+  let y = Math.max(0, firstPageInset)
+  for (let index = 0; index < blocks.length;) {
+    const block = blocks[index]
+    const keepNext = block.type === 'heading' && index + 1 < blocks.length
+    const group = keepNext ? blocks.slice(index, index + 2) : [block]
+    const last = group[group.length - 1]
+    const height = Math.max(0, last.top + last.height - block.top)
+    if (index > 0) y += Math.max(0, block.gapBefore ?? 0)
+    const pageBottom = pageHeight - bottomInset
+    if (index > 0 && y + height > pageBottom) {
+      let guardText: string | undefined
+      if (keepNext) {
+        guardText = texts.headingMovedGuard
+        guardsByBlockId.set(block.id, guardText)
+      } else if ((block.type === 'table' || block.type === 'draw_block' || block.type === 'image') && index > 0) {
+        const fill = Math.round((y / pageHeight) * 100)
+        if (fill < 25) {
+          guardText = texts.lowFillGuard(fill)
+          guardsByBlockId.set(block.id, guardText)
+        }
+      }
+      page += 1
+      y = Math.max(0, nextPageInset)
+      breaksByBlockId.set(block.id, { blockId: block.id, page, guardText })
+    }
+    y += height
+    index += group.length
+  }
+  return { breaksByBlockId, guardsByBlockId }
+}
+
 export interface PageLayoutTexts {
   headingMovedGuard: string
   lowFillGuard: (percent: number) => string

@@ -160,6 +160,25 @@ describe('EditionView', () => {
     wrapper.unmount()
   })
 
+  it('shows a single page number for a one-page chapter', async () => {
+    vi.mocked(noteCommands.prepareNotePdfPreview).mockResolvedValueOnce({
+      token: 11,
+      totalPages: 2,
+      anchors: [
+        { noteId: 'n1', blockId: '__chapter_start__:c1', page: 2, xPt: 0, yPt: 0 },
+        { noteId: 'n1', blockId: '__chapter_end__:c1', page: 2, xPt: 0, yPt: 0 },
+      ],
+    })
+    const wrapper = mount(EditionView, {
+      props: { note: makeEditionNote(), workspacePath: '/workspace', saveStatus: 'saved' },
+      global: { plugins: [i18n] },
+    })
+
+    await flushEdition()
+
+    expect(wrapper.get('.edition-range').text()).toBe('2')
+  })
+
   it('debounces title and cover edits and reuses the loaded chapter', async () => {
     const wrapper = mount(EditionView, {
       props: { note: makeEditionNote(), workspacePath: '/workspace', saveStatus: 'saved' },
