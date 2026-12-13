@@ -3498,6 +3498,8 @@
       "exclude": "Exclude",
       "openNote": "Open note",
       "removeChapter": "Remove chapter",
+      "chapterActions": "章节操作",
+      "words": "字数",
       "addNote": "Add note",
       "searchNotes": "Search notes...",
       "noAvailableNotes": "No available notes",
@@ -3553,6 +3555,12 @@
         "brief": "Brief",
         "gost": "GOST",
         "tufte": "Tufte"
+      },
+      "profileDetails": {
+        "academic": "衬线字体",
+        "brief": "Geist 无衬线",
+        "gost": "1.5 倍行距",
+        "tufte": "宽边距"
       },
       "marginsLabel": "Margins",
       "margins": {

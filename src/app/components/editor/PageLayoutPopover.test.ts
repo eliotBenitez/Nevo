@@ -58,6 +58,12 @@ describe('PageLayoutPopover', () => {
     ])
   })
 
+  it('shows profile choices with their compact typography descriptions', () => {
+    const wrapper = mountPopover()
+    expect(wrapper.get('[data-page-layout-profile="academic"]').text()).toContain('Serif')
+    expect(wrapper.get('[data-page-layout-profile="brief"]').text()).toContain('Geist sans')
+  })
+
   it('emits export-pdf and disables button while compiling or exporting', async () => {
     const idleWrapper = mountPopover({ enabled: true, profile: 'brief', margins: 'normal' }, { totalPages: 3 })
     expect(idleWrapper.find('.page-layout-pages').text()).toBe('3 pp.')

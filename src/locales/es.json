@@ -3498,6 +3498,8 @@
       "exclude": "Exclude",
       "openNote": "Open note",
       "removeChapter": "Remove chapter",
+      "chapterActions": "Acciones del capítulo",
+      "words": "Palabras",
       "addNote": "Add note",
       "searchNotes": "Search notes...",
       "noAvailableNotes": "No available notes",
@@ -3553,6 +3555,12 @@
         "brief": "Brief",
         "gost": "GOST",
         "tufte": "Tufte"
+      },
+      "profileDetails": {
+        "academic": "Serif",
+        "brief": "Geist sans",
+        "gost": "Interlineado 1,5",
+        "tufte": "Márgenes amplios"
       },
       "marginsLabel": "Margins",
       "margins": {

@@ -76,6 +76,7 @@ describe('buildEditionTypstExport', () => {
 
   it('assembles cover, outline, odd pagebreak, chapter anchors, and prefixed assets', async () => {
     const edition = createEdition('book')
+    edition.cover.subtitle = 'A subtitle'
     const editionNote = makeNote('ed-1', 'Nevo Book', { type: 'doc', content: [] })
     const ch1 = makeNote('n1', 'First Chapter', {
       type: 'doc',
@@ -109,6 +110,10 @@ describe('buildEditionTypstExport', () => {
     )
 
     expect(renderVegaToSvg).toHaveBeenCalledTimes(2)
+    expect(payload.source).toContain('#align(left)[#set par(justify: false)\n#text(46pt, font: ("Times New Roman", "Libertinus Serif"))[Nevo Book]')
+    expect(payload.source).toContain('#text(16pt, fill: luma(90))[A subtitle]')
+    expect(payload.source).toContain('#v(1fr)')
+    expect(payload.source).toContain('#set text(size: 12pt)')
     expect(payload.source).toContain('#outline(title: [Содержание])')
     expect(payload.source).toContain('#pagebreak(to: "odd")')
     expect(payload.source).toContain('= First Chapter')

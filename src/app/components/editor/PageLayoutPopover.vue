@@ -57,7 +57,8 @@ function setMargins(margins: PageLayoutMargins) {
           :data-page-layout-profile="prof"
           @click="setProfile(prof)"
         >
-          {{ t(`app.pageLayout.profiles.${prof}`) }}
+          <span>{{ t(`app.pageLayout.profiles.${prof}`) }}</span>
+          <span class="page-layout-option-detail">{{ t(`app.pageLayout.profileDetails.${prof}`) }}</span>
         </button>
       </div>
     </div>

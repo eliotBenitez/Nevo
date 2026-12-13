@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BookOpen, Eye, EyeOff, FileDown, Plus, Search, Trash2 } from '../../ui/icons'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BookOpen, Eye, EyeOff, FileDown, GripVertical, MoreHorizontal, Plus, Search, Trash2 } from '../../ui/icons'
 import { decodeNoteFormat } from '../../core/notebook/codec'
 import {
   buildEditionTypstExport,
@@ -111,10 +111,10 @@ const chapterPageRanges = computed(() => {
   return ranges
 })
 
-const maxSpreadIndex = computed(() => Math.max(0, Math.ceil((totalPages.value + 1) / 2) - 1))
-const leftPageNum = computed(() => spreadIndex.value === 0 ? null : spreadIndex.value * 2)
+const maxSpreadIndex = computed(() => Math.max(0, Math.ceil(totalPages.value / 2) - 1))
+const leftPageNum = computed(() => spreadIndex.value * 2 + 1)
 const rightPageNum = computed(() => {
-  const r = spreadIndex.value === 0 ? 1 : spreadIndex.value * 2 + 1
+  const r = spreadIndex.value * 2 + 2
   return r <= totalPages.value ? r : null
 })
 
@@ -230,6 +230,20 @@ function chapterTitle(chapter: EditionChapterRef): string {
     || t('app.edition.missingChapter')
 }
 
+function chapterWordCount(chapter: EditionChapterRef): number | null {
+  const note = loadedNotes.value.get(chapter.noteId)
+  if (!note) return null
+  const textParts: string[] = []
+  const collectText = (node: unknown) => {
+    if (!node || typeof node !== 'object') return
+    const record = node as { text?: unknown; content?: unknown }
+    if (typeof record.text === 'string') textParts.push(record.text)
+    if (Array.isArray(record.content)) record.content.forEach(collectText)
+  }
+  collectText(note.content)
+  return textParts.join(' ').trim().split(/\s+/u).filter(Boolean).length
+}
+
 async function resolveChapters(): Promise<ResolvedEditionChapter[]> {
   const backend = workspaceStore.backend
   const resolved: ResolvedEditionChapter[] = []
@@ -341,7 +355,7 @@ async function exportPdf() {
 }
 
 function jumpToPage(pageNum: number) {
-  spreadIndex.value = pageNum <= 1 ? 0 : Math.ceil((pageNum - 1) / 2)
+  spreadIndex.value = Math.floor((pageNum - 1) / 2)
 }
 
 function onTitleInput(e: Event) {
@@ -445,14 +459,17 @@ defineExpose({
           <span>{{ t('app.edition.cover') }}</span>
           <span class="mono">{{ edition.cover.enabled ? '1' : t('app.edition.off') }}</span>
         </div>
-        <label class="edition-cover-field">
-          <span>{{ t('app.edition.subtitleLabel') }}</span>
-          <input :value="edition.cover.subtitle ?? ''" type="text" @input="updateCoverField('subtitle', ($event.target as HTMLInputElement).value)">
-        </label>
-        <label class="edition-cover-field">
-          <span>{{ t('app.edition.yearLabel') }}</span>
-          <input :value="edition.cover.year ?? ''" type="text" inputmode="numeric" @input="updateCoverField('year', ($event.target as HTMLInputElement).value)">
-        </label>
+        <details class="edition-cover-details">
+          <summary>{{ t('app.edition.cover') }} · {{ t('app.edition.subtitleLabel') }}, {{ t('app.edition.yearLabel') }}</summary>
+          <label class="edition-cover-field">
+            <span>{{ t('app.edition.subtitleLabel') }}</span>
+            <input :value="edition.cover.subtitle ?? ''" type="text" @input="updateCoverField('subtitle', ($event.target as HTMLInputElement).value)">
+          </label>
+          <label class="edition-cover-field">
+            <span>{{ t('app.edition.yearLabel') }}</span>
+            <input :value="edition.cover.year ?? ''" type="text" inputmode="numeric" @input="updateCoverField('year', ($event.target as HTMLInputElement).value)">
+          </label>
+        </details>
         <div class="edition-comp-fixed">
           <span>{{ t('export.tableOfContents') }}</span>
           <span class="mono">{{ activeChapterCount > 0 ? (edition.cover.enabled ? '2' : '1') : '-' }}</span>
@@ -464,10 +481,13 @@ defineExpose({
             :key="ch.id"
             class="edition-chapter-row"
             :class="{ 'is-excluded': ch.excluded }"
-            @pointerdown="(event) => { if (!(event.target as HTMLElement).closest('button,input')) draggingChapterIndex = idx }"
+            @pointerdown="(event) => { if ((event.target as HTMLElement).closest('.edition-drag-handle')) draggingChapterIndex = idx }"
             @pointerup="() => { if (draggingChapterIndex !== null) reorderChapter(draggingChapterIndex, idx); draggingChapterIndex = null }"
           >
             <div class="edition-chapter-top">
+              <span class="edition-drag-handle" :aria-label="t('app.edition.moveUp')" role="img">
+                <GripVertical class="tw:w-[14px] tw:h-[14px]" />
+              </span>
               <button
                 type="button"
                 class="edition-chapter-link"
@@ -478,9 +498,82 @@ defineExpose({
               <span v-if="chapterPageRanges.get(ch.id)" class="edition-range mono">
                 {{ chapterPageRanges.get(ch.id)!.start }}–{{ chapterPageRanges.get(ch.id)!.end }}
               </span>
+              <details class="edition-chapter-menu">
+                <summary :aria-label="t('app.edition.chapterActions')" :title="t('app.edition.chapterActions')">
+                  <MoreHorizontal class="tw:w-[14px] tw:h-[14px]" />
+                </summary>
+                <div class="edition-chapter-actions">
+                  <button
+                    type="button"
+                    class="edition-icon-btn"
+                    :disabled="idx === 0"
+                    :title="t('app.edition.moveUp')"
+                    @click="moveChapter(idx, -1)"
+                  >
+                    <ArrowUp class="tw:w-[13px] tw:h-[13px]" />
+                  </button>
+                  <button
+                    type="button"
+                    class="edition-icon-btn"
+                    :disabled="idx === edition.chapters.length - 1"
+                    :title="t('app.edition.moveDown')"
+                    @click="moveChapter(idx, 1)"
+                  >
+                    <ArrowDown class="tw:w-[13px] tw:h-[13px]" />
+                  </button>
+                  <button
+                    type="button"
+                    class="edition-icon-btn"
+                    :class="{ 'is-on': ch.startOnOddPage }"
+                    :title="t('app.edition.startOnOddPage')"
+                    @click="toggleChapterOddPage(ch.id)"
+                  >
+                    <BookOpen class="tw:w-[13px] tw:h-[13px]" />
+                  </button>
+                  <button
+                    type="button"
+                    class="edition-icon-btn"
+                    :title="ch.excluded ? t('app.edition.include') : t('app.edition.exclude')"
+                    @click="toggleChapterExcluded(ch.id)"
+                  >
+                    <EyeOff v-if="ch.excluded" class="tw:w-[13px] tw:h-[13px]" />
+                    <Eye v-else class="tw:w-[13px] tw:h-[13px]" />
+                  </button>
+                  <button
+                    type="button"
+                    class="edition-icon-btn"
+                    :title="t('app.edition.openNote')"
+                    :disabled="isChapterMissing(ch)"
+                    @click="emit('open-note', ch.noteId)"
+                  >
+                    <ArrowUpRight class="tw:w-[13px] tw:h-[13px]" />
+                  </button>
+                  <button
+                    type="button"
+                    class="edition-icon-btn"
+                    :title="t('app.edition.removeChapter')"
+                    @click="removeChapter(ch.id)"
+                  >
+                    <Trash2 class="tw:w-[13px] tw:h-[13px]" />
+                  </button>
+                  <button
+                    v-if="isChapterMissing(ch) && !ch.excluded"
+                    type="button"
+                    class="edition-icon-btn"
+                    :title="t('app.edition.retryChapter')"
+                    :disabled="compiling"
+                    @click="compilePreview()"
+                  >
+                    <ArrowRight class="tw:w-[13px] tw:h-[13px]" />
+                  </button>
+                </div>
+              </details>
             </div>
 
             <div class="edition-chapter-meta">
+              <span v-if="chapterWordCount(ch) !== null" class="edition-meta-count mono">
+                {{ t('app.edition.words') }} {{ chapterWordCount(ch) }}
+              </span>
               <span v-if="ch.excluded" class="edition-tag">{{ t('app.edition.excluded') }}</span>
               <span v-if="ch.startOnOddPage && !ch.excluded" class="edition-tag">{{ t('app.edition.oddPageShort') }}</span>
               <span v-if="isChapterStale(ch) && !ch.excluded" class="edition-tag edition-tag--warn">
@@ -499,71 +592,6 @@ defineExpose({
               </button>
             </div>
 
-            <div class="edition-chapter-actions">
-              <button
-                type="button"
-                class="edition-icon-btn"
-                :disabled="idx === 0"
-                :title="t('app.edition.moveUp')"
-                @click="moveChapter(idx, -1)"
-              >
-                <ArrowUp class="tw:w-[13px] tw:h-[13px]" />
-              </button>
-              <button
-                type="button"
-                class="edition-icon-btn"
-                :disabled="idx === edition.chapters.length - 1"
-                :title="t('app.edition.moveDown')"
-                @click="moveChapter(idx, 1)"
-              >
-                <ArrowDown class="tw:w-[13px] tw:h-[13px]" />
-              </button>
-              <button
-                type="button"
-                class="edition-icon-btn"
-                :class="{ 'is-on': ch.startOnOddPage }"
-                :title="t('app.edition.startOnOddPage')"
-                @click="toggleChapterOddPage(ch.id)"
-              >
-                <BookOpen class="tw:w-[13px] tw:h-[13px]" />
-              </button>
-              <button
-                type="button"
-                class="edition-icon-btn"
-                :title="ch.excluded ? t('app.edition.include') : t('app.edition.exclude')"
-                @click="toggleChapterExcluded(ch.id)"
-              >
-                <EyeOff v-if="ch.excluded" class="tw:w-[13px] tw:h-[13px]" />
-                <Eye v-else class="tw:w-[13px] tw:h-[13px]" />
-              </button>
-              <button
-                type="button"
-                class="edition-icon-btn"
-                :title="t('app.edition.openNote')"
-                :disabled="isChapterMissing(ch)"
-                @click="emit('open-note', ch.noteId)"
-              >
-                <ArrowUpRight class="tw:w-[13px] tw:h-[13px]" />
-              </button>
-              <button
-                type="button"
-                class="edition-icon-btn"
-                :title="t('app.edition.removeChapter')"
-                @click="removeChapter(ch.id)"
-              >
-                <Trash2 class="tw:w-[13px] tw:h-[13px]" />
-              </button>
-              <button
-                v-if="isChapterMissing(ch) && !ch.excluded"
-                type="button"
-                class="edition-icon-btn"
-                :title="t('app.edition.retryChapter')"
-                :disabled="compiling"
-                @click="compilePreview()"
-              >
-                <ArrowRight class="tw:w-[13px] tw:h-[13px]" />
-              </button>
-            </div>
           </div>
         </div>
 

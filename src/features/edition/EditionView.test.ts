@@ -123,7 +123,8 @@ describe('EditionView', () => {
     await flushEdition()
 
     expect(noteCommands.prepareNotePdfPreview).toHaveBeenCalledOnce()
-    expect(noteCommands.renderNotePdfPreviewPages).toHaveBeenCalledWith(11, 0, 1)
+    expect(noteCommands.renderNotePdfPreviewPages).toHaveBeenCalledWith(11, 0, 2)
+    expect(wrapper.text()).toContain('1–2 / 4')
     expect(wrapper.text()).toContain('Chapter One')
     expect(wrapper.text()).toContain('2–4')
     expect(wrapper.text()).toContain('Edited after build')
@@ -137,6 +138,17 @@ describe('EditionView', () => {
     const editionUpdates = wrapper.emitted('update:edition') as [EditionSnapshotV1][] | undefined
     expect(editionUpdates).toBeTruthy()
     expect(editionUpdates![0][0].chapters).toHaveLength(2)
+
+    await wrapper.findAll('.edition-tile')[1].trigger('click')
+    expect(wrapper.text()).toContain('1–2 / 4')
+    await wrapper.findAll('.edition-tile')[3].trigger('click')
+    expect(wrapper.text()).toContain('3–4 / 4')
+    await wrapper.get('[aria-label="Previous spread"]').trigger('click')
+    expect(wrapper.text()).toContain('1–2 / 4')
+    await wrapper.get('[aria-label="Next spread"]').trigger('click')
+    await flushEdition()
+    expect(noteCommands.renderNotePdfPreviewPages).toHaveBeenLastCalledWith(11, 2, 2)
+    expect(wrapper.text()).toContain('3–4 / 4')
 
     // Export cached PDF and stamp lastBuiltUpdatedAt
     await wrapper.get('.nv-btn--primary').trigger('click')
@@ -219,6 +231,22 @@ describe('EditionView', () => {
     expect(wrapper.text()).toContain('1 / 1')
     expect(wrapper.text()).not.toMatch(/\b(?:0|null)\b/i)
     expect(wrapper.findAll('.edition-tile')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('renders an odd final page alone and requests no missing page', async () => {
+    vi.mocked(noteCommands.prepareNotePdfPreview).mockResolvedValueOnce({ token: 13, totalPages: 3, anchors: [] })
+    const wrapper = mount(EditionView, {
+      props: { note: makeEditionNote(), workspacePath: '/workspace', saveStatus: 'saved' },
+      global: { plugins: [i18n] },
+    })
+    await flushEdition()
+    await wrapper.get('[aria-label="Next spread"]').trigger('click')
+    await flushEdition()
+
+    expect(noteCommands.renderNotePdfPreviewPages).toHaveBeenLastCalledWith(13, 2, 1)
+    expect(wrapper.text()).toContain('3 / 3')
+    expect(wrapper.findAll('.edition-page-frame')).toHaveLength(1)
     wrapper.unmount()
   })
 

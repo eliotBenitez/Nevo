@@ -278,7 +278,8 @@ const paneStubs = {
   },
   ProofView: {
     props: ['note', 'workspacePath'],
-    template: '<div class="proof-view-stub" />',
+    emits: ['exit'],
+    template: '<div class="proof-view-stub"><button data-proof-exit @click="$emit(\'exit\')" /></div>',
   },
   NoteBreadcrumb: {
     props: ['note'],
@@ -1179,6 +1180,8 @@ describe('WorkspaceEditorPane scrollbar overlay', () => {
     expect(wrapper.find('.doc-sheet-running-head').exists()).toBe(true)
     expect(wrapper.find('.doc-sheet-running-foot').exists()).toBe(true)
     expect(wrapper.find('.doc-sheet-running-foot').text()).toContain('1 / 1')
+    expect(wrapper.find('[data-page-layout-count]').exists()).toBe(true)
+    expect(wrapper.find('[data-page-layout-export-quick]').exists()).toBe(true)
   })
 
   it('opens PageLayoutPopover from breadcrumb action and emits update:page-layout', async () => {
@@ -1221,7 +1224,11 @@ describe('WorkspaceEditorPane scrollbar overlay', () => {
     expect(wrapper.get('.editor-pane').classes()).toContain('editor-pane--proof')
     expect(wrapper.find('.doc-body .proof-view-stub').exists()).toBe(false)
     expect(wrapper.find('.doc-body-wrap > .proof-view-stub').exists()).toBe(true)
+    expect(wrapper.find('.note-breadcrumb-stub').exists()).toBe(false)
     expect((wrapper.get('.doc-body').element as HTMLElement).style.display).toBe('none')
     expect(wrapper.find('.editor-stats-corner').exists()).toBe(false)
+
+    await wrapper.get('[data-proof-exit]').trigger('click')
+    expect(wrapper.emitted('change-view')).toEqual([['document']])
   })
 })

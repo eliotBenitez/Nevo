@@ -3498,6 +3498,8 @@
       "exclude": "Исключить",
       "openNote": "Открыть заметку",
       "removeChapter": "Убрать главу",
+      "chapterActions": "Действия с главой",
+      "words": "Слов",
       "addNote": "Добавить заметку",
       "searchNotes": "Поиск заметок...",
       "noAvailableNotes": "Нет доступных заметок",
@@ -3553,6 +3555,12 @@
         "brief": "Brief",
         "gost": "ГОСТ",
         "tufte": "Tufte"
+      },
+      "profileDetails": {
+        "academic": "с засечками",
+        "brief": "Geist без засечек",
+        "gost": "интервал 1,5",
+        "tufte": "широкие поля"
       },
       "marginsLabel": "Поля страницы",
       "margins": {

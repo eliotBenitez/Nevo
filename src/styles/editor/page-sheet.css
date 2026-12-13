@@ -1,18 +1,21 @@
-/* Live A4 Page-Sheet editing mode ("Лист") */
+/* Live A4 Sheet mode. Keep the editor as one continuous ProseMirror surface. */
 .doc-body--page-sheet {
-  background: var(--surface-panel);
-  padding-top: 24px !important;
-  padding-bottom: 64px !important;
+  background: #f6f4ef;
+  padding-top: 16px !important;
+  padding-bottom: 48px !important;
 }
 
+.theme-dark .doc-body--page-sheet { background: #1c1d1f; }
+
 .doc-content--page-sheet {
-  --sheet-pad-x: 56px;
+  --sheet-pad-x: 48px;
   --sheet-pad-y: 44px;
-  --paper-bg: #ffffff;
+  --paper-bg: #fff;
   --paper-ink: #1f1e1b;
   --paper-secondary: #4d4a43;
   --paper-muted: #7a756c;
   --paper-rule: #dedad0;
+  --paper-well: #f5f3ee;
   --text-primary: var(--paper-ink);
   --text-secondary: var(--paper-secondary);
   --text-muted: var(--paper-muted);
@@ -22,14 +25,15 @@
   --border-subtle: var(--paper-rule);
 
   box-sizing: border-box;
-  width: min(794px, calc(100% - 32px)) !important;
-  max-width: 794px !important;
-  min-height: 1123px;
+  width: 620px !important;
+  max-width: 620px !important;
+  min-height: 877px;
+  margin-left: max(16px, calc((100% - 796px) / 2)) !important;
   background: var(--paper-bg);
   color: var(--paper-ink);
   border-radius: 4px;
-  box-shadow: var(--shadow-raised);
-  padding: var(--sheet-pad-y) var(--sheet-pad-x) 48px !important;
+  box-shadow: var(--shadow-paper, 0 2px 12px rgb(34 31 25 / 0.12));
+  padding: var(--sheet-pad-y) var(--sheet-pad-x) 32px !important;
   position: relative;
 }
 
@@ -39,6 +43,7 @@
   --paper-secondary: #4d4a43;
   --paper-muted: #757068;
   --paper-rule: #dad5c9;
+  --paper-well: #ebe8e0;
   --text-primary: var(--paper-ink);
   --text-secondary: var(--paper-secondary);
   --text-muted: var(--paper-muted);
@@ -54,20 +59,40 @@
   height: 0;
 }
 
-.doc-content--margins-narrow {
-  --sheet-pad-x: 36px;
-  --sheet-pad-y: 30px;
+.page-layout-page-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
 }
 
-.doc-content--margins-normal {
-  --sheet-pad-x: 56px;
-  --sheet-pad-y: 44px;
+.page-layout-export-btn {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--text-on-accent, white);
+  font: 500 11.5px/1 var(--font-ui);
+  cursor: pointer;
 }
 
-.doc-content--margins-wide {
-  --sheet-pad-x: 78px;
-  --sheet-pad-y: 56px;
-}
+.page-layout-export-btn:hover:not(:disabled) { filter: brightness(1.05); }
+.page-layout-export-btn:disabled { opacity: 0.55; cursor: wait; }
+.page-layout-export-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.doc-content--margins-narrow { --sheet-pad-x: 34px; --sheet-pad-y: 32px; }
+.doc-content--margins-normal { --sheet-pad-x: 48px; --sheet-pad-y: 44px; }
+.doc-content--margins-wide { --sheet-pad-x: 68px; --sheet-pad-y: 56px; }
 
 .doc-content--page-sheet .doc-title,
 .doc-content--page-sheet .nv-prosemirror,
@@ -80,8 +105,44 @@
   display: none;
 }
 
+.doc-content--page-sheet .doc-title-row {
+  margin-bottom: 0;
+}
+
+.doc-content--page-sheet { gap: 0 !important; }
+
+.doc-content--page-sheet .doc-title {
+  font: 700 20px/1.22 var(--font-paper, Georgia, 'Times New Roman', serif) !important;
+  letter-spacing: -0.02em !important;
+}
+
 .doc-content--page-sheet .doc-editor {
   flex: 1 0 auto;
+  min-height: 0;
+}
+
+.doc-content--page-sheet .nv-prosemirror {
+  font-size: 11.6px;
+  line-height: 1.55;
+}
+
+.doc-content--page-sheet .nv-prosemirror :is(h1, h2, h3) {
+  font-size: 13.5px;
+  line-height: 1.3;
+  margin-top: 6px;
+}
+
+.doc-content--page-sheet .nv-prosemirror p {
+  margin-block: 0 10px;
+}
+
+.doc-content--page-sheet .nv-prosemirror :is(table, .nv-table-wrapper) {
+  font-size: 10.6px;
+}
+
+.doc-content--page-sheet .nv-prosemirror :is(blockquote, .nv-callout, pre) {
+  background: var(--paper-well);
+  border-radius: 6px;
 }
 
 .doc-sheet-running-head,
@@ -89,33 +150,51 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 10px;
+  gap: 12px;
+  font-size: 9.5px;
   color: var(--paper-muted);
   user-select: none;
 }
 
 .doc-sheet-running-head {
-  padding-bottom: 10px;
-  margin-bottom: 18px;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
   border-bottom: 1px solid var(--paper-rule);
 }
 
-.doc-sheet-running-foot {
-  padding-top: 16px;
-  margin-top: 28px;
-  border-top: 1px solid var(--paper-rule);
-  font-family: var(--font-mono);
+.doc-sheet-running-head span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Profile typography overrides inside the sheet */
+.doc-sheet-running-head span:last-child {
+  flex: none;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.doc-sheet-running-foot {
+  padding-top: 10px;
+  margin-top: auto;
+  font: 500 9.5px/1 var(--font-mono);
+}
+
 .doc-content--profile-academic .doc-title,
 .doc-content--profile-academic .nv-prosemirror {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-paper, Georgia, 'Times New Roman', serif);
 }
 
-.doc-content--profile-academic .doc-title {
+.doc-content--profile-academic .doc-title,
+.doc-content--profile-academic .nv-prosemirror > h1:first-child {
   text-align: center;
-  font-size: 28px !important;
+}
+
+.doc-content--profile-academic .nv-prosemirror > p:first-of-type {
+  color: var(--paper-secondary);
+  font-style: italic;
+  text-align: center;
 }
 
 .doc-content--profile-brief .doc-title,
@@ -123,9 +202,7 @@
   font-family: var(--font-ui);
 }
 
-.doc-content--profile-brief .nv-prosemirror :is(h1, h2, h3) {
-  color: var(--accent);
-}
+.doc-content--profile-brief .nv-prosemirror :is(h1, h2, h3) { color: oklch(0.45 0.08 185); }
 
 .doc-content--profile-gost .doc-title,
 .doc-content--profile-gost .nv-prosemirror {
@@ -135,39 +212,36 @@
 .doc-content--profile-gost .doc-title {
   text-align: center;
   text-transform: uppercase;
-  font-size: 22px !important;
+  font-size: 15.5px !important;
+  letter-spacing: 0.02em !important;
 }
 
-.doc-content--profile-gost .nv-prosemirror :is(h1, h2, h3) {
-  text-align: center;
-}
+.doc-content--profile-gost .nv-prosemirror :is(h1, h2, h3) { text-align: center; }
 
 .doc-content--profile-gost .nv-prosemirror > p {
-  text-indent: 1.5em;
-  line-height: 1.65;
+  text-indent: 1.25em;
+  line-height: 1.5;
   text-align: justify;
 }
 
 .doc-content--profile-tufte .doc-title,
 .doc-content--profile-tufte .nv-prosemirror {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-paper, Georgia, 'Times New Roman', serif);
 }
 
-.doc-content--profile-tufte .nv-prosemirror > :not(.nv-callout) {
-  max-width: 66%;
-}
+.doc-content--profile-tufte .nv-prosemirror > :not(.nv-callout) { max-width: 64%; }
 
 .doc-content--profile-tufte .nv-prosemirror > .nv-callout {
-  width: 30%;
+  width: 32%;
   margin-left: auto;
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 9.8px;
+  background: transparent;
 }
 
-/* Page Break Widget injected by @nevo/editor pageBreaksPlugin */
 .nv-page-break-spacer {
   position: relative;
-  margin: 26px calc(var(--sheet-pad-x, 56px) * -1);
+  margin: 26px calc(var(--sheet-pad-x, 48px) * -1);
   user-select: none;
 }
 
@@ -176,30 +250,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px var(--sheet-pad-x, 56px);
+  padding: 8px var(--sheet-pad-x, 48px);
   font-size: 10px;
   color: var(--paper-muted);
 }
 
-.nv-page-break-foot {
-  border-top: 1px solid var(--paper-rule);
-  font-family: var(--font-mono);
-}
-
-.nv-page-break-head {
-  border-bottom: 1px solid var(--paper-rule);
-  margin-bottom: 14px;
-}
-
-.nv-page-break-gap {
-  height: 18px;
-  background: var(--surface-panel);
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.05);
-}
-
-.nv-page-break-fill {
-  height: 0;
-}
+.nv-page-break-foot { font-family: var(--font-mono); }
+.nv-page-break-head { margin-bottom: 14px; }
+.nv-page-break-gap { height: 18px; background: var(--surface-panel); }
+.nv-page-break-fill { height: 0; }
 
 .nv-page-guard-badge,
 .nv-page-guard-inline {
@@ -207,37 +266,36 @@
   left: calc(100% + 14px);
   top: 4px;
   width: 156px;
-  font: 500 10.5px/1.35 var(--font-mono);
+  font: 500 10px/1.35 var(--font-mono);
   color: var(--text-muted);
   background: var(--surface-raised);
   padding: 4px 7px;
   border-radius: 6px;
-  box-shadow: var(--shadow-raised);
   pointer-events: none;
 }
 
-.nv-page-guard-inline {
-  left: calc(100% + var(--sheet-pad-x, 56px) + 14px);
-}
+.nv-page-guard-inline { left: calc(100% + var(--sheet-pad-x, 48px) + 14px); }
 
 @media (max-width: 960px) {
+  .doc-body--page-sheet { padding-top: 12px !important; }
   .doc-content--page-sheet {
     width: calc(100% - 16px) !important;
-    min-height: calc((100vw - 16px) * 1.4142857);
-    padding: 24px 18px 32px !important;
+    max-width: 620px !important;
+    min-height: calc((100vw - 16px) * 1.4145);
+    margin-inline: auto !important;
+    padding: 24px 18px 28px !important;
   }
 
-  .nv-page-break-spacer {
-    margin: 20px -18px;
-  }
+  .doc-content--page-sheet .doc-title { font-size: clamp(18px, 4vw, 20px) !important; }
+  .nv-page-break-spacer { margin: 20px -18px; }
+  .nv-page-break-foot, .nv-page-break-head { padding-inline: 18px; }
+  .nv-page-guard-badge, .nv-page-guard-inline { display: none; }
+}
 
-  .nv-page-break-foot,
-  .nv-page-break-head {
-    padding: 8px 18px;
-  }
-
-  .nv-page-guard-badge,
-  .nv-page-guard-inline {
-    display: none;
-  }
+@media (max-width: 480px) {
+  .doc-content--page-sheet { min-height: calc((100vw - 16px) * 1.4145); }
+  .doc-content--page-sheet .nv-prosemirror { font-size: 12px; }
+  .doc-sheet-running-head, .doc-sheet-running-foot { font-size: 9px; }
+  .page-layout-page-count { min-height: 30px; padding-inline: 7px; }
+  .page-layout-export-btn { min-height: 34px; padding-inline: 8px; }
 }

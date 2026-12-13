@@ -3498,6 +3498,8 @@
       "exclude": "Exclude",
       "openNote": "Open note",
       "removeChapter": "Remove chapter",
+      "chapterActions": "Actions du chapitre",
+      "words": "Mots",
       "addNote": "Add note",
       "searchNotes": "Search notes...",
       "noAvailableNotes": "No available notes",
@@ -3553,6 +3555,12 @@
         "brief": "Brief",
         "gost": "GOST",
         "tufte": "Tufte"
+      },
+      "profileDetails": {
+        "academic": "Avec empattements",
+        "brief": "Geist sans empattement",
+        "gost": "Interligne 1,5",
+        "tufte": "Marges larges"
       },
       "marginsLabel": "Margins",
       "margins": {

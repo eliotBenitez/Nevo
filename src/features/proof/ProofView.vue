@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  Check, FileDown, GitCompare, MessageSquareQuote, MousePointer2, Plus, Strikethrough, X,
+  ArrowLeft, Check, FileDown, GitCompare, MessageSquareQuote, MousePointer2, Plus, Strikethrough, X,
 } from '../../ui/icons'
 import { buildTypstExport } from '../../utils/noteExport/buildTypstExport'
 import { DEFAULT_PDF_OPTIONS } from '../../utils/noteExport/pdfOptions'
@@ -25,6 +25,7 @@ import { useProofPreview } from '../../app/composables/editor/useProofPreview'
 import { extractProofSelection } from '../../app/composables/editor/useProofSelection'
 import { useProofCompare } from '../../app/composables/editor/useProofCompare'
 import PdfPageCanvas from '../pdf/PdfPageCanvas.vue'
+import { renderProofHighlights as renderProofPageHighlights } from './proofHighlights'
 import '../../styles/features/pdf-viewer.css'
 import type { EditorView } from 'prosemirror-view'
 import type { NoteDocument } from '../../types/note'
@@ -36,6 +37,7 @@ const props = defineProps<{
   workspacePath: string
   getEditorView: () => EditorView | null
 }>()
+const emit = defineEmits<{ exit: [] }>()
 
 const { t } = useI18n()
 const noteStore = useNoteStore()
@@ -66,7 +68,8 @@ const exporting = ref(false)
 const proofBodyRef = ref<HTMLElement | null>(null)
 const pageColumnWidth = ref(0)
 let pageColumnObserver: ResizeObserver | null = null
-const pageScale = computed(() => Math.min(0.92, Math.max(0.2, (pageColumnWidth.value - 16) / 612)))
+let proofTextObserver: MutationObserver | null = null
+const pageScale = computed(() => Math.min(0.92, Math.max(0.2, pageColumnWidth.value / 612)))
 const { loading, error, token: previewToken, pdfDoc, totalPages, anchors, compile: compileProof } = useProofPreview({
   getNote: () => props.note,
   getWorkspacePath: () => props.workspacePath,
@@ -100,6 +103,10 @@ const openMarksCount = computed(() => marksDoc.value.marks.filter(m => !m.resolv
 const resolvedMarksCount = computed(() => marksDoc.value.marks.filter(m => m.resolved).length)
 const proofMarks = computed(() => marksDoc.value.marks)
 const cardLayout = useProofCardLayout(proofMarks, anchors, proofSheetsRef, proofCardsRef)
+
+function renderProofHighlights() {
+  if (proofSheetsRef.value) renderProofPageHighlights(proofSheetsRef.value, proofMarks.value, anchors.value)
+}
 
 const blockOrderList = computed(() => {
   const list: { blockId: string; text: string; page: number; yPt: number }[] = []
@@ -407,13 +414,29 @@ watch(
 
 watch(proofSheetsRef, (el) => {
   pageColumnObserver?.disconnect()
-  if (!el || typeof ResizeObserver === 'undefined') return
-  pageColumnObserver = new ResizeObserver(() => { pageColumnWidth.value = el.clientWidth })
-  pageColumnObserver.observe(el)
+  proofTextObserver?.disconnect()
+  if (!el) return
+  if (typeof ResizeObserver !== 'undefined') {
+    pageColumnObserver = new ResizeObserver(() => { pageColumnWidth.value = el.clientWidth })
+    pageColumnObserver.observe(el)
+  }
   pageColumnWidth.value = el.clientWidth
+  if (typeof MutationObserver !== 'undefined') {
+    proofTextObserver = new MutationObserver(records => {
+      if (records.some(record => !(record.target instanceof Element) || !record.target.closest('.pdf-page__highlights'))) {
+        renderProofHighlights()
+      }
+    })
+    proofTextObserver.observe(el, { subtree: true, childList: true, characterData: true })
+  }
 }, { flush: 'post' })
 
-onBeforeUnmount(() => pageColumnObserver?.disconnect())
+watch([proofMarks, anchors], renderProofHighlights, { deep: true, flush: 'post' })
+
+onBeforeUnmount(() => {
+  pageColumnObserver?.disconnect()
+  proofTextObserver?.disconnect()
+})
 
 watch(
   [() => props.note.id, () => props.note.content, () => props.workspacePath],
@@ -427,56 +450,13 @@ watch(
   <div class="proof-view" tabindex="-1" @keydown="onKeydown">
     <header class="proof-header">
       <div class="proof-meta">
+        <button type="button" class="proof-back" :aria-label="t('common.back')" @click="emit('exit')">
+          <ArrowLeft class="tw:w-[15px] tw:h-[15px]" />
+        </button>
+        <h1 class="proof-title">{{ t('app.proof.tab') }}</h1>
         <span class="proof-counter mono">
           {{ t('app.proof.counters', { open: openMarksCount, resolved: resolvedMarksCount }) }}
         </span>
-      </div>
-
-      <div class="nv-seg" role="group" :aria-label="t('app.proof.toolbar')">
-        <button
-          type="button"
-          class="nv-seg__btn"
-          data-proof-tool="pointer"
-          :aria-label="t('app.proof.pointer')"
-          :aria-pressed="activeTool === 'pointer'"
-          @click="activeTool = 'pointer'"
-        >
-          <MousePointer2 class="tw:w-[13px] tw:h-[13px]" />
-          <span>{{ t('app.proof.pointer') }}</span>
-        </button>
-        <button
-          type="button"
-          class="nv-seg__btn"
-          data-proof-tool="comment"
-          :aria-label="t('app.proof.comment')"
-          :aria-pressed="activeTool === 'comment'"
-          @click="activeTool = 'comment'"
-        >
-          <MessageSquareQuote class="tw:w-[13px] tw:h-[13px]" />
-          <span>{{ t('app.proof.comment') }}</span>
-        </button>
-        <button
-          type="button"
-          class="nv-seg__btn"
-          data-proof-tool="strike"
-          :aria-label="t('app.proof.strike')"
-          :aria-pressed="activeTool === 'strike'"
-          @click="activeTool = 'strike'"
-        >
-          <Strikethrough class="tw:w-[13px] tw:h-[13px]" />
-          <span>{{ t('app.proof.strike') }}</span>
-        </button>
-        <button
-          type="button"
-          class="nv-seg__btn"
-          data-proof-tool="insert"
-          :aria-label="t('app.proof.insert')"
-          :aria-pressed="activeTool === 'insert'"
-          @click="activeTool = 'insert'"
-        >
-          <Plus class="tw:w-[13px] tw:h-[13px]" />
-          <span>{{ t('app.proof.insert') }}</span>
-        </button>
       </div>
 
       <div class="proof-actions">
@@ -514,56 +494,98 @@ watch(
       </div>
     </header>
 
+    <div class="proof-tool-row">
+      <div class="nv-seg" role="group" :aria-label="t('app.proof.toolbar')">
+        <button type="button" class="nv-seg__btn" data-proof-tool="pointer" :aria-label="t('app.proof.pointer')" :aria-pressed="activeTool === 'pointer'" @click="activeTool = 'pointer'"><MousePointer2 class="tw:w-[13px] tw:h-[13px]" /><span>{{ t('app.proof.pointer') }}</span></button>
+        <button type="button" class="nv-seg__btn" data-proof-tool="comment" :aria-label="t('app.proof.comment')" :aria-pressed="activeTool === 'comment'" @click="activeTool = 'comment'"><MessageSquareQuote class="tw:w-[13px] tw:h-[13px]" /><span>{{ t('app.proof.comment') }}</span></button>
+        <button type="button" class="nv-seg__btn" data-proof-tool="strike" :aria-label="t('app.proof.strike')" :aria-pressed="activeTool === 'strike'" @click="activeTool = 'strike'"><Strikethrough class="tw:w-[13px] tw:h-[13px]" /><span>{{ t('app.proof.strike') }}</span></button>
+        <button type="button" class="nv-seg__btn" data-proof-tool="insert" :aria-label="t('app.proof.insert')" :aria-pressed="activeTool === 'insert'" @click="activeTool = 'insert'"><Plus class="tw:w-[13px] tw:h-[13px]" /><span>{{ t('app.proof.insert') }}</span></button>
+      </div>
+    </div>
+
     <p v-if="marksState === 'loading'" class="proof-banner" role="status">{{ t('app.proof.loadingMarks') }}</p>
     <p v-else-if="marksState === 'error'" class="proof-banner" role="alert">{{ error }}</p>
     <p v-else-if="error" class="proof-banner" role="alert">{{ error }}</p>
     <p v-else-if="compareUnavailable" class="proof-banner" role="status">{{ t('app.proof.noSnapshots') }}</p>
 
     <div ref="proofBodyRef" class="proof-body" @mouseup="createMarkFromPdfSelection">
-      <div class="proof-pages-col">
-        <div v-if="activeTool !== 'pointer'" class="proof-hint">
-          {{ t('app.proof.selectBlockHint') }}
-        </div>
+      <div v-if="activeTool !== 'pointer'" class="proof-hint">
+        {{ t('app.proof.selectBlockHint') }}
+      </div>
+      <div class="proof-stage">
+        <div class="proof-pages-col">
+          <div ref="proofSheetsRef" class="proof-sheets">
+            <template v-if="pdfDoc">
+              <PdfPageCanvas
+                v-for="p in totalPages"
+                :key="p"
+                :pdf-doc="pdfDoc"
+                :page-number="p"
+                :scale="pageScale"
+                :annotations="[]"
+                :scroll-root="proofBodyRef"
+                :data-proof-page="p"
+              />
+            </template>
+          </div>
 
-        <div ref="proofSheetsRef" class="proof-sheets">
-          <template v-if="pdfDoc">
-            <PdfPageCanvas
-              v-for="p in totalPages"
-              :key="p"
-              :pdf-doc="pdfDoc"
-              :page-number="p"
-              :scale="pageScale"
-              :annotations="[]"
-              :scroll-root="proofBodyRef"
-              :data-proof-page="p"
-            />
-          </template>
-        </div>
+          <div class="proof-blocks-surface proof-accessible-text" :aria-label="t('app.proof.blocksHeader')">
+            <div
+              v-for="item in blockOrderList"
+              :key="item.blockId"
+              class="proof-block-item"
+              :class="{ 'is-clickable': activeTool !== 'pointer' }"
+              :data-proof-block="item.blockId"
+            >
+              <div class="proof-block-meta">
+                <span class="mono">p. {{ item.page }}</span>
+                <span v-if="movedFromPage(item.blockId) !== null" class="proof-moved-tag mono">
+                  {{ t('app.proof.movedFromPage', { page: movedFromPage(item.blockId) }) }}
+                </span>
+              </div>
 
-        <div class="proof-blocks-surface" :aria-label="t('app.proof.blocksHeader')">
+              <p v-if="compareEnabled" class="proof-block-text">
+                <template v-for="(part, idx) in diffWords(proofCompare.blocks.value.get(item.blockId) ?? '', item.text)" :key="idx">
+                  <span :class="`proof-diff-${part.kind}`">{{ part.text }}</span>{{ ' ' }}
+                </template>
+              </p>
+              <p v-else class="proof-block-text">{{ item.text }}</p>
+
+            </div>
+          </div>
+          <div v-if="compareEnabled" class="proof-blocks-surface proof-compare-surface" :aria-label="t('app.proof.blocksHeader')">
+            <div v-for="[blockId, text] in deletedBlocks" :key="`deleted-${blockId}`" class="proof-block-item">
+              <div class="proof-block-meta"><span class="mono">{{ blockId }}</span></div>
+              <p class="proof-block-text"><span class="proof-diff-del">{{ text }}</span></p>
+            </div>
+          </div>
+        </div>
+        <aside ref="proofCardsRef" class="proof-margin-col" :style="{ minHeight: `${cardLayout.contentHeight.value}px` }" :aria-label="t('app.proof.marginHeader')">
           <div
-            v-for="item in blockOrderList"
-            :key="item.blockId"
-            class="proof-block-item"
-            :class="{ 'is-clickable': activeTool !== 'pointer' }"
-            :data-proof-block="item.blockId"
+            v-for="mark in marksDoc.marks"
+            :key="mark.id"
+            class="proof-mark-card"
+            :class="{ 'is-resolved': mark.resolved, 'is-active': activeMarkId === mark.id }"
+            :style="{ top: `${cardLayout.positions.value.get(mark.id) ?? 0}px` }"
+            :data-proof-card="mark.id"
+            @click="activeMarkId = mark.id"
           >
-            <div class="proof-block-meta">
-              <span class="mono">p. {{ item.page }}</span>
-              <span v-if="movedFromPage(item.blockId) !== null" class="proof-moved-tag mono">
-                {{ t('app.proof.movedFromPage', { page: movedFromPage(item.blockId) }) }}
-              </span>
+            <div class="proof-mark-head" :class="`is-${mark.type}`">
+              <span>{{ t(`app.proof.${mark.type}`) }}</span>
+              <button
+                type="button"
+                class="proof-del-btn"
+                :aria-label="t('app.proof.deleteMark')"
+                @click.stop="deleteMark(mark.id)"
+              >
+                <X class="tw:w-[13px] tw:h-[13px]" />
+              </button>
             </div>
 
-            <p v-if="compareEnabled" class="proof-block-text">
-              <template v-for="(part, idx) in diffWords(proofCompare.blocks.value.get(item.blockId) ?? '', item.text)" :key="idx">
-                <span :class="`proof-diff-${part.kind}`">{{ part.text }}</span>{{ ' ' }}
-              </template>
-            </p>
-            <p v-else class="proof-block-text">{{ item.text }}</p>
+            <div class="proof-mark-quote">«{{ mark.quote }}»</div>
 
             <div
-              v-if="inlineFixMarkId && marksDoc.marks.find(m => m.id === inlineFixMarkId)?.blockId === item.blockId"
+              v-if="inlineFixMarkId === mark.id"
               class="proof-inline-fix"
               @click.stop
             >
@@ -577,92 +599,60 @@ watch(
                   class="nv-btn nv-btn--primary"
                   data-proof-inline-save
                   :disabled="isApplyingMark"
-                  @click="saveInlineFix(marksDoc.marks.find(m => m.id === inlineFixMarkId)!)"
+                  @click="saveInlineFix(mark)"
                 >
                   {{ t('app.proof.save') }}
                 </button>
               </div>
             </div>
+
+            <textarea
+              v-if="!mark.resolved"
+              class="proof-mark-note"
+              :value="mark.note"
+              :placeholder="t('app.proof.notePlaceholder')"
+              rows="2"
+              @input="updateMarkNote(mark.id, ($event.target as HTMLTextAreaElement).value)"
+            />
+
+            <div class="proof-mark-actions">
+              <span v-if="mark.resolved" class="proof-resolved-chip">
+                <Check class="tw:w-[12px] tw:h-[12px]" />
+                <span>{{ t('app.proof.resolved') }}</span>
+              </span>
+              <template v-else>
+                <button
+                  v-if="mark.type === 'comment'"
+                  type="button"
+                  class="nv-btn nv-btn--primary"
+                  data-proof-fix
+                  @click.stop="openInlineFix(mark)"
+                >
+                  {{ t('app.proof.fixHere') }}
+                </button>
+                <button
+                  v-else
+                  type="button"
+                  class="nv-btn nv-btn--primary"
+                  data-proof-apply
+                  :disabled="isApplyingMark"
+                  @click.stop="applyMark(mark)"
+                >
+                  {{ t('app.proof.apply') }}
+                </button>
+                <button
+                  type="button"
+                  class="nv-btn"
+                  data-proof-resolve
+                  @click.stop="resolveMark(mark.id)"
+                >
+                  {{ t('app.proof.resolve') }}
+                </button>
+              </template>
+            </div>
           </div>
-        </div>
-        <div v-if="compareEnabled" class="proof-blocks-surface" :aria-label="t('app.proof.blocksHeader')">
-          <div v-for="[blockId, text] in deletedBlocks" :key="`deleted-${blockId}`" class="proof-block-item">
-            <div class="proof-block-meta"><span class="mono">{{ blockId }}</span></div>
-            <p class="proof-block-text"><span class="proof-diff-del">{{ text }}</span></p>
-          </div>
-        </div>
+        </aside>
       </div>
-
-      <aside ref="proofCardsRef" class="proof-margin-col" :style="{ minHeight: `${cardLayout.contentHeight.value}px` }" :aria-label="t('app.proof.marginHeader')">
-        <div
-          v-for="mark in marksDoc.marks"
-          :key="mark.id"
-          class="proof-mark-card"
-          :class="{ 'is-resolved': mark.resolved, 'is-active': activeMarkId === mark.id }"
-          :style="{ top: `${cardLayout.positions.value.get(mark.id) ?? 0}px` }"
-          :data-proof-card="mark.id"
-          @click="activeMarkId = mark.id"
-        >
-          <div class="proof-mark-head" :class="`is-${mark.type}`">
-            <span>{{ t(`app.proof.${mark.type}`) }}</span>
-            <button
-              type="button"
-              class="proof-del-btn"
-              :aria-label="t('app.proof.deleteMark')"
-              @click.stop="deleteMark(mark.id)"
-            >
-              <X class="tw:w-[13px] tw:h-[13px]" />
-            </button>
-          </div>
-
-          <div class="proof-mark-quote">«{{ mark.quote }}»</div>
-
-          <textarea
-            v-if="!mark.resolved"
-            class="proof-mark-note"
-            :value="mark.note"
-            :placeholder="t('app.proof.notePlaceholder')"
-            rows="2"
-            @input="updateMarkNote(mark.id, ($event.target as HTMLTextAreaElement).value)"
-          />
-
-          <div class="proof-mark-actions">
-            <span v-if="mark.resolved" class="proof-resolved-chip">
-              <Check class="tw:w-[12px] tw:h-[12px]" />
-              <span>{{ t('app.proof.resolved') }}</span>
-            </span>
-            <template v-else>
-              <button
-                v-if="mark.type === 'comment'"
-                type="button"
-                class="nv-btn nv-btn--primary"
-                data-proof-fix
-                @click.stop="openInlineFix(mark)"
-              >
-                {{ t('app.proof.fixHere') }}
-              </button>
-              <button
-                v-else
-                type="button"
-                class="nv-btn nv-btn--primary"
-                data-proof-apply
-                :disabled="isApplyingMark"
-                @click.stop="applyMark(mark)"
-              >
-                {{ t('app.proof.apply') }}
-              </button>
-              <button
-                type="button"
-                class="nv-btn"
-                data-proof-resolve
-                @click.stop="resolveMark(mark.id)"
-              >
-                {{ t('app.proof.resolve') }}
-              </button>
-            </template>
-          </div>
-        </div>
-      </aside>
     </div>
   </div>
 </template>

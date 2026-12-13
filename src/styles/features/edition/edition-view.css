@@ -7,7 +7,12 @@
   overflow: hidden;
   background: var(--surface-canvas);
   color: var(--text-primary);
+  --edition-paper-bg: #fff;
   outline: none;
+}
+
+.theme-dark .edition-view {
+  --edition-paper-bg: #f4f2ec;
 }
 
 .edition-header {
@@ -153,17 +158,23 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .edition-chapter-row {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 8px 9px;
+  padding: 7px 8px;
   border-radius: 8px;
   background: var(--surface-raised);
   box-shadow: var(--shadow-raised);
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.edition-chapter-row:hover {
+  transform: translateY(-1px);
 }
 
 .edition-chapter-row.is-excluded {
@@ -175,8 +186,19 @@
 .edition-chapter-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+}
+
+.edition-drag-handle {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.edition-drag-handle:active {
+  cursor: grabbing;
 }
 
 .edition-chapter-link {
@@ -204,6 +226,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  padding-left: 20px;
+}
+
+.edition-meta-count {
+  align-self: center;
+  margin-right: 4px;
+  color: var(--text-muted);
+  font-size: 10px;
 }
 
 .edition-tag {
@@ -225,9 +255,58 @@
 }
 
 .edition-chapter-actions {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border-default);
+  border-radius: 9px;
+  background: var(--surface-overlay);
+  box-shadow: var(--shadow-overlay);
+}
+
+.edition-chapter-row:last-child .edition-chapter-actions {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.edition-chapter-menu {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+
+.edition-chapter-menu > summary {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.edition-chapter-menu > summary::-webkit-details-marker,
+.edition-cover-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.edition-chapter-menu > summary:hover,
+.edition-chapter-menu[open] > summary {
+  color: var(--text-primary);
+  background: var(--surface-subtle);
+}
+
+.edition-chapter-menu > summary:focus-visible,
+.edition-cover-details > summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .edition-icon-btn {
@@ -367,16 +446,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 8px 6px;
+  position: relative;
 }
 
 .edition-page-frame {
   height: 100%;
-  max-height: 540px;
+  max-height: 520px;
   aspect-ratio: 210 / 297;
-  background: #ffffff;
-  border-radius: 4px;
-  box-shadow: var(--shadow-raised);
+  background: var(--edition-paper-bg);
+  border-radius: 3px;
+  box-shadow: var(--shadow-paper, 0 2px 8px rgb(0 0 0 / 8%), 0 10px 26px rgb(0 0 0 / 10%));
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -387,6 +468,7 @@
   height: 100%;
   object-fit: contain;
   display: block;
+  mix-blend-mode: multiply;
 }
 
 .edition-page-placeholder {
@@ -417,7 +499,7 @@
 
 .edition-tile {
   min-width: 24px;
-  height: 30px;
+  height: 32px;
   padding: 0 5px;
   border-radius: 4px;
   border: 1.5px solid transparent;
@@ -425,6 +507,27 @@
   color: var(--text-muted);
   font-size: 10.5px;
   cursor: pointer;
+}
+
+.edition-cover-details {
+  flex: none;
+  padding: 2px 8px 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.edition-cover-details > summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+
+.edition-cover-details[open] {
+  padding-bottom: 6px;
+}
+
+.edition-cover-details .edition-cover-field {
+  padding: 6px 2px 2px;
 }
 
 .edition-tile.is-current {
@@ -445,8 +548,8 @@
   .edition-composition {
     width: 100%;
     flex: 0 1 340px;
-    min-height: 240px;
-    max-height: 340px;
+    min-height: 180px;
+    max-height: 220px;
   }
   .edition-chapter-list {
     flex: 1 1 auto;

@@ -79,7 +79,7 @@ import EditorFindBar from './editor/EditorFindBar.vue'
 import EditorOutlineRail from './editor/EditorOutlineRail.vue'
 import MobileEditorTabBar from './editor/MobileEditorTabBar.vue'
 import type { WorkspaceBlockNavigationTarget } from '../../types/search'
-import { ChevronRight, EllipsisVertical, FileText } from '../../ui/icons'
+import { ChevronRight, EllipsisVertical, FileDown, FileText } from '../../ui/icons'
 import type { TreeNode } from '../../types/note'
 import NoteBreadcrumb from './NoteBreadcrumb.vue'
 
@@ -958,7 +958,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
     </div>
 
     <div v-else class="editor-doc tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:overflow-hidden tw:bg-(--workspace-editor-surface)">
-      <NoteBreadcrumb :note="note">
+      <NoteBreadcrumb v-if="props.viewMode !== 'proof'" :note="note">
         <template #actions>
           <div data-hint="editorCanvas" class="note-view-switcher tw:inline-flex tw:min-h-8 tw:items-center tw:gap-0.5 tw:rounded-[10px] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-surface-subtle tw:p-[3px]" role="group" :aria-label="t('workspace.canvas.viewSwitcher')">
             <button
@@ -979,14 +979,13 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
             </button>
             <button
               type="button"
-              class="tw:min-h-[26px] tw:rounded-[7px] tw:border-0 tw:px-[9px] tw:font-nv-ui tw:text-xs tw:hover:text-content-primary tw:focus-visible:outline-2 tw:focus-visible:outline-offset-1 tw:focus-visible:outline-accent tw:max-[719px]:min-h-[34px] tw:max-[719px]:min-w-[42px] tw:max-[719px]:px-2"
-              :class="props.viewMode === 'proof' ? 'note-view-switcher__button--active tw:bg-(--surface-elevated) tw:text-content-primary tw:shadow-(--shadow-sm)' : 'tw:bg-transparent tw:text-(--text-tertiary)'"
+              class="tw:min-h-[26px] tw:rounded-[7px] tw:border-0 tw:bg-transparent tw:px-[9px] tw:font-nv-ui tw:text-xs tw:text-(--text-tertiary) tw:hover:text-content-primary tw:focus-visible:outline-2 tw:focus-visible:outline-offset-1 tw:focus-visible:outline-accent tw:max-[719px]:min-h-[34px] tw:max-[719px]:min-w-[42px] tw:max-[719px]:px-2"
               @click="emit('change-view', 'proof')"
             >
               {{ t('app.proof.tab') }}
             </button>
           </div>
-          <div v-if="props.viewMode === 'document'" ref="pageLayoutControlRef" class="page-layout-control tw:relative">
+          <div v-if="props.viewMode === 'document'" ref="pageLayoutControlRef" class="page-layout-control tw:relative tw:inline-flex tw:items-center tw:gap-1">
             <button
               type="button"
               class="page-layout-trigger-btn tw:inline-flex tw:h-7 tw:items-center tw:gap-1 tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border-0 tw:px-2 tw:font-nv-ui tw:text-xs tw:cursor-pointer tw:transition-[background,color] tw:duration-120"
@@ -996,8 +995,24 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
               data-page-layout-button
               @click="pageLayoutMenuOpen = !pageLayoutMenuOpen"
             >
-              <FileText :size="14" aria-hidden="true" />
-              <span class="tw:max-[719px]:hidden">{{ t('app.pageLayout.button') }} · {{ t(`app.pageLayout.profiles.${pageLayout.profile}`) }}</span>
+              <ChevronDown v-if="isPageSheetMode" :size="12" aria-hidden="true" />
+              <FileText v-else :size="14" aria-hidden="true" />
+              <span class="tw:max-[719px]:hidden">{{ isPageSheetMode ? `A4 · ${t(`app.pageLayout.profiles.${pageLayout.profile}`)}` : t('app.pageLayout.button') }}</span>
+            </button>
+            <span v-if="isPageSheetMode" class="page-layout-page-count mono" data-page-layout-count>
+              {{ pageLayoutPreview.compiling.value ? '…' : t('app.pageLayout.pagesCount', { count: pageLayoutPreview.totalPages.value }) }}
+            </span>
+            <button
+              v-if="isPageSheetMode"
+              type="button"
+              class="page-layout-export-btn"
+              :disabled="pageLayoutPreview.exporting.value || pageLayoutPreview.compiling.value"
+              :aria-label="t('app.pageLayout.exportPdf')"
+              data-page-layout-export-quick
+              @click="pageLayoutPreview.exportSheetPdf()"
+            >
+              <FileDown :size="14" aria-hidden="true" />
+              <span class="tw:max-[719px]:hidden">{{ t('app.pageLayout.exportPdf') }}</span>
             </button>
           </div>
           <Teleport to="body">
@@ -1070,6 +1085,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
             :workspace-path="props.workspacePath"
             :get-editor-view="() => core.editorView"
             class="tw:min-h-0 tw:flex-1"
+            @exit="emit('change-view', 'document')"
           />
           <section
             v-show="props.viewMode !== 'proof'"
@@ -1145,7 +1161,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
                 @drop="imageUpload.onEditorDrop"
               />
               <div v-if="isPageSheetMode" class="doc-sheet-running-foot" aria-hidden="true">
-                <span>{{ pageLayoutPreview.totalPages.value }} / {{ pageLayoutPreview.totalPages.value }}</span>
+                <span>1 / {{ pageLayoutPreview.totalPages.value }}</span>
                 <span>A4 · {{ t(`app.pageLayout.profiles.${pageLayout.profile}`) }}</span>
               </div>
             </div>

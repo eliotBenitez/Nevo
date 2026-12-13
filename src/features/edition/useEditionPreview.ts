@@ -28,8 +28,8 @@ export function useEditionPreview(options: {
 
   async function loadSpreadPages(token: number, gen: number) {
     if (totalPages.value === 0) return
-    const start = options.spreadIndex.value === 0 ? 0 : options.spreadIndex.value * 2 - 1
-    const count = Math.min(options.spreadIndex.value === 0 ? 1 : 2, totalPages.value - start)
+    const start = options.spreadIndex.value * 2
+    const count = Math.min(2, totalPages.value - start)
     if (count <= 0) return
     if (pageDataUrls.value[start] && (count === 1 || pageDataUrls.value[start + 1])) return
     try {

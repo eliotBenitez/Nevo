@@ -73,9 +73,9 @@ export async function buildEditionTypstExport(
   if (edition.cover.enabled) {
     const subtitle = (edition.cover.subtitle ?? '').trim()
     const year = (edition.cover.year ?? '').trim() || String(new Date().getFullYear())
-    const subLine = subtitle ? `\n#v(0.6em)\n#text(12pt, fill: luma(90))[${escapeText(subtitle)}]` : ''
+    const subLine = subtitle ? `\n#v(0.6em)\n#text(16pt, fill: luma(90))[${escapeText(subtitle)}]` : ''
     parts.push(
-      `#align(center + horizon)[#text(26pt, weight: "bold")[${escapeText(title)}]${subLine}\n#v(1.2em)\n#text(10.5pt, fill: luma(120))[${escapeText(year)}]]`,
+      `#align(left)[#set par(justify: false)\n#text(46pt, font: ("Times New Roman", ${quote(FALLBACK_FONT)}))[${escapeText(title)}]${subLine}]\n#v(1fr)\n#text(9pt, font: ("Geist Mono", ${quote(FALLBACK_FONT)}), fill: luma(120))[${escapeText(year)}]`,
       '#pagebreak()',
     )
   }
@@ -89,7 +89,7 @@ export async function buildEditionTypstExport(
     const firstChapterBreak = activeChapters[0].ref.startOnOddPage
       ? '#pagebreak(to: "odd")'
       : '#pagebreak()'
-    parts.push(`#outline(${tocTitle})`, firstChapterBreak)
+    parts.push(`#block[\n#set text(size: 12pt)\n#outline(${tocTitle})\n]`, firstChapterBreak)
   }
 
   const allAssets: TypstAsset[] = []
