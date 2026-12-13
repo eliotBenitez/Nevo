@@ -12,6 +12,8 @@ import type {
   MarketplaceMigrationBundle,
 } from '../types/workspace'
 import type { FolderMeta, ImportedImageAsset, NoteDocument, NoteSnapshotMeta, NoteSnapshotsEntry, PickedImportedAsset, RestoreNoteSnapshotResult, SidebarNotePreview, VaultManifest } from '../types/note'
+import type { EditionProfile } from '../core/edition/types'
+import type { ProofMarksDocument } from '../core/proof/types'
 import type { WorkspaceBlockSearchItem } from '../types/search'
 import type { BacklinkRef, GraphEdge } from '../types/graph'
 import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
@@ -26,6 +28,20 @@ export interface TypstAsset {
   name: string
   bytesBase64?: string
   relPath?: string
+}
+
+export interface BlockLayoutAnchor {
+  noteId: string
+  blockId: string
+  page: number
+  xPt: number
+  yPt: number
+}
+
+export interface PdfPreviewInfo {
+  token: number
+  totalPages: number
+  anchors: BlockLayoutAnchor[]
 }
 
 /** An export asset supplied as bytes rather than as a workspace-relative
@@ -379,6 +395,14 @@ export const noteCommands = {
   createNote: (workspacePath: string, folderId: string | null, title: string, icon: string) =>
     invokeCommand<NoteDocument>('create_note', { workspacePath, folderId, title, icon }),
 
+  createEdition: (
+    workspacePath: string,
+    folderId: string | null,
+    title: string,
+    icon: string,
+    profile: EditionProfile,
+  ) => invokeCommand<NoteDocument>('create_edition', { workspacePath, folderId, title, icon, profile }),
+
   loadNote: (workspacePath: string, noteId: string) =>
     invokeCommand<NoteDocument>('load_note', { workspacePath, noteId }),
 
@@ -503,7 +527,22 @@ export const noteCommands = {
     invokeCommand<boolean>('export_draw_file', bytes, { headers: { 'nv-file-name': encodeURIComponent(defaultFileName) } }),
 
   prepareNotePdfPreview: (workspacePath: string, typstSource: string, assets: TypstAsset[]) =>
-    invokeCommand<{ token: number; totalPages: number }>('prepare_note_pdf_preview', { workspacePath, typstSource, assets }),
+    invokeCommand<PdfPreviewInfo>('prepare_note_pdf_preview', { workspacePath, typstSource, assets }),
+
+  exportCachedPdfPreview: (token: number, defaultFileName: string) =>
+    invokeCommand<boolean>('export_cached_pdf_preview', { token, defaultFileName }),
+
+  readCachedPdfPreview: (token: number) =>
+    invoke<ArrayBuffer>('read_cached_pdf_preview', { token }),
+
+  loadProofMarks: (workspacePath: string, noteId: string) =>
+    invokeCommand<ProofMarksDocument>('load_proof_marks', { workspacePath, noteId }),
+
+  saveProofMarks: (workspacePath: string, noteId: string, document: ProofMarksDocument) =>
+    invokeCommand<void>('save_proof_marks', { workspacePath, noteId, document }),
+
+  createProofRecoverySnapshot: (workspacePath: string, noteId: string) =>
+    invokeCommand<string>('create_proof_recovery_snapshot', { workspacePath, noteId }),
 
   renderNotePdfPreviewPages: (token: number, start: number, count: number) =>
     invokeCommand<string[]>('render_note_pdf_preview_pages', { token, start, count }),

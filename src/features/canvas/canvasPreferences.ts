@@ -1,6 +1,6 @@
 import type { CanvasCamera } from '../../core/canvas'
 
-export type NoteViewMode = 'document' | 'canvas'
+export type NoteViewMode = 'document' | 'canvas' | 'proof'
 
 function storageKey(workspaceId: string, noteId: string, suffix: 'view' | 'camera'): string {
   return `nevo.canvas.${workspaceId}.${noteId}.${suffix}`

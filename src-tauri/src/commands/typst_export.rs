@@ -1,11 +1,21 @@
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine as _;
 use serde::Deserialize;
+use std::borrow::Cow;
+use std::cell::RefCell;
+use std::collections::{HashMap, VecDeque};
 use std::fs::File;
 use std::io::{Seek, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
+use typst::diag::{FileError, FileResult};
+use typst::foundations::{Bytes, Label, Selector, Value};
+use typst::introspection::{Introspector, MetadataElem};
+use typst::syntax::{FileId, Source};
+use typst::utils::PicoStr;
+use typst_as_lib::conversions::IntoFileId;
+use typst_as_lib::file_resolver::FileResolver;
 use typst_as_lib::typst_kit_options::TypstKitFontOptions;
 use typst_as_lib::TypstEngine;
 use typst_layout::PagedDocument;
@@ -64,34 +74,152 @@ fn resolve_assets(
     Ok(resolved)
 }
 
+struct ActiveCompileInputs {
+    main_id: FileId,
+    main_source: Source,
+    binaries: HashMap<FileId, Bytes>,
+}
+
+thread_local! {
+    static ACTIVE_COMPILE_INPUTS: RefCell<Option<ActiveCompileInputs>> = const { RefCell::new(None) };
+}
+
+struct CompileInputsGuard;
+
+impl Drop for CompileInputsGuard {
+    fn drop(&mut self) {
+        ACTIVE_COMPILE_INPUTS.with(|cell| {
+            *cell.borrow_mut() = None;
+        });
+    }
+}
+
+struct ThreadLocalFileResolver;
+
+impl FileResolver for ThreadLocalFileResolver {
+    fn resolve_binary(&self, id: FileId) -> FileResult<Cow<'_, Bytes>> {
+        ACTIVE_COMPILE_INPUTS.with(|cell| {
+            let borrow = cell.borrow();
+            let Some(inputs) = borrow.as_ref() else {
+                return Err(FileError::NotFound(id.vpath().get_without_slash().into()));
+            };
+            inputs
+                .binaries
+                .get(&id)
+                .cloned()
+                .map(Cow::Owned)
+                .ok_or_else(|| FileError::NotFound(id.vpath().get_without_slash().into()))
+        })
+    }
+
+    fn resolve_source(&self, id: FileId) -> FileResult<Cow<'_, Source>> {
+        ACTIVE_COMPILE_INPUTS.with(|cell| {
+            let borrow = cell.borrow();
+            let Some(inputs) = borrow.as_ref() else {
+                return Err(FileError::NotFound(id.vpath().get_without_slash().into()));
+            };
+            if id == inputs.main_id {
+                return Ok(Cow::Owned(inputs.main_source.clone()));
+            }
+            Err(FileError::NotFound(id.vpath().get_without_slash().into()))
+        })
+    }
+}
+
+fn shared_typst_engine() -> &'static TypstEngine {
+    static ENGINE: OnceLock<TypstEngine> = OnceLock::new();
+    ENGINE.get_or_init(|| {
+        TypstEngine::builder()
+            .add_file_resolver(ThreadLocalFileResolver)
+            .search_fonts_with(
+                TypstKitFontOptions::default()
+                    .include_system_fonts(true)
+                    .include_embedded_fonts(true),
+            )
+            .build()
+    })
+}
+
 pub(crate) fn compile_document(
     source: String,
     assets: Vec<(String, Vec<u8>)>,
 ) -> Result<PagedDocument, String> {
-    let engine = TypstEngine::builder()
-        .with_static_source_file_resolver([("main.typ", source)])
-        .with_static_file_resolver(
-            assets
-                .iter()
-                .map(|(name, bytes)| (name.as_str(), bytes.clone())),
-        )
-        .search_fonts_with(
-            TypstKitFontOptions::default()
-                .include_system_fonts(true)
-                .include_embedded_fonts(true),
-        )
-        .build();
+    let main_id = "main.typ".into_file_id();
+    let main_source = Source::new(main_id, source);
+    let binaries = assets
+        .into_iter()
+        .map(|(name, bytes)| (name.as_str().into_file_id(), Bytes::new(bytes)))
+        .collect();
 
-    engine
+    ACTIVE_COMPILE_INPUTS.with(|cell| {
+        *cell.borrow_mut() = Some(ActiveCompileInputs {
+            main_id,
+            main_source,
+            binaries,
+        });
+    });
+    let _guard = CompileInputsGuard;
+
+    shared_typst_engine()
         .compile("main.typ")
         .output
         .map_err(|err| format!("Typst compilation failed: {err}"))
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BlockLayoutAnchor {
+    pub note_id: String,
+    pub block_id: String,
+    pub page: usize,
+    pub x_pt: f64,
+    pub y_pt: f64,
+}
+
+fn extract_block_anchors(document: &PagedDocument) -> Vec<BlockLayoutAnchor> {
+    let Some(label) = Label::new(PicoStr::constant("nevo-block")) else {
+        return Vec::new();
+    };
+    let selector = Selector::Label(label);
+    let mut anchors = Vec::new();
+    for content in document.introspector().query(&selector) {
+        let Some(meta) = content.to_packed::<MetadataElem>() else {
+            continue;
+        };
+        let Value::Dict(dict) = &meta.value else {
+            continue;
+        };
+        let Ok(Value::Str(note_id)) = dict.get("noteId") else {
+            continue;
+        };
+        let Ok(Value::Str(block_id)) = dict.get("blockId") else {
+            continue;
+        };
+        let Some(loc) = content.location() else {
+            continue;
+        };
+        let Some(pos) = document.introspector().position(loc) else {
+            continue;
+        };
+        anchors.push(BlockLayoutAnchor {
+            note_id: note_id.as_str().to_string(),
+            block_id: block_id.as_str().to_string(),
+            page: pos.page.get(),
+            x_pt: pos.point.x.to_pt(),
+            y_pt: pos.point.y.to_pt(),
+        });
+    }
+    anchors
 }
 
 /// Monotonic token identifying a compiled preview so a stale/superseded
 /// render request (e.g. after the user tweaks options again) can be rejected
 /// instead of returning pages from the wrong document.
 static NEXT_TOKEN: AtomicU64 = AtomicU64::new(1);
+
+fn reserve_preview_token() -> u64 {
+    NEXT_TOKEN.fetch_add(1, Ordering::Relaxed)
+}
 
 struct CachedPreview {
     token: u64,
@@ -102,8 +230,10 @@ struct CachedPreview {
 /// rendering can be requested lazily, in batches, instead of shipping every
 /// rasterised page over IPC in one response (which is what made preview/export
 /// fail for large notes).
+const MAX_CACHED_PREVIEWS: usize = 4;
+
 #[derive(Default, Clone)]
-pub struct PdfPreviewCache(Arc<Mutex<Option<CachedPreview>>>);
+pub struct PdfPreviewCache(Arc<Mutex<VecDeque<CachedPreview>>>);
 
 fn log_failure(stage: &str, workspace: &str, message: &str) {
     let _ = crate::logging::logger().error(
@@ -391,9 +521,11 @@ a #link("nevo://note/abc-123")[note reference] here
         let cache = PdfPreviewCache::default();
         let source = "#heading[Doc]\n\nHello".to_string();
 
-        let (token, total_pages) =
-            run_prepare(&cache, "/tmp", source, Vec::new()).expect("prepare should succeed");
+        let (token, total_pages, anchors) =
+            run_prepare(&cache, reserve_preview_token(), "/tmp", source, Vec::new())
+                .expect("prepare should succeed");
         assert!(total_pages >= 1);
+        assert!(anchors.is_empty());
 
         let pages = run_render_pages(&cache, token, 0, 1).expect("render should succeed");
         assert_eq!(pages.len(), 1);
@@ -401,6 +533,82 @@ a #link("nevo://note/abc-123")[note reference] here
 
         let stale = run_render_pages(&cache, token + 999, 0, 1);
         assert!(stale.is_err(), "mismatched token must be rejected");
+    }
+
+    #[test]
+    fn out_of_order_previews_keep_both_request_tokens_available() {
+        let cache = PdfPreviewCache::default();
+        let older = reserve_preview_token();
+        let newer = reserve_preview_token();
+        run_prepare(
+            &cache,
+            newer,
+            "/tmp",
+            "#heading[Newer]".to_string(),
+            Vec::new(),
+        )
+        .expect("newer request compiles first");
+        run_prepare(
+            &cache,
+            older,
+            "/tmp",
+            "#heading[Older]".to_string(),
+            Vec::new(),
+        )
+        .expect("older request completes later");
+
+        assert_eq!(run_render_pages(&cache, older, 0, 1).unwrap().len(), 1);
+        assert_eq!(run_render_pages(&cache, newer, 0, 1).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn extracts_block_anchors_across_pages() {
+        let cache = PdfPreviewCache::default();
+        let source = concat!(
+            "#metadata((noteId: \"n1\", blockId: \"b1\")) <nevo-block>\n",
+            "First page block\n",
+            "#pagebreak()\n",
+            "#metadata((noteId: \"n1\", blockId: \"b2\")) <nevo-block>\n",
+            "Second page block\n",
+        )
+        .to_string();
+
+        let (_token, total_pages, anchors) =
+            run_prepare(&cache, reserve_preview_token(), "/tmp", source, Vec::new())
+                .expect("prepare should succeed");
+        assert_eq!(total_pages, 2);
+        assert_eq!(anchors.len(), 2);
+        assert_eq!(anchors[0].note_id, "n1");
+        assert_eq!(anchors[0].block_id, "b1");
+        assert_eq!(anchors[0].page, 1);
+        assert!(anchors[0].x_pt.is_finite() && anchors[0].y_pt.is_finite());
+
+        assert_eq!(anchors[1].note_id, "n1");
+        assert_eq!(anchors[1].block_id, "b2");
+        assert_eq!(anchors[1].page, 2);
+        assert!(anchors[1].x_pt.is_finite() && anchors[1].y_pt.is_finite());
+    }
+
+    #[test]
+    fn run_export_cached_writes_pdf_and_rejects_stale_token() {
+        let cache = PdfPreviewCache::default();
+        let source = "#heading[Cached Doc]\n\nExport from cache".to_string();
+        let (token, _total_pages, _anchors) =
+            run_prepare(&cache, reserve_preview_token(), "/tmp", source, Vec::new())
+                .expect("prepare should succeed");
+        let response = run_read_cached_pdf_preview(&cache, token).expect("cached preview PDF");
+        assert!(response.starts_with(b"%PDF-"));
+
+        let export_path =
+            std::env::temp_dir().join(format!("nevo-typst-cached-{}.pdf", uuid::Uuid::new_v4()));
+        run_export_cached(&cache, token, &export_path.to_string_lossy())
+            .expect("cached export should succeed");
+        let bytes = std::fs::read(&export_path).expect("read exported pdf");
+        assert!(bytes.starts_with(b"%PDF-"), "expected PDF header");
+        let _ = std::fs::remove_file(&export_path);
+
+        let stale = run_export_cached(&cache, token + 999, &export_path.to_string_lossy());
+        assert!(stale.is_err(), "stale token must be rejected");
     }
 }
 
@@ -434,10 +642,11 @@ fn run_export(
 /// rasterised page in one IPC response.
 fn run_prepare(
     cache: &PdfPreviewCache,
+    token: u64,
     workspace_path: &str,
     typst_source: String,
     assets: Vec<TypstAsset>,
-) -> Result<(u64, usize), String> {
+) -> Result<(u64, usize, Vec<BlockLayoutAnchor>), String> {
     let on_err = |message: String| {
         log_failure("prepare_note_pdf_preview", workspace_path, &message);
         message
@@ -447,16 +656,57 @@ fn run_prepare(
     let resolved = resolve_assets(&workspace, &assets).map_err(on_err)?;
     let document = compile_document(typst_source, resolved).map_err(on_err)?;
 
-    let token = NEXT_TOKEN.fetch_add(1, Ordering::Relaxed);
     let total_pages = document.pages().len();
+    let anchors = extract_block_anchors(&document);
 
     let mut guard = cache
         .0
         .lock()
         .map_err(|_| on_err("preview cache poisoned".to_string()))?;
-    *guard = Some(CachedPreview { token, document });
+    let position = guard
+        .iter()
+        .position(|cached| cached.token > token)
+        .unwrap_or(guard.len());
+    guard.insert(position, CachedPreview { token, document });
+    while guard.len() > MAX_CACHED_PREVIEWS {
+        guard.pop_front();
+    }
 
-    Ok((token, total_pages))
+    Ok((token, total_pages, anchors))
+}
+
+fn run_export_cached(cache: &PdfPreviewCache, token: u64, export_path: &str) -> Result<(), String> {
+    let on_err = |message: String| {
+        log_failure("export_cached_pdf_preview", "", &message);
+        message
+    };
+
+    let guard = cache
+        .0
+        .lock()
+        .map_err(|_| on_err("preview cache poisoned".to_string()))?;
+    let cached = guard
+        .iter()
+        .find(|cached| cached.token == token)
+        .ok_or_else(|| on_err("stale preview token".to_string()))?;
+
+    let pdf = typst_pdf::pdf(&cached.document, &typst_pdf::PdfOptions::default())
+        .map_err(|errors| on_err(format!("PDF export failed: {errors:?}")))?;
+    std::fs::write(export_path, pdf).map_err(|err| on_err(err.to_string()))?;
+    Ok(())
+}
+
+fn run_read_cached_pdf_preview(cache: &PdfPreviewCache, token: u64) -> Result<Vec<u8>, String> {
+    let guard = cache
+        .0
+        .lock()
+        .map_err(|_| "preview cache poisoned".to_string())?;
+    let cached = guard
+        .iter()
+        .find(|cached| cached.token == token)
+        .ok_or_else(|| "stale preview token".to_string())?;
+    typst_pdf::pdf(&cached.document, &typst_pdf::PdfOptions::default())
+        .map_err(|errors| format!("PDF export failed: {errors:?}"))
 }
 
 /// Renders a slice `[start, start + count)` of the previously cached preview
@@ -478,10 +728,10 @@ fn run_render_pages(
         .0
         .lock()
         .map_err(|_| on_err("preview cache poisoned".to_string()))?;
-    let cached = match guard.as_ref() {
-        Some(cached) if cached.token == token => cached,
-        _ => return Err(on_err("stale preview token".to_string())),
-    };
+    let cached = guard
+        .iter()
+        .find(|cached| cached.token == token)
+        .ok_or_else(|| on_err("stale preview token".to_string()))?;
 
     let pages = cached.document.pages();
     let end = (start + count).min(pages.len());
@@ -576,6 +826,7 @@ pub async fn export_note_typst_archive(
 pub struct PdfPreviewInfo {
     token: u64,
     total_pages: usize,
+    anchors: Vec<BlockLayoutAnchor>,
 }
 
 #[tauri::command]
@@ -586,12 +837,58 @@ pub async fn prepare_note_pdf_preview(
     state: tauri::State<'_, PdfPreviewCache>,
 ) -> Result<PdfPreviewInfo, String> {
     let cache = (*state).clone();
-    let (token, total_pages) = tauri::async_runtime::spawn_blocking(move || {
-        run_prepare(&cache, &workspace_path, typst_source, assets)
+    let token = reserve_preview_token();
+    let (token, total_pages, anchors) = tauri::async_runtime::spawn_blocking(move || {
+        run_prepare(&cache, token, &workspace_path, typst_source, assets)
     })
     .await
     .map_err(|err| format!("preview task failed: {err}"))??;
-    Ok(PdfPreviewInfo { token, total_pages })
+    Ok(PdfPreviewInfo {
+        token,
+        total_pages,
+        anchors,
+    })
+}
+
+#[tauri::command]
+pub async fn export_cached_pdf_preview(
+    app: tauri::AppHandle,
+    token: u64,
+    default_file_name: String,
+    state: tauri::State<'_, PdfPreviewCache>,
+) -> Result<bool, String> {
+    {
+        let guard = state
+            .0
+            .lock()
+            .map_err(|_| "preview cache poisoned".to_string())?;
+        if !guard.iter().any(|cached| cached.token == token) {
+            return Err("stale preview token".to_string());
+        }
+    }
+    let Some(export_path) = pick_export_path(app, default_file_name, "PDF", "pdf").await? else {
+        return Ok(false);
+    };
+    let cache = (*state).clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        run_export_cached(&cache, token, &export_path.to_string_lossy())
+    })
+    .await
+    .map_err(|err| format!("export task failed: {err}"))??;
+    Ok(true)
+}
+
+#[tauri::command]
+pub async fn read_cached_pdf_preview(
+    token: u64,
+    state: tauri::State<'_, PdfPreviewCache>,
+) -> Result<tauri::ipc::Response, String> {
+    let cache = (*state).clone();
+    let bytes =
+        tauri::async_runtime::spawn_blocking(move || run_read_cached_pdf_preview(&cache, token))
+            .await
+            .map_err(|err| format!("preview task failed: {err}"))??;
+    Ok(tauri::ipc::Response::new(bytes))
 }
 
 #[tauri::command]

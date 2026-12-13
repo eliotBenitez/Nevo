@@ -1,0 +1,243 @@
+/* Live A4 Page-Sheet editing mode ("Лист") */
+.doc-body--page-sheet {
+  background: var(--surface-panel);
+  padding-top: 24px !important;
+  padding-bottom: 64px !important;
+}
+
+.doc-content--page-sheet {
+  --sheet-pad-x: 56px;
+  --sheet-pad-y: 44px;
+  --paper-bg: #ffffff;
+  --paper-ink: #1f1e1b;
+  --paper-secondary: #4d4a43;
+  --paper-muted: #7a756c;
+  --paper-rule: #dedad0;
+  --text-primary: var(--paper-ink);
+  --text-secondary: var(--paper-secondary);
+  --text-muted: var(--paper-muted);
+  --text-tertiary: var(--paper-muted);
+  --surface-panel: #f5f3ee;
+  --surface-subtle: #efede7;
+  --border-subtle: var(--paper-rule);
+
+  box-sizing: border-box;
+  width: min(794px, calc(100% - 32px)) !important;
+  max-width: 794px !important;
+  min-height: 1123px;
+  background: var(--paper-bg);
+  color: var(--paper-ink);
+  border-radius: 4px;
+  box-shadow: var(--shadow-raised);
+  padding: var(--sheet-pad-y) var(--sheet-pad-x) 48px !important;
+  position: relative;
+}
+
+.theme-dark .doc-content--page-sheet {
+  --paper-bg: #f4f2ec;
+  --paper-ink: #1f1e1b;
+  --paper-secondary: #4d4a43;
+  --paper-muted: #757068;
+  --paper-rule: #dad5c9;
+  --text-primary: var(--paper-ink);
+  --text-secondary: var(--paper-secondary);
+  --text-muted: var(--paper-muted);
+  --text-tertiary: var(--paper-muted);
+  --surface-panel: #ece8df;
+  --surface-subtle: #e5e1d7;
+  --border-subtle: var(--paper-rule);
+}
+
+.page-layout-popover-portal {
+  position: fixed;
+  width: 0;
+  height: 0;
+}
+
+.doc-content--margins-narrow {
+  --sheet-pad-x: 36px;
+  --sheet-pad-y: 30px;
+}
+
+.doc-content--margins-normal {
+  --sheet-pad-x: 56px;
+  --sheet-pad-y: 44px;
+}
+
+.doc-content--margins-wide {
+  --sheet-pad-x: 78px;
+  --sheet-pad-y: 56px;
+}
+
+.doc-content--page-sheet .doc-title,
+.doc-content--page-sheet .nv-prosemirror,
+.doc-content--page-sheet .ProseMirror {
+  color: var(--paper-ink);
+}
+
+.doc-content--page-sheet .doc-title-emoji,
+.doc-content--page-sheet .note-properties-ledger {
+  display: none;
+}
+
+.doc-content--page-sheet .doc-editor {
+  flex: 1 0 auto;
+}
+
+.doc-sheet-running-head,
+.doc-sheet-running-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: var(--paper-muted);
+  user-select: none;
+}
+
+.doc-sheet-running-head {
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.doc-sheet-running-foot {
+  padding-top: 16px;
+  margin-top: 28px;
+  border-top: 1px solid var(--paper-rule);
+  font-family: var(--font-mono);
+}
+
+/* Profile typography overrides inside the sheet */
+.doc-content--profile-academic .doc-title,
+.doc-content--profile-academic .nv-prosemirror {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.doc-content--profile-academic .doc-title {
+  text-align: center;
+  font-size: 28px !important;
+}
+
+.doc-content--profile-brief .doc-title,
+.doc-content--profile-brief .nv-prosemirror {
+  font-family: var(--font-ui);
+}
+
+.doc-content--profile-brief .nv-prosemirror :is(h1, h2, h3) {
+  color: var(--accent);
+}
+
+.doc-content--profile-gost .doc-title,
+.doc-content--profile-gost .nv-prosemirror {
+  font-family: 'Times New Roman', Georgia, serif;
+}
+
+.doc-content--profile-gost .doc-title {
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 22px !important;
+}
+
+.doc-content--profile-gost .nv-prosemirror :is(h1, h2, h3) {
+  text-align: center;
+}
+
+.doc-content--profile-gost .nv-prosemirror > p {
+  text-indent: 1.5em;
+  line-height: 1.65;
+  text-align: justify;
+}
+
+.doc-content--profile-tufte .doc-title,
+.doc-content--profile-tufte .nv-prosemirror {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.doc-content--profile-tufte .nv-prosemirror > :not(.nv-callout) {
+  max-width: 66%;
+}
+
+.doc-content--profile-tufte .nv-prosemirror > .nv-callout {
+  width: 30%;
+  margin-left: auto;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+/* Page Break Widget injected by @nevo/editor pageBreaksPlugin */
+.nv-page-break-spacer {
+  position: relative;
+  margin: 26px calc(var(--sheet-pad-x, 56px) * -1);
+  user-select: none;
+}
+
+.nv-page-break-foot,
+.nv-page-break-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px var(--sheet-pad-x, 56px);
+  font-size: 10px;
+  color: var(--paper-muted);
+}
+
+.nv-page-break-foot {
+  border-top: 1px solid var(--paper-rule);
+  font-family: var(--font-mono);
+}
+
+.nv-page-break-head {
+  border-bottom: 1px solid var(--paper-rule);
+  margin-bottom: 14px;
+}
+
+.nv-page-break-gap {
+  height: 18px;
+  background: var(--surface-panel);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.05);
+}
+
+.nv-page-break-fill {
+  height: 0;
+}
+
+.nv-page-guard-badge,
+.nv-page-guard-inline {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 4px;
+  width: 156px;
+  font: 500 10.5px/1.35 var(--font-mono);
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  padding: 4px 7px;
+  border-radius: 6px;
+  box-shadow: var(--shadow-raised);
+  pointer-events: none;
+}
+
+.nv-page-guard-inline {
+  left: calc(100% + var(--sheet-pad-x, 56px) + 14px);
+}
+
+@media (max-width: 960px) {
+  .doc-content--page-sheet {
+    width: calc(100% - 16px) !important;
+    min-height: calc((100vw - 16px) * 1.4142857);
+    padding: 24px 18px 32px !important;
+  }
+
+  .nv-page-break-spacer {
+    margin: 20px -18px;
+  }
+
+  .nv-page-break-foot,
+  .nv-page-break-head {
+    padding: 8px 18px;
+  }
+
+  .nv-page-guard-badge,
+  .nv-page-guard-inline {
+    display: none;
+  }
+}

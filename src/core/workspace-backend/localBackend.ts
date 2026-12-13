@@ -17,6 +17,7 @@ import type {
 import type { FolderMeta, NoteDocument, NoteSnapshotMeta, ImportedImageAsset, RestoreNoteSnapshotResult, SidebarNotePreview } from '../../types/note'
 import type { TemplateDocument, TemplateFieldValues } from '../../types/template'
 import type { NotebookPaperKind } from '../notebook/types'
+import type { EditionProfile } from '../edition/types'
 import type { DatabaseRepository } from '../../features/database/databaseRepository'
 import { TauriDatabaseRepository } from '../../features/database/databaseRepository'
 import type { WorkspaceBackend, WorkspaceHandle } from './types'
@@ -105,6 +106,9 @@ export class LocalBackend implements WorkspaceBackend {
   }
   createNotebook(folderId: string | null, title: string, icon: string, paper: NotebookPaperKind): Promise<NoteDocument> {
     return createNotebookCommand({ workspacePath: this.path, folderId, title, icon, paper })
+  }
+  createEdition(folderId: string | null, title: string, icon: string, profile: EditionProfile): Promise<NoteDocument> {
+    return noteCommands.createEdition(this.path, folderId, title, icon, profile)
   }
   createNoteFromTemplate(
     templateId: string, folderId: string | null, title: string, icon: string, fieldValues: TemplateFieldValues,

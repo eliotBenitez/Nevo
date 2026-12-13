@@ -1,3 +1,5 @@
+import type { EditionSnapshotV1 } from '../edition/types'
+
 export const NOTEBOOK_SNAPSHOT_VERSION = 1 as const
 export const NOTEBOOK_PAGE_LIMIT = 1_000
 export const NOTEBOOK_OBJECT_LIMIT = 100_000
@@ -98,6 +100,7 @@ export type NotebookDecodeResult =
 export type NoteFormatResult =
   | { status: 'document'; editable: true }
   | { status: 'notebook'; editable: true; snapshot: NotebookSnapshotV1; diagnostics: [] }
+  | { status: 'edition'; editable: true; snapshot: EditionSnapshotV1; diagnostics: [] }
   | { status: 'invalid' | 'unsupported'; editable: false; diagnostics: NotebookDiagnostic[] }
 
 export type NotebookPathCommand =

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 // This shell also renders the folder-empty state and owns the hidden upload
 // inputs, so the editor bundle must be loaded before EditorSurface mounts.
 import '../../styles/editor.css'
-import type { SaveStatus } from '../../stores/note'
+import { useNoteStore, type SaveStatus } from '../../stores/note'
 import type { NoteDocument } from '../../types/note'
 import type { CanvasSnapshotV1 } from '../../core/canvas'
 import type { NoteViewMode } from '../../features/canvas/canvasPreferences'
@@ -14,6 +14,8 @@ import NvNoteIcon from '../../ui/primitives/NvNoteIcon.vue'
 import { focusEditorFirstBlock } from '@nevo/editor'
 import { createEditorCore } from '../composables/editor/useEditorCore'
 import { useGraphStore } from '../../stores/graph'
+import { normalizePageLayout, type NotePageLayout } from '../../core/pageLayout'
+import { useNotePageLayoutPreview } from '../composables/editor/useNotePageLayoutPreview'
 import { useTreeStore } from '../../stores/tree'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useFirstUseHint } from '../../features/onboarding/hints/useFirstUseHint'
@@ -67,6 +69,7 @@ import NvPopupMenu from '../../ui/primitives/NvPopupMenu.vue'
 import DocAppearance from './editor/DocAppearance.vue'
 import AiAskModal from './editor/AiAskModal.vue'
 import NoteEmbedPicker from './editor/NoteEmbedPicker.vue'
+import PageLayoutPopover from './editor/PageLayoutPopover.vue'
 import ImageLightbox from './editor/ImageLightbox.vue'
 import EditorOverlayContainer from './editor/EditorOverlayContainer.vue'
 import EditorDateSuggest from './editor/EditorDateSuggest.vue'
@@ -76,12 +79,13 @@ import EditorFindBar from './editor/EditorFindBar.vue'
 import EditorOutlineRail from './editor/EditorOutlineRail.vue'
 import MobileEditorTabBar from './editor/MobileEditorTabBar.vue'
 import type { WorkspaceBlockNavigationTarget } from '../../types/search'
-import { ChevronRight, EllipsisVertical } from '../../ui/icons'
+import { ChevronRight, EllipsisVertical, FileText } from '../../ui/icons'
 import type { TreeNode } from '../../types/note'
 import NoteBreadcrumb from './NoteBreadcrumb.vue'
 
 const LocalGraphPanel = defineAsyncComponent(() => import('../../features/graph/LocalGraphPanel.vue'))
 const EdgelessCanvasView = defineAsyncComponent(() => import('../../features/canvas/EdgelessCanvasView.vue'))
+const ProofView = defineAsyncComponent(() => import('../../features/proof/ProofView.vue'))
 const TemplatePickerModal = defineAsyncComponent(() => import('./templates/TemplatePickerModal.vue'))
 
 interface Props {
@@ -125,6 +129,7 @@ const emit = defineEmits<{
   'plugin-contributions': [snapshot: NevoSandboxUiContributionSnapshot]
   'change-view': [mode: NoteViewMode]
   'update:canvas': [snapshot: CanvasSnapshotV1]
+  'update:page-layout': [layout: NotePageLayout]
 }>()
 
 function emitOpenDraw(drawId: string) {
@@ -177,6 +182,10 @@ const titleInputRef = ref<HTMLTextAreaElement | null>(null)
 
 const localGraphOpen = ref(false)
 const breadcrumbMenuOpen = ref(false)
+const pageLayoutMenuOpen = ref(false)
+const pageLayoutControlRef = ref<HTMLElement | null>(null)
+const pageLayoutPopoverRef = ref<HTMLElement | null>(null)
+const pageLayoutPopoverStyle = ref<Record<string, string>>({})
 // Local workspace asset URLs resolve synchronously (workspaceAssetUrl), so
 // this never needs to increment; it only exists to satisfy the asset-src
 // re-resolution hook shared with a future async-resolving backend.
@@ -184,6 +193,7 @@ const assetRefreshToken = ref(0)
 
 // Core mutable state (non-reactive intentionally)
 const core = createEditorCore()
+const noteStore = useNoteStore()
 const graphStore = useGraphStore()
 const treeStore = useTreeStore()
 const canvasNoteOptions = computed(() => Array.from(treeStore.noteById.values()).map(note => ({
@@ -231,7 +241,73 @@ const findInNote = useFindInNote({
   isAvailable: () => Boolean(props.note) && props.viewMode === 'document' && Boolean(core.editorView),
 })
 
-watch(() => [props.note?.id, props.viewMode], () => findInNote.reset())
+const pageLayout = computed(() => normalizePageLayout(props.note?.pageLayout))
+const isPageSheetMode = computed(() => props.viewMode === 'document' && pageLayout.value.enabled)
+
+function onUpdatePageLayout(next: NotePageLayout) {
+  emit('update:page-layout', next)
+}
+
+function onPageLayoutOutsideMouseDown(event: MouseEvent) {
+  if (!pageLayoutMenuOpen.value) return
+  const target = event.target
+  if (target instanceof Node && pageLayoutControlRef.value?.contains(target)) return
+  if (target instanceof Node && pageLayoutPopoverRef.value?.contains(target)) return
+  pageLayoutMenuOpen.value = false
+}
+
+function positionPageLayoutPopover() {
+  const rect = pageLayoutControlRef.value?.getBoundingClientRect()
+  if (!rect || (!rect.width && !rect.height)) {
+    pageLayoutPopoverStyle.value = { position: 'fixed', top: 'max(64px, env(safe-area-inset-top))', right: '8px', zIndex: '1000' }
+    return
+  }
+  const popoverHeight = pageLayoutPopoverRef.value?.firstElementChild?.getBoundingClientRect().height ?? 310
+  pageLayoutPopoverStyle.value = {
+    position: 'fixed',
+    top: `${Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - popoverHeight - 8))}px`,
+    right: `${Math.max(8, window.innerWidth - rect.right)}px`,
+    zIndex: '1000',
+  }
+}
+
+function openPageLayoutMenu() {
+  pageLayoutMenuOpen.value = true
+}
+
+watch(pageLayoutMenuOpen, (open) => {
+  if (open) {
+    positionPageLayoutPopover()
+    void nextTick(() => {
+      positionPageLayoutPopover()
+      pageLayoutPopoverRef.value?.querySelector<HTMLElement>('button')?.focus()
+    })
+  }
+})
+
+function onPageLayoutKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && pageLayoutMenuOpen.value) {
+    pageLayoutMenuOpen.value = false
+    pageLayoutControlRef.value?.querySelector<HTMLElement>('button')?.focus()
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('mousedown', onPageLayoutOutsideMouseDown)
+  document.addEventListener('keydown', onPageLayoutKeydown)
+  window.addEventListener('resize', positionPageLayoutPopover)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('mousedown', onPageLayoutOutsideMouseDown)
+  document.removeEventListener('keydown', onPageLayoutKeydown)
+  window.removeEventListener('resize', positionPageLayoutPopover)
+})
+
+watch(() => [props.note?.id, props.viewMode], () => {
+  findInNote.reset()
+  pageLayoutMenuOpen.value = false
+})
 
 // Overlays
 const overlays = useEditorOverlays(core, {
@@ -540,6 +616,15 @@ const {
   openTemplatePicker: () => { insertTemplatePickerOpen.value = true },
 })
 
+const pageLayoutPreview = useNotePageLayoutPreview({
+  getNote: () => props.note,
+  getWorkspacePath: () => props.workspacePath,
+  getViewMode: () => props.viewMode,
+  getEditorView: () => core.editorView,
+  flushPendingContentUpdate: editorSetup.flushPendingContentUpdate,
+  getDirtyRevision: () => noteStore.dirtyRevision,
+})
+
 function openMobileBlockMenu() {
   const view = core.editorView
   if (!view) return
@@ -820,7 +905,7 @@ pluginRuntime = useEditorPluginRuntime({
 })
 const { dispatchPluginUiEvent } = pluginRuntime
 
-defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.toggle() }, editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginUiEvent, openFindInNote })
+defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.toggle() }, editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginUiEvent, openFindInNote, openPageLayoutMenu })
 </script>
 
 <template>
@@ -830,6 +915,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
       'editor-pane--with-graph': localGraphOpen && note,
       'editor-pane--focus-soft': props.settings.editor.focusMode === 'soft',
       'editor-pane--canvas': props.viewMode === 'canvas' && note,
+      'editor-pane--proof': props.viewMode === 'proof' && note,
       'editor-pane--mobile-tab-bar': showMobileEditorTabBar,
     }"
   >
@@ -891,7 +977,42 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
             >
               {{ t('workspace.canvas.canvas') }}
             </button>
+            <button
+              type="button"
+              class="tw:min-h-[26px] tw:rounded-[7px] tw:border-0 tw:px-[9px] tw:font-nv-ui tw:text-xs tw:hover:text-content-primary tw:focus-visible:outline-2 tw:focus-visible:outline-offset-1 tw:focus-visible:outline-accent tw:max-[719px]:min-h-[34px] tw:max-[719px]:min-w-[42px] tw:max-[719px]:px-2"
+              :class="props.viewMode === 'proof' ? 'note-view-switcher__button--active tw:bg-(--surface-elevated) tw:text-content-primary tw:shadow-(--shadow-sm)' : 'tw:bg-transparent tw:text-(--text-tertiary)'"
+              @click="emit('change-view', 'proof')"
+            >
+              {{ t('app.proof.tab') }}
+            </button>
           </div>
+          <div v-if="props.viewMode === 'document'" ref="pageLayoutControlRef" class="page-layout-control tw:relative">
+            <button
+              type="button"
+              class="page-layout-trigger-btn tw:inline-flex tw:h-7 tw:items-center tw:gap-1 tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border-0 tw:px-2 tw:font-nv-ui tw:text-xs tw:cursor-pointer tw:transition-[background,color] tw:duration-120"
+              :class="isPageSheetMode || pageLayoutMenuOpen ? 'page-layout-trigger-btn--active tw:bg-[color-mix(in_oklab,var(--accent)_12%,transparent)] tw:text-accent' : 'tw:bg-transparent tw:text-content-muted tw:hover:bg-(--hover) tw:hover:text-content-secondary'"
+              :aria-expanded="pageLayoutMenuOpen"
+              :aria-label="`${t('app.pageLayout.button')}: ${t(`app.pageLayout.profiles.${pageLayout.profile}`)}`"
+              data-page-layout-button
+              @click="pageLayoutMenuOpen = !pageLayoutMenuOpen"
+            >
+              <FileText :size="14" aria-hidden="true" />
+              <span class="tw:max-[719px]:hidden">{{ t('app.pageLayout.button') }} · {{ t(`app.pageLayout.profiles.${pageLayout.profile}`) }}</span>
+            </button>
+          </div>
+          <Teleport to="body">
+            <div v-if="pageLayoutMenuOpen" ref="pageLayoutPopoverRef" class="page-layout-popover-portal" :style="pageLayoutPopoverStyle">
+              <PageLayoutPopover
+                :layout="pageLayout"
+                :total-pages="pageLayoutPreview.totalPages.value"
+                :compiling="pageLayoutPreview.compiling.value"
+                :exporting="pageLayoutPreview.exporting.value"
+                :error="pageLayoutPreview.error.value"
+                @update:layout="onUpdatePageLayout"
+                @export-pdf="pageLayoutPreview.exportSheetPdf()"
+              />
+            </div>
+          </Teleport>
           <NvPopupMenu
             v-model:open="breadcrumbMenuOpen"
             :items="breadcrumbMenuItems"
@@ -942,10 +1063,19 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
             @toggle-replace="findInNote.replaceOpen.value = !findInNote.replaceOpen.value"
             @close="findInNote.close()"
           />
+          <ProofView
+            v-if="props.viewMode === 'proof' && props.note && props.workspacePath"
+            :key="props.note.id"
+            :note="props.note"
+            :workspace-path="props.workspacePath"
+            :get-editor-view="() => core.editorView"
+            class="tw:min-h-0 tw:flex-1"
+          />
           <section
+            v-show="props.viewMode !== 'proof'"
             ref="editorScrollEl"
             class="doc-body tw:m-0 tw:flex tw:min-h-0 tw:min-w-0 tw:w-full tw:flex-1 tw:flex-col tw:gap-3.5 tw:overflow-x-hidden tw:overflow-y-auto tw:overscroll-contain tw:pt-3.5 tw:pb-12 tw:max-[900px]:pt-4 tw:max-[900px]:pb-8"
-            :class="editorBodyClasses"
+            :class="[editorBodyClasses, { 'doc-body--page-sheet': isPageSheetMode }]"
             @scroll="handleEditorScroll"
           >
             <!-- Keyed per note: the canvas binds to one note's editor view, so
@@ -967,6 +1097,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
               @open-note="emit('open-note', $event)"
             />
             <DocAppearance
+              v-if="!isPageSheetMode"
               ref="docAppearanceRef"
               :note-icon="noteIcon"
               :note-cover-style="noteCoverStyle"
@@ -977,7 +1108,15 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
               @remove-cover="updateCover(null)"
               @request-cover-image="onRequestCoverImage"
             />
-            <div class="doc-content tw:mx-auto tw:flex tw:w-[min(100%,var(--workspace-editor-line-width,760px))] tw:flex-col tw:gap-3.5 tw:px-16 tw:[font-family:var(--workspace-editor-font-family,var(--font-ui))] tw:max-[900px]:px-5" :style="editorContentStyle">
+            <div
+              class="doc-content tw:mx-auto tw:flex tw:w-[min(100%,var(--workspace-editor-line-width,760px))] tw:flex-col tw:gap-3.5 tw:px-16 tw:[font-family:var(--workspace-editor-font-family,var(--font-ui))] tw:max-[900px]:px-5"
+              :class="isPageSheetMode ? ['doc-content--page-sheet', `doc-content--margins-${pageLayout.margins}`, `doc-content--profile-${pageLayout.profile}`] : undefined"
+              :style="editorContentStyle"
+            >
+              <div v-if="isPageSheetMode" class="doc-sheet-running-head" aria-hidden="true">
+                <span>{{ note.title || t('workspace.untitledNote') }}</span>
+                <span>{{ t(`app.pageLayout.profiles.${pageLayout.profile}`) }}</span>
+              </div>
               <div class="doc-title-row tw:flex tw:flex-col tw:items-start tw:gap-3">
                 <button
                   type="button"
@@ -1005,10 +1144,14 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
                 @dragover="imageUpload.onEditorDragOver"
                 @drop="imageUpload.onEditorDrop"
               />
+              <div v-if="isPageSheetMode" class="doc-sheet-running-foot" aria-hidden="true">
+                <span>{{ pageLayoutPreview.totalPages.value }} / {{ pageLayoutPreview.totalPages.value }}</span>
+                <span>A4 · {{ t(`app.pageLayout.profiles.${pageLayout.profile}`) }}</span>
+              </div>
             </div>
           </section>
 
-          <div v-if="editorWordCount" class="editor-stats-corner tw:pointer-events-none tw:absolute tw:right-[18px] tw:bottom-3 tw:z-2 tw:flex tw:select-none tw:items-center tw:gap-1 tw:rounded-[calc(6px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:bg-surface-subtle tw:px-2 tw:py-[3px] tw:font-nv-mono tw:text-[11px] tw:text-content-muted" aria-hidden="true">
+          <div v-if="editorWordCount && props.viewMode !== 'proof'" class="editor-stats-corner tw:pointer-events-none tw:absolute tw:right-[18px] tw:bottom-3 tw:z-2 tw:flex tw:select-none tw:items-center tw:gap-1 tw:rounded-[calc(6px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:bg-surface-subtle tw:px-2 tw:py-[3px] tw:font-nv-mono tw:text-[11px] tw:text-content-muted" aria-hidden="true">
             <span>{{ editorWordCount.words }} w</span>
             <span class="editor-stats-sep tw:opacity-50">·</span>
             <span>{{ editorWordCount.chars }} ch</span>
@@ -1022,7 +1165,7 @@ defineExpose({ toggleDictation: () => { if (isDictationSupported()) dictation.to
           />
 
           <div
-            v-show="!isTouch && scrollbarScrollable"
+            v-show="!isTouch && scrollbarScrollable && props.viewMode !== 'proof'"
             class="editor-scrollbar tw:absolute tw:top-2 tw:right-[3px] tw:bottom-3 tw:w-1.5 tw:opacity-0 tw:transition-opacity tw:duration-140 tw:max-[900px]:right-0.5 tw:motion-reduce:transition-none"
             :class="{
               'editor-scrollbar--visible': scrollbarVisible,

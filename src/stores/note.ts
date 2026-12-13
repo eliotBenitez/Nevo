@@ -3,6 +3,8 @@ import { markRaw, ref } from 'vue'
 import type { NoteDocument, NoteProperties, NoteSnapshotMeta, RestoreNoteSnapshotResult } from '../types/note'
 import type { CanvasSnapshotV1 } from '../core/canvas'
 import { decodeNotebook, decodeNoteFormat, type NoteFormatResult, type NotebookSnapshotV1 } from '../core/notebook'
+import type { EditionSnapshotV1 } from '../core/edition/types'
+import { arePageLayoutsEqual, normalizePageLayout, type NotePageLayout } from '../core/pageLayout'
 import { appLogger } from '../utils/logger'
 import { useGraphStore } from './graph'
 import { useTreeStore } from './tree'
@@ -155,6 +157,8 @@ export const useNoteStore = defineStore('note', () => {
       && a.canvas === b.canvas
       && a.documentKind === b.documentKind
       && a.notebook === b.notebook
+      && a.edition === b.edition
+      && arePageLayoutsEqual(a.pageLayout, b.pageLayout)
       // Content identity is preserved across setContent (mutates in place) and
       // saveNote (spreads meta only), so a reference check is sufficient and
       // avoids O(document) JSON.stringify on large notes.
@@ -494,6 +498,18 @@ export const useNoteStore = defineStore('note', () => {
     saveStatus.value = 'unsaved'
   }
 
+  function setPageLayout(pageLayout: NotePageLayout) {
+    const note = activeNote.value
+    if (!note || formatFor(note).status !== 'document') return
+    const normalized = normalizePageLayout(pageLayout)
+    if (arePageLayoutsEqual(note.pageLayout, normalized)) return
+    activeNote.value = { ...note, pageLayout: normalized }
+    rebindActiveFormat(activeNote.value)
+    isDirty.value = true
+    dirtyRevision.value += 1
+    saveStatus.value = 'unsaved'
+  }
+
   function setPropertiesPatch(patch: NotePropertiesPatch) {
     if (!activeNote.value || !formatFor(activeNote.value).editable) return
     const current = normalizeProperties(activeNote.value.properties)
@@ -525,6 +541,17 @@ export const useNoteStore = defineStore('note', () => {
     if (!note || note.id !== noteId || formatFor(note).status !== 'notebook') return false
     if (note.notebook === snapshot) return true
     note.notebook = markRaw(snapshot)
+    isDirty.value = true
+    dirtyRevision.value += 1
+    saveStatus.value = 'unsaved'
+    return true
+  }
+
+  function setEditionFromSession(snapshot: EditionSnapshotV1, noteId: string): boolean {
+    const note = activeNote.value
+    if (!note || note.id !== noteId || formatFor(note).status !== 'edition') return false
+    if (note.edition === snapshot) return true
+    note.edition = markRaw(snapshot)
     isDirty.value = true
     dirtyRevision.value += 1
     saveStatus.value = 'unsaved'
@@ -631,10 +658,12 @@ export const useNoteStore = defineStore('note', () => {
     setCanvas,
     setNotebook,
     setNotebookFromSession,
+    setEditionFromSession,
     markContentDirty,
     setTitle,
     setIcon,
     setCover,
+    setPageLayout,
     setPropertiesPatch,
     clearNote,
     restoreSnapshot,

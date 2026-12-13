@@ -16,6 +16,7 @@ import type { WorkspaceBlockSearchItem, WorkspacePdfSearchItem } from '../../typ
 import type { BacklinkRef, GraphEdge } from '../../types/graph'
 import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { NotebookPaperKind } from '../notebook/types'
+import type { EditionProfile } from '../edition/types'
 import type { DatabaseRepository } from '../../features/database/databaseRepository'
 
 export interface KanbanBoardUpdate {
@@ -88,6 +89,7 @@ export interface WorkspaceBackend {
   // --- notes ---
   createNote(folderId: string | null, title: string, icon: string): Promise<NoteDocument>
   createNotebook(folderId: string | null, title: string, icon: string, paper: NotebookPaperKind): Promise<NoteDocument>
+  createEdition(folderId: string | null, title: string, icon: string, profile: EditionProfile): Promise<NoteDocument>
   createNoteFromTemplate(
     templateId: string,
     folderId: string | null,

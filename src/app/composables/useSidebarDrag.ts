@@ -201,6 +201,16 @@ export function useSidebarDrag(options: { onTreeDrop?: (result: SidebarDropResul
       onMove: (e) => { updateHover(e.clientX, e.clientY) },
       onEnd: (e) => {
         const hit = updateHover(e.clientX, e.clientY)
+        const editionDrop = document.elementFromPoint?.(e.clientX, e.clientY)
+          ?.closest<HTMLElement>('[data-edition-drop]')
+        if (source.kind === 'note' && editionDrop) {
+          editionDrop.dispatchEvent(new CustomEvent('nevo:edition-drop', {
+            bubbles: true,
+            detail: { noteId: source.id },
+          }))
+          void finishPointerDrag(null)
+          return
+        }
         let result: SidebarDropResult | null = null
         if (hit.target) result = resolveTreeDrop(source, hit.target, hit.position)
         else if (hit.root && canDropToRoot(source)) result = { kind: 'move-root', sourceId: source.id }

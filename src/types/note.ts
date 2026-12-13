@@ -1,5 +1,7 @@
 import type { CanvasSnapshotV1 } from '../core/canvas'
 import type { NotebookSnapshotV1 } from '../core/notebook/types'
+import type { EditionSnapshotV1 } from '../core/edition/types'
+import type { NotePageLayout } from '../core/pageLayout/types'
 
 import type { BlockNode } from '@nevo/editor/types/content'
 import type { NoteType, NoteStatus } from '@nevo/editor/types/noteQuery'
@@ -27,10 +29,14 @@ export interface NoteDocument {
   content: BlockNode
   /** A note's canvas source of truth, persisted here in `note.json`. */
   canvas?: CanvasSnapshotV1
-  /** Present when the note stores versioned handwritten notebook pages. */
-  documentKind?: 'document' | 'notebook'
+  /** Present when the note stores versioned handwritten notebook pages or an edition. */
+  documentKind?: 'document' | 'notebook' | 'edition'
   /** Notebook content is separate from ProseMirror `content` and canvas state. */
   notebook?: NotebookSnapshotV1
+  /** Edition composition is separate from ProseMirror `content` and canvas state. */
+  edition?: EditionSnapshotV1
+  /** Optional A4 page-layout mode configuration for ordinary document notes. */
+  pageLayout?: NotePageLayout
 }
 
 export interface NoteMeta {
@@ -49,8 +55,8 @@ export interface SidebarNotePreview {
   updatedAt: string
   tags: string[]
   previewText: string
-  /** Present only for handwritten notebooks (`list_sidebar_note_previews`). */
-  documentKind?: 'notebook'
+  /** Present for handwritten notebooks or editions (`list_sidebar_note_previews`). */
+  documentKind?: 'notebook' | 'edition'
   /** Page count of a notebook, which has no text to preview. */
   notebookPageCount?: number
 }

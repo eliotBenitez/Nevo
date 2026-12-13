@@ -66,6 +66,7 @@ type BoardMenuAction = 'rename' | 'delete'
 const emit = defineEmits<{
   'create-note': []
   'create-notebook': []
+  'create-edition': []
   'create-folder': [parentId?: string]
   'import-md': []
   'import-obsidian': []
@@ -491,6 +492,7 @@ function toggleGenericHome() {
       :backend-kind="backendKind"
       @create-note="emit('create-note')"
       @create-notebook="emit('create-notebook')"
+      @create-edition="emit('create-edition')"
       @create-folder="emit('create-folder')"
       @create-board="emit('create-board')"
       @import-md="emit('import-md')"

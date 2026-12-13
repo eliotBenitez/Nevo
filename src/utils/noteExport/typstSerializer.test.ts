@@ -332,3 +332,30 @@ describe('serializeNoteToTypst — flashcard_block', () => {
     expect(source).toContain('\\#1?')
   })
 })
+
+describe('serializeNoteToTypst — block anchors', () => {
+  it('emits #metadata <nevo-block> anchors for explicit and indexed top-level blocks only when emitBlockAnchors is true', () => {
+    const doc: NoteDocument['content'] = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', attrs: { id: 'blk-1' }, content: [{ type: 'text', text: 'Anchored' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Indexed' }] },
+      ],
+    }
+
+    const defaultOut = serializeNoteToTypst(note(doc))
+    expect(defaultOut.source).not.toContain('<nevo-block>')
+
+    const anchoredOut = serializeNoteToTypst(note(doc), undefined, { emitBlockAnchors: true })
+    expect(anchoredOut.source).toContain('#metadata((noteId: "n1", blockId: "blk-1")) <nevo-block>\nAnchored')
+    expect(anchoredOut.source).toContain('#metadata((noteId: "n1", blockId: "nevo-top-1")) <nevo-block>\nIndexed')
+    expect(anchoredOut.source.match(/<nevo-block>/g)).toHaveLength(2)
+
+    const withEnds = serializeNoteToTypst(note(doc), undefined, {
+      emitBlockAnchors: true,
+      emitBlockEnds: true,
+    })
+    expect(withEnds.source).toContain('blockId: "__nevo_end__:blk-1"')
+    expect(withEnds.source).toContain('blockId: "__nevo_end__:nevo-top-1"')
+  })
+})

@@ -58,6 +58,23 @@ pub(super) fn copy_and_remap_notes(
             .and_then(|folder_id| maps.folders.get(folder_id))
             .cloned();
         remap_content(&mut doc.content, maps);
+        if let Some(chapters) = doc
+            .extra
+            .get_mut("edition")
+            .and_then(serde_json::Value::as_object_mut)
+            .and_then(|edition| edition.get_mut("chapters"))
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            for chapter in chapters {
+                let Some(note_id) = chapter.get("noteId").and_then(serde_json::Value::as_str)
+                else {
+                    continue;
+                };
+                if let Some(new_note_id) = maps.notes.get(note_id) {
+                    chapter["noteId"] = serde_json::Value::String(new_note_id.clone());
+                }
+            }
+        }
 
         let dest_path = note_file_path(current_root, &new_id);
         let serialized = serde_json::to_vec_pretty(&doc).map_err(|error| error.to_string())?;

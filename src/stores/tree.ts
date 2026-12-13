@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { FolderMeta, NoteMeta, TreeNode } from '../types/note'
 import type { TemplateFieldValues } from '../types/template'
 import type { NotebookPaperKind } from '../core/notebook/types'
+import type { EditionProfile } from '../core/edition/types'
 import { useWorkspaceStore } from './workspace'
 import { useGraphStore } from './graph'
 import { moveItemInArray } from '../utils/sidebar/reorder'
@@ -140,6 +141,14 @@ export const useTreeStore = defineStore('tree', () => {
     // the tree never predicts metadata from a partially completed upgrade.
     await workspaceStore.refreshManifest()
     return notebook
+  }
+
+  async function createEdition(folderId: string | null, title: string, icon: string, profile: EditionProfile) {
+    const backend = workspaceStore.backend
+    if (!backend || !workspaceStore.manifest) return null
+    const edition = await backend.createEdition(folderId, title, icon, profile)
+    await workspaceStore.refreshManifest()
+    return edition
   }
 
   async function createNoteFromTemplate(templateId: string, folderId: string | null, title = 'Untitled', icon = '📄', fieldValues: TemplateFieldValues = {}) {
@@ -366,7 +375,7 @@ export const useTreeStore = defineStore('tree', () => {
     return null
   }
 
-  return { tree, folderById, noteById, resolveNoteIdByTitle, createFolder, renameFolder, deleteFolder, createNote, createNotebook, createNoteFromTemplate, renameNote, syncNoteMeta, deleteNote, moveNote, moveNoteToPosition, reorderItem, setSidebarNoteOrder, restoreFromTrash, permanentlyDeleteFromTrash, emptyTrash }
+  return { tree, folderById, noteById, resolveNoteIdByTitle, createFolder, renameFolder, deleteFolder, createNote, createNotebook, createEdition, createNoteFromTemplate, renameNote, syncNoteMeta, deleteNote, moveNote, moveNoteToPosition, reorderItem, setSidebarNoteOrder, restoreFromTrash, permanentlyDeleteFromTrash, emptyTrash }
 })
 
 // --- tree mutation helpers ---

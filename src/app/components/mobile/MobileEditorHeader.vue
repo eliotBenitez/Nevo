@@ -9,12 +9,13 @@ import {
   Trash2,
 } from '../../../ui/icons'
 import { useI18n } from 'vue-i18n'
+import type { NoteViewMode } from '../../../features/canvas/canvasPreferences'
 import NvMenuItem from '../../../ui/primitives/NvMenuItem.vue'
 import NvMenuSeparator from '../../../ui/primitives/NvMenuSeparator.vue'
 import NvPopupMenu from '../../../ui/primitives/NvPopupMenu.vue'
 
 withDefaults(defineProps<{
-  mode: 'document' | 'canvas'
+  mode: NoteViewMode
   context: string
   title: string
   showViewSwitcher?: boolean
@@ -26,7 +27,8 @@ const emit = defineEmits<{
   export: []
   details: []
   delete: []
-  'change-mode': [mode: 'document' | 'canvas']
+  'toggle-sheet': []
+  'change-mode': [mode: NoteViewMode]
 }>()
 
 const { t } = useI18n()
@@ -55,6 +57,14 @@ function showDocument() {
 
 function showCanvas() {
   emit('change-mode', 'canvas')
+}
+
+function showProof() {
+  emit('change-mode', 'proof')
+}
+
+function toggleSheet() {
+  emit('toggle-sheet')
 }
 </script>
 
@@ -97,18 +107,10 @@ function showCanvas() {
           </button>
         </template>
         <div class="mobile-editor-header__menu tw:flex tw:w-full tw:flex-col" :aria-label="t('workspace.canvas.viewSwitcher')">
-          <NvMenuItem
-            v-if="showViewSwitcher && mode === 'canvas'"
-            :icon="FileText"
-            :label="t('workspace.canvas.document')"
-            :action="showDocument"
-          />
-          <NvMenuItem
-            v-else-if="showViewSwitcher"
-            :icon="PanelsTopLeft"
-            :label="t('workspace.canvas.canvas')"
-            :action="showCanvas"
-          />
+          <NvMenuItem v-if="showViewSwitcher && mode !== 'document'" :icon="FileText" :label="t('workspace.canvas.document')" :action="showDocument" />
+          <NvMenuItem v-if="showViewSwitcher && mode !== 'canvas'" :icon="PanelsTopLeft" :label="t('workspace.canvas.canvas')" :action="showCanvas" />
+          <NvMenuItem v-if="showViewSwitcher && mode !== 'proof'" :icon="FileText" :label="t('app.proof.tab')" :action="showProof" />
+          <NvMenuItem v-if="showViewSwitcher" :icon="FileText" :label="t('app.pageLayout.button')" :action="toggleSheet" />
           <NvMenuSeparator v-if="showViewSwitcher" />
           <NvMenuItem
             :icon="Info"

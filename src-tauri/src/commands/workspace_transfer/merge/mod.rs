@@ -75,13 +75,14 @@ fn run_merge(
     let imported_manifest: WorkspaceManifest = serde_json::from_str(&imported_manifest_json)
         .map_err(|error| format!("Imported workspace manifest is not valid JSON: {error}"))?;
 
-    let notebook_ids = all_notebook_ids(temp_dir, &imported_manifest)?;
-    if !notebook_ids.is_empty() {
-        if imported_manifest.schema_version < 2 {
-            return Err(
-                "Notebook transfer archive has an inconsistent workspace schema".to_string(),
-            );
-        }
+    let required_schema = required_note_schema(temp_dir, &imported_manifest)?;
+    if imported_manifest.schema_version < required_schema {
+        return Err(match required_schema {
+            2 => "Notebook transfer archive has an inconsistent workspace schema".to_string(),
+            _ => "Edition transfer archive has an inconsistent workspace schema".to_string(),
+        });
+    }
+    if required_schema > 1 {
         let current_root_string = current_root.to_string_lossy().into_owned();
         let lock = manifest_lock(&current_root_string);
         let _manifest_guard = lock.lock().map_err(|error| error.to_string())?;
@@ -92,8 +93,8 @@ fn run_merge(
                 current_manifest.schema_version, CURRENT_WORKSPACE_SCHEMA_VERSION
             ));
         }
-        if current_manifest.schema_version < 2 {
-            current_manifest.schema_version = 2;
+        if current_manifest.schema_version < required_schema {
+            current_manifest.schema_version = required_schema;
             save_manifest(&current_root_string, &current_manifest)?;
         }
     }
@@ -132,22 +133,9 @@ fn run_merge(
     })
 }
 
-fn all_notebook_ids(root: &Path, manifest: &WorkspaceManifest) -> Result<Vec<String>, String> {
-    fn collect(folder: &crate::commands::workspace::FolderMeta, ids: &mut Vec<String>) {
-        ids.extend(folder.notes.iter().map(|note| note.id.clone()));
-        for child in &folder.children {
-            collect(child, ids);
-        }
-    }
-    let mut ids: Vec<String> = manifest
-        .root_notes
-        .iter()
-        .map(|note| note.id.clone())
-        .collect();
-    for folder in &manifest.tree {
-        collect(folder, &mut ids);
-    }
-    let mut notebooks = Vec::new();
+fn required_note_schema(root: &Path, manifest: &WorkspaceManifest) -> Result<u32, String> {
+    let ids = crate::commands::folder::manifest_note_ids(manifest);
+    let mut required = 1;
     for id in ids {
         let path = note_path(&root.to_string_lossy(), &id)?;
         let raw = std::fs::read_to_string(path)
@@ -156,12 +144,16 @@ fn all_notebook_ids(root: &Path, manifest: &WorkspaceManifest) -> Result<Vec<Str
             .map_err(|error| format!("Imported note {id} is not valid JSON: {error}"))?;
         let note: NoteDocument = serde_json::from_value(value.clone())
             .map_err(|error| format!("Imported note {id} is not valid: {error}"))?;
-        if validate_note_for_write(&note)? == DocumentFormat::Notebook {
-            validate_serialized_size(&value)?;
-            notebooks.push(id);
+        match validate_note_for_write(&note)? {
+            DocumentFormat::Notebook => {
+                validate_serialized_size(&value)?;
+                required = required.max(2);
+            }
+            DocumentFormat::Edition => required = required.max(3),
+            DocumentFormat::Document => {}
         }
     }
-    Ok(notebooks)
+    Ok(required)
 }
 
 /// Opens the archive picker, extracts the chosen archive to a temp directory,

@@ -34,6 +34,7 @@ import WorkspaceSearchOverlay from './components/WorkspaceSearchOverlay.vue'
 import ProductTourOverlay from '../features/onboarding/tour/ProductTourOverlay.vue'
 import FirstUseHintPopover from '../features/onboarding/hints/FirstUseHintPopover.vue'
 import TitleBarTabs from './components/TitleBarTabs.vue'
+import { normalizePageLayout } from '../core/pageLayout'
 const GraphView = defineAsyncComponent(() => import('../features/graph/GraphView.vue'))
 const KanbanView = defineAsyncComponent(() => import('../features/databases/kanban/KanbanView.vue'))
 const KanbanBoardModal = defineAsyncComponent(() => import('../features/databases/kanban/KanbanBoardModal.vue'))
@@ -128,6 +129,7 @@ const editorPaneRef = ref<{
   ) => Promise<unknown>
   openFindInNote?: (withReplace?: boolean) => boolean
   toggleDictation?: () => void
+  openPageLayoutMenu?: () => void
 } | null>(null)
 const editorRootEl = computed(() => editorPaneRef.value?.editorRoot ?? null)
 const routeState = useWorkspaceRouteState(route)
@@ -189,7 +191,7 @@ const {
 const {
   templateCreatePickerOpen, createFolderModalOpen, createFolderTitle, createFolderError,
   obsidianImportOpen, obsidianImportFolderId, notionImportOpen, resolveNoteTitle, createNote,
-  createNoteInFolder, createNotebook, handleTemplateCreate, closeTemplatePicker, createFolder,
+  createNoteInFolder, createNotebook, createEdition, handleTemplateCreate, closeTemplatePicker, createFolder,
   closeCreateFolderModal, submitCreateFolder, updateCreateFolderTitle, importMd, openObsidianImport,
   openNotionImport, importMdToFolder, importMdIntoNote,
 } = useWorkspaceCreation({ router, activeNoteId, activeFolderId, flushSave, mobileSidebarOpen })
@@ -283,8 +285,17 @@ useWorkspaceLifecycleWatchers({
 })
 const {
   historyRouteReady, noteLoadError, updateTitle, updateIcon, updateCover, updateContent,
-  updateCanvas, updateNotebook, markContentDirty, renameNoteFromAgent,
+  updateCanvas, updateNotebook, updateEdition, updatePageLayout, markContentDirty, renameNoteFromAgent,
 } = useWorkspaceNoteSession({ router, route, routeState, flushSave, routeForNote, reportHistorySaveFailure })
+
+async function toggleMobilePageSheet() {
+  if (!activeNote.value) return
+  changeNoteView('document')
+  const layout = normalizePageLayout(activeNote.value.pageLayout)
+  if (!layout.enabled) updatePageLayout({ ...layout, enabled: true })
+  await nextTick()
+  editorPaneRef.value?.openPageLayoutMenu?.()
+}
 
 watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([enabled, path]) => {
   if (!enabled) {
@@ -333,13 +344,14 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
       :mode="noteViewMode"
       :context="mobileNoteFolderPath"
       :title="activeNote.title || t('workspace.untitledNote')"
-      :show-view-switcher="!isNotebookNote"
-      :show-export="!isNotebookNote"
+      :show-view-switcher="!isNotebookNote && activeNote.documentKind !== 'edition'"
+      :show-export="!isNotebookNote && activeNote.documentKind !== 'edition'"
       @back="backFromMobileEditor"
       @export="exportMobileNote"
       @details="openMobileNoteDetails"
       @delete="deleteMobileNote"
       @change-mode="changeNoteView"
+      @toggle-sheet="toggleMobilePageSheet"
     />
 
     <div
@@ -380,6 +392,7 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
           @preview-tags="sidebarModeOverride = 'tag-preview'"
           @create-note="createNote"
           @create-notebook="createNotebook"
+          @create-edition="createEdition"
           @create-note-in-folder="createNoteInFolder"
           @create-folder="createFolder"
           @import-md="importMd"
@@ -541,6 +554,8 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
           @update:content="updateContent"
           @update:canvas="updateCanvas"
           @update:notebook="updateNotebook"
+          @update:edition="updateEdition"
+          @update:page-layout="updatePageLayout"
           @change-view="changeNoteView"
           @content-dirty="markContentDirty"
           @create-note="createNote"
@@ -606,6 +621,7 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
       @preview-tags="sidebarModeOverride = 'tag-preview'"
       @create-note="createNote"
       @create-notebook="createNotebook"
+      @create-edition="createEdition"
       @create-note-in-folder="createNoteInFolder"
       @create-folder="createFolder"
       @import-md="importMd"

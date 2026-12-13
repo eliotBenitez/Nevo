@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { decodeNoteFormat } from '../../core/notebook'
 import { exportNotebookSource } from '../../tauri/notebook'
 import type { NoteFormatResult, NotebookSnapshotV1 } from '../../core/notebook'
+import type { EditionSnapshotV1 } from '../../core/edition'
+import type { NotePageLayout } from '../../core/pageLayout'
 import type { NoteDocument } from '../../types/note'
 import type { SaveStatus } from '../../stores/note'
 import type { CanvasSnapshotV1 } from '../../core/canvas'
@@ -15,6 +17,7 @@ import type { WorkspaceBlockNavigationTarget } from '../../types/search'
 
 const WorkspaceEditorPane = defineAsyncComponent(() => import('./WorkspaceEditorPane.vue'))
 const NotebookView = defineAsyncComponent(() => import('../../features/notebook/NotebookView.vue'))
+const EditionView = defineAsyncComponent(() => import('../../features/edition/EditionView.vue'))
 
 interface Props {
   note: NoteDocument | null
@@ -64,6 +67,8 @@ const emit = defineEmits<{
   'change-view': [mode: NoteViewMode]
   'update:canvas': [snapshot: CanvasSnapshotV1]
   'update:notebook': [snapshot: NotebookSnapshotV1]
+  'update:edition': [snapshot: EditionSnapshotV1]
+  'update:page-layout': [layout: NotePageLayout]
 }>()
 
 const { t } = useI18n()
@@ -74,11 +79,16 @@ const editorRef = ref<{
   dispatchPluginUiEvent?: (pluginId: string, contributionId: string, event: { type: string; payload: unknown }) => Promise<unknown>
   openFindInNote?: (withReplace?: boolean) => boolean
   toggleDictation?: () => void
+  openPageLayoutMenu?: () => void
 } | null>(null)
 const notebookRef = ref<{
   editorRootEl?: HTMLElement | null
   flushSave?: () => Promise<void>
   suspend?: () => void
+} | null>(null)
+const editionRef = ref<{
+  editorRootEl?: HTMLElement | null
+  flushSave?: () => void
 } | null>(null)
 const diagnosticRoot = ref<HTMLElement | null>(null)
 const sourceExporting = ref(false)
@@ -98,18 +108,22 @@ const renderer = computed(() => {
   if (!props.note) return 'empty'
   if (resolvedFormat.value?.status === 'document') return 'document'
   if (resolvedFormat.value?.status === 'notebook') return 'notebook'
+  if (resolvedFormat.value?.status === 'edition') return 'edition'
   return 'readonly'
 })
 const editorRoot = computed(() =>
   renderer.value === 'notebook'
     ? notebookRef.value?.editorRootEl ?? null
-    : renderer.value === 'readonly'
-      ? diagnosticRoot.value
-      : editorRef.value?.editorRoot ?? null,
+    : renderer.value === 'edition'
+      ? editionRef.value?.editorRootEl ?? null
+      : renderer.value === 'readonly'
+        ? diagnosticRoot.value
+        : editorRef.value?.editorRoot ?? null,
 )
 
 function flushPendingContent(): void | Promise<void> {
   if (renderer.value === 'notebook') return notebookRef.value?.flushSave?.()
+  if (renderer.value === 'edition') return editionRef.value?.flushSave?.()
   return editorRef.value?.flushPendingContent?.()
 }
 
@@ -127,6 +141,10 @@ function toggleDictation(): void {
 
 function openFindInNote(withReplace = false): boolean {
   return editorRef.value?.openFindInNote?.(withReplace) ?? false
+}
+
+function openPageLayoutMenu(): void {
+  editorRef.value?.openPageLayoutMenu?.()
 }
 
 function forwardOpenNote(noteId: string, anchor?: string | null): void {
@@ -155,7 +173,7 @@ async function exportRawSource(): Promise<void> {
   }
 }
 
-defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginUiEvent, openFindInNote, toggleDictation })
+defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginUiEvent, openFindInNote, toggleDictation, openPageLayoutMenu })
 </script>
 
 <template>
@@ -188,6 +206,7 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
     @update:cover="emit('update:cover', $event)"
     @update:content="emit('update:content', $event)"
     @update:canvas="emit('update:canvas', $event)"
+    @update:page-layout="emit('update:page-layout', $event)"
     @change-view="emit('change-view', $event)"
     @content-dirty="emit('content-dirty')"
     @create-note="emit('create-note')"
@@ -210,6 +229,17 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
     :save-status="saveStatus"
     @update:notebook="emit('update:notebook', $event)"
     @update:title="emit('update:title', $event)"
+  />
+  <EditionView
+    v-else-if="renderer === 'edition' && note"
+    :key="note.id"
+    ref="editionRef"
+    :note="note"
+    :workspace-path="workspacePath ?? ''"
+    :save-status="saveStatus"
+    @update:edition="emit('update:edition', $event)"
+    @update:title="emit('update:title', $event)"
+    @open-note="forwardOpenNote($event)"
   />
   <section v-else ref="diagnosticRoot" class="workspace-note-host__readonly" role="status" tabindex="-1">
     <h2>{{ t('app.notebook.readOnlyTitle') }}</h2>

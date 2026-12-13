@@ -170,13 +170,32 @@ async function savePdf() {
   saving.value = true
   try {
     const safeName = (props.note.title || 'note').replace(/[/\\?%*:|"<>]/g, '-').trim() || 'note'
-    const { source, assets } = await buildTypstExport(props.note, options.value, { assetBytes: props.assetBytes })
-    const saved = await noteCommands.exportNotePdf(
-      props.workspacePath,
-      `${safeName}.pdf`,
-      source,
-      assets,
-    )
+    const fileName = `${safeName}.pdf`
+    let saved = false
+    let usedFallback = false
+
+    if (previewReady.value && previewToken.value != null) {
+      try {
+        saved = await noteCommands.exportCachedPdfPreview(previewToken.value, fileName)
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        if (!/stale/i.test(msg)) throw err
+        usedFallback = true
+      }
+    } else {
+      usedFallback = true
+    }
+
+    if (usedFallback) {
+      const { source, assets } = await buildTypstExport(props.note, options.value, { assetBytes: props.assetBytes })
+      saved = await noteCommands.exportNotePdf(
+        props.workspacePath,
+        fileName,
+        source,
+        assets,
+      )
+    }
+
     if (saved) emit('close')
   } catch (err) {
     console.error(err)

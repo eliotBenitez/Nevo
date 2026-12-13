@@ -121,5 +121,15 @@ describe('notebook codec', () => {
     expect(decodeNoteFormat({
       documentKind: 'notebook', notebook: { version: 2, pages: [] }, content: { type: 'doc', content: [] },
     })).toMatchObject({ status: 'unsupported', editable: false })
+    expect(decodeNoteFormat({
+      documentKind: 'edition',
+      edition: { version: 1, profile: 'book', cover: { enabled: true }, chapters: [] },
+      content: { type: 'doc', content: [] },
+    })).toMatchObject({ status: 'edition', editable: true })
+    expect(decodeNoteFormat({
+      documentKind: 'edition',
+      edition: { version: 2, profile: 'book', cover: { enabled: true }, chapters: [] },
+      content: { type: 'doc', content: [] },
+    })).toMatchObject({ status: 'unsupported', editable: false })
   })
 })

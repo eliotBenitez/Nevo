@@ -1,3 +1,4 @@
+import { decodeEdition } from '../edition/codec'
 import { isNotebookImageSrc, notebookQuadArea } from './image'
 import {
   NOTEBOOK_A4_HEIGHT,
@@ -166,10 +167,22 @@ export function encodeNotebook(snapshot: NotebookSnapshotV1): string {
 
 export function decodeNoteFormat(note: unknown): NoteFormatResult {
   if (!isRecord(note)) return { status: 'invalid', editable: false, diagnostics: [diagnostic('expected-object', '$', 'Note must be an object.')] }
-  if (note.documentKind === undefined && note.notebook === undefined) return { status: 'document', editable: true }
-  if (note.documentKind === 'document' && note.notebook === undefined) return { status: 'document', editable: true }
-  if (note.documentKind !== 'notebook' || note.notebook === undefined) {
-    const status = note.documentKind !== undefined && note.documentKind !== 'document' && note.documentKind !== 'notebook'
+  if (note.documentKind === undefined && note.notebook === undefined && note.edition === undefined) return { status: 'document', editable: true }
+  if (note.documentKind === 'document' && note.notebook === undefined && note.edition === undefined) return { status: 'document', editable: true }
+  if (note.documentKind === 'edition' && note.edition !== undefined && note.notebook === undefined) {
+    if (!isEmptyProseMirrorDoc(note.content) || note.canvas !== undefined) {
+      return { status: 'invalid', editable: false, diagnostics: [diagnostic('invalid-edition-note', '$', 'Edition notes require empty document content and no canvas.')] }
+    }
+    const decodedEdition = decodeEdition(note.edition)
+    if (decodedEdition.status === 'valid') return { status: 'edition', editable: true, snapshot: decodedEdition.snapshot, diagnostics: [] }
+    return {
+      status: decodedEdition.status === 'unsupported-version' ? 'unsupported' : 'invalid',
+      editable: false,
+      diagnostics: decodedEdition.diagnostics,
+    }
+  }
+  if (note.documentKind !== 'notebook' || note.notebook === undefined || note.edition !== undefined) {
+    const status = note.documentKind !== undefined && note.documentKind !== 'document' && note.documentKind !== 'notebook' && note.documentKind !== 'edition'
       ? 'unsupported'
       : 'invalid'
     return { status, editable: false, diagnostics: [diagnostic('inconsistent-format', '$', 'Note format fields are inconsistent or unsupported.')] }

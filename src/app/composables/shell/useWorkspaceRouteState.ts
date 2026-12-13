@@ -31,10 +31,13 @@ export function useWorkspaceRouteState(route: RouteLocationNormalizedLoaded) {
   const isKanbanView = computed(() => !!routeBoardId.value)
   const isDrawView = computed(() => !!routeDrawId.value)
   const isCanvasView = computed(() => /^\/workspace\/note\/[^/]+\/canvas$/.test(route.path))
+  const isProofView = computed(() => /^\/workspace\/note\/[^/]+\/proof$/.test(route.path))
   const isHistoryView = computed(() => /^\/workspace\/note\/[^/]+\/history$/.test(route.path))
   const isHistoryIndex = computed(() => route.path === '/workspace/history')
   const isFlashcardsView = computed(() => route.path === '/workspace/flashcards')
-  const noteViewMode = computed<NoteViewMode>(() => isCanvasView.value ? 'canvas' : 'document')
+  const noteViewMode = computed<NoteViewMode>(() =>
+    isCanvasView.value ? 'canvas' : isProofView.value ? 'proof' : 'document',
+  )
   const routePluginId = computed(() => route.params.pluginId ? String(route.params.pluginId) : null)
   const routePluginViewId = computed(() => route.params.viewId ? String(route.params.viewId) : null)
   const isSandboxPluginRoute = computed(() => routePluginId.value !== null)
@@ -70,6 +73,7 @@ export function useWorkspaceRouteState(route: RouteLocationNormalizedLoaded) {
     isKanbanView,
     isDrawView,
     isCanvasView,
+    isProofView,
     isHistoryView,
     isHistoryIndex,
     isFlashcardsView,

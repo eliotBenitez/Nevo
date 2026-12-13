@@ -8,6 +8,7 @@ use super::run_merge;
 use crate::commands::database::open_database;
 use crate::commands::folder::{create_folder_sync, load_manifest};
 use crate::commands::note::create_note_impl;
+use crate::commands::note::edition::create_edition_impl;
 use crate::commands::note::notebook::create_notebook_impl;
 use crate::commands::note::save_note_impl;
 use crate::commands::workspace::create_workspace_sync;
@@ -118,6 +119,69 @@ fn merge_preserves_notebook_unknown_fields_and_upgrades_destination_gate_first()
     assert_eq!(
         imported_note["notebook"]["pages"][0]["paper"]["futurePaperField"],
         "kept"
+    );
+}
+
+#[test]
+fn merge_remaps_edition_chapter_note_ids_and_upgrades_schema_three() {
+    let temp = TempDir::new("nevo-merge-edition");
+    let source = new_workspace(&temp, "source", "Source");
+    let destination = new_workspace(&temp, "destination", "Destination");
+    let source_path = source.to_string_lossy().into_owned();
+    let chapter = create_note_impl(
+        source_path.clone(),
+        None,
+        "Chapter".to_string(),
+        "📄".to_string(),
+    )
+    .expect("chapter");
+    let edition = create_edition_impl(
+        source_path,
+        None,
+        "Edition".to_string(),
+        "📚".to_string(),
+        "book".to_string(),
+    )
+    .expect("edition");
+    let edition_path = source
+        .join("notes")
+        .join(format!("note-{}.nevo", edition.id));
+    let mut edition_json: serde_json::Value =
+        serde_json::from_slice(&fs::read(&edition_path).unwrap()).unwrap();
+    edition_json["edition"]["chapters"] = serde_json::json!([{
+        "id": "chapter-ref",
+        "noteId": chapter.id,
+        "startOnOddPage": false,
+        "excluded": false
+    }]);
+    fs::write(
+        &edition_path,
+        serde_json::to_vec_pretty(&edition_json).unwrap(),
+    )
+    .unwrap();
+
+    let report = run_merge(&source, &destination, &noop_channel()).expect("merge edition");
+    assert_eq!(report.imported_notes, 2);
+    let manifest = load_manifest(&destination.to_string_lossy()).expect("manifest");
+    assert_eq!(manifest.schema_version, 3);
+    let imported_ids = crate::commands::folder::manifest_note_ids(&manifest);
+    let mut imported_chapter_id = None;
+    let mut imported_edition = None;
+    for id in imported_ids {
+        let value: serde_json::Value = serde_json::from_slice(
+            &fs::read(destination.join("notes").join(format!("note-{id}.nevo"))).unwrap(),
+        )
+        .unwrap();
+        if value["documentKind"] == "edition" {
+            imported_edition = Some(value);
+        } else if value["title"] == "Chapter" {
+            imported_chapter_id = Some(id);
+        }
+    }
+    let imported_edition = imported_edition.expect("edition was transferred");
+    assert_eq!(
+        imported_edition["edition"]["chapters"][0]["noteId"],
+        imported_chapter_id.expect("chapter was transferred")
     );
 }
 

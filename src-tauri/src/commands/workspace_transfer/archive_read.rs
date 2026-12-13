@@ -105,6 +105,8 @@ pub(super) fn read_archive_header(
 struct NoteFormatMarkers {
     is_notebook: bool,
     has_notebook_data: bool,
+    is_edition: bool,
+    has_edition_data: bool,
 }
 
 impl<'de> Deserialize<'de> for NoteFormatMarkers {
@@ -131,10 +133,15 @@ impl<'de> Deserialize<'de> for NoteFormatMarkers {
                         "documentKind" => {
                             let value = map.next_value::<serde_json::Value>()?;
                             markers.is_notebook |= value.as_str() == Some("notebook");
+                            markers.is_edition |= value.as_str() == Some("edition");
                         }
                         "notebook" => {
                             map.next_value::<IgnoredAny>()?;
                             markers.has_notebook_data = true;
+                        }
+                        "edition" => {
+                            map.next_value::<IgnoredAny>()?;
+                            markers.has_edition_data = true;
                         }
                         _ => {
                             map.next_value::<IgnoredAny>()?;
@@ -194,13 +201,22 @@ fn validate_archive_workspace(
             if symlink {
                 return Err(format!("Archive contains a symbolic link: {path}"));
             }
-            if header.workspace.schema_version < 2 {
+            if header.workspace.schema_version < 3 {
                 let Some(markers) = read_note_format_markers(archive, index, password)? else {
                     continue;
                 };
-                if markers.is_notebook || markers.has_notebook_data {
+                if header.workspace.schema_version < 2
+                    && (markers.is_notebook || markers.has_notebook_data)
+                {
                     return Err(
                         "Notebook data requires workspace schema version 2 or newer".to_string()
+                    );
+                }
+                if header.workspace.schema_version < 3
+                    && (markers.is_edition || markers.has_edition_data)
+                {
+                    return Err(
+                        "Edition data requires workspace schema version 3 or newer".to_string()
                     );
                 }
             }

@@ -1,7 +1,14 @@
 import type { NoteDocument } from '../../types/note'
 import type { TypstAsset } from '../../tauri/commands'
 import { DEFAULT_PDF_OPTIONS, type PdfExportOptions } from './pdfOptions'
-import { serializeNoteToTypstAsync } from './typstSerializer'
+import {
+  serializeNoteToTypstAsync,
+  type TypstDrawAsset,
+  type TypstImageAsset,
+  type TypstMarkmapAsset,
+  type TypstMermaidAsset,
+  type TypstVegaAsset,
+} from './typstSerializer'
 import { renderMermaidToSvgForPdf } from './mermaidToSvg'
 import { renderMarkmapToExportSvg } from './markmapToSvg'
 import { renderVegaToSvg } from './vegaToSvg'
@@ -13,9 +20,42 @@ export interface TypstExportPayload {
 
 export interface BuildTypstExportOptions {
   assetPathPrefix?: string
+  /** Emit `#metadata <nevo-block>` anchors before blocks carrying `attrs.id`. */
+  emitBlockAnchors?: boolean
+  emitBlockEnds?: boolean
   /** Image bytes by file name, for assets not resolvable from a workspace
    *  path. Anything not listed here is resolved from its path in Rust. */
   assetBytes?: Map<string, Uint8Array>
+}
+
+const MAX_SVG_CACHE_ENTRIES = 128
+const svgAssetCache = new Map<string, string>()
+
+export function clearTypstSvgCache(): void {
+  svgAssetCache.clear()
+}
+
+async function getCachedSvg(
+  kind: 'mermaid' | 'markmap' | 'vega' | 'draw',
+  keyInput: string,
+  render: () => Promise<string | null>,
+): Promise<string | null> {
+  const cacheKey = `${kind}:${keyInput}`
+  const cached = svgAssetCache.get(cacheKey)
+  if (cached !== undefined) {
+    // Refresh insertion order for LRU eviction.
+    svgAssetCache.delete(cacheKey)
+    svgAssetCache.set(cacheKey, cached)
+    return cached
+  }
+  const svg = await render()
+  if (!svg) return null
+  if (svgAssetCache.size >= MAX_SVG_CACHE_ENTRIES) {
+    const oldestKey = svgAssetCache.keys().next().value
+    if (oldestKey !== undefined) svgAssetCache.delete(oldestKey)
+  }
+  svgAssetCache.set(cacheKey, svg)
+  return svg
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -52,6 +92,55 @@ function normalizeDrawSvgForExport(svg: string): string {
   return svg
 }
 
+export interface TypstCollectedAssetsInput {
+  images: TypstImageAsset[]
+  mermaid: TypstMermaidAsset[]
+  markmap: TypstMarkmapAsset[]
+  vega: TypstVegaAsset[]
+  draw: TypstDrawAsset[]
+}
+
+export async function collectTypstAssets(
+  input: TypstCollectedAssetsInput,
+  assetBytes?: Map<string, Uint8Array>,
+): Promise<TypstAsset[]> {
+  // A workspace image is resolved from its path in Rust; anything without a
+  // file on disk instead carries its bytes inline, keyed by file name.
+  const assets: TypstAsset[] = input.images.map((img) => {
+    const inline = assetBytes?.get(img.src.split('/').pop() ?? '')
+    return inline
+      ? { name: img.name, bytesBase64: bytesToBase64(inline) }
+      : { name: img.name, relPath: img.src }
+  })
+
+  for (const diagram of input.mermaid) {
+    const svg = await getCachedSvg('mermaid', diagram.code, () => renderMermaidToSvgForPdf(diagram.code))
+    if (svg) assets.push({ name: diagram.name, bytesBase64: utf8ToBase64(svg) })
+  }
+
+  // Mind maps render labels in HTML <foreignObject>, which Typst's usvg rasteriser
+  // ignores — so the export variant rewrites those labels as native SVG text/math
+  // before serialising.
+  for (const mindmap of input.markmap) {
+    const svg = await getCachedSvg('markmap', mindmap.markdown, () => renderMarkmapToExportSvg(mindmap.markdown))
+    if (svg) assets.push({ name: mindmap.name, bytesBase64: utf8ToBase64(svg) })
+  }
+
+  for (const chart of input.vega) {
+    const svg = await getCachedSvg('vega', chart.spec, () => renderVegaToSvg(chart.spec))
+    if (svg) assets.push({ name: chart.name, bytesBase64: utf8ToBase64(svg) })
+  }
+
+  // Drawings already carry a native-path SVG snapshot (svgPreview); just give
+  // usvg a concrete size and inline it.
+  for (const drawing of input.draw) {
+    const svg = await getCachedSvg('draw', drawing.svg, async () => normalizeDrawSvgForExport(drawing.svg) || null)
+    if (svg) assets.push({ name: drawing.name, bytesBase64: utf8ToBase64(svg) })
+  }
+
+  return assets
+}
+
 /**
  * Serialize a note to Typst source and collect every asset the compiler needs.
  * Mermaid diagrams are rendered to SVG with font declarations rewritten so that
@@ -65,41 +154,14 @@ export async function buildTypstExport(
 ): Promise<TypstExportPayload> {
   const { source, images, mermaid, markmap, vega, draw } = await serializeNoteToTypstAsync(note, options, {
     assetPathPrefix: buildOptions.assetPathPrefix,
+    emitBlockAnchors: buildOptions.emitBlockAnchors,
+    emitBlockEnds: buildOptions.emitBlockEnds,
   })
 
-  // A workspace image is resolved from its path in Rust; anything without a
-  // file on disk instead carries its bytes inline, keyed by file name.
-  const assets: TypstAsset[] = images.map((img) => {
-    const inline = buildOptions.assetBytes?.get(img.src.split('/').pop() ?? '')
-    return inline
-      ? { name: img.name, bytesBase64: bytesToBase64(inline) }
-      : { name: img.name, relPath: img.src }
-  })
-
-  for (const diagram of mermaid) {
-    const svg = await renderMermaidToSvgForPdf(diagram.code)
-    if (svg) assets.push({ name: diagram.name, bytesBase64: utf8ToBase64(svg) })
-  }
-
-  // Mind maps render labels in HTML <foreignObject>, which Typst's usvg rasteriser
-  // ignores — so the export variant rewrites those labels as native SVG text/math
-  // before serialising.
-  for (const mindmap of markmap) {
-    const svg = await renderMarkmapToExportSvg(mindmap.markdown)
-    if (svg) assets.push({ name: mindmap.name, bytesBase64: utf8ToBase64(svg) })
-  }
-
-  for (const chart of vega) {
-    const svg = await renderVegaToSvg(chart.spec)
-    if (svg) assets.push({ name: chart.name, bytesBase64: utf8ToBase64(svg) })
-  }
-
-  // Drawings already carry a native-path SVG snapshot (svgPreview); just give
-  // usvg a concrete size and inline it.
-  for (const drawing of draw) {
-    const svg = normalizeDrawSvgForExport(drawing.svg)
-    if (svg) assets.push({ name: drawing.name, bytesBase64: utf8ToBase64(svg) })
-  }
+  const assets = await collectTypstAssets(
+    { images, mermaid, markmap, vega, draw },
+    buildOptions.assetBytes,
+  )
 
   return { source, assets }
 }

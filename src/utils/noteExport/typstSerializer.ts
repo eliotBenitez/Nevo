@@ -54,6 +54,15 @@ export interface TypstDrawAsset {
   svg: string
 }
 
+export interface TypstBodySerializeResult {
+  body: string
+  images: TypstImageAsset[]
+  mermaid: TypstMermaidAsset[]
+  markmap: TypstMarkmapAsset[]
+  vega: TypstVegaAsset[]
+  draw: TypstDrawAsset[]
+}
+
 export interface TypstSerializeResult {
   source: string
   images: TypstImageAsset[]
@@ -65,6 +74,8 @@ export interface TypstSerializeResult {
 
 export interface TypstSerializeOptions {
   assetPathPrefix?: string
+  emitBlockAnchors?: boolean
+  emitBlockEnds?: boolean
 }
 
 interface SerializeCtx {
@@ -80,6 +91,9 @@ interface SerializeCtx {
   drawSeq: number
   assetPathPrefix: string
   transcriptLabel: string
+  noteId: string
+  emitBlockAnchors: boolean
+  emitBlockEnds: boolean
 }
 
 /** Escape a literal string for a Typst double-quoted string token. */
@@ -143,7 +157,11 @@ function codeText(node: BlockNode): string {
 }
 
 function blockChildren(node: BlockNode, ctx: SerializeCtx, sep = '\n\n'): string {
-  return (node.content ?? []).map(child => nodeToTypst(child, ctx)).filter(Boolean).join(sep)
+  const isDocRoot = node.type === 'doc'
+  return (node.content ?? [])
+    .map((child, index) => nodeToTypst(child, ctx, isDocRoot ? index : undefined))
+    .filter(Boolean)
+    .join(sep)
 }
 
 function listItems(node: BlockNode, ctx: SerializeCtx): string {
@@ -168,7 +186,7 @@ function tableToTypst(node: BlockNode, ctx: SerializeCtx): string {
     })
   })
   // Tables are block-level and left-aligned by default; center them in the page.
-  return `#align(center)[#table(\n  columns: ${colCount},\n  ${cells.join(', ')}\n)]`
+  return `#block(breakable: false)[#align(center)[#table(\n  columns: ${colCount},\n  ${cells.join(', ')}\n)]]`
 }
 
 function formatDbCellValue(value: DbCellValue, field: DbField): string {
@@ -209,7 +227,34 @@ function databaseBlockToTypst(node: BlockNode): string {
   return `${heading}${table}`
 }
 
-function nodeToTypst(node: BlockNode, ctx: SerializeCtx): string {
+const SKIP_ANCHOR_NODE_TYPES = new Set([
+  'doc',
+  'text',
+  'hard_break',
+  'list_item',
+  'checklist_item',
+  'toggle_title',
+  'column',
+  'table_row',
+  'table_cell',
+  'table_header',
+])
+
+function nodeToTypst(node: BlockNode, ctx: SerializeCtx, topIndex?: number): string {
+  const out = nodeToTypstBody(node, ctx)
+  const explicitId = typeof node.attrs?.id === 'string' ? node.attrs.id.trim() : ''
+  const blockId = explicitId || (topIndex !== undefined ? `nevo-top-${topIndex}` : '')
+  const endAnchor = ctx.emitBlockEnds && blockId && topIndex !== undefined
+    ? `\n#metadata((noteId: ${quote(ctx.noteId)}, blockId: ${quote(`__nevo_end__:${blockId}`)})) <nevo-block>`
+    : ''
+  if (!ctx.emitBlockAnchors || !out || SKIP_ANCHOR_NODE_TYPES.has(node.type)) return out
+  const start = blockId && !SKIP_ANCHOR_NODE_TYPES.has(node.type)
+    ? `#metadata((noteId: ${quote(ctx.noteId)}, blockId: ${quote(blockId)})) <nevo-block>\n`
+    : ''
+  return `${start}${out}${endAnchor}`
+}
+
+function nodeToTypstBody(node: BlockNode, ctx: SerializeCtx): string {
   switch (node.type) {
     case 'doc':
       return blockChildren(node, ctx)
@@ -259,7 +304,7 @@ function nodeToTypst(node: BlockNode, ctx: SerializeCtx): string {
       return `$ ${latexToTypstMath(latex)} $`
     }
     case 'html_block':
-      return nodeToTypst(htmlBlockAsCodeNode(node), ctx)
+      return nodeToTypstBody(htmlBlockAsCodeNode(node), ctx)
     case 'mermaid_block': {
       const name = registerMermaid(String(node.attrs?.code ?? ''), ctx)
       return `#figure(image(${quote(name)}))`
@@ -477,6 +522,9 @@ export function serializeNoteToTypst(
     drawSeq: 0,
     assetPathPrefix: serializeOptions.assetPathPrefix ?? '',
     transcriptLabel: options.transcriptLabel || 'Transcript',
+    noteId: note.id,
+    emitBlockAnchors: serializeOptions.emitBlockAnchors ?? false,
+    emitBlockEnds: serializeOptions.emitBlockEnds ?? false,
   }
   const body = nodeToTypst(note.content, ctx)
   const source = `${buildPreamble(note.title, options)}\n\n${body}\n`
@@ -503,7 +551,7 @@ async function resolveAsyncTypstPlugins(
       const json = JSON.stringify({ type: node.type, attrs: node.attrs ?? {} }).replace(/\n/g, ' ')
       replacements.set(marker, [`// nevo-plugin-node: ${json}`, children].filter(Boolean).join('\n'))
     }
-    return { type: 'paragraph', content: [{ type: 'text', text: marker }] }
+    return { type: 'paragraph', attrs: node.attrs, content: [{ type: 'text', text: marker }] }
   }
   if (!node.content?.length) return node
   return {
@@ -513,11 +561,11 @@ async function resolveAsyncTypstPlugins(
   }
 }
 
-export async function serializeNoteToTypstAsync(
+export async function serializeNoteBodyToTypstAsync(
   note: NoteDocument,
   options: PdfExportOptions = DEFAULT_PDF_OPTIONS,
   serializeOptions: TypstSerializeOptions = {},
-): Promise<TypstSerializeResult> {
+): Promise<TypstBodySerializeResult> {
   const ctx: SerializeCtx = {
     images: [],
     mermaid: [],
@@ -531,18 +579,41 @@ export async function serializeNoteToTypstAsync(
     drawSeq: 0,
     assetPathPrefix: serializeOptions.assetPathPrefix ?? '',
     transcriptLabel: options.transcriptLabel || 'Transcript',
+    noteId: note.id,
+    emitBlockAnchors: serializeOptions.emitBlockAnchors ?? false,
+    emitBlockEnds: serializeOptions.emitBlockEnds ?? false,
   }
   const replacements = new Map<string, string>()
   const resolved = await resolveAsyncTypstPlugins(note.content, ctx, replacements, { value: 0 })
   let body = nodeToTypst(resolved, ctx)
   for (const [marker, value] of replacements) body = body.split(marker).join(value)
-  const source = `${buildPreamble(note.title, options)}\n\n${body}\n`
   return {
-    source,
+    body,
     images: ctx.images,
     mermaid: ctx.mermaid,
     markmap: ctx.markmap,
     vega: ctx.vega,
     draw: ctx.draw,
+  }
+}
+
+export async function serializeNoteToTypstAsync(
+  note: NoteDocument,
+  options: PdfExportOptions = DEFAULT_PDF_OPTIONS,
+  serializeOptions: TypstSerializeOptions = {},
+): Promise<TypstSerializeResult> {
+  const { body, images, mermaid, markmap, vega, draw } = await serializeNoteBodyToTypstAsync(
+    note,
+    options,
+    serializeOptions,
+  )
+  const source = `${buildPreamble(note.title, options)}\n\n${body}\n`
+  return {
+    source,
+    images,
+    mermaid,
+    markmap,
+    vega,
+    draw,
   }
 }

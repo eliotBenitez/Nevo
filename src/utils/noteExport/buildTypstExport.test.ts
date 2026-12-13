@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { NoteDocument } from '../../types/note'
-import { buildTypstExport } from './buildTypstExport'
+import { buildTypstExport, clearTypstSvgCache } from './buildTypstExport'
 import { renderVegaToSvg } from './vegaToSvg'
 
 vi.mock('./vegaToSvg', () => ({
@@ -17,6 +17,7 @@ function note(content: NoteDocument['content']): NoteDocument {
 describe('buildTypstExport', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    clearTypstSvgCache()
     vi.mocked(renderVegaToSvg).mockResolvedValue('<svg><rect width="10" height="10"/></svg>')
   })
 
@@ -69,5 +70,34 @@ describe('buildTypstExport', () => {
 
     expect(payload.source).toContain('image("vega-1.svg")')
     expect(payload.assets).toEqual([])
+  })
+
+  it('reuses cached SVG assets across calls and does not cache failed null renders', async () => {
+    const spec = '{"mark":"line"}'
+
+    await buildTypstExport(note({
+      type: 'doc',
+      content: [{ type: 'vega_block', attrs: { spec } }],
+    }))
+    await buildTypstExport(note({
+      type: 'doc',
+      content: [{ type: 'vega_block', attrs: { spec } }],
+    }))
+    expect(renderVegaToSvg).toHaveBeenCalledTimes(1)
+
+    const otherSpec = '{"mark":"point"}'
+    vi.mocked(renderVegaToSvg).mockResolvedValueOnce(null)
+    await buildTypstExport(note({
+      type: 'doc',
+      content: [{ type: 'vega_block', attrs: { spec: otherSpec } }],
+    }))
+    vi.mocked(renderVegaToSvg).mockResolvedValueOnce('<svg><circle r="5"/></svg>')
+    const retried = await buildTypstExport(note({
+      type: 'doc',
+      content: [{ type: 'vega_block', attrs: { spec: otherSpec } }],
+    }))
+
+    expect(renderVegaToSvg).toHaveBeenCalledTimes(3)
+    expect(retried.assets).toHaveLength(1)
   })
 })

@@ -7,6 +7,8 @@ import { useTabsStore } from '../../../stores/tabs'
 import { useTreeStore } from '../../../stores/tree'
 import { finalizeActiveRecording } from '../../../core/voice-recording/activeRecording'
 import type { NotebookSnapshotV1 } from '../../../core/notebook/types'
+import type { EditionSnapshotV1 } from '../../../core/edition/types'
+import type { NotePageLayout } from '../../../core/pageLayout/types'
 import type { NoteDocument } from '../../../types/note'
 import type { WorkspaceRouteState } from './useWorkspaceRouteState'
 
@@ -92,6 +94,11 @@ export function useWorkspaceNoteSession(options: UseWorkspaceNoteSessionOptions)
     const noteId = activeNoteId.value
     if (noteId) noteStore.setNotebookFromSession(snapshot, noteId)
   }
+  function updateEdition(snapshot: EditionSnapshotV1) {
+    const noteId = activeNoteId.value
+    if (noteId) noteStore.setEditionFromSession(snapshot, noteId)
+  }
+  function updatePageLayout(layout: NotePageLayout) { noteStore.setPageLayout(layout) }
   function markContentDirty() { noteStore.markContentDirty() }
   async function renameNoteFromAgent(noteId: string, title: string) {
     // An open note's title is held by the note store until its next save; mirror the rename dialog.
@@ -108,6 +115,8 @@ export function useWorkspaceNoteSession(options: UseWorkspaceNoteSessionOptions)
     updateContent,
     updateCanvas,
     updateNotebook,
+    updateEdition,
+    updatePageLayout,
     markContentDirty,
     renameNoteFromAgent,
   }
