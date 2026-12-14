@@ -1,3 +1,5 @@
+import { MAX_EMBED_SOURCE_CHARS } from '@nevo/editor/node-views/embedLimits'
+
 let vegaEmbedModulePromise: Promise<typeof import('vega-embed')['default']> | null = null
 
 async function loadVegaEmbed(): Promise<typeof import('vega-embed')['default']> {
@@ -9,7 +11,7 @@ async function loadVegaEmbed(): Promise<typeof import('vega-embed')['default']> 
 
 function parseSpec(spec: string): unknown | null {
   const trimmed = spec.trim()
-  if (!trimmed) return null
+  if (!trimmed || trimmed.length > MAX_EMBED_SOURCE_CHARS) return null
 
   try {
     const parsed = JSON.parse(trimmed)
@@ -44,6 +46,7 @@ export async function renderVegaToSvg(spec: string): Promise<string | null> {
       actions: false,
       renderer: 'svg',
       theme: undefined,
+      ast: true,
     })
     view = result.view
 

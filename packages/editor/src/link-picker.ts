@@ -135,6 +135,7 @@ export function createLinkPickerPlugin(): Plugin<LinkPickerState> {
       init: () => createClosedState(),
       apply(transaction, prev, _oldState, newState) {
         const meta = transaction.getMeta(nevoLinkPickerKey) as LinkPickerMeta | undefined
+        if (!meta && !transaction.docChanged && !transaction.selectionSet) return prev
         return buildState(newState, prev, meta)
       },
     },

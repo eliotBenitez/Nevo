@@ -124,4 +124,52 @@ describe('spellcheck plugin', () => {
     view.destroy()
     root.remove()
   })
+
+  it('reuses a shared block cache across note switches without re-invoking checkBlocks', async () => {
+    const sharedCache = new Map()
+    const checkBlocks = vi.fn(async (blocks: Array<{ id: string; text: string }>) =>
+      blocks.map((block) => ({
+        id: block.id,
+        errors: block.text.includes('wrld')
+          ? [{ from: block.text.indexOf('wrld'), to: block.text.indexOf('wrld') + 4, word: 'wrld' }]
+          : [],
+      })),
+    )
+
+    const root1 = document.createElement('div')
+    document.body.appendChild(root1)
+    const setup1 = createNevoEditorState({
+      schema: nevoBaseSchema,
+      content: makeDoc([{ type: 'paragraph', content: [{ type: 'text', text: 'Hello wrld' }] }]),
+      spellcheck: { enabled: () => true, checkBlocks, cache: sharedCache, debounceMs: 20 },
+    })
+    const view1 = new EditorView(root1, { state: setup1.state })
+    await flushMicrotasks()
+    expect(checkBlocks).toHaveBeenCalledTimes(1)
+    view1.destroy()
+    root1.remove()
+
+    const root2 = document.createElement('div')
+    document.body.appendChild(root2)
+    const setup2 = createNevoEditorState({
+      schema: nevoBaseSchema,
+      content: makeDoc([{ type: 'paragraph', content: [{ type: 'text', text: 'Hello wrld' }] }]),
+      spellcheck: { enabled: () => true, checkBlocks, cache: sharedCache, initialDelayMs: 150 },
+    })
+    let view2: EditorView
+    // Closing over `view2` in dispatchTransaction must not throw a TDZ ReferenceError
+    // during EditorView construction on cache hit.
+    // eslint-disable-next-line prefer-const
+    view2 = new EditorView(root2, {
+      state: setup2.state,
+      dispatchTransaction(tr) {
+        view2.updateState(view2.state.apply(tr))
+      },
+    })
+    await flushMicrotasks()
+    expect(checkBlocks).toHaveBeenCalledTimes(1)
+    expect(getSpellErrorAtPos(view2.state, 8)?.word).toBe('wrld')
+    view2.destroy()
+    root2.remove()
+  })
 })

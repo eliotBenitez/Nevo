@@ -20,10 +20,6 @@ export interface TypstExportPayload {
 
 export interface BuildTypstExportOptions {
   assetPathPrefix?: string
-  proofEdition?: boolean
-  /** Emit `#metadata <nevo-block>` anchors before blocks carrying `attrs.id`. */
-  emitBlockAnchors?: boolean
-  emitBlockEnds?: boolean
   /** Image bytes by file name, for assets not resolvable from a workspace
    *  path. Anything not listed here is resolved from its path in Rust. */
   assetBytes?: Map<string, Uint8Array>
@@ -155,9 +151,6 @@ export async function buildTypstExport(
 ): Promise<TypstExportPayload> {
   const { source, images, mermaid, markmap, vega, draw } = await serializeNoteToTypstAsync(note, options, {
     assetPathPrefix: buildOptions.assetPathPrefix,
-    proofEdition: buildOptions.proofEdition,
-    emitBlockAnchors: buildOptions.emitBlockAnchors,
-    emitBlockEnds: buildOptions.emitBlockEnds,
   })
 
   const assets = await collectTypstAssets(

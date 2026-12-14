@@ -98,7 +98,9 @@ export function createDateSuggestPlugin(): Plugin<DateSuggestState> {
     state: {
       init: () => createClosedState(),
       apply(transaction: Transaction, prev, _oldState, newState) {
-        return buildState(newState, prev, transaction.getMeta(nevoDateSuggestKey) as DateSuggestMeta | undefined)
+        const meta = transaction.getMeta(nevoDateSuggestKey) as DateSuggestMeta | undefined
+        if (!meta && !transaction.docChanged && !transaction.selectionSet) return prev
+        return buildState(newState, prev, meta)
       },
     },
 

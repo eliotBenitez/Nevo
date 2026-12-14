@@ -49,8 +49,6 @@ export type {
 } from './plugins/spellcheck'
 export { findInNotePluginKey, getFindInNoteState } from './plugins/find-in-note'
 export type { FindInNoteState } from './plugins/find-in-note'
-export { pageBreaksPluginKey, setPageBreaksState, createPageBreaksPlugin } from './plugins/page-breaks'
-export type { PageBreaksPayload, PageBreakEntry, PageBreaksPluginState } from './plugins/page-breaks'
 export { findMatchesInDoc, buildFindRegExp, computeReplacementText } from './search/findMatches'
 export type { FindQuery, FindMatch } from './search/findMatches'
 export type { FindMatchesOutcomeReason } from './search/findMatchesClient'

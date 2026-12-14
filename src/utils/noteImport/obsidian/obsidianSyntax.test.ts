@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { parseMarkdownToBlockNode } from '../markdownParser'
 import {
   stripObsidianComments,
   transformCallouts,
@@ -211,6 +212,96 @@ describe('applyHighlights', () => {
     const nestedText = applyHighlights(input).content?.[0]?.content?.[0]?.content?.[0]?.content?.[0]
 
     expect(nestedText?.marks).toEqual([{ type: 'highlight', attrs: { color: '#fef08a' } }])
+  })
+
+  it('applies highlights spanning bold or formatted sibling text nodes without empty nodes', () => {
+    const input = doc(paragraph(
+      text('=='),
+      text('Остов', [{ type: 'strong' }]),
+      text('== — это твердая основа'),
+    ))
+    const result = applyHighlights(input)
+
+    expect(result.content?.[0].content).toEqual([
+      text('Остов', [{ type: 'strong' }, { type: 'highlight', attrs: { color: '#fef08a' } }]),
+      text(' — это твердая основа'),
+    ])
+  })
+
+  it('applies highlights across mixed inline formatting', () => {
+    const input = doc(paragraph(
+      text('prefix ==a '),
+      text('b', [{ type: 'strong' }]),
+      text(' '),
+      text('c', [{ type: 'em' }]),
+      text('== suffix'),
+    ))
+    const result = applyHighlights(input)
+
+    expect(result.content?.[0].content).toEqual([
+      text('prefix '),
+      text('a ', [{ type: 'highlight', attrs: { color: '#fef08a' } }]),
+      text('b', [{ type: 'strong' }, { type: 'highlight', attrs: { color: '#fef08a' } }]),
+      text(' ', [{ type: 'highlight', attrs: { color: '#fef08a' } }]),
+      text('c', [{ type: 'em' }, { type: 'highlight', attrs: { color: '#fef08a' } }]),
+      text(' suffix'),
+    ])
+  })
+
+  it('ignores == inside inline code when spanning a highlight', () => {
+    const input = doc(paragraph(
+      text('==foo '),
+      text('==', [{ type: 'code' }]),
+      text(' bar=='),
+    ))
+    const result = applyHighlights(input)
+
+    expect(result.content?.[0].content).toEqual([
+      text('foo ', [{ type: 'highlight', attrs: { color: '#fef08a' } }]),
+      text('==', [{ type: 'code' }, { type: 'highlight', attrs: { color: '#fef08a' } }]),
+      text(' bar', [{ type: 'highlight', attrs: { color: '#fef08a' } }]),
+    ])
+  })
+
+  it('ignores runs of 3+ equals signs such as === before a highlight', () => {
+    const result = applyHighlights(doc(paragraph(text('=== ==foo=='))))
+
+    expect(result.content?.[0].content).toEqual([
+      text('=== '),
+      text('foo', [{ type: 'highlight', attrs: { color: '#fef08a' } }]),
+    ])
+  })
+
+  it('leaves unmatched == across siblings or trailing == literal', () => {
+    const unmatchedSibling = doc(paragraph(
+      text('a == '),
+      text('b', [{ type: 'strong' }]),
+    ))
+    expect(applyHighlights(unmatchedSibling)).toEqual(unmatchedSibling)
+
+    const trailing = doc(paragraph(text('==a== and ==b')))
+    expect(applyHighlights(trailing).content?.[0].content).toEqual([
+      text('a', [{ type: 'highlight', attrs: { color: '#fef08a' } }]),
+      text(' and ==b'),
+    ])
+  })
+
+  it('leaves empty ==== and === untouched', () => {
+    const empty = doc(paragraph(text('====')))
+    expect(applyHighlights(empty)).toEqual(empty)
+
+    const triple = doc(paragraph(text('===')))
+    expect(applyHighlights(triple)).toEqual(triple)
+  })
+
+  it('parses and highlights ==**Остов**== through parseMarkdownToBlockNode', () => {
+    const parsed = parseMarkdownToBlockNode('==**Остов**== — это твердая основа', 'Test', undefined, { extractTitle: false })
+    const result = applyHighlights(parsed.content)
+
+    expect(result.content?.[0].content).toEqual([
+      text('Остов', [{ type: 'strong' }, { type: 'highlight', attrs: { color: '#fef08a' } }]),
+      text(' — это твердая основа'),
+    ])
   })
 })
 

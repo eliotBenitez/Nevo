@@ -18,10 +18,15 @@ export function createColumnNodeView(node: PMNode): NodeView {
   dom.appendChild(contentDOM)
 
   let currentNode = node
+  let lastWidth = getWidth(currentNode)
   const sync = () => {
-    dom.style.flex = `${getWidth(currentNode)} 1 0`
+    const nextWidth = getWidth(currentNode)
+    if (nextWidth !== lastWidth) {
+      lastWidth = nextWidth
+      dom.style.flex = `${nextWidth} 1 0`
+    }
   }
-  sync()
+  dom.style.flex = `${lastWidth} 1 0`
 
   return {
     dom,
@@ -180,9 +185,21 @@ export function createColumnListNodeView(node: PMNode, view: EditorView, getPos:
     contentDOM: row,
     update(nextNode) {
       if (nextNode.type !== currentNode.type) return false
+      const prevNode = currentNode
       currentNode = nextNode
-      rebuildHandles()
-      requestAnimationFrame(layoutHandles)
+      let layoutChanged = nextNode.childCount !== prevNode.childCount
+      if (!layoutChanged) {
+        for (let i = 0; i < nextNode.childCount; i++) {
+          if (getWidth(nextNode.child(i)) !== getWidth(prevNode.child(i))) {
+            layoutChanged = true
+            break
+          }
+        }
+      }
+      if (layoutChanged) {
+        rebuildHandles()
+        requestAnimationFrame(layoutHandles)
+      }
       return true
     },
     ignoreMutation(mutation) {

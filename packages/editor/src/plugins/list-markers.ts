@@ -2,6 +2,7 @@ import type { Node as PMNode, NodeType, Slice } from 'prosemirror-model'
 import type { EditorState, Transaction } from 'prosemirror-state'
 import { Plugin, PluginKey } from 'prosemirror-state'
 import { Decoration, DecorationSet } from 'prosemirror-view'
+import { isPureInlineTextTransaction } from './stepPredicates'
 
 const key = new PluginKey<DecorationSet>('list-markers')
 
@@ -72,6 +73,7 @@ function transactionTouchesLists(
   bulletListType: NodeType | undefined,
   orderedListType: NodeType | undefined,
 ): boolean {
+  if (isPureInlineTextTransaction(tr)) return false
   const isListNode = (node: PMNode) =>
     node.type === listItemType || node.type === bulletListType || node.type === orderedListType
   let doc = prevDoc

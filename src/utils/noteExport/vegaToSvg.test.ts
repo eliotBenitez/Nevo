@@ -39,7 +39,7 @@ describe('renderVegaToSvg', () => {
     expect(vegaEmbedMock).toHaveBeenCalledWith(
       expect.any(HTMLDivElement),
       { mark: 'bar' },
-      { actions: false, renderer: 'svg', theme: undefined },
+      { actions: false, renderer: 'svg', theme: undefined, ast: true },
     )
     expect(finalizeMock).toHaveBeenCalledOnce()
     expect(renderedContainer).not.toBeNull()

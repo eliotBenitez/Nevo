@@ -128,6 +128,8 @@ export function createVegaNodeView(node: PMNode, view: EditorView, getPos: NodeV
         actions: false,
         renderer: 'svg',
         theme: isDarkTheme() ? 'dark' : undefined,
+        // Tauri's CSP omits `unsafe-eval`, so Vega must interpret expressions via AST instead of `new Function`.
+        ast: true,
       })
       if (
         !viewportController?.isActive()

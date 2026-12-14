@@ -74,6 +74,21 @@ describe('heavy embed node views skip rendering above the source-size limit', ()
     nodeView.destroy?.()
   })
 
+  it('vega: passes ast: true so Vega renders without unsafe-eval', async () => {
+    const node = nevoBaseSchema.nodes.vega_block!.create({ spec: '{"mark":"bar"}' })
+    const nodeView = createVegaNodeView(node, {} as EditorView, false)
+    await mountAndFlush(nodeView.dom)
+
+    await vi.waitFor(() => {
+      expect(vegaEmbed).toHaveBeenCalledWith(
+        expect.any(HTMLElement),
+        { mark: 'bar' },
+        expect.objectContaining({ actions: false, renderer: 'svg', ast: true }),
+      )
+    })
+    nodeView.destroy?.()
+  })
+
   it('markmap: never calls transformMarkmap and shows the too-large placeholder', async () => {
     const oversized = '# Topic\n' + '## Idea\n'.repeat(Math.ceil(MAX_EMBED_SOURCE_CHARS / 8) + 1)
     expect(oversized.length).toBeGreaterThan(MAX_EMBED_SOURCE_CHARS)

@@ -200,18 +200,7 @@ describe('serializeNoteToMarkdown — html_block', () => {
   })
 })
 
-describe('serializeNoteToMarkdown — flashcard_block', () => {
-  it('renders Q&A blockquote', () => {
-    const note = noteWith([
-      {
-        type: 'flashcard_block',
-        attrs: { cardId: 'c1', front: 'What is FSRS?', back: 'Spaced repetition', reversed: false },
-      },
-    ])
-    const { markdown } = serializeNoteToMarkdown(note, 'assets')
-    expect(markdown).toContain('> **Q:** What is FSRS?\n>\n> **A:** Spaced repetition')
-  })
-
+describe('serializeNoteToMarkdown — table cells', () => {
   it('preserves backslashes in inline math and inline code inside table cells', () => {
     const note = noteWith([
       {

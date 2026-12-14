@@ -53,21 +53,19 @@ function collectAttrDuplicatePositions(
 }
 
 /**
- * Re-keys duplicate block ids (and `flashcard_block` `cardId`s) introduced by
- * split/paste/duplicate.
+ * Re-keys duplicate block ids introduced by split/paste/duplicate.
  *
  * Ids are meant to be stable AND unique per block (see `commands/blockId.ts`
  * `ensureBlockId`), but a plain ProseMirror transaction copies a node's full
- * `attrs` — including `id` / `cardId` — when it splits or duplicates a
- * referenceable block (e.g. pressing Enter inside a heading that already has an
- * id, or pasting a copy of one elsewhere). Without this pass, two blocks could
- * silently end up pointing at the same reference target or flashcard record.
+ * `attrs` — including `id` — when it splits or duplicates a referenceable
+ * block (e.g. pressing Enter inside a heading that already has an id, or
+ * pasting a copy of one elsewhere). Without this pass, two blocks could
+ * silently end up pointing at the same reference target.
  *
  * The scan itself only inspects `attrs.id` (present on very few blocks,
- * since ids are assigned lazily — see `schema/blockIdAttr.ts`) and `attrs.cardId`
- * on `flashcard_block`, so this is a no-op for the common case where no block
- * has an id yet. The FIRST occurrence (lowest position) keeps its id; every
- * later occurrence gets a fresh one.
+ * since ids are assigned lazily — see `schema/blockIdAttr.ts`), so this is a
+ * no-op for the common case where no block has an id yet. The FIRST occurrence
+ * (lowest position) keeps its id; every later occurrence gets a fresh one.
  */
 export function createBlockIdRekeyPlugin(): Plugin {
   return new Plugin({
@@ -88,7 +86,6 @@ export function createBlockIdRekeyPlugin(): Plugin {
       }
 
       collectDuplicates('id')
-      collectDuplicates('cardId', 'flashcard_block')
 
       if (!patches.size) return null
 

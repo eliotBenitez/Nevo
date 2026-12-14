@@ -22,21 +22,30 @@ interface TableFormulaState {
   hasFormulaTables: boolean
 }
 
+/** Cheap early-exit scan: does a single table node contain any cell with a formula? */
+function tableHasFormulas(tableNode: PMNode): boolean {
+  let found = false
+  tableNode.descendants((cell) => {
+    if (found) return false
+    if ((cell.type.name === 'table_cell' || cell.type.name === 'table_header')
+      && typeof cell.attrs.formula === 'string' && cell.attrs.formula.trim()) {
+      found = true
+      return false
+    }
+    return true
+  })
+  return found
+}
+
 /** Cheap early-exit scan: does the document contain any table cell with a formula? */
 function docHasFormulaTables(doc: PMNode): boolean {
   let found = false
   doc.descendants((node) => {
     if (found) return false
     if (node.type.name === 'table') {
-      node.descendants((cell) => {
-        if (found) return false
-        if ((cell.type.name === 'table_cell' || cell.type.name === 'table_header')
-          && typeof cell.attrs.formula === 'string' && cell.attrs.formula.trim()) {
-          found = true
-          return false
-        }
-        return true
-      })
+      if (tableHasFormulas(node)) {
+        found = true
+      }
       return false
     }
     return true
@@ -200,10 +209,17 @@ export function createTableFormulaPlugin(options: TableFormulaPluginOptions = {}
           return { decorations: mapped, hasFormulaTables: old.hasFormulaTables }
         }
 
-        // A table's structure or content changed: the doc-wide "any formula table?"
-        // flag can only change on edits like this one, so it's cheap to refresh here
-        // and skip entirely otherwise.
-        const hasFormulaTables = docHasFormulaTables(newState.doc)
+        let touchedHasFormulas = false
+        for (const start of touched) {
+          const node = newState.doc.nodeAt(start)
+          if (node && node.type === tableType && tableHasFormulas(node)) {
+            touchedHasFormulas = true
+            break
+          }
+        }
+        const hasFormulaTables = old.hasFormulaTables
+          ? (touchedHasFormulas || docHasFormulaTables(newState.doc))
+          : touchedHasFormulas
         if (!isHyperformulaLoaded() || !hasFormulaTables) {
           return { decorations: DecorationSet.empty, hasFormulaTables }
         }

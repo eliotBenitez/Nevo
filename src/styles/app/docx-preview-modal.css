@@ -157,31 +157,6 @@
   line-height: var(--docx-line-height);
 }
 
-/* Page Break Indicator */
-.docx-page__page-break-indicator {
-  width: 100%;
-  margin: 20px 0;
-  border-bottom: 1px dashed var(--border-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  user-select: none;
-  height: 0;
-}
-
-.docx-page__page-break-indicator::before {
-  content: attr(data-label);
-  background: var(--surface-subtle);
-  padding: 2px 8px;
-  border-radius: 4px;
-  position: relative;
-  top: -1px;
-}
-
 /* Table of Contents */
 .docx-page__toc {
   margin-bottom: 24px;

@@ -102,12 +102,13 @@ export function createToggleNodeView(node: PMNode, view: EditorView, getPos: Nod
   let currentNode = node
 
   const sync = () => {
-    const collapsed = currentNode.attrs.collapsed === true
-    dom.dataset.collapsed = collapsed ? 'true' : 'false'
+    const next = currentNode.attrs.collapsed === true ? 'true' : 'false'
+    if (dom.dataset.collapsed !== next) dom.dataset.collapsed = next
   }
 
   const onClick = (event: MouseEvent) => {
     event.preventDefault()
+    event.stopPropagation()
     const pos = resolveNodePosition(getPos)
     if (typeof pos !== 'number') return
     view.dispatch(
@@ -120,6 +121,7 @@ export function createToggleNodeView(node: PMNode, view: EditorView, getPos: Nod
 
   const onMouseDown = (event: MouseEvent) => {
     event.preventDefault()
+    event.stopPropagation()
   }
 
   chevron.addEventListener('mousedown', onMouseDown)

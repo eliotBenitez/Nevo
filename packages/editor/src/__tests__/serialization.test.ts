@@ -265,4 +265,31 @@ describe('parseNoteContentToDocSafe', () => {
 
     expect(serializeDocToNoteContent(doc)).toEqual(serializeDocToNoteContent(safe.doc))
   })
+
+  it('strips legacy flashcard_block nodes without degrading the note', () => {
+    const mixed: BlockNode = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Keep me' }] },
+        { type: 'flashcard_block', attrs: { cardId: 'c1', front: 'Q', back: 'A', reversed: false } },
+      ],
+    }
+    const mixedResult = parseNoteContentToDocSafe(nevoBaseSchema, mixed)
+    expect(mixedResult.degraded).toBe(false)
+    expect(serializeDocToNoteContent(mixedResult.doc)).toEqual({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Keep me' }] }],
+    })
+
+    const onlyFlashcard: BlockNode = {
+      type: 'doc',
+      content: [{ type: 'flashcard_block', attrs: { cardId: 'c2', front: 'Q', back: 'A' } }],
+    }
+    const onlyResult = parseNoteContentToDocSafe(nevoBaseSchema, onlyFlashcard)
+    expect(onlyResult.degraded).toBe(false)
+    expect(serializeDocToNoteContent(onlyResult.doc)).toEqual({
+      type: 'doc',
+      content: [{ type: 'paragraph' }],
+    })
+  })
 })

@@ -54,29 +54,8 @@ export interface TypstDrawAsset {
   svg: string
 }
 
-export interface TypstBodySerializeResult {
-  body: string
-  images: TypstImageAsset[]
-  mermaid: TypstMermaidAsset[]
-  markmap: TypstMarkmapAsset[]
-  vega: TypstVegaAsset[]
-  draw: TypstDrawAsset[]
-}
-
-export interface TypstSerializeResult {
-  source: string
-  images: TypstImageAsset[]
-  mermaid: TypstMermaidAsset[]
-  markmap: TypstMarkmapAsset[]
-  vega: TypstVegaAsset[]
-  draw: TypstDrawAsset[]
-}
-
 export interface TypstSerializeOptions {
   assetPathPrefix?: string
-  emitBlockAnchors?: boolean
-  emitBlockEnds?: boolean
-  proofEdition?: boolean
 }
 
 interface SerializeCtx {
@@ -92,10 +71,6 @@ interface SerializeCtx {
   drawSeq: number
   assetPathPrefix: string
   transcriptLabel: string
-  noteId: string
-  emitBlockAnchors: boolean
-  emitBlockEnds: boolean
-  proofEdition: boolean
 }
 
 /** Escape a literal string for a Typst double-quoted string token. */
@@ -114,11 +89,11 @@ function escapeText(value: string): string {
   return value.replace(/([\\/#$*_`<>@[\]()])/g, '\\$1')
 }
 
-function wrapMarks(text: string, marks: BlockNode['marks']): string {
+function wrapMarks(text: string, marks: BlockNode['marks'], rawText = ''): string {
   if (!marks?.length) return text
   // A trailing `;` ends the embedded expression, so following text like `.При`
   // is not parsed as a field access on the call result.
-  if (marks.some(m => m.type === 'code')) return `#raw(${quote(text)});`
+  if (marks.some(m => m.type === 'code')) return `#raw(${quote(rawText || text)});`
 
   let out = text
   for (const mark of marks) {
@@ -130,7 +105,11 @@ function wrapMarks(text: string, marks: BlockNode['marks']): string {
       case 'highlight': out = `#highlight[${out}]`; break
       case 'superscript': out = `#super[${out}]`; break
       case 'subscript': out = `#sub[${out}]`; break
-      case 'link': out = `#link(${quote(String(mark.attrs?.href ?? ''))})[${out}]`; break
+      case 'link': {
+        const href = String(mark.attrs?.href ?? '')
+        out = `#link(${quote(href)})[${out}]`
+        break
+      }
       // internal_link → clickable deep link carrying the target note id (+ anchor).
       case 'internal_link': {
         const noteId = String(mark.attrs?.noteId ?? '')
@@ -146,7 +125,10 @@ function wrapMarks(text: string, marks: BlockNode['marks']): string {
 function inlineContent(node: BlockNode, ctx: SerializeCtx): string {
   if (!node.content?.length) return ''
   return node.content.map(child => {
-    if (child.type === 'text') return wrapMarks(escapeText(child.text ?? ''), child.marks)
+    if (child.type === 'text') {
+      const raw = child.text ?? ''
+      return wrapMarks(escapeText(raw), child.marks, raw)
+    }
     if (child.type === 'hard_break') return '#linebreak();'
     if (child.type === 'math_inline') return `$${latexToTypstMath(String(child.attrs?.latex ?? ''))}$`
     if (child.type === 'date_mention') return escapeText(String(child.attrs?.date ?? ''))
@@ -159,16 +141,7 @@ function codeText(node: BlockNode): string {
 }
 
 function blockChildren(node: BlockNode, ctx: SerializeCtx, sep = '\n\n'): string {
-  const isDocRoot = node.type === 'doc'
-  return (node.content ?? [])
-    .map((child, index) => {
-      const body = nodeToTypst(child, ctx, isDocRoot ? index : undefined)
-      return ctx.proofEdition && isDocRoot && index === 0 && child.type === 'paragraph'
-        ? `#align(center)[#text(13.5pt, style: "italic", fill: luma(95))[${body}]]`
-        : body
-    })
-    .filter(Boolean)
-    .join(sep)
+  return (node.content ?? []).map(child => nodeToTypst(child, ctx)).filter(Boolean).join(sep)
 }
 
 function listItems(node: BlockNode, ctx: SerializeCtx): string {
@@ -182,16 +155,15 @@ function tableToTypst(node: BlockNode, ctx: SerializeCtx): string {
   if (!rows.length) return ''
   const colCount = (rows[0].content ?? []).length || 1
   const values = computeBlockTableValues(node)
-  const cells: string[] = []
-  rows.forEach((row, rowIndex) => {
-    ;(row.content ?? []).forEach((cell, colIndex) => {
+  const cells = rows.flatMap((row, rowIndex) =>
+    (row.content ?? []).map((cell, colIndex) => {
       const formula = typeof cell.attrs?.formula === 'string' ? cell.attrs.formula.trim() : ''
       const content = formula
         ? escapeText(values.get(`${rowIndex}:${colIndex}`)?.value ?? formula)
         : inlineContent(cell, ctx).trim()
-      cells.push(`[${content}]`)
-    })
-  })
+      return `[${content}]`
+    }),
+  )
   // Tables are block-level and left-aligned by default; center them in the page.
   return `#block(breakable: false)[#align(center)[#table(\n  columns: ${colCount},\n  ${cells.join(', ')}\n)]]`
 }
@@ -234,34 +206,7 @@ function databaseBlockToTypst(node: BlockNode): string {
   return `${heading}${table}`
 }
 
-const SKIP_ANCHOR_NODE_TYPES = new Set([
-  'doc',
-  'text',
-  'hard_break',
-  'list_item',
-  'checklist_item',
-  'toggle_title',
-  'column',
-  'table_row',
-  'table_cell',
-  'table_header',
-])
-
-function nodeToTypst(node: BlockNode, ctx: SerializeCtx, topIndex?: number): string {
-  const out = nodeToTypstBody(node, ctx)
-  const explicitId = typeof node.attrs?.id === 'string' ? node.attrs.id.trim() : ''
-  const blockId = explicitId || (topIndex !== undefined ? `nevo-top-${topIndex}` : '')
-  const endAnchor = ctx.emitBlockEnds && blockId && topIndex !== undefined
-    ? `\n#metadata((noteId: ${quote(ctx.noteId)}, blockId: ${quote(`__nevo_end__:${blockId}`)})) <nevo-block>`
-    : ''
-  if (!ctx.emitBlockAnchors || !out || SKIP_ANCHOR_NODE_TYPES.has(node.type)) return out
-  const start = blockId && !SKIP_ANCHOR_NODE_TYPES.has(node.type)
-    ? `#metadata((noteId: ${quote(ctx.noteId)}, blockId: ${quote(blockId)})) <nevo-block>\n`
-    : ''
-  return `${start}${out}${endAnchor}`
-}
-
-function nodeToTypstBody(node: BlockNode, ctx: SerializeCtx): string {
+function nodeToTypst(node: BlockNode, ctx: SerializeCtx): string {
   switch (node.type) {
     case 'doc':
       return blockChildren(node, ctx)
@@ -292,7 +237,7 @@ function nodeToTypstBody(node: BlockNode, ctx: SerializeCtx): string {
       const icon = String(node.attrs?.icon ?? '')
       const inner = blockChildren(node, ctx).trim()
       const body = icon ? `${escapeText(icon)} ${inner}` : inner
-      return `#block(fill: luma(244), inset: 10pt, radius: 6pt, width: 100%)[${body}]`
+      return `#block(stroke: (left: 2pt + luma(40)), fill: luma(249), inset: (left: 10pt, rest: 8pt), radius: 0pt, width: 100%)[${body}]`
     }
     case 'divider':
       return '#line(length: 100%, stroke: 0.5pt + luma(200))'
@@ -311,7 +256,7 @@ function nodeToTypstBody(node: BlockNode, ctx: SerializeCtx): string {
       return `$ ${latexToTypstMath(latex)} $`
     }
     case 'html_block':
-      return nodeToTypstBody(htmlBlockAsCodeNode(node), ctx)
+      return nodeToTypst(htmlBlockAsCodeNode(node), ctx)
     case 'mermaid_block': {
       const name = registerMermaid(String(node.attrs?.code ?? ''), ctx)
       return `#figure(image(${quote(name)}))`
@@ -338,19 +283,13 @@ function nodeToTypstBody(node: BlockNode, ctx: SerializeCtx): string {
       const data = normalizeQueryBlockData(node.attrs?.data)
       return `#emph[Query: ${escapeText(summarizeQueryBlockFilters(data))}]`
     }
-    case 'flashcard_block': {
-      const front = String(node.attrs?.front ?? '').trim()
-      const back = String(node.attrs?.back ?? '').trim()
-      if (!front && !back) return ''
-      return `#block(fill: luma(244), inset: 10pt, radius: 6pt, width: 100%)[#strong[Q:] ${escapeText(front)} \\\n#strong[A:] ${escapeText(back)}]`
-    }
     case 'note_embed': {
       const title = String(node.attrs?.title ?? 'Note')
       const previewText = String(node.attrs?.previewText ?? '')
       const body = previewText.trim()
         ? `#strong[${escapeText(title)}] \\ ${escapeText(previewText)}`
         : `#strong[${escapeText(title)}]`
-      return `#block(fill: luma(244), inset: 10pt, radius: 6pt, width: 100%)[${body}]`
+      return `#block(stroke: (left: 2pt + luma(40)), fill: luma(249), inset: (left: 10pt, rest: 8pt), radius: 0pt, width: 100%)[${body}]`
     }
     case 'media_block': {
       const kind = node.attrs?.kind === 'video' ? 'video' : 'audio'
@@ -464,15 +403,12 @@ function registerDraw(svg: string, ctx: SerializeCtx): string {
   return `${ctx.assetPathPrefix}${name}`
 }
 
-function buildPreamble(title: string, options: PdfExportOptions, proofEdition: boolean): string {
+function buildPreamble(title: string, options: PdfExportOptions): string {
   const paper = options.paperFormat === 'Letter' ? 'us-letter' : 'a4'
   const flipped = options.orientation === 'landscape'
   const [top, right, bottom, left] = MARGIN_PRESETS_MM[options.marginPreset]
   // `numbering: "1"` renders a centered page number in the page footer.
-  const numbering = options.pageNumbers && !proofEdition ? ', numbering: "1"' : ''
-  const footer = proofEdition
-    ? ', footer: context [#align(right)[#counter(page).display("1 / 1", both: true)]]'
-    : ''
+  const numbering = options.pageNumbers ? ', numbering: "1"' : ''
   // Running header: note title (left) + export date (right), small and muted.
   const header = options.runningHeader
     ? `, header: [#text(8pt, fill: luma(120))[${escapeText(title)} #h(1fr) ${formatDateOnly(new Date())}]]`
@@ -487,13 +423,17 @@ function buildPreamble(title: string, options: PdfExportOptions, proofEdition: b
   const lines = [
     // Sets the PDF metadata title (shown in viewers / file properties).
     `#set document(title: ${quote(title)})`,
-    `#set page(paper: ${quote(paper)}, flipped: ${flipped}, margin: (top: ${top}mm, right: ${right}mm, bottom: ${bottom}mm, left: ${left}mm)${numbering}${header}${footer})`,
+    `#set page(paper: ${quote(paper)}, flipped: ${flipped}, margin: (top: ${top}mm, right: ${right}mm, bottom: ${bottom}mm, left: ${left}mm)${numbering}${header})`,
     `#set text(size: ${options.fontSize}pt, font: ${font})`,
     `#set par(justify: true, leading: ${leading}, spacing: ${spacing})`,
     // Render all hyperlinks (external + internal note links) in a link colour.
     '#show link: set text(fill: rgb("#2f6fdb"))',
+    '#set table(stroke: 0.5pt + luma(60), inset: 6pt)',
+    '#show raw.where(block: true): block.with(stroke: (left: 1.5pt + luma(60), rest: 0.5pt + luma(210)), fill: luma(250), inset: 8pt, radius: 0pt, width: 100%)',
+    '#show quote.where(block: true): block.with(stroke: (left: 1.5pt + luma(60)), inset: (left: 10pt, y: 4pt))',
   ]
-  if (options.headingNumbers && !proofEdition) lines.push('#set heading(numbering: "1.1.")')
+
+  if (options.headingNumbers) lines.push('#set heading(numbering: "1.1.")')
 
   if (options.titlePage) {
     lines.push(
@@ -502,9 +442,7 @@ function buildPreamble(title: string, options: PdfExportOptions, proofEdition: b
     )
   } else {
     // The document title is unnumbered and excluded from the outline (it is the doc itself).
-    lines.push(proofEdition
-      ? `#align(center)[#text(23.5pt, weight: "bold")[${escapeText(title)}]]`
-      : `#heading(level: 1, numbering: none, outlined: false)[${escapeText(title)}]`)
+    lines.push(`#heading(level: 1, numbering: none, outlined: false)[${escapeText(title)}]`)
   }
 
   // Separate the table of contents from the note body with a page break.
@@ -514,6 +452,15 @@ function buildPreamble(title: string, options: PdfExportOptions, proofEdition: b
   }
 
   return lines.join('\n')
+}
+
+export interface TypstSerializeResult {
+  source: string
+  images: TypstImageAsset[]
+  mermaid: TypstMermaidAsset[]
+  markmap: TypstMarkmapAsset[]
+  vega: TypstVegaAsset[]
+  draw: TypstDrawAsset[]
 }
 
 export function serializeNoteToTypst(
@@ -534,13 +481,9 @@ export function serializeNoteToTypst(
     drawSeq: 0,
     assetPathPrefix: serializeOptions.assetPathPrefix ?? '',
     transcriptLabel: options.transcriptLabel || 'Transcript',
-    noteId: note.id,
-    emitBlockAnchors: serializeOptions.emitBlockAnchors ?? false,
-    emitBlockEnds: serializeOptions.emitBlockEnds ?? false,
-    proofEdition: serializeOptions.proofEdition ?? false,
   }
   const body = nodeToTypst(note.content, ctx)
-  const source = `${buildPreamble(note.title, options, ctx.proofEdition)}\n\n${body}\n`
+  const source = `${buildPreamble(note.title, options)}\n\n${body}\n`
   return { source, images: ctx.images, mermaid: ctx.mermaid, markmap: ctx.markmap, vega: ctx.vega, draw: ctx.draw }
 }
 
@@ -574,11 +517,11 @@ async function resolveAsyncTypstPlugins(
   }
 }
 
-export async function serializeNoteBodyToTypstAsync(
+export async function serializeNoteToTypstAsync(
   note: NoteDocument,
   options: PdfExportOptions = DEFAULT_PDF_OPTIONS,
   serializeOptions: TypstSerializeOptions = {},
-): Promise<TypstBodySerializeResult> {
+): Promise<TypstSerializeResult> {
   const ctx: SerializeCtx = {
     images: [],
     mermaid: [],
@@ -592,42 +535,18 @@ export async function serializeNoteBodyToTypstAsync(
     drawSeq: 0,
     assetPathPrefix: serializeOptions.assetPathPrefix ?? '',
     transcriptLabel: options.transcriptLabel || 'Transcript',
-    noteId: note.id,
-    emitBlockAnchors: serializeOptions.emitBlockAnchors ?? false,
-    emitBlockEnds: serializeOptions.emitBlockEnds ?? false,
-    proofEdition: serializeOptions.proofEdition ?? false,
   }
   const replacements = new Map<string, string>()
   const resolved = await resolveAsyncTypstPlugins(note.content, ctx, replacements, { value: 0 })
   let body = nodeToTypst(resolved, ctx)
   for (const [marker, value] of replacements) body = body.split(marker).join(value)
+  const source = `${buildPreamble(note.title, options)}\n\n${body}\n`
   return {
-    body,
+    source,
     images: ctx.images,
     mermaid: ctx.mermaid,
     markmap: ctx.markmap,
     vega: ctx.vega,
     draw: ctx.draw,
-  }
-}
-
-export async function serializeNoteToTypstAsync(
-  note: NoteDocument,
-  options: PdfExportOptions = DEFAULT_PDF_OPTIONS,
-  serializeOptions: TypstSerializeOptions = {},
-): Promise<TypstSerializeResult> {
-  const { body, images, mermaid, markmap, vega, draw } = await serializeNoteBodyToTypstAsync(
-    note,
-    options,
-    serializeOptions,
-  )
-  const source = `${buildPreamble(note.title, options, serializeOptions.proofEdition ?? false)}\n\n${body}\n`
-  return {
-    source,
-    images,
-    mermaid,
-    markmap,
-    vega,
-    draw,
   }
 }

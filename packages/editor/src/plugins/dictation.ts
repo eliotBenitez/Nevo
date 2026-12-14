@@ -106,8 +106,9 @@ export function createDictationPlugin(options: DictationPluginOptions): Plugin<D
     view: () => ({
       update(view) {
         const dictation = dictationPluginKey.getState(view.state)
+        if (!dictation?.active) return
         const root = view.dom.querySelector<HTMLElement>('.nv-dictation')
-        if (dictation?.active && root) syncWidget(root, dictation)
+        if (root) syncWidget(root, dictation)
       },
     }),
   })

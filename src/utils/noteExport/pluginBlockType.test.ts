@@ -19,6 +19,7 @@ function makeRegistries(): NevoEditorRegistries {
     workspaceViews: new Map(),
     sidebarItems: new Map(),
     modals: new Map(),
+    settingsActions: new Map(),
     toolbarActions: new Map(),
     nodeViews: new Map(),
     decorationProviders: new Map(),

@@ -111,12 +111,54 @@ describe('column-drop plugin (incremental gate)', () => {
       const outsidePos = findTextPos(view.state.doc, 'outside')
       view.dispatch(view.state.tr.insertText('!', outsidePos + 'outside'.length))
 
-      // The edit never touched the column_list subtree, so the gate skips
-      // normalizeColumns entirely — the still-empty first column is left as-is.
+      // the gate skips normalizeColumns entirely — the still-empty first column is left as-is.
       const columnList = view.state.doc.child(1)
       expect(columnList.type.name).toBe('column_list')
       expect(columnList.childCount).toBe(2)
       expect(view.state.doc.textContent).toBe('outside!keep')
+    } finally {
+      destroy()
+    }
+  })
+
+  it('normalizes a nested column_list on a pure inline edit without corrupting outer columns', () => {
+    const nestedDoc: BlockNode = {
+      type: 'doc',
+      content: [
+        {
+          type: 'column_list',
+          content: [
+            {
+              type: 'column',
+              content: [
+                {
+                  type: 'column_list',
+                  content: [
+                    { type: 'column', content: [{ type: 'paragraph' }] },
+                    { type: 'column', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'inner' }] }] },
+                  ],
+                },
+              ],
+            },
+            { type: 'column', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'outer' }] }] },
+          ],
+        },
+      ],
+    }
+    const { view, destroy } = mount(nestedDoc)
+    try {
+      const innerPos = findTextPos(view.state.doc, 'inner')
+      const at = innerPos + 'inner'.length
+      view.dispatch(
+        view.state.tr.setSelection(TextSelection.create(view.state.doc, at)).insertText('!', at),
+      )
+
+      const outerList = view.state.doc.firstChild
+      expect(outerList?.type.name).toBe('column_list')
+      expect(outerList?.childCount).toBe(2)
+      // The nested single-column list unwrapped to its paragraph inside the first outer column.
+      expect(outerList?.child(0).firstChild?.type.name).toBe('paragraph')
+      expect(view.state.doc.textContent).toBe('inner!outer')
     } finally {
       destroy()
     }

@@ -391,6 +391,7 @@ export function createSlashCommandPlugin(
       init: (_, state) => buildSlashState(state, createClosedState(), getSlashItems, options.getSearchTerms, undefined),
       apply(transaction, previousState, _oldState, nextState) {
         const meta = transaction.getMeta(nevoSlashPluginKey) as SlashMeta | undefined
+        if (!meta && !transaction.docChanged && !transaction.selectionSet) return previousState
         return buildSlashState(nextState, previousState, getSlashItems, options.getSearchTerms, meta)
       },
     },

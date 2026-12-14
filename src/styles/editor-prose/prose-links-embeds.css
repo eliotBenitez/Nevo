@@ -350,10 +350,10 @@
   color: var(--text-primary);
   user-select: none;
 }
-.doc-editor .nv-prosemirror p:has(> .nv-voice-recording) {
+.doc-editor .nv-prosemirror p.nv-has-voice-recording {
   margin: 16px 0;
 }
-.doc-editor .nv-prosemirror p:has(> .nv-voice-recording) > br.ProseMirror-trailingBreak {
+.doc-editor .nv-prosemirror p.nv-has-voice-recording > br.ProseMirror-trailingBreak {
   display: none;
 }
 .doc-editor .nv-prosemirror .nv-voice-recording-dot {

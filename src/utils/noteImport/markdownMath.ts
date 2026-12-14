@@ -49,7 +49,7 @@ export function normalizeDisplayMath(markdown: string): string {
     }
 
     const indent = match[1] ?? ''
-    result.push(`${indent}$$`, body, `${indent}$$`)
+    result.push(`${indent}$$`, `${indent}${body}`, `${indent}$$`)
   }
 
   return result.join('\n')

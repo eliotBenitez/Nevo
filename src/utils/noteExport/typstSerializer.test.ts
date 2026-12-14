@@ -27,28 +27,6 @@ describe('serializeNoteToTypst', () => {
     expect(source).not.toContain('#outline()')
   })
 
-  it('uses the centered proof title and italic lead only for proof previews', () => {
-    const doc = note({ type: 'doc', content: [{
-      type: 'paragraph',
-      content: [{ type: 'text', text: 'Introductory lead.' }],
-    }] })
-    const { source: regular } = serializeNoteToTypst(doc)
-    const { source: proof } = serializeNoteToTypst(doc, undefined, { proofEdition: true })
-    expect(regular).toContain('#heading(level: 1, numbering: none, outlined: false)[Doc]')
-    expect(proof).toContain('#align(center)[#text(23.5pt, weight: "bold")[Doc]]')
-    expect(proof).toContain('#align(center)[#text(13.5pt, style: "italic", fill: luma(95))[Introductory lead.]]')
-    expect(proof).toContain('footer: context [#align(right)[#counter(page).display("1 / 1", both: true)]]')
-  })
-
-  it('does not add automatic heading numbers on top of proof headings', () => {
-    const { source } = serializeNoteToTypst(note({ type: 'doc', content: [] }), {
-      paperFormat: 'A4', orientation: 'portrait', fontSize: 11, fontFamily: '',
-      marginPreset: 'narrow', lineSpacing: 'normal', pageNumbers: false,
-      headingNumbers: true, tableOfContents: false, titlePage: false, runningHeader: false,
-    }, { proofEdition: true })
-    expect(source).not.toContain('#set heading(numbering: "1.1.")')
-  })
-
   it('reflects document options in the preamble', () => {
     const { source } = serializeNoteToTypst(note({ type: 'doc', content: [] }), {
       paperFormat: 'A4', orientation: 'portrait', fontSize: 11, fontFamily: 'Times New Roman',
@@ -109,6 +87,20 @@ describe('serializeNoteToTypst', () => {
       }],
     }))
     expect(source).toContain('#strong[Важно];.При этом#linebreak();#raw("x");.len')
+  })
+
+  it('does not double-escape typst special characters inside inline code marks', () => {
+    const { source } = serializeNoteToTypst(note({
+      type: 'doc',
+      content: [{
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'foo_bar(a/b) #1 *2*', marks: [{ type: 'code' }] },
+        ],
+      }],
+    }))
+    expect(source).toContain('#raw("foo_bar(a/b) #1 *2*");')
+    expect(source).not.toContain('foo\\_bar')
   })
 
   it('escapes typst special characters in text', () => {
@@ -340,44 +332,22 @@ describe('serializeNoteToTypst — html_block', () => {
   })
 })
 
-describe('serializeNoteToTypst — flashcard_block', () => {
-  it('renders Q&A block and escapes Typst characters', () => {
+describe('serializeNoteToTypst — formal academic block styling', () => {
+  it('emits formal table, code listing, blockquote preamble defaults and sharp callouts', () => {
     const { source } = serializeNoteToTypst(note({
       type: 'doc',
-      content: [{
-        type: 'flashcard_block',
-        attrs: { cardId: 'c1', front: 'What is #1?', back: 'Answer [here]', reversed: false },
-      }],
-    }))
-    expect(source).toContain('#strong[Q:]')
-    expect(source).toContain('#strong[A:]')
-    expect(source).toContain('\\#1?')
-  })
-})
-
-describe('serializeNoteToTypst — block anchors', () => {
-  it('emits #metadata <nevo-block> anchors for explicit and indexed top-level blocks only when emitBlockAnchors is true', () => {
-    const doc: NoteDocument['content'] = {
-      type: 'doc',
       content: [
-        { type: 'paragraph', attrs: { id: 'blk-1' }, content: [{ type: 'text', text: 'Anchored' }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'Indexed' }] },
+        {
+          type: 'callout',
+          attrs: { icon: '!' },
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Note text' }] }],
+        },
       ],
-    }
+    }))
 
-    const defaultOut = serializeNoteToTypst(note(doc))
-    expect(defaultOut.source).not.toContain('<nevo-block>')
-
-    const anchoredOut = serializeNoteToTypst(note(doc), undefined, { emitBlockAnchors: true })
-    expect(anchoredOut.source).toContain('#metadata((noteId: "n1", blockId: "blk-1")) <nevo-block>\nAnchored')
-    expect(anchoredOut.source).toContain('#metadata((noteId: "n1", blockId: "nevo-top-1")) <nevo-block>\nIndexed')
-    expect(anchoredOut.source.match(/<nevo-block>/g)).toHaveLength(2)
-
-    const withEnds = serializeNoteToTypst(note(doc), undefined, {
-      emitBlockAnchors: true,
-      emitBlockEnds: true,
-    })
-    expect(withEnds.source).toContain('blockId: "__nevo_end__:blk-1"')
-    expect(withEnds.source).toContain('blockId: "__nevo_end__:nevo-top-1"')
+    expect(source).toContain('#set table(stroke: 0.5pt + luma(60), inset: 6pt)')
+    expect(source).toContain('#show raw.where(block: true): block.with(stroke: (left: 1.5pt + luma(60), rest: 0.5pt + luma(210)), fill: luma(250), inset: 8pt, radius: 0pt, width: 100%)')
+    expect(source).toContain('#show quote.where(block: true): block.with(stroke: (left: 1.5pt + luma(60)), inset: (left: 10pt, y: 4pt))')
+    expect(source).toContain('#block(stroke: (left: 2pt + luma(40)), fill: luma(249), inset: (left: 10pt, rest: 8pt), radius: 0pt, width: 100%)[! Note text]')
   })
 })

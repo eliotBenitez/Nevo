@@ -28,7 +28,6 @@ import { createTableFormulaPlugin } from './plugins/table-formula'
 import { createAiStreamingPlugin } from './plugins/ai-streaming'
 import { createBrokenLinkDecorationPlugin } from './plugins/broken-link-decoration'
 import { createFindInNotePlugin } from './plugins/find-in-note'
-import { createPageBreaksPlugin } from './plugins/page-breaks'
 import { createVoiceRecordingPlaceholderPlugin, type VoiceRecordingPlaceholderOptions } from './plugins/voice-recording-placeholder'
 import { createDictationPlugin, type DictationPluginOptions } from './plugins/dictation'
 import { createSpellcheckPlugin, type SpellcheckPluginOptions } from './plugins/spellcheck'
@@ -328,7 +327,6 @@ export function createNevoEditorState(options: CreateNevoEditorStateOptions): Ne
     plugins.push(createSpellcheckPlugin(options.spellcheck))
   }
   plugins.push(createFindInNotePlugin())
-  plugins.push(createPageBreaksPlugin())
   plugins.push(keymap(baseKeymap))
 
   const doc = options.preParsedDoc ?? parseNoteContentToDoc(options.schema, options.content)

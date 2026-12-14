@@ -38,4 +38,26 @@ describe('renderVegaToSvg with Vega', () => {
     expect(Number(svg.getAttribute('width'))).toBeGreaterThan(0)
     expect(Number(svg.getAttribute('height'))).toBeGreaterThan(0)
   })
+
+  it('renders without calling Function constructor (CSP safe)', async () => {
+    const OriginalFunction = globalThis.Function
+    let functionCalls = 0
+    globalThis.Function = new Proxy(OriginalFunction, {
+      construct(target, args, newTarget) {
+        functionCalls += 1
+        return Reflect.construct(target, args, newTarget)
+      },
+      apply(target, thisArg, args) {
+        functionCalls += 1
+        return Reflect.apply(target, thisArg, args)
+      },
+    })
+    try {
+      const markup = await renderVegaToSvg(JSON.stringify(spec))
+      expect(markup).toContain('<svg')
+      expect(functionCalls).toBe(0)
+    } finally {
+      globalThis.Function = OriginalFunction
+    }
+  })
 })
