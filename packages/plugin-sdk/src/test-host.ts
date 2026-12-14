@@ -88,6 +88,7 @@ export async function createTestPluginHost(
     workspaceView: optionalRegistration('workspaceView'),
     sidebarItem: optionalRegistration('sidebarItem'),
     modal: optionalRegistration('modal'),
+    settingsAction: handlerRegistration('settingsAction'),
     onEditorEvent: handlerRegistration('editorEvent'),
     scheduling: {
       async setTimeout(handler) {
@@ -131,8 +132,39 @@ export async function createTestPluginHost(
         throw new Error('Network is not configured in the test host')
       },
     },
+    ui: {
+      async navigate() {},
+      async openModal() {},
+      async closeModal() {},
+    },
+    notes: {
+      async list() {
+        throw new Error('Notes are not configured in the test host')
+      },
+      async get() {
+        throw new Error('Notes are not configured in the test host')
+      },
+      async search() {
+        throw new Error('Notes are not configured in the test host')
+      },
+      async create() {
+        throw new Error('Notes are not configured in the test host')
+      },
+      async save() {
+        throw new Error('Notes are not configured in the test host')
+      },
+      async delete() {
+        throw new Error('Notes are not configured in the test host')
+      },
+      async move() {
+        throw new Error('Notes are not configured in the test host')
+      },
+    },
     workspace: {
       async invoke() {
+        throw new Error('Workspace commands are not configured in the test host')
+      },
+      async getManifest() {
         throw new Error('Workspace commands are not configured in the test host')
       },
     },

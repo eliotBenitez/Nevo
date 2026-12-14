@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import {
   ArrowLeft,
@@ -32,7 +32,18 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 const noteStore = useNoteStore()
-const { backlinks } = storeToRefs(useGraphStore())
+const graphStore = useGraphStore()
+const { backlinks } = storeToRefs(graphStore)
+
+watch(
+  () => props.note?.id,
+  (noteId) => {
+    if (noteId && graphStore.activeNoteId !== noteId) {
+      void graphStore.loadNoteGraph?.(noteId)
+    }
+  },
+  { immediate: true, flush: 'post' },
+)
 const tagInput = ref('')
 
 const detailGroupClass = 'tw:overflow-hidden tw:rounded-[calc(17px*var(--radius-scale,1))] tw:border tw:border-transparent tw:bg-(--island-bg) tw:shadow-[0_18px_40px_-34px_var(--shadow)]'

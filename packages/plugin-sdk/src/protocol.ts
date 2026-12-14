@@ -113,6 +113,7 @@ export type PluginContributionKind =
   | 'workspaceView'
   | 'sidebarItem'
   | 'modal'
+  | 'settingsAction'
   | 'editorEvent'
 
 export interface PluginContribution {

@@ -13,6 +13,6 @@ export function hasAiApiKey(baseUrl: string): Promise<boolean> {
   return invoke('ai_api_key_status', { baseUrl })
 }
 
-export function deleteAiApiKey(): Promise<void> {
-  return invoke('ai_api_key_delete')
+export function deleteAiApiKey(baseUrl?: string): Promise<void> {
+  return baseUrl ? invoke('ai_api_key_delete', { baseUrl }) : invoke('ai_api_key_delete')
 }

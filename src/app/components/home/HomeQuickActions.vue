@@ -40,7 +40,7 @@ const importItems = computed<NvMenuItemDef[]>(() => [
 </script>
 
 <template>
-  <section class="workspace-home__actions tw:flex tw:w-[min(var(--home-width,1040px),100%)] tw:mx-auto tw:mt-6 tw:gap-2 tw:overflow-x-auto tw:overflow-y-hidden tw:[scrollbar-width:none] tw:[&::-webkit-scrollbar]:hidden tw:max-[719px]:mt-3.5 tw:max-[719px]:pb-0.5" :aria-label="t('workspace.home.quickActions')">
+  <section class="workspace-home__actions tw:flex tw:w-[min(var(--home-width,1040px),100%)] tw:mx-auto tw:mt-6 tw:gap-2 tw:overflow-x-auto tw:overflow-y-hidden tw:[scrollbar-width:none] tw:[&::-webkit-scrollbar]:hidden tw:max-[719px]:mt-3.5 tw:max-[719px]:flex-wrap tw:max-[719px]:overflow-visible tw:max-[719px]:pb-0.5" :aria-label="t('workspace.home.quickActions')">
     <button
       type="button"
       class="workspace-home__action tw:group tw:flex tw:h-8 tw:flex-none tw:items-center tw:gap-[7px] tw:px-3 tw:border-0 tw:rounded-[calc(8px*var(--radius-scale,1))] tw:text-[12.5px] tw:font-medium tw:whitespace-nowrap tw:text-left tw:transition-colors tw:duration-[var(--dur-base)] tw:bg-accent tw:text-content-on-accent tw:hover:bg-accent-hover tw:active:translate-y-px tw:focus-visible:outline-2 tw:focus-visible:outline-accent tw:focus-visible:outline-offset-2 tw:max-[719px]:h-11 tw:max-[719px]:px-4"

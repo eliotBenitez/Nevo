@@ -75,6 +75,19 @@ describe('useAiModels', () => {
     expect(store.settings.ai.defaultModel).toBe('a:free')
   })
 
+  it('filters out non-chat OpenAI models and keeps Anthropic/Gemini lists', async () => {
+    listModels.mockResolvedValueOnce(['gpt-4o', 'tts-1', 'whisper-1', 'gpt-4o-mini'])
+    const store = setup({ apiKind: 'openai', baseUrl: 'https://api.openai.com/v1' })
+    const models = useAiModels()
+    await models.load()
+    expect(models.models.value).toEqual(['gpt-4o', 'gpt-4o-mini'])
+
+    listModels.mockResolvedValueOnce(['claude-sonnet-4-5', 'claude-haiku-4-5'])
+    store.settings = { ...store.settings, ai: { ...store.settings.ai, apiKind: 'anthropic', baseUrl: 'https://api.anthropic.com/v1' } }
+    await models.load()
+    expect(models.models.value).toEqual(['claude-sonnet-4-5', 'claude-haiku-4-5'])
+  })
+
   it('selects a model in settings', async () => {
     const store = setup({ apiKind: 'ollama', defaultModel: 'llama3' })
     await useAiModels().select('qwen3:8b')

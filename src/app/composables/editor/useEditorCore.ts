@@ -29,6 +29,7 @@ import {
   parseNoteContentToDocSafe,
   serializeDocToNoteContent,
   setActivePluginSerialization,
+  type SpellErrorSpan,
 } from '@nevo/editor'
 import { checkSpellBlocks, isOfflineSpellcheckSupported } from '../../../tauri/spellcheck'
 import { registerEditorPersistence } from '../../../core/document-session/editorSessionRegistry'
@@ -61,6 +62,8 @@ import {
   notifyActiveEditorTransaction,
   registerActiveEditor,
 } from './activeEditorRegistry'
+
+const spellcheckBlockCache = new Map<string, SpellErrorSpan[]>()
 
 function resolveEditorLanguage(): string {
   return document.documentElement.lang || 'ru'
@@ -793,6 +796,8 @@ export function useEditorCore(core: EditorCore, callbacks: EditorCoreCallbacks) 
         ? {
             enabled: () => callbacks.isSpellCheckEnabled?.() ?? settings.editor.spellCheck,
             checkBlocks: (blocks) => checkSpellBlocks(blocks, document.documentElement.lang || undefined),
+            cache: spellcheckBlockCache,
+            initialDelayMs: 150,
           }
         : undefined,
     })

@@ -12,8 +12,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
+  vertical-align: baseline;
   padding: 2px 9px;
   cursor: pointer;
+}
+
+.doc-editor .nv-prosemirror .nv-math-inline .katex {
+  white-space: normal;
 }
 
 .doc-editor .nv-prosemirror .nv-math-block {
@@ -21,6 +27,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
+  max-width: 100%;
+  overflow: hidden;
   margin: 10px 0;
   padding: 10px 12px;
   cursor: pointer;
@@ -32,7 +40,18 @@
 
 .doc-editor .nv-prosemirror .nv-math-block .nv-math-render {
   width: 100%;
+  max-width: 100%;
   text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.doc-editor .nv-prosemirror .nv-math-block .katex-display {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .doc-editor .nv-prosemirror .nv-math-inline[data-empty='true'] .nv-math-render,

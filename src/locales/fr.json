@@ -301,6 +301,11 @@
     "decrease": "Diminuer",
     "increase": "Augmenter",
     "close": "Fermer",
+    "window": {
+      "minimize": "Réduire",
+      "maximize": "Agrandir",
+      "close": "Fermer"
+    },
     "back": "Retour",
     "loading": "Chargement…",
     "keyboard": {
@@ -311,6 +316,7 @@
   "workspace": {
     "back": "Espaces",
     "localWorkspace": "Espace local",
+    "changeIconFor": "Changer l’icône de {title}",
     "sidebarSubtitle": "{notes} note · en local | {notes} notes · en local",
     "canvas": {
       "document": "Document",
@@ -588,7 +594,7 @@
         "tags": "Étiquettes",
         "allNotes": "Toutes les notes",
         "byDate": "Par date",
-        "noteCount": "{count} notes",
+        "noteCount": "{total} note | {total} notes",
         "noPreview": "Aucun aperçu",
         "noResults": "Aucune note correspondante",
         "noTags": "Aucune étiquette"
@@ -625,6 +631,36 @@
       "sortNameAsc": "Nom (A→Z)",
       "sortNameDesc": "Nom (Z→A)",
       "sortUpdated": "Récemment modifié"
+    },
+    "noteProperties": {
+      "title": "Propriétés",
+      "addButton": "Propriétés",
+      "addProperty": "Ajouter une propriété",
+      "addConfirm": "Ajouter",
+      "keyPlaceholder": "Clé",
+      "valuePlaceholder": "Valeur",
+      "noNoteSelected": "Choisir une note…",
+      "clearLink": "Effacer le lien",
+      "removeProperty": "Supprimer la propriété",
+      "rowOptions": "Options pour {key}",
+      "changeType": "Type de champ",
+      "color": "Couleur",
+      "colorNone": "Aucune couleur",
+      "types": {
+        "text": "Texte",
+        "number": "Nombre",
+        "date": "Date",
+        "checkbox": "Case à cocher",
+        "multi_select": "Sélection multiple",
+        "note_link": "Lien vers une note"
+      },
+      "hues": {
+        "rose": "Rose",
+        "amber": "Ambre",
+        "sage": "Sauge",
+        "mist": "Brume",
+        "plum": "Prune"
+      }
     },
     "rightPanel": {
       "tabs": {
@@ -732,6 +768,21 @@
     "emptySubtitle": "Créez une note ou choisissez-en une dans la barre latérale pour commencer à écrire.",
     "emptyFolderTitle": "Dossier : {folder}",
     "emptyFolderSubtitle": "Ce dossier ne contient pas encore de notes. Créez-en une pour commencer.",
+    "containerOverview": {
+      "filterPlaceholder": "Filtrer dans le dossier…",
+      "clearFilter": "Effacer le filtre",
+      "noMatches": "Aucun résultat pour « {query} »",
+      "colName": "Nom",
+      "colTags": "Étiquettes",
+      "colUpdated": "Modifié",
+      "colFile": "Fichier",
+      "kindFolder": "Dossier",
+      "sortDefault": "Ordre par défaut",
+      "newSubfolder": "Sous-dossier",
+      "folderCount": "{total} dossier | {total} dossiers",
+      "noteCount": "{total} note | {total} notes",
+      "notebookPages": "{count} p."
+    },
     "cover": "Couverture",
     "removeCover": "Retirer la couverture",
     "coverGradients": "Dégradés",
@@ -1728,20 +1779,29 @@
       },
       "apiKind": {
         "title": "Type d'API",
-        "description": "Protocole de l'API du serveur local",
+        "description": "Protocole de l'API du serveur local ou du fournisseur cloud",
         "ollama": "Ollama",
-        "openai": "Compatible OpenAI (LM Studio, llama.cpp)",
+        "openaiOfficial": "OpenAI",
+        "anthropic": "Anthropic (Claude)",
+        "gemini": "Google Gemini",
+        "deepseek": "DeepSeek",
+        "qwen": "Qwen (Alibaba Cloud)",
+        "openaiCompatible": "Compatible OpenAI (LM Studio, llama.cpp)",
         "openrouter": "OpenRouter (modèles gratuits)",
         "openrouterNotice": "Fournisseur cloud : votre question et des extraits de notes sont envoyés à OpenRouter. Les modèles gratuits ont des limites quotidiennes strictes et certains fournisseurs peuvent journaliser les requêtes. Nécessite une clé d’API gratuite sur openrouter.ai/keys.",
-        "openrouterPrivacy": "Le mode confidentialité est activé et bloque les modèles cloud — désactivez-le ci-dessous pour utiliser OpenRouter."
+        "openrouterPrivacy": "Le mode confidentialité est activé et bloque les modèles cloud — désactivez-le ci-dessous pour utiliser OpenRouter.",
+        "cloudNotice": "Fournisseur cloud : votre question et des extraits de notes sont envoyés à {provider}. Nécessite une clé API depuis {keyUrl}.",
+        "cloudNoticeGeneric": "Point de terminaison distant : votre question et des extraits de notes sont envoyés à ce serveur.",
+        "cloudPrivacy": "Le mode confidentialité est activé et bloque les modèles cloud — désactivez-le ci-dessous pour utiliser {provider}."
       },
       "endpoint": {
-        "title": "Point de terminaison Ollama",
-        "description": "URL du serveur Ollama local",
+        "title": "Point de terminaison API",
+        "description": "URL de base du serveur ou du fournisseur d'IA",
         "placeholder": "http://localhost:11434"
       },
       "testConnection": {
         "button": "Tester la connexion",
+        "description": "Vérifier l’accès au point de terminaison IA configuré",
         "checking": "Vérification…",
         "success": "Connecté · {count} modèles",
         "error": "Échec de la connexion"
@@ -1772,7 +1832,7 @@
       },
       "apiKey": {
         "title": "Clé d’API",
-        "description": "Requise par les fournisseurs cloud compatibles OpenAI comme OpenRouter ou Groq. Stockée dans le trousseau du système, jamais dans les réglages de l’espace de travail",
+        "description": "Requise par les fournisseurs cloud comme OpenAI, Anthropic, Gemini, DeepSeek, Qwen ou OpenRouter. Stockée dans le trousseau du système, jamais dans les réglages de l’espace de travail",
         "saved": "Une clé est enregistrée dans le trousseau du système",
         "error": "Impossible d’accéder au trousseau du système",
         "placeholder": "Collez la clé d’API",
@@ -1976,6 +2036,7 @@
         "antigravityCli": "Antigravity CLI",
         "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "Disponible uniquement dans l’application de bureau.",
+        "installRequired": "Connectez les agents depuis une version installée de Nevo",
         "loading": "Vérification de la connexion…",
         "connect": "Connecter",
         "reconnect": "Reconnecter",
@@ -2001,7 +2062,7 @@
       "conflictSummary": "Conflits",
       "searchLabel": "Rechercher des raccourcis",
       "searchPlaceholder": "Rechercher des raccourcis…",
-      "matches": "{count} correspondances",
+      "matches": "{total} correspondance | {total} correspondances",
       "conflicts": "Conflit avec {count} raccourci(s)",
       "pressKeys": "Appuyez sur les touches…",
       "fixed": "Fixe",
@@ -2062,7 +2123,7 @@
       },
       "paths": {
         "title": "Chemins de l'espace",
-        "description": "Accédez directement à la racine de l'espace et au stockage caché `.nevo`",
+        "description": "Accédez directement à la racine de l'espace et au stockage caché .nevo",
         "revealWorkspace": "Révéler l'espace",
         "openNotes": "Ouvrir les notes",
         "openAssets": "Ouvrir les ressources",
@@ -2084,7 +2145,7 @@
       },
       "orphanedAssets": {
         "title": "Nettoyage des ressources orphelines",
-        "description": "Supprimer les fichiers `.nevo/assets` qui ne sont plus référencés par les notes",
+        "description": "Supprimer les fichiers .nevo/assets qui ne sont plus référencés par les notes",
         "clean": "Nettoyer les ressources"
       },
       "diagnostics": {
@@ -2326,6 +2387,21 @@
         "folder": "Dossier",
         "folderPlaceholder": "N'importe quel dossier",
         "includeSubtree": "Inclure les sous-dossiers"
+      },
+      "propertyFilters": {
+        "label": "Propriétés",
+        "addRule": "Ajouter un filtre de propriété",
+        "removeRule": "Supprimer le filtre",
+        "keyPlaceholder": "Clé",
+        "valuePlaceholder": "Valeur",
+        "ops": {
+          "eq": "Égal à",
+          "contains": "Contient",
+          "gt": "Supérieur à",
+          "lt": "Inférieur à",
+          "is_true": "Coché",
+          "is_false": "Non coché"
+        }
       }
     },
     "vega": {
@@ -2349,7 +2425,29 @@
     },
     "draw": {
       "label": "Dessin",
+      "tools": {
+        "toolbar": "Outils de dessin",
+        "select": "Sélectionner",
+        "pencil": "Crayon",
+        "highlighter": "Surligneur",
+        "rectangle": "Rectangle",
+        "line": "Ligne",
+        "arrow": "Flèche",
+        "ellipse": "Ellipse",
+        "diamond": "Losange",
+        "text": "Texte",
+        "pan": "Déplacer",
+        "eraser": "Gomme",
+        "undo": "Annuler",
+        "redo": "Rétablir",
+        "clear": "Effacer le canevas",
+        "zoom": "Zoom",
+        "zoomOut": "Zoom arrière",
+        "zoomIn": "Zoom avant",
+        "fit": "Ajuster au contenu"
+      },
       "openCanvas": "Ouvrir le canevas",
+      "openHint": "Cliquez pour ouvrir le canevas",
       "empty": "Dessin vide — cliquez pour ouvrir le canevas",
       "settings": {
         "title": "Canevas",
@@ -2504,17 +2602,6 @@
       "languageAria": "Langage du code",
       "copy": "Copier le code",
       "copied": "Copié"
-    },
-    "flashcard": {
-      "title": "Carte mémoire",
-      "frontLabel": "Recto",
-      "backLabel": "Verso",
-      "frontPlaceholder": "Question ou indice…",
-      "backPlaceholder": "Réponse…",
-      "oneSided": "1 face",
-      "twoSided": "2 faces",
-      "reverseTooltip": "Créer aussi la carte inversée",
-      "removeTooltip": "Supprimer la carte"
     }
   },
   "version": "v{version} · Tauri",
@@ -2618,8 +2705,7 @@
     "saveDocx": "Enregistrer le DOCX",
     "docxPreviewTitle": "Aperçu Word",
     "docxGenerating": "Préparation du document Word…",
-    "docxSaveError": "Échec de l'enregistrement du DOCX.",
-    "pageBreak": "Saut de page"
+    "docxSaveError": "Échec de l'enregistrement du DOCX."
   },
   "media": {
     "showPreview": "Afficher l'aperçu",
@@ -2751,8 +2837,7 @@
       "divider": "Séparateur",
       "ai_continue": "Continuer à écrire",
       "ai_summarize": "Résumer",
-      "ai_ask": "Demander à l'IA",
-      "flashcard": "Carte mémoire"
+      "ai_ask": "Demander à l'IA"
     }
   },
   "noteEmbed": {
@@ -3756,6 +3841,10 @@
       "typeLabel": "Type",
       "typeQa": "Q&R",
       "typeCloze": "Texte à trous",
+      "frontLabel": "Recto",
+      "backLabel": "Verso",
+      "frontPlaceholder": "Question ou indice…",
+      "backPlaceholder": "Réponse…",
       "clozeInputLabel": "Texte avec trous",
       "clozePlaceholder": "L’eau bout à {'{{'}100°C{'}}'} ou {'{{'}réponse::indice{'}}'}.",
       "clozeHint": "Entourez les réponses de {'{{'}...{'}}'} ou {'{{'}réponse::indice{'}}'}.",

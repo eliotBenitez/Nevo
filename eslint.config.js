@@ -48,6 +48,7 @@ export default tseslint.config(
       '.worktrees/**',
       '.claude/**',
       '.agents/**',
+      '.github/skills/**',
       // Local visual-QA sessions, probes and build output (git-ignored).
       '.qa/**',
     ],

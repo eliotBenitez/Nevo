@@ -54,15 +54,6 @@ export interface TypstDrawAsset {
   svg: string
 }
 
-export interface TypstSerializeResult {
-  source: string
-  images: TypstImageAsset[]
-  mermaid: TypstMermaidAsset[]
-  markmap: TypstMarkmapAsset[]
-  vega: TypstVegaAsset[]
-  draw: TypstDrawAsset[]
-}
-
 export interface TypstSerializeOptions {
   assetPathPrefix?: string
 }
@@ -98,11 +89,11 @@ function escapeText(value: string): string {
   return value.replace(/([\\/#$*_`<>@[\]()])/g, '\\$1')
 }
 
-function wrapMarks(text: string, marks: BlockNode['marks']): string {
+function wrapMarks(text: string, marks: BlockNode['marks'], rawText = ''): string {
   if (!marks?.length) return text
   // A trailing `;` ends the embedded expression, so following text like `.При`
   // is not parsed as a field access on the call result.
-  if (marks.some(m => m.type === 'code')) return `#raw(${quote(text)});`
+  if (marks.some(m => m.type === 'code')) return `#raw(${quote(rawText || text)});`
 
   let out = text
   for (const mark of marks) {
@@ -114,7 +105,11 @@ function wrapMarks(text: string, marks: BlockNode['marks']): string {
       case 'highlight': out = `#highlight[${out}]`; break
       case 'superscript': out = `#super[${out}]`; break
       case 'subscript': out = `#sub[${out}]`; break
-      case 'link': out = `#link(${quote(String(mark.attrs?.href ?? ''))})[${out}]`; break
+      case 'link': {
+        const href = String(mark.attrs?.href ?? '')
+        out = `#link(${quote(href)})[${out}]`
+        break
+      }
       // internal_link → clickable deep link carrying the target note id (+ anchor).
       case 'internal_link': {
         const noteId = String(mark.attrs?.noteId ?? '')
@@ -130,7 +125,10 @@ function wrapMarks(text: string, marks: BlockNode['marks']): string {
 function inlineContent(node: BlockNode, ctx: SerializeCtx): string {
   if (!node.content?.length) return ''
   return node.content.map(child => {
-    if (child.type === 'text') return wrapMarks(escapeText(child.text ?? ''), child.marks)
+    if (child.type === 'text') {
+      const raw = child.text ?? ''
+      return wrapMarks(escapeText(raw), child.marks, raw)
+    }
     if (child.type === 'hard_break') return '#linebreak();'
     if (child.type === 'math_inline') return `$${latexToTypstMath(String(child.attrs?.latex ?? ''))}$`
     if (child.type === 'date_mention') return escapeText(String(child.attrs?.date ?? ''))
@@ -157,18 +155,17 @@ function tableToTypst(node: BlockNode, ctx: SerializeCtx): string {
   if (!rows.length) return ''
   const colCount = (rows[0].content ?? []).length || 1
   const values = computeBlockTableValues(node)
-  const cells: string[] = []
-  rows.forEach((row, rowIndex) => {
-    ;(row.content ?? []).forEach((cell, colIndex) => {
+  const cells = rows.flatMap((row, rowIndex) =>
+    (row.content ?? []).map((cell, colIndex) => {
       const formula = typeof cell.attrs?.formula === 'string' ? cell.attrs.formula.trim() : ''
       const content = formula
         ? escapeText(values.get(`${rowIndex}:${colIndex}`)?.value ?? formula)
         : inlineContent(cell, ctx).trim()
-      cells.push(`[${content}]`)
-    })
-  })
+      return `[${content}]`
+    }),
+  )
   // Tables are block-level and left-aligned by default; center them in the page.
-  return `#align(center)[#table(\n  columns: ${colCount},\n  ${cells.join(', ')}\n)]`
+  return `#block(breakable: false)[#align(center)[#table(\n  columns: ${colCount},\n  ${cells.join(', ')}\n)]]`
 }
 
 function formatDbCellValue(value: DbCellValue, field: DbField): string {
@@ -240,7 +237,7 @@ function nodeToTypst(node: BlockNode, ctx: SerializeCtx): string {
       const icon = String(node.attrs?.icon ?? '')
       const inner = blockChildren(node, ctx).trim()
       const body = icon ? `${escapeText(icon)} ${inner}` : inner
-      return `#block(fill: luma(244), inset: 10pt, radius: 6pt, width: 100%)[${body}]`
+      return `#block(stroke: (left: 2pt + luma(40)), fill: luma(249), inset: (left: 10pt, rest: 8pt), radius: 0pt, width: 100%)[${body}]`
     }
     case 'divider':
       return '#line(length: 100%, stroke: 0.5pt + luma(200))'
@@ -286,19 +283,13 @@ function nodeToTypst(node: BlockNode, ctx: SerializeCtx): string {
       const data = normalizeQueryBlockData(node.attrs?.data)
       return `#emph[Query: ${escapeText(summarizeQueryBlockFilters(data))}]`
     }
-    case 'flashcard_block': {
-      const front = String(node.attrs?.front ?? '').trim()
-      const back = String(node.attrs?.back ?? '').trim()
-      if (!front && !back) return ''
-      return `#block(fill: luma(244), inset: 10pt, radius: 6pt, width: 100%)[#strong[Q:] ${escapeText(front)} \\\n#strong[A:] ${escapeText(back)}]`
-    }
     case 'note_embed': {
       const title = String(node.attrs?.title ?? 'Note')
       const previewText = String(node.attrs?.previewText ?? '')
       const body = previewText.trim()
         ? `#strong[${escapeText(title)}] \\ ${escapeText(previewText)}`
         : `#strong[${escapeText(title)}]`
-      return `#block(fill: luma(244), inset: 10pt, radius: 6pt, width: 100%)[${body}]`
+      return `#block(stroke: (left: 2pt + luma(40)), fill: luma(249), inset: (left: 10pt, rest: 8pt), radius: 0pt, width: 100%)[${body}]`
     }
     case 'media_block': {
       const kind = node.attrs?.kind === 'video' ? 'video' : 'audio'
@@ -437,7 +428,11 @@ function buildPreamble(title: string, options: PdfExportOptions): string {
     `#set par(justify: true, leading: ${leading}, spacing: ${spacing})`,
     // Render all hyperlinks (external + internal note links) in a link colour.
     '#show link: set text(fill: rgb("#2f6fdb"))',
+    '#set table(stroke: 0.5pt + luma(60), inset: 6pt)',
+    '#show raw.where(block: true): block.with(stroke: (left: 1.5pt + luma(60), rest: 0.5pt + luma(210)), fill: luma(250), inset: 8pt, radius: 0pt, width: 100%)',
+    '#show quote.where(block: true): block.with(stroke: (left: 1.5pt + luma(60)), inset: (left: 10pt, y: 4pt))',
   ]
+
   if (options.headingNumbers) lines.push('#set heading(numbering: "1.1.")')
 
   if (options.titlePage) {
@@ -457,6 +452,15 @@ function buildPreamble(title: string, options: PdfExportOptions): string {
   }
 
   return lines.join('\n')
+}
+
+export interface TypstSerializeResult {
+  source: string
+  images: TypstImageAsset[]
+  mermaid: TypstMermaidAsset[]
+  markmap: TypstMarkmapAsset[]
+  vega: TypstVegaAsset[]
+  draw: TypstDrawAsset[]
 }
 
 export function serializeNoteToTypst(
@@ -503,7 +507,7 @@ async function resolveAsyncTypstPlugins(
       const json = JSON.stringify({ type: node.type, attrs: node.attrs ?? {} }).replace(/\n/g, ' ')
       replacements.set(marker, [`// nevo-plugin-node: ${json}`, children].filter(Boolean).join('\n'))
     }
-    return { type: 'paragraph', content: [{ type: 'text', text: marker }] }
+    return { type: 'paragraph', attrs: node.attrs, content: [{ type: 'text', text: marker }] }
   }
   if (!node.content?.length) return node
   return {

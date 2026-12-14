@@ -6,6 +6,8 @@ interface Props {
   isHomeActive: boolean
   isGraphActive: boolean
   isFlashcardsActive?: boolean
+  isHistoryActive?: boolean
+  isTrashActive?: boolean
   flashcardsEnabled?: boolean
   flashcardsDueCount?: number
 }
@@ -65,6 +67,7 @@ const { t } = useI18n()
     <button
       type="button"
       class="sidebar-system__item tw:w-full tw:h-8 tw:border-none tw:bg-transparent tw:text-content-muted tw:rounded-[calc(12px*var(--radius-scale,1))] tw:cursor-pointer tw:flex tw:items-center tw:gap-2.5 tw:px-2.5 tw:text-[12.5px] tw:text-left tw:transition-[background-color,color] tw:duration-[140ms] tw:focus-visible:outline-none tw:focus-visible:shadow-[0_0_0_2px_var(--accent-soft),0_0_0_1px_var(--accent)]"
+      :class="{ 'sidebar-system__item--active': isHistoryActive }"
       @click="emit('open-history')"
     >
       <History :size="14" />
@@ -73,6 +76,7 @@ const { t } = useI18n()
     <button
       type="button"
       class="sidebar-system__item tw:w-full tw:h-8 tw:border-none tw:bg-transparent tw:text-content-muted tw:rounded-[calc(12px*var(--radius-scale,1))] tw:cursor-pointer tw:flex tw:items-center tw:gap-2.5 tw:px-2.5 tw:text-[12.5px] tw:text-left tw:transition-[background-color,color] tw:duration-[140ms] tw:focus-visible:outline-none tw:focus-visible:shadow-[0_0_0_2px_var(--accent-soft),0_0_0_1px_var(--accent)]"
+      :class="{ 'sidebar-system__item--active': isTrashActive }"
       @click="emit('open-trash')"
     >
       <Archive :size="14" />

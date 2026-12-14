@@ -301,6 +301,11 @@
     "decrease": "减少",
     "increase": "增加",
     "close": "关闭",
+    "window": {
+      "minimize": "最小化",
+      "maximize": "最大化",
+      "close": "关闭"
+    },
     "back": "返回",
     "loading": "加载中…",
     "keyboard": {
@@ -311,6 +316,7 @@
   "workspace": {
     "back": "工作区列表",
     "localWorkspace": "本地工作区",
+    "changeIconFor": "更改 {title} 的图标",
     "sidebarSubtitle": "{notes} 篇笔记 · 本地 | {notes} 篇笔记 · 本地",
     "canvas": {
       "document": "文档",
@@ -588,7 +594,7 @@
         "tags": "标签",
         "allNotes": "全部笔记",
         "byDate": "按日期",
-        "noteCount": "{count} 篇笔记",
+        "noteCount": "{total} 篇笔记",
         "noPreview": "暂无预览",
         "noResults": "没有匹配的笔记",
         "noTags": "暂无标签"
@@ -625,6 +631,36 @@
       "sortNameAsc": "名称 (A→Z)",
       "sortNameDesc": "名称 (Z→A)",
       "sortUpdated": "最近更新"
+    },
+    "noteProperties": {
+      "title": "属性",
+      "addButton": "属性",
+      "addProperty": "添加属性",
+      "addConfirm": "添加",
+      "keyPlaceholder": "键",
+      "valuePlaceholder": "值",
+      "noNoteSelected": "选择笔记…",
+      "clearLink": "清除链接",
+      "removeProperty": "删除属性",
+      "rowOptions": "{key} 的属性选项",
+      "changeType": "字段类型",
+      "color": "颜色",
+      "colorNone": "无颜色",
+      "types": {
+        "text": "文本",
+        "number": "数字",
+        "date": "日期",
+        "checkbox": "复选框",
+        "multi_select": "多选",
+        "note_link": "笔记链接"
+      },
+      "hues": {
+        "rose": "玫瑰",
+        "amber": "琥珀",
+        "sage": "鼠尾草",
+        "mist": "雾蓝",
+        "plum": "梅紫"
+      }
     },
     "rightPanel": {
       "tabs": {
@@ -732,6 +768,21 @@
     "emptySubtitle": "创建一篇笔记或从侧边栏选择一篇开始写作。",
     "emptyFolderTitle": "文件夹：{folder}",
     "emptyFolderSubtitle": "此文件夹中还没有笔记，创建一篇以开始。",
+    "containerOverview": {
+      "filterPlaceholder": "在文件夹中筛选…",
+      "clearFilter": "清除筛选",
+      "noMatches": "未找到匹配“{query}”的项目",
+      "colName": "名称",
+      "colTags": "标签",
+      "colUpdated": "更新于",
+      "colFile": "文件",
+      "kindFolder": "文件夹",
+      "sortDefault": "默认顺序",
+      "newSubfolder": "子文件夹",
+      "folderCount": "{total} 个文件夹",
+      "noteCount": "{total} 篇笔记",
+      "notebookPages": "{count} 页"
+    },
     "cover": "封面",
     "removeCover": "移除封面",
     "coverGradients": "渐变色",
@@ -1728,20 +1779,29 @@
       },
       "apiKind": {
         "title": "API 类型",
-        "description": "本地服务器 API 协议",
+        "description": "本地服务器或云端提供方 API 协议",
         "ollama": "Ollama",
-        "openai": "OpenAI 兼容（LM Studio、llama.cpp）",
+        "openaiOfficial": "OpenAI",
+        "anthropic": "Anthropic (Claude)",
+        "gemini": "Google Gemini",
+        "deepseek": "DeepSeek",
+        "qwen": "Qwen（阿里云）",
+        "openaiCompatible": "OpenAI 兼容（LM Studio、llama.cpp）",
         "openrouter": "OpenRouter（免费模型）",
         "openrouterNotice": "云端提供方：你的问题和笔记摘录将发送至 OpenRouter。免费模型有严格的每日限额，部分提供方可能会记录提示词。需要在 openrouter.ai/keys 获取免费 API 密钥。",
-        "openrouterPrivacy": "隐私模式已开启并阻止云端模型——请在下方关闭隐私模式后再使用 OpenRouter。"
+        "openrouterPrivacy": "隐私模式已开启并阻止云端模型——请在下方关闭隐私模式后再使用 OpenRouter。",
+        "cloudNotice": "云端提供方：你的问题和笔记摘录将发送至 {provider}。需要在 {keyUrl} 获取 API 密钥。",
+        "cloudNoticeGeneric": "远程端点：你的问题和笔记摘录将发送至该服务器。",
+        "cloudPrivacy": "隐私模式已开启并阻止云端模型——请在下方关闭隐私模式后再使用 {provider}。"
       },
       "endpoint": {
-        "title": "Ollama 端点",
-        "description": "本地 Ollama 服务器地址",
+        "title": "API 端点",
+        "description": "服务器或 AI 提供方 API 基础地址",
         "placeholder": "http://localhost:11434"
       },
       "testConnection": {
         "button": "测试连接",
+        "description": "验证与所配置 AI 接口的连接",
         "checking": "正在检查…",
         "success": "已连接 · {count} 个模型",
         "error": "连接失败"
@@ -1772,7 +1832,7 @@
       },
       "apiKey": {
         "title": "API 密钥",
-        "description": "OpenRouter 或 Groq 等 OpenAI 兼容云端提供方需要。保存在系统密钥链中，绝不会写入工作区设置",
+        "description": "OpenAI、Anthropic、Gemini、DeepSeek、Qwen 或 OpenRouter 等云端提供方需要。保存在系统密钥链中，绝不会写入工作区设置",
         "saved": "密钥已保存在系统密钥链中",
         "error": "无法访问系统密钥链",
         "placeholder": "粘贴 API 密钥",
@@ -1976,6 +2036,7 @@
         "antigravityCli": "Antigravity CLI",
         "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "仅在桌面应用中可用。",
+        "installRequired": "请从已安装的 Nevo 版本连接代理",
         "loading": "正在检查连接…",
         "connect": "连接",
         "reconnect": "重新连接",
@@ -2001,7 +2062,7 @@
       "conflictSummary": "冲突",
       "searchLabel": "搜索快捷键",
       "searchPlaceholder": "搜索快捷键…",
-      "matches": "{count} 个匹配项",
+      "matches": "{total} 个匹配项",
       "conflicts": "与 {count} 个按键绑定冲突",
       "pressKeys": "请按下快捷键…",
       "fixed": "固定",
@@ -2062,7 +2123,7 @@
       },
       "paths": {
         "title": "工作区路径",
-        "description": "直接跳转到工作区根目录和隐藏的 `.nevo` 存储目录",
+        "description": "直接跳转到工作区根目录和隐藏的 .nevo 存储目录",
         "revealWorkspace": "打开工作区目录",
         "openNotes": "打开笔记目录",
         "openAssets": "打开附件目录",
@@ -2084,7 +2145,7 @@
       },
       "orphanedAssets": {
         "title": "孤立附件清理",
-        "description": "删除 `.nevo/assets` 中不再被任何笔记引用的文件",
+        "description": "删除 .nevo/assets 中不再被任何笔记引用的文件",
         "clean": "清理附件"
       },
       "diagnostics": {
@@ -2326,6 +2387,21 @@
         "folder": "文件夹",
         "folderPlaceholder": "任意文件夹",
         "includeSubtree": "包含子文件夹"
+      },
+      "propertyFilters": {
+        "label": "属性",
+        "addRule": "添加属性筛选",
+        "removeRule": "移除筛选",
+        "keyPlaceholder": "键",
+        "valuePlaceholder": "值",
+        "ops": {
+          "eq": "等于",
+          "contains": "包含",
+          "gt": "大于",
+          "lt": "小于",
+          "is_true": "已勾选",
+          "is_false": "未勾选"
+        }
       }
     },
     "vega": {
@@ -2349,7 +2425,29 @@
     },
     "draw": {
       "label": "绘图",
+      "tools": {
+        "toolbar": "绘图工具",
+        "select": "选择",
+        "pencil": "画笔",
+        "highlighter": "荧光笔",
+        "rectangle": "矩形",
+        "line": "直线",
+        "arrow": "箭头",
+        "ellipse": "椭圆",
+        "diamond": "菱形",
+        "text": "文本",
+        "pan": "平移",
+        "eraser": "橡皮擦",
+        "undo": "撤销",
+        "redo": "重做",
+        "clear": "清空画布",
+        "zoom": "缩放",
+        "zoomOut": "缩小",
+        "zoomIn": "放大",
+        "fit": "适应内容"
+      },
       "openCanvas": "打开画布",
+      "openHint": "点击打开画布",
       "empty": "空白绘图——点击打开画布",
       "settings": {
         "title": "画布",
@@ -2504,17 +2602,6 @@
       "languageAria": "代码语言",
       "copy": "复制代码",
       "copied": "已复制"
-    },
-    "flashcard": {
-      "title": "闪卡",
-      "frontLabel": "正面",
-      "backLabel": "背面",
-      "frontPlaceholder": "问题或提示…",
-      "backPlaceholder": "答案…",
-      "oneSided": "单面",
-      "twoSided": "双面",
-      "reverseTooltip": "同时创建反向卡片",
-      "removeTooltip": "移除闪卡"
     }
   },
   "version": "v{version} · Tauri",
@@ -2618,8 +2705,7 @@
     "saveDocx": "保存 DOCX",
     "docxPreviewTitle": "Word 预览",
     "docxGenerating": "正在准备 Word 文档…",
-    "docxSaveError": "保存 DOCX 失败。",
-    "pageBreak": "分页符"
+    "docxSaveError": "保存 DOCX 失败。"
   },
   "media": {
     "showPreview": "显示预览",
@@ -2751,8 +2837,7 @@
       "divider": "分隔线",
       "ai_continue": "续写内容",
       "ai_summarize": "总结内容",
-      "ai_ask": "询问 AI",
-      "flashcard": "闪卡"
+      "ai_ask": "询问 AI"
     }
   },
   "noteEmbed": {
@@ -3756,6 +3841,10 @@
       "typeLabel": "类型",
       "typeQa": "问答",
       "typeCloze": "填空",
+      "frontLabel": "正面",
+      "backLabel": "背面",
+      "frontPlaceholder": "问题或提示…",
+      "backPlaceholder": "答案…",
       "clozeInputLabel": "包含填空的文本",
       "clozePlaceholder": "水在 {'{{'}100°C{'}}'} 沸腾，或 {'{{'}答案::提示{'}}'}。",
       "clozeHint": "使用 {'{{'}...{'}}'} 或 {'{{'}答案::提示{'}}'} 标记答案。",

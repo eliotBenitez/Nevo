@@ -58,6 +58,7 @@ fn query_keys(query: &str) -> Vec<String> {
     keys
 }
 
+#[cfg(test)]
 fn matched_keys(text: &str, keys: &[String]) -> Vec<usize> {
     let block_words = words(text).collect::<Vec<_>>();
     keys.iter()
@@ -65,6 +66,50 @@ fn matched_keys(text: &str, keys: &[String]) -> Vec<usize> {
         .filter(|(_, key)| block_words.iter().any(|w| w.starts_with(key.as_str())))
         .map(|(index, _)| index)
         .collect()
+}
+
+fn matched_key_mask(text: &str, keys: &[String]) -> u16 {
+    let full_mask: u16 = if keys.len() >= 16 {
+        u16::MAX
+    } else {
+        (1u16 << keys.len()) - 1
+    };
+    let mut mask: u16 = 0;
+    for word in text
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+    {
+        if word.is_ascii() {
+            let bytes = word.as_bytes();
+            for (i, key) in keys.iter().enumerate() {
+                let bit = 1u16 << i;
+                if (mask & bit) != 0 {
+                    continue;
+                }
+                if key.is_ascii()
+                    && bytes.len() >= key.len()
+                    && bytes[..key.len()].eq_ignore_ascii_case(key.as_bytes())
+                {
+                    mask |= bit;
+                }
+            }
+        } else {
+            let lower = word.to_lowercase();
+            for (i, key) in keys.iter().enumerate() {
+                let bit = 1u16 << i;
+                if (mask & bit) != 0 {
+                    continue;
+                }
+                if lower.starts_with(key.as_str()) {
+                    mask |= bit;
+                }
+            }
+        }
+        if mask == full_mask {
+            break;
+        }
+    }
+    mask
 }
 
 fn truncate_text(text: &str) -> String {
@@ -207,13 +252,19 @@ pub(crate) fn search_note_context_sync(
         &workspace_path,
     )?;
 
-    let total_blocks: i64 = connection
-        .query_row(
-            "SELECT COUNT(*) FROM note_blocks WHERE (?1 IS NULL OR note_id != ?1)",
-            rusqlite::params![exclude_note_id.as_deref()],
-            |row| row.get(0),
-        )
+    let mut total_blocks: i64 = connection
+        .query_row("SELECT COUNT(*) FROM note_blocks", [], |row| row.get(0))
         .map_err(|error| error.to_string())?;
+    if let Some(excluded_id) = exclude_note_id.as_deref() {
+        let excluded_blocks: i64 = connection
+            .query_row(
+                "SELECT COUNT(*) FROM note_blocks WHERE note_id = ?1",
+                rusqlite::params![excluded_id],
+                |row| row.get(0),
+            )
+            .map_err(|error| error.to_string())?;
+        total_blocks -= excluded_blocks;
+    }
     let total_blocks = total_blocks.max(0) as usize;
 
     let Some(fts_query) = crate::commands::note_index::index::build_fts_or_prefix_query(&keys)
@@ -227,19 +278,23 @@ pub(crate) fn search_note_context_sync(
         folder_id: Option<String>,
         index: usize,
         text: String,
-        matched: Vec<usize>,
-        title_matched: Vec<usize>,
+        matched_mask: u16,
+        title_mask: u16,
     }
 
     let mut stmt = connection
         .prepare_cached(
             "SELECT nb.note_id, n.title, n.folder_id, nb.block_index, nb.text
-             FROM note_blocks_fts f
-             JOIN note_blocks nb ON nb.id = f.rowid
+             FROM (
+               SELECT rowid AS block_id
+               FROM note_blocks_fts
+               WHERE note_blocks_fts MATCH ?1
+               ORDER BY bm25(note_blocks_fts)
+               LIMIT 650
+             ) f
+             JOIN note_blocks nb ON nb.id = f.block_id
              JOIN notes_index n ON n.note_id = nb.note_id
-             WHERE note_blocks_fts MATCH ?1
-               AND (?2 IS NULL OR nb.note_id != ?2)
-             ORDER BY bm25(note_blocks_fts)
+             WHERE (?2 IS NULL OR nb.note_id != ?2)
              LIMIT 600",
         )
         .map_err(|error| error.to_string())?;
@@ -260,45 +315,52 @@ pub(crate) fn search_note_context_sync(
         .map_err(|error| error.to_string())?;
 
     let mut df = vec![0usize; keys.len()];
-    let mut title_cache: HashMap<String, Vec<usize>> = HashMap::new();
+    let mut title_cache: HashMap<String, u16> = HashMap::new();
     let mut candidates = Vec::<Block>::new();
 
     for row in rows {
         let (note_id, note_title, folder_id, index, text) =
             row.map_err(|error| error.to_string())?;
-        let matched = matched_keys(&text, &keys);
-        if matched.is_empty() {
+        let matched_mask = matched_key_mask(&text, &keys);
+        if matched_mask == 0 {
             continue;
         }
-        for &k in &matched {
-            df[k] += 1;
+        for k in 0..keys.len() {
+            if (matched_mask & (1u16 << k)) != 0 {
+                df[k] += 1;
+            }
         }
-        let title_matched = title_cache
+        let title_mask = *title_cache
             .entry(note_id.clone())
-            .or_insert_with(|| matched_keys(&note_title, &keys))
-            .clone();
+            .or_insert_with(|| matched_key_mask(&note_title, &keys));
         candidates.push(Block {
             note_id,
             note_title,
             folder_id,
             index,
             text,
-            matched,
-            title_matched,
+            matched_mask,
+            title_mask,
         });
     }
 
-    let idf = |k: usize| (1.0 + total_blocks as f64 / (1.0 + df[k] as f64)).ln();
+    let idf: Vec<f64> = (0..keys.len())
+        .map(|k| (1.0 + total_blocks as f64 / (1.0 + df[k] as f64)).ln())
+        .collect();
     let mut scored = candidates
         .into_iter()
         .map(|block| {
-            let score = block.matched.iter().map(|&k| idf(k)).sum::<f64>()
-                + block
-                    .title_matched
-                    .iter()
-                    .filter(|k| block.matched.contains(k))
-                    .map(|&k| 0.5 * idf(k))
-                    .sum::<f64>();
+            let mut score = 0.0f64;
+            let both_mask = block.matched_mask & block.title_mask;
+            for k in 0..keys.len() {
+                let bit = 1u16 << k;
+                if (block.matched_mask & bit) != 0 {
+                    score += idf[k];
+                    if (both_mask & bit) != 0 {
+                        score += 0.5 * idf[k];
+                    }
+                }
+            }
             (score, block)
         })
         .collect::<Vec<_>>();

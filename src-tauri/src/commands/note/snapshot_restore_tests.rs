@@ -412,3 +412,48 @@ fn restore_refreshes_the_note_index() {
         .expect("restored note indexed");
     assert_eq!(row.title, "A title");
 }
+
+#[test]
+fn restore_restores_custom_properties() {
+    let workspace = TestWorkspace::new();
+    let ws = workspace.path_string();
+    let mut note = create_note_impl(ws.clone(), None, "Props note".into(), "📄".into()).unwrap();
+    let dir = crate::commands::note::snapshots::snapshot_dir_path(&ws, &note.id).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    let mut extra_a = serde_json::Map::new();
+    extra_a.insert(
+        "custom".to_string(),
+        json!([{ "id": "p1", "key": "Priority", "type": "text", "value": "high" }]),
+    );
+    note.properties = Some(crate::commands::note::NoteProperties {
+        note_type: None,
+        tags: vec![],
+        date: None,
+        status: None,
+        extra: extra_a,
+    });
+    save_note_impl(ws.clone(), note.clone()).unwrap();
+    let a_id = list_note_snapshots_impl(ws.clone(), note.id.clone()).unwrap()[0]
+        .id
+        .clone();
+
+    let mut raw: serde_json::Value = read_note_value(&ws, &note.id);
+    raw["properties"]["custom"] =
+        json!([{ "id": "p1", "key": "Priority", "type": "text", "value": "low" }]);
+    std::fs::write(
+        note_path(&ws, &note.id).unwrap(),
+        serde_json::to_vec_pretty(&raw).unwrap(),
+    )
+    .unwrap();
+
+    let restored = restore_note_snapshot_impl(ws, note.id, a_id).unwrap().note;
+    let custom = restored
+        .properties
+        .as_ref()
+        .and_then(|p| p.extra.get("custom"))
+        .and_then(|v| v.as_array())
+        .expect("custom properties restored");
+    assert_eq!(custom.len(), 1);
+    assert_eq!(custom[0]["value"], "high");
+}

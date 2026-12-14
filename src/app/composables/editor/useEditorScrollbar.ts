@@ -5,6 +5,8 @@ import { computeScrollbarMetrics, mapThumbDragToScrollTop, mapTrackClickToScroll
 interface ScrollbarRefs {
   editorScrollEl: Ref<HTMLElement | null>
   scrollbarTrackEl: Ref<HTMLDivElement | null>
+  scrollbarRootEl?: Ref<HTMLDivElement | null>
+  scrollbarThumbEl?: Ref<HTMLDivElement | null>
   editorWrapEl: Ref<HTMLDivElement | null>
   supportsHover: Ref<boolean>
   getCover: () => string | null | undefined
@@ -18,13 +20,47 @@ export function useEditorScrollbar(refs: ScrollbarRefs) {
   const scrollbarVisible = ref(false)
   const scrollbarScrollable = ref(false)
   const scrollbarDragging = ref(false)
-  const thumbHeight = ref(0)
-  const thumbOffset = ref(0)
-  const editorScrollTop = ref(0)
+  // Keep geometry non-reactive so 60-120fps scroll frames only mutate DOM styles
+  // directly on the thumb/root elements without re-rendering WorkspaceEditorPane.
+  let thumbHeight = 0
+  let thumbOffset = 0
+  let lastThumbHeightCss = ''
+  let lastThumbTransformCss = ''
+  let lastRootTopCss = ''
 
   let hideScrollbarTimer: number | null = null
   let dragStartClientY = 0
   let dragStartThumbOffset = 0
+
+  function syncScrollbarDomStyles(scrollTop: number) {
+    const thumbEl = refs.scrollbarThumbEl?.value
+    if (thumbEl) {
+      const nextHeightCss = `${thumbHeight}px`
+      if (nextHeightCss !== lastThumbHeightCss) {
+        lastThumbHeightCss = nextHeightCss
+        thumbEl.style.height = nextHeightCss
+      }
+      const nextTransformCss = `translateY(${thumbOffset}px)`
+      if (nextTransformCss !== lastThumbTransformCss) {
+        lastThumbTransformCss = nextTransformCss
+        thumbEl.style.transform = nextTransformCss
+      }
+    }
+    const rootEl = refs.scrollbarRootEl?.value
+    if (rootEl) {
+      let nextTopCss = ''
+      if (refs.getCover()) {
+        const coverBottomInViewport = COVER_BOTTOM_IN_DOC - scrollTop
+        if (coverBottomInViewport > 8) {
+          nextTopCss = `${coverBottomInViewport}px`
+        }
+      }
+      if (nextTopCss !== lastRootTopCss) {
+        lastRootTopCss = nextTopCss
+        rootEl.style.top = nextTopCss
+      }
+    }
+  }
 
   function clearScrollbarHideTimer() {
     if (hideScrollbarTimer === null) return
@@ -39,12 +75,18 @@ export function useEditorScrollbar(refs: ScrollbarRefs) {
 
   function updateScrollbarMetrics() {
     const scrollEl = refs.editorScrollEl.value
-    if (!scrollEl) { scrollbarScrollable.value = false; thumbHeight.value = 0; thumbOffset.value = 0; return }
-    editorScrollTop.value = scrollEl.scrollTop
+    if (!scrollEl) {
+      scrollbarScrollable.value = false
+      thumbHeight = 0
+      thumbOffset = 0
+      syncScrollbarDomStyles(0)
+      return
+    }
     const metrics = computeScrollbarMetrics({ scrollTop: scrollEl.scrollTop, scrollHeight: scrollEl.scrollHeight, clientHeight: scrollEl.clientHeight, trackHeight: getScrollbarTrackHeight(scrollEl) })
     scrollbarScrollable.value = metrics.isScrollable
-    thumbHeight.value = metrics.thumbHeight
-    thumbOffset.value = metrics.thumbOffset
+    thumbHeight = metrics.thumbHeight
+    thumbOffset = metrics.thumbOffset
+    syncScrollbarDomStyles(scrollEl.scrollTop)
     if (!metrics.isScrollable) { scrollbarVisible.value = false; scrollbarDragging.value = false; clearScrollbarHideTimer() }
   }
 
@@ -93,13 +135,13 @@ export function useEditorScrollbar(refs: ScrollbarRefs) {
     if (event.button !== 0) return
     event.preventDefault(); event.stopPropagation()
     updateScrollbarMetrics(); showScrollbar(); clearScrollbarHideTimer()
-    scrollbarDragging.value = true; dragStartClientY = event.clientY; dragStartThumbOffset = thumbOffset.value
+    scrollbarDragging.value = true; dragStartClientY = event.clientY; dragStartThumbOffset = thumbOffset
   }
 
   function onDocumentMouseMove(event: MouseEvent) {
     if (!scrollbarDragging.value) return
     const scrollEl = refs.editorScrollEl.value; if (!scrollEl) return
-    scrollEl.scrollTop = mapThumbDragToScrollTop({ pointerDeltaY: event.clientY - dragStartClientY, startThumbOffset: dragStartThumbOffset, trackHeight: getScrollbarTrackHeight(scrollEl), thumbHeight: thumbHeight.value, scrollHeight: scrollEl.scrollHeight, clientHeight: scrollEl.clientHeight })
+    scrollEl.scrollTop = mapThumbDragToScrollTop({ pointerDeltaY: event.clientY - dragStartClientY, startThumbOffset: dragStartThumbOffset, trackHeight: getScrollbarTrackHeight(scrollEl), thumbHeight, scrollHeight: scrollEl.scrollHeight, clientHeight: scrollEl.clientHeight })
     updateScrollbarMetrics(); scrollbarVisible.value = true
   }
 
@@ -124,23 +166,13 @@ export function useEditorScrollbar(refs: ScrollbarRefs) {
     clearScrollbarHideTimer()
   })
 
-  const scrollbarStyle = computed<CSSProperties>(() => ({
-    height: `${thumbHeight.value}px`,
-    transform: `translateY(${thumbOffset.value}px)`,
-  }))
   const scrollbarInteractivityStyle = computed<CSSProperties>(() => ({
     pointerEvents: scrollbarVisible.value || scrollbarDragging.value ? 'auto' : 'none',
   }))
-  const scrollbarPositionStyle = computed<CSSProperties>(() => {
-    if (!refs.getCover()) return {}
-    const coverBottomInViewport = COVER_BOTTOM_IN_DOC - editorScrollTop.value
-    if (coverBottomInViewport <= 8) return {}
-    return { top: `${coverBottomInViewport}px` }
-  })
 
   return {
-    scrollbarVisible, scrollbarScrollable, scrollbarDragging, thumbHeight, thumbOffset, editorScrollTop,
-    scrollbarStyle, scrollbarInteractivityStyle, scrollbarPositionStyle,
+    scrollbarVisible, scrollbarScrollable, scrollbarDragging,
+    scrollbarInteractivityStyle,
     updateScrollbarMetrics, refreshScrollbarMetrics,
     onEditorMouseEnter, onEditorMouseLeave, onEditorScroll,
     onScrollbarTrackMouseDown, onScrollbarThumbMouseDown,

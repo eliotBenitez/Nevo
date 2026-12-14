@@ -207,6 +207,101 @@ export const useTreeStore = defineStore('tree', () => {
     refreshActiveGraph([noteId])
   }
 
+  function isFolderDescendant(ancestorId: string, candidateId: string): boolean {
+    const visited = new Set<string>()
+    let currentId: string | null = candidateId
+    while (currentId) {
+      if (visited.has(currentId)) return false
+      visited.add(currentId)
+      const current = folderById.value.get(currentId)
+      if (!current) return false
+      if (current.parentId === ancestorId) return true
+      currentId = current.parentId
+    }
+    return false
+  }
+
+  async function moveFolder(folderId: string, targetParentId: string | null) {
+    const backend = workspaceStore.backend
+    const manifest = workspaceStore.manifest
+    if (!backend || !manifest) return
+    if (targetParentId === folderId) return
+    if (targetParentId && isFolderDescendant(folderId, targetParentId)) return
+    if (targetParentId !== null && !folderById.value.has(targetParentId)) return
+    const source = folderById.value.get(folderId)
+    if (!source || source.parentId === targetParentId) return
+
+    await backend.moveFolder(folderId, targetParentId)
+    const moved = _extractFolder(manifest, folderId)
+    if (!moved) return
+    moved.parentId = targetParentId
+    if (targetParentId) {
+      folderById.value.get(targetParentId)?.children.push(moved)
+    } else {
+      manifest.tree.push(moved)
+      manifest.rootOrder.push(folderId)
+    }
+    void workspaceStore.refreshSidebarNotePreviews()
+  }
+
+  async function moveFolderToPosition(
+    folderId: string,
+    targetId: string,
+    position: 'before' | 'after',
+    targetParentId: string | null,
+  ) {
+    const backend = workspaceStore.backend
+    const manifest = workspaceStore.manifest
+    if (!backend || !manifest || folderId === targetId) return
+    if (!folderById.value.has(folderId)) return
+    if (targetParentId === folderId) return
+    if (targetParentId && isFolderDescendant(folderId, targetParentId)) return
+
+    if (targetParentId === null) {
+      if (!manifest.rootOrder.includes(targetId)) return
+    } else {
+      const targetParent = folderById.value.get(targetParentId)
+      if (!targetParent?.children.some((f) => f.id === targetId)) return
+    }
+
+    await backend.moveFolder(folderId, targetParentId)
+    const targetParent = targetParentId !== null ? folderById.value.get(targetParentId) : null
+    if (targetParentId !== null && !targetParent) {
+      await workspaceStore.refreshManifest()
+      return
+    }
+    const moved = _extractFolder(manifest, folderId)
+    if (!moved) return
+    moved.parentId = targetParentId
+
+    if (targetParentId === null) {
+      const targetIdx = manifest.rootOrder.indexOf(targetId)
+      manifest.tree.push(moved)
+      if (targetIdx === -1) {
+        manifest.rootOrder.push(folderId)
+      } else {
+        const insertIdx = position === 'after' ? targetIdx + 1 : targetIdx
+        manifest.rootOrder.splice(insertIdx, 0, folderId)
+      }
+    } else if (targetParent) {
+      const targetIdx = targetParent.children.findIndex((f) => f.id === targetId)
+      if (targetIdx === -1) {
+        targetParent.children.push(moved)
+      } else {
+        const insertIdx = position === 'after' ? targetIdx + 1 : targetIdx
+        targetParent.children.splice(insertIdx, 0, moved)
+      }
+    }
+
+    try {
+      await backend.saveManifest(manifest)
+    } catch (error) {
+      await workspaceStore.refreshManifest().catch(() => {})
+      throw error
+    }
+    void workspaceStore.refreshSidebarNotePreviews()
+  }
+
   async function moveNote(noteId: string, targetFolderId: string | null) {
     const backend = workspaceStore.backend
     if (!backend || !workspaceStore.manifest) return
@@ -290,13 +385,10 @@ export const useTreeStore = defineStore('tree', () => {
     } else {
       const folder = folderById.value.get(targetParentId)
       if (!folder) return
-      const container = folder.notes as NoteMeta[]
-      const fromIdx = container.findIndex((n) => n.id === itemId)
-      const targetIdx = container.findIndex((n) => n.id === targetId)
-      if (fromIdx === -1 || targetIdx === -1 || fromIdx === targetIdx) return
-      const adjustedTarget = position === 'after' ? targetIdx + 1 : targetIdx
-      const reordered = moveItemInArray(container, itemId, adjustedTarget)
-      folder.notes.splice(0, folder.notes.length, ...reordered)
+      const reordered =
+        _reorderInList(folder.notes, itemId, targetId, position) ||
+        _reorderInList(folder.children, itemId, targetId, position)
+      if (!reordered) return
     }
     await backend.saveManifest(manifest)
   }
@@ -366,7 +458,7 @@ export const useTreeStore = defineStore('tree', () => {
     return null
   }
 
-  return { tree, folderById, noteById, resolveNoteIdByTitle, createFolder, renameFolder, deleteFolder, createNote, createNotebook, createNoteFromTemplate, renameNote, syncNoteMeta, deleteNote, moveNote, moveNoteToPosition, reorderItem, setSidebarNoteOrder, restoreFromTrash, permanentlyDeleteFromTrash, emptyTrash }
+  return { tree, folderById, noteById, resolveNoteIdByTitle, isFolderDescendant, createFolder, renameFolder, deleteFolder, moveFolder, moveFolderToPosition, createNote, createNotebook, createNoteFromTemplate, renameNote, syncNoteMeta, deleteNote, moveNote, moveNoteToPosition, reorderItem, setSidebarNoteOrder, restoreFromTrash, permanentlyDeleteFromTrash, emptyTrash }
 })
 
 // --- tree mutation helpers ---
@@ -398,6 +490,37 @@ function _findNoteInTree(tree: FolderMeta[], noteId: string): NoteMeta | null {
     const note = node.notes.find(n => n.id === noteId)
     if (note) return note
     const found = _findNoteInTree(node.children, noteId)
+    if (found) return found
+  }
+  return null
+}
+
+function _reorderInList<T extends { id: string }>(
+  list: T[],
+  itemId: string,
+  targetId: string,
+  position: 'before' | 'after',
+): boolean {
+  const fromIdx = list.findIndex((item) => item.id === itemId)
+  const targetIdx = list.findIndex((item) => item.id === targetId)
+  if (fromIdx === -1 || targetIdx === -1) return false
+  if (fromIdx === targetIdx) return true
+  const adjustedTarget = position === 'after' ? targetIdx + 1 : targetIdx
+  const reordered = moveItemInArray(list, itemId, adjustedTarget)
+  list.splice(0, list.length, ...reordered)
+  return true
+}
+
+function _extractFolder(manifest: { tree: FolderMeta[]; rootOrder: string[] }, folderId: string): FolderMeta | null {
+  manifest.rootOrder = manifest.rootOrder.filter(id => id !== folderId)
+  return _extractFolderFromTree(manifest.tree, folderId)
+}
+
+function _extractFolderFromTree(tree: FolderMeta[], folderId: string): FolderMeta | null {
+  const idx = tree.findIndex(f => f.id === folderId)
+  if (idx !== -1) return tree.splice(idx, 1)[0]
+  for (const node of tree) {
+    const found = _extractFolderFromTree(node.children, folderId)
     if (found) return found
   }
   return null

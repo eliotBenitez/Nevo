@@ -24,7 +24,10 @@ describe('classifyAiError', () => {
 
   it.each([
     ['HTTP status client error (429 Too Many Requests) for url (https://openrouter.ai/api/v1/chat/completions)', 'rateLimit'],
+    ['HTTP 429: Rate limit reached', 'rateLimit'],
     ['HTTP status client error (401 Unauthorized) for url (https://openrouter.ai/api/v1/chat/completions)', 'auth'],
+    ['HTTP 401: invalid x-api-key', 'auth'],
+    ['HTTP 403: Permission denied', 'auth'],
     ['HTTP status client error (403 Forbidden) for url (https://api.groq.com/openai/v1/models)', 'auth'],
   ])('%s', (msg, kind) => {
     expect(classifyAiError(msg)).toBe(kind)

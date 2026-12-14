@@ -134,7 +134,7 @@ const documentToggles = [
 
       <DocxStepper
         :label="t('export.fontSize')"
-        :value="`${fontSize}pt`"
+        :value="`${fontSize} pt`"
         :can-decrement="fontSize > 9"
         :can-increment="fontSize < 16"
         @decrement="fontSize = Math.max(9, fontSize - 1)"

@@ -9,6 +9,7 @@ const EMPTY_PLUGIN_CONTRIBUTIONS: NevoSandboxUiContributionSnapshot = {
   workspaceViews: [],
   sidebarItems: [],
   modals: [],
+  settingsActions: [],
 }
 
 interface PluginRuntimeEditorSetup {
@@ -162,6 +163,16 @@ export function useEditorPluginRuntime(options: EditorPluginRuntimeOptions) {
     ) ?? null
   }
 
+  async function dispatchPluginSettingsAction(
+    pluginId: string,
+    actionId: string,
+  ): Promise<unknown> {
+    return options.core.pluginHost?.dispatchSandboxSettingsAction(
+      pluginId,
+      actionId,
+    ) ?? null
+  }
+
   return {
     initialized,
     paused,
@@ -171,5 +182,6 @@ export function useEditorPluginRuntime(options: EditorPluginRuntimeOptions) {
     startMarketplaceGuard,
     dispose,
     dispatchPluginUiEvent,
+    dispatchPluginSettingsAction,
   }
 }

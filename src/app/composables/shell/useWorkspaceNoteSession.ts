@@ -41,13 +41,16 @@ export function useWorkspaceNoteSession(options: UseWorkspaceNoteSessionOptions)
     const noteBeforeSave = noteStore.activeNote
     historyRouteReady.value = !isHistoryRoute
     await finalizeActiveRecording()
-    // Flush any pending edits on the note we're navigating away from before
-    // resetting/loading state below. This must happen centrally here (rather
-    // than relying solely on the individual navigation helpers like openNote/
-    // openFolder) so that navigation paths which bypass those helpers (browser
-    // back/forward, restored routes, programmatic router changes) don't drop
-    // in-flight drafts. flushSave() is a no-op when there's nothing dirty.
-    await flushSave()
+    // For normal note-to-note switches, flush the editor session and snapshot
+    // into memory/cache immediately while saving to disk in the background so
+    // loading the target note is not blocked on save_note IPC. History routes
+    // and leaving notes still await a full durable flush.
+    const isNoteSwitch = !isHistoryPath && Boolean(noteId) && Boolean(noteStore.activeNote) && noteStore.activeNote?.id !== String(noteId)
+    if (isNoteSwitch) {
+      await noteStore.flushNoteInBackground()
+    } else {
+      await flushSave()
+    }
     if (revision !== noteRouteRevision) return
     if (isHistoryPath && noteBeforeSave
       && noteStore.activeNote?.id === noteBeforeSave.id

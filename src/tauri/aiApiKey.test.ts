@@ -18,6 +18,9 @@ describe('aiApiKey', () => {
 
     await deleteAiApiKey()
     expect(invoke).toHaveBeenCalledWith('ai_api_key_delete')
+
+    await deleteAiApiKey('https://api.anthropic.com/v1')
+    expect(invoke).toHaveBeenCalledWith('ai_api_key_delete', { baseUrl: 'https://api.anthropic.com/v1' })
   })
 
   it('never reads the key back through the generic secure store', async () => {

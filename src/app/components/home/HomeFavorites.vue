@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import NvNoteIcon from '../../../ui/primitives/NvNoteIcon.vue'
+import HomeItemIcon from './HomeItemIcon.vue'
 import type { WorkspaceHomeItem } from '../../composables/useWorkspaceHome'
 
 defineProps<{
@@ -51,7 +51,7 @@ function itemType(item: WorkspaceHomeItem) {
           @click="emit('open-item', item)"
         >
           <span class="workspace-home__favorite-icon tw:grid tw:w-5 tw:h-5 tw:flex-none tw:place-items-center tw:text-accent">
-            <NvNoteIcon :value="item.icon" :size="16" />
+            <HomeItemIcon :item="item" :size="16" />
           </span>
           <span class="workspace-home__favorite-copy tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-[3px]">
             <strong class="tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap tw:text-sm tw:font-[550]">{{ item.title }}</strong>

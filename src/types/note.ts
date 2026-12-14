@@ -6,12 +6,38 @@ import type { NoteType, NoteStatus } from '@nevo/editor/types/noteQuery'
 
 export type { BlockNode, NoteType, NoteStatus }
 
+export type NotePropertyHue = 'rose' | 'amber' | 'sage' | 'mist' | 'plum'
+
+export type NoteCustomPropertyType =
+  | 'text'
+  | 'number'
+  | 'date'
+  | 'checkbox'
+  | 'multi_select'
+  | 'note_link'
+
+export type NoteCustomPropertyValue =
+  | string
+  | number
+  | boolean
+  | string[]
+  | null
+
+export interface NoteCustomProperty {
+  id: string
+  key: string
+  type: NoteCustomPropertyType
+  value: NoteCustomPropertyValue
+  hue?: NotePropertyHue | null
+}
+
 export interface NoteProperties {
   [key: string]: unknown
   type: NoteType | null
   tags: string[]
   date: string | null
   status: NoteStatus | null
+  custom?: NoteCustomProperty[]
 }
 
 export interface NoteDocument {
@@ -49,7 +75,7 @@ export interface SidebarNotePreview {
   updatedAt: string
   tags: string[]
   previewText: string
-  /** Present only for handwritten notebooks (`list_sidebar_note_previews`). */
+  /** Present for handwritten notebooks (`list_sidebar_note_previews`). */
   documentKind?: 'notebook'
   /** Page count of a notebook, which has no text to preview. */
   notebookPageCount?: number

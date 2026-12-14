@@ -6,7 +6,7 @@
 
 import type { NoteDocument } from '../../types/note'
 
-const DEFAULT_LIMIT = 5
+const DEFAULT_LIMIT = 25
 
 interface CacheEntry {
   handleKey: string

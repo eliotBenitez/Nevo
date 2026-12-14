@@ -100,6 +100,9 @@ function onWindowPointerDown() {
 
 function activateDesktopSection(sectionId: SettingsSectionId) {
   settingsSearch.value = ''
+  if (!isKeyboardNavigation && document.activeElement instanceof HTMLElement && document.activeElement.classList.contains('settings-nav-item')) {
+    document.activeElement.blur()
+  }
   if (props.section !== sectionId) {
     void router.replace(settingsPath(sectionId))
   }

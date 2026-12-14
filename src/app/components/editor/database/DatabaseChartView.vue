@@ -163,6 +163,7 @@ async function render() {
       actions: false,
       renderer: 'svg',
       theme: isDark.value ? 'dark' : undefined,
+      ast: true,
     })
     if (generation !== renderGeneration) {
       result.view.finalize()

@@ -13,6 +13,8 @@ import { HTML_BLOCK_DEFAULT_HEIGHT } from '@nevo/editor/schema/htmlBlock'
 import type { EditorCore } from './useEditorCore'
 import { emptyQueryBlockData, type QueryBlockData } from '@nevo/editor/schema/queryBlockData'
 
+const ACTIVE_MARK_NAMES = ['strong', 'em', 'strike', 'underline', 'code', 'link', 'superscript', 'subscript', 'highlight', 'text_color'] as const
+
 export interface OverlayPosition {
   top: number
   left: number
@@ -344,16 +346,16 @@ export function useEditorOverlays(
   }
 
   function updateActiveMarks(view: EditorView) {
-    const markNames = ['strong', 'em', 'strike', 'underline', 'code', 'link', 'superscript', 'subscript', 'highlight', 'text_color']
     const { selection, storedMarks } = view.state
+    const emptyMarks = selection.empty ? (storedMarks ?? selection.$from.marks()) : null
     const current = activeMarkNames.value
     let next: Set<string> | null = null
     let changed = false
-    for (const name of markNames) {
+    for (const name of ACTIVE_MARK_NAMES) {
       const markType = view.state.schema.marks[name]
       if (!markType) continue
-      const isActive = selection.empty
-        ? markType.isInSet(storedMarks ?? selection.$from.marks()) !== null
+      const isActive = emptyMarks !== null
+        ? markType.isInSet(emptyMarks) !== null
         : view.state.doc.rangeHasMark(selection.from, selection.to, markType)
       if (isActive !== current.has(name)) changed = true
       if (isActive) {

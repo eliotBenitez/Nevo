@@ -2,6 +2,7 @@ import { Plugin, PluginKey } from 'prosemirror-state'
 import type { Transaction } from 'prosemirror-state'
 import { Decoration, DecorationSet } from 'prosemirror-view'
 import type { Node } from 'prosemirror-model'
+import { isPureInlineTextTransaction } from './stepPredicates'
 
 export const headingFoldingKey = new PluginKey('headingFolding')
 
@@ -15,6 +16,7 @@ export const headingFoldingKey = new PluginKey('headingFolding')
  * document): a heading is affected if one appears in any old or new range.
  */
 function transactionAffectsHeadings(tr: Transaction): boolean {
+  if (isPureInlineTextTransaction(tr)) return false
   let affects = false
   let before = tr.before
   for (let i = 0; i < tr.steps.length; i += 1) {

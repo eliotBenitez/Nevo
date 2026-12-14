@@ -1,17 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { freeOpenRouterModels, isOpenRouterUrl, OPENROUTER_BASE_URL } from './openrouter'
-
-describe('isOpenRouterUrl', () => {
-  it.each([
-    [OPENROUTER_BASE_URL, true],
-    ['https://OpenRouter.ai/api/v1/', true],
-    ['https://openrouter.ai.evil.com/v1', false],
-    ['http://localhost:1234/v1', false],
-    ['not a url', false],
-  ])('%s', (url, expected) => {
-    expect(isOpenRouterUrl(url)).toBe(expected)
-  })
-})
+import { freeOpenRouterModels } from './openrouter'
 
 describe('freeOpenRouterModels', () => {
   it('keeps only :free variants, sorted', () => {

@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <div ref="surfaceRef" class="docx-preview__surface tw:flex tw:h-full tw:w-full tw:flex-col tw:items-center tw:gap-5 tw:overflow-auto tw:bg-transparent tw:px-5 tw:py-10">
+        <div ref="surfaceRef" class="docx-preview__surface tw:flex tw:h-full tw:w-full tw:flex-col tw:items-center tw:gap-5 tw:overflow-auto tw:bg-transparent tw:px-5 tw:py-10 tw:[&>*:last-child]:mb-6">
           <!-- Live Sheets Simulation -->
           <div
             v-for="page in pages"

@@ -64,7 +64,7 @@ pub(super) fn apply_ai(settings: &mut WorkspaceSettings, object: &Map<String, Va
     settings.ai.api_kind = ai
         .get("apiKind")
         .and_then(|value| value.as_str())
-        .filter(|value| matches!(*value, "ollama" | "openai"))
+        .filter(|value| matches!(*value, "ollama" | "openai" | "anthropic" | "gemini"))
         .unwrap_or("ollama")
         .to_string();
 }

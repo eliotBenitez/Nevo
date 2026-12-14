@@ -343,14 +343,20 @@ data directly in the SVG or use Tier 2.
 ## Workspace views and modals
 
 They use the same iframe security model, but the host mounts them in a route or
-modal surface.
+modal surface. `workspaceView` routes support `:param` segments (for example
+`/workspace/plugin/${api.pluginId}/boards/:boardId`), and `definePluginView()`
+provides bidirectional RPC (`invoke()`, `emit()`, `openModal()`, `closeModal()`,
+and `onContext()` with `route` and `params`).
 
 ```ts
 api.workspaceView({
   id: `${api.pluginId}.report`,
   title: 'Report',
-  route: `/workspace/plugin/${api.pluginId}/report`,
+  route: `/workspace/plugin/${api.pluginId}/report/:reportId`,
   source: 'views/report.html',
+}, async (input) => {
+  // Handled when the iframe calls `api.invoke(type, payload)`
+  return { ok: true, input }
 })
 
 api.modal({
@@ -359,18 +365,21 @@ api.modal({
 })
 ```
 
+A Worker handler with `ui.iframe` can also call `api.ui.openModal(modalId)` and
+`api.ui.closeModal()`, and with `ui.navigation` can call `api.ui.navigate(route)`.
+
 A sidebar item only opens a route inside its own plugin's namespace:
 
 ```ts
 api.sidebarItem({
   id: `${api.pluginId}.report-link`,
   title: 'Report',
-  route: `/workspace/plugin/${api.pluginId}/report`,
+  route: `/workspace/plugin/${api.pluginId}/report/overview`,
 })
 ```
 
-The desktop host supports these surfaces. Android/iOS return an explicit
-`unsupported` until a separate E2E contract exists for mobile.
+Both desktop and mobile hosts support these surfaces when served from a valid
+plugin code session URL.
 
 ## Accessibility checklist
 

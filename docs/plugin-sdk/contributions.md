@@ -79,6 +79,7 @@ does not "skip" just one incorrect registration.
 | `api.workspaceView()` | `ui.iframe` | `id`, `source`, route fields | Optional |
 | `api.sidebarItem()` | `ui.contributions` | `id`, route fields | Optional |
 | `api.modal()` | `ui.iframe` | `id`, `source` | Optional |
+| `api.settingsAction()` | `ui.contributions` | `id`, `title`, `description?`, `variant?`, `order?` | Required |
 | `api.onEditorEvent()` | `runtime.events` | `id`, `event` | Required |
 
 ## Commands, keymaps and actions

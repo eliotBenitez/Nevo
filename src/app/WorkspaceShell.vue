@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, ref, toRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, toRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { History, Menu, PanelLeft, Settings2 } from '../ui/icons'
 import { useI18n } from 'vue-i18n'
 import WindowControls from '../ui/primitives/WindowControls.vue'
-import WorkspaceRightPanel from './components/WorkspaceRightPanel.vue'
-import AiChatHost from './components/ai-chat/AiChatHost.vue'
+const WorkspaceRightPanel = defineAsyncComponent(() => import('./components/WorkspaceRightPanel.vue'))
+const AiChatHost = defineAsyncComponent(() => import('./components/ai-chat/AiChatHost.vue'))
 import WorkspaceSidebar from './components/WorkspaceSidebar.vue'
 import WorkspaceDrawer from './components/WorkspaceDrawer.vue'
 import WorkspaceHome from './components/WorkspaceHome.vue'
-import WorkspaceHomeFavoritesManager from './components/WorkspaceHomeFavoritesManager.vue'
-import MobileBoardsView from './components/mobile/MobileBoardsView.vue'
-import MobileBottomNav from './components/mobile/MobileBottomNav.vue'
-import MobileEditorHeader from './components/mobile/MobileEditorHeader.vue'
-import MobileLibraryView from './components/mobile/MobileLibraryView.vue'
-import MobileMoreView from './components/mobile/MobileMoreView.vue'
+const WorkspaceHomeFavoritesManager = defineAsyncComponent(() => import('./components/WorkspaceHomeFavoritesManager.vue'))
+const MobileBoardsView = defineAsyncComponent(() => import('./components/mobile/MobileBoardsView.vue'))
+const MobileBottomNav = defineAsyncComponent(() => import('./components/mobile/MobileBottomNav.vue'))
+const MobileEditorHeader = defineAsyncComponent(() => import('./components/mobile/MobileEditorHeader.vue'))
+const MobileLibraryView = defineAsyncComponent(() => import('./components/mobile/MobileLibraryView.vue'))
+const MobileMoreView = defineAsyncComponent(() => import('./components/mobile/MobileMoreView.vue'))
 import MobileNoteDetailsView from './components/mobile/MobileNoteDetailsView.vue'
 import SandboxPluginFrame from './components/plugins/SandboxPluginFrame.vue'
-import WorkspacePluginModal from './components/WorkspacePluginModal.vue'
+const WorkspacePluginModal = defineAsyncComponent(() => import('./components/WorkspacePluginModal.vue'))
+import { isPluginFrameUrl } from '@nevo/editor/plugin-host/pluginFrameUrl'
+import { registerPluginShellHandlers } from '../core/plugins/pluginUiBridge'
 const WorkspaceNoteHost = defineAsyncComponent(() => import('./components/WorkspaceNoteHost.vue'))
 const WorkspaceArchiveView = defineAsyncComponent(() => import('./components/archive/WorkspaceArchiveView.vue'))
 const PdfPreviewModal = defineAsyncComponent(() => import('./components/PdfPreviewModal.vue'))
@@ -26,13 +28,13 @@ const DocxPreviewModal = defineAsyncComponent(() => import('./components/DocxPre
 const WorkspaceSettingsView = defineAsyncComponent(() => import('./components/settings/WorkspaceSettingsView.vue'))
 const ObsidianImportModal = defineAsyncComponent(() => import('./components/ObsidianImportModal.vue'))
 const NotionImportModal = defineAsyncComponent(() => import('./components/NotionImportModal.vue'))
-import WorkspaceRenameModal from './components/WorkspaceRenameModal.vue'
-import UpdateDialog from './components/UpdateDialog.vue'
+const WorkspaceRenameModal = defineAsyncComponent(() => import('./components/WorkspaceRenameModal.vue'))
+const UpdateDialog = defineAsyncComponent(() => import('./components/UpdateDialog.vue'))
 const TemplatePickerModal = defineAsyncComponent(() => import('./components/templates/TemplatePickerModal.vue'))
 import TitleBarSearch from './components/TitleBarSearch.vue'
-import WorkspaceSearchOverlay from './components/WorkspaceSearchOverlay.vue'
-import ProductTourOverlay from '../features/onboarding/tour/ProductTourOverlay.vue'
-import FirstUseHintPopover from '../features/onboarding/hints/FirstUseHintPopover.vue'
+const WorkspaceSearchOverlay = defineAsyncComponent(() => import('./components/WorkspaceSearchOverlay.vue'))
+const ProductTourOverlay = defineAsyncComponent(() => import('../features/onboarding/tour/ProductTourOverlay.vue'))
+const FirstUseHintPopover = defineAsyncComponent(() => import('../features/onboarding/hints/FirstUseHintPopover.vue'))
 import TitleBarTabs from './components/TitleBarTabs.vue'
 const GraphView = defineAsyncComponent(() => import('../features/graph/GraphView.vue'))
 const KanbanView = defineAsyncComponent(() => import('../features/databases/kanban/KanbanView.vue'))
@@ -126,6 +128,10 @@ const editorPaneRef = ref<{
     contributionId: string,
     event: { type: string; payload: unknown },
   ) => Promise<unknown>
+  dispatchPluginSettingsAction?: (
+    pluginId: string,
+    actionId: string,
+  ) => Promise<unknown>
   openFindInNote?: (withReplace?: boolean) => boolean
   toggleDictation?: () => void
 } | null>(null)
@@ -197,14 +203,22 @@ const {
 const { boardModal, createBoard, onBoardCreated, onBoardAction } = useWorkspaceBoardModal({ mobileSidebarOpen, openBoard })
 
 const {
-  pluginUiContributions, pluginUiReady, activePluginModal, activePluginView,
-  updatePluginContributions, handlePluginFrameEvent,
+  pluginUiContributions, pluginUiReady, activePluginModal, activePluginView, activePluginRouteParams,
+  openPluginModal, closePluginModal, updatePluginContributions, handlePluginFrameEvent, handlePluginFrameNotify,
 } = useWorkspacePluginUi({
   route,
   routeState,
   dispatchPluginUiEvent: (pluginId, contributionId, event) =>
     editorPaneRef.value?.dispatchPluginUiEvent?.(pluginId, contributionId, event),
 })
+const unregisterPluginShellHandlers = registerPluginShellHandlers({
+  openRoute,
+  openPluginModal,
+  closePluginModal,
+  dispatchSettingsAction: (pluginId, actionId) =>
+    editorPaneRef.value?.dispatchPluginSettingsAction?.(pluginId, actionId),
+})
+onBeforeUnmount(unregisterPluginShellHandlers)
 function openPluginItem(item: NevoSandboxSidebarItem) { openRoute(item.route) }
 
 const {
@@ -286,6 +300,14 @@ const {
   updateCanvas, updateNotebook, markContentDirty, renameNoteFromAgent,
 } = useWorkspaceNoteSession({ router, route, routeState, flushSave, routeForNote, reportHistorySaveFailure })
 
+watch(searchOverlayOpen, (open) => {
+  if (open && isPhone.value && aiChatStore.open) aiChatStore.setOpen(false)
+})
+
+watch(() => aiChatStore.open, (open) => {
+  if (open && searchOverlayOpen.value) searchOverlayOpen.value = false
+})
+
 watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([enabled, path]) => {
   if (!enabled) {
     flashcardsStore.reset()
@@ -293,6 +315,12 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
     return
   }
   void flashcardsStore.refreshSummary(path)
+}, { immediate: true })
+
+watch(isFlashcardsView, (inFlashcards) => {
+  if (inFlashcards && !flashcardsEnabled.value) {
+    void router.replace('/workspace')
+  }
 }, { immediate: true })
 </script>
 
@@ -499,21 +527,26 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
       >
         <SandboxPluginFrame
           v-if="activePluginView"
+          :key="activePluginView.id"
           :src="activePluginView.frame.source"
           :plugin-id="activePluginView.pluginId"
           :locale="String(locale)"
           :theme="isDarkMode ? 'dark' : 'light'"
-          :supported="!runtime.isMobileRuntime"
+          :route="route.path"
+          :params="activePluginRouteParams"
+          :invoke-handler="(ev) => handlePluginFrameEvent(activePluginView!, ev)"
+          :supported="isPluginFrameUrl(activePluginView.frame.source)"
           :unsupported-label="t('workspace.pluginUi.unsupportedMobile')"
-          @event="handlePluginFrameEvent(activePluginView, $event)"
+          @event="handlePluginFrameNotify(activePluginView, $event)"
         />
         <div v-else class="sandbox-plugin-view__status" role="status">
           {{ t(pluginUiReady ? 'workspace.pluginUi.unavailable' : 'workspace.pluginUi.loading') }}
         </div>
       </section>
+      <!-- Keep WorkspaceNoteHost mounted (hidden) during isSettingsView so PluginSettingsModal can dispatch settingsAction handlers. -->
       <div
-        v-if="isSandboxPluginRoute || (!isGraphView && !isKanbanView && !isDrawView && !isHistoryView && !isHistoryIndex && !(flashcardsEnabled && isFlashcardsView) && !isPdfView && !isSettingsView && !isArchiveView)"
-        v-show="!isSandboxPluginRoute && !isMobilePrimaryView && !mobileNoteDetailsOpen"
+        v-if="isSandboxPluginRoute || isSettingsView || (!isGraphView && !isKanbanView && !isDrawView && !isHistoryView && !isHistoryIndex && !(flashcardsEnabled && isFlashcardsView) && !isPdfView && !isArchiveView)"
+        v-show="!isSandboxPluginRoute && !isSettingsView && !isMobilePrimaryView && !mobileNoteDetailsOpen"
         class="workspace-editor-pane-shell"
       >
         <WorkspaceNoteHost
@@ -530,6 +563,7 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
           :save-status="saveStatus"
           :container-title="containerOverview.title"
           :container-kind="containerOverview.kind"
+          :container-folder-id="containerOverview.folderId"
           :container-items="containerOverview.items"
           :pending-block-target="pendingBlockTarget"
           :pending-draw-update="pendingDrawUpdate"
@@ -544,6 +578,8 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
           @change-view="changeNoteView"
           @content-dirty="markContentDirty"
           @create-note="createNote"
+          @create-folder="() => createFolder(activeFolderId ?? undefined)"
+          @open-home="openWorkspaceHome"
           @consumed-pending-target="consumePendingBlockTarget"
           @consumed-draw-update="consumePendingDrawUpdate"
           @open-note="openNote"
@@ -566,6 +602,7 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
         />
       </div>
       <AiChatHost
+        v-if="settings.ai.enabled && !isSettingsView"
         :active-note-id="activeNoteId"
         :right-panel-visible="rightPanelVisible"
         :bottom-nav-visible="showMobileBottomNav"
@@ -716,11 +753,13 @@ watch(() => [flashcardsEnabled.value, workspaceStore.activePath] as const, ([ena
 
   <WorkspacePluginModal
     v-if="activePluginModal"
+    :key="activePluginModal.id"
     :modal="activePluginModal"
     :is-dark="isDarkMode"
-    :supported="!runtime.isMobileRuntime"
+    :supported="isPluginFrameUrl(activePluginModal.frame.source)"
+    :invoke-handler="(ev) => handlePluginFrameEvent(activePluginModal!, ev)"
     @close="activePluginModal = null"
-    @event="handlePluginFrameEvent(activePluginModal, $event)"
+    @event="handlePluginFrameNotify(activePluginModal, $event)"
   />
 
   <UpdateDialog />

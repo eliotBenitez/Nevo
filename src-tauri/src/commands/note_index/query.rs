@@ -53,6 +53,20 @@ pub struct NoteSortRule {
     pub direction: String,
 }
 
+fn default_property_op() -> String {
+    "eq".to_string()
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NotePropertyFilter {
+    pub key: String,
+    #[serde(default = "default_property_op")]
+    pub op: String,
+    #[serde(default)]
+    pub value: String,
+}
+
 #[derive(Clone, Debug, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct NoteQueryFilters {
@@ -78,6 +92,8 @@ pub struct NoteQueryFilters {
     pub folder_path_prefix: Option<String>,
     #[serde(default)]
     pub include_subtree: bool,
+    #[serde(default)]
+    pub property_filters: Vec<NotePropertyFilter>,
 }
 
 #[derive(Clone, Debug, Deserialize, Default)]
@@ -152,23 +168,35 @@ pub(crate) fn query_notes_impl(
     Ok(rows)
 }
 
+fn build_tag_or_property_clause(tag: &str, params: &mut Vec<Box<dyn ToSql>>) -> String {
+    if let Some((raw_k, raw_v)) = tag.split_once(':') {
+        let key_lower = raw_k.trim().to_lowercase();
+        let val_lower = raw_v.trim().to_lowercase();
+        if !key_lower.is_empty() && !val_lower.is_empty() {
+            params.push(Box::new(tag.to_string()));
+            params.push(Box::new(key_lower));
+            params.push(Box::new(val_lower));
+            return "(note_id IN (SELECT note_id FROM note_tags WHERE tag = ?) OR EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND p.value_text_lower = ?))".to_string();
+        }
+    }
+    params.push(Box::new(tag.to_string()));
+    "note_id IN (SELECT note_id FROM note_tags WHERE tag = ?)".to_string()
+}
+
 fn build_where(filters: &NoteQueryFilters) -> (String, Vec<Box<dyn ToSql>>) {
     let mut clauses: Vec<String> = Vec::new();
     let mut params: Vec<Box<dyn ToSql>> = Vec::new();
 
     if !filters.tags_any.is_empty() {
-        let placeholders = repeat_placeholders(filters.tags_any.len());
-        clauses.push(format!(
-            "note_id IN (SELECT note_id FROM note_tags WHERE tag IN ({placeholders}))"
-        ));
+        let mut parts = Vec::with_capacity(filters.tags_any.len());
         for tag in &filters.tags_any {
-            params.push(Box::new(tag.clone()));
+            parts.push(build_tag_or_property_clause(tag, &mut params));
         }
+        clauses.push(format!("({})", parts.join(" OR ")));
     }
 
     for tag in &filters.tags_all {
-        clauses.push("note_id IN (SELECT note_id FROM note_tags WHERE tag = ?)".to_string());
-        params.push(Box::new(tag.clone()));
+        clauses.push(build_tag_or_property_clause(tag, &mut params));
     }
 
     if let Some(status) = &filters.status {
@@ -207,6 +235,89 @@ fn build_where(filters: &NoteQueryFilters) -> (String, Vec<Box<dyn ToSql>>) {
         }
     }
 
+    for prop in &filters.property_filters {
+        let key_lower = prop.key.trim().to_lowercase();
+        if key_lower.is_empty() {
+            continue;
+        }
+        let val_trimmed = prop.value.trim();
+        let val_lower = val_trimmed.to_lowercase();
+
+        match prop.op.as_str() {
+            "is_true" => {
+                clauses.push(
+                    "EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND p.value_text_lower = 'true')".to_string(),
+                );
+                params.push(Box::new(key_lower));
+            }
+            "is_false" => {
+                clauses.push(
+                    "EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND p.value_text_lower = 'false')".to_string(),
+                );
+                params.push(Box::new(key_lower));
+            }
+            "contains" => {
+                clauses.push(
+                    "EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND p.value_text_lower LIKE ? ESCAPE '\\')".to_string(),
+                );
+                params.push(Box::new(key_lower));
+                params.push(Box::new(format!("%{}%", escape_like(&val_lower))));
+            }
+            "gt" => {
+                if let Ok(num) = val_trimmed.parse::<f64>() {
+                    if num.is_finite() {
+                        clauses.push(
+                            "EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND p.value_num IS NOT NULL AND p.value_num > ?)".to_string(),
+                        );
+                        params.push(Box::new(key_lower));
+                        params.push(Box::new(num));
+                        continue;
+                    }
+                }
+                clauses.push(
+                    "EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND p.value_text_lower != '' AND p.value_text_lower > ?)".to_string(),
+                );
+                params.push(Box::new(key_lower));
+                params.push(Box::new(val_lower));
+            }
+            "lt" => {
+                if let Ok(num) = val_trimmed.parse::<f64>() {
+                    if num.is_finite() {
+                        clauses.push(
+                            "EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND p.value_num IS NOT NULL AND p.value_num < ?)".to_string(),
+                        );
+                        params.push(Box::new(key_lower));
+                        params.push(Box::new(num));
+                        continue;
+                    }
+                }
+                clauses.push(
+                    "EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND p.value_text_lower != '' AND p.value_text_lower < ?)".to_string(),
+                );
+                params.push(Box::new(key_lower));
+                params.push(Box::new(val_lower));
+            }
+            _ => {
+                if let Ok(num) = val_trimmed.parse::<f64>() {
+                    if num.is_finite() {
+                        clauses.push(
+                            "EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND (p.value_text_lower = ? OR p.value_num = ?))".to_string(),
+                        );
+                        params.push(Box::new(key_lower));
+                        params.push(Box::new(val_lower));
+                        params.push(Box::new(num));
+                        continue;
+                    }
+                }
+                clauses.push(
+                    "EXISTS (SELECT 1 FROM note_properties p WHERE p.note_id = notes_index.note_id AND p.prop_key_lower = ? AND p.value_text_lower = ?)".to_string(),
+                );
+                params.push(Box::new(key_lower));
+                params.push(Box::new(val_lower));
+            }
+        }
+    }
+
     let where_clause = if clauses.is_empty() {
         String::new()
     } else {
@@ -224,7 +335,7 @@ fn repeat_placeholders(count: usize) -> String {
 
 /// Escapes SQLite `LIKE` metacharacters (`\`, `%`, `_`) so a folder title
 /// containing them is matched literally rather than as a wildcard.
-fn escape_like(value: &str) -> String {
+pub(super) fn escape_like(value: &str) -> String {
     value
         .replace('\\', "\\\\")
         .replace('%', "\\%")
@@ -883,5 +994,171 @@ mod tests {
             !result.iter().any(|row| row.note_id == created.id),
             "note cascaded into trash by a recursive folder delete must not remain indexed"
         );
+    }
+
+    #[test]
+    fn filters_query_notes_by_custom_property_rules() {
+        let workspace = TestWorkspace::new();
+        let path = workspace.path_string();
+
+        let mut note_a = crate::commands::note::create_note_impl(
+            path.clone(),
+            None,
+            "High Score".to_string(),
+            "📄".to_string(),
+        )
+        .expect("create note A");
+        let mut extra_a = serde_json::Map::new();
+        extra_a.insert(
+            "custom".to_string(),
+            serde_json::json!([
+                { "id": "p1", "key": "Score", "type": "number", "value": 90 },
+                { "id": "p2", "key": "Reviewed", "type": "checkbox", "value": true },
+                { "id": "p3", "key": "Owner", "type": "text", "value": "Alice" }
+            ]),
+        );
+        note_a.properties = Some(NoteProperties {
+            note_type: None,
+            tags: vec![],
+            date: None,
+            status: None,
+            extra: extra_a,
+        });
+        upsert_note_document(&path, &note_a, "").expect("upsert note A");
+
+        let mut note_b = crate::commands::note::create_note_impl(
+            path.clone(),
+            None,
+            "Low Score".to_string(),
+            "📄".to_string(),
+        )
+        .expect("create note B");
+        let mut extra_b = serde_json::Map::new();
+        extra_b.insert(
+            "custom".to_string(),
+            serde_json::json!([
+                { "id": "p1", "key": "Score", "type": "number", "value": 30 },
+                { "id": "p2", "key": "Reviewed", "type": "checkbox", "value": false }
+            ]),
+        );
+        note_b.properties = Some(NoteProperties {
+            note_type: None,
+            tags: vec![],
+            date: None,
+            status: None,
+            extra: extra_b,
+        });
+        upsert_note_document(&path, &note_b, "").expect("upsert note B");
+
+        let conn = open_notes_index(std::path::Path::new(&path)).expect("open index");
+        mark_backfilled(&conn).expect("mark backfilled");
+        drop(conn);
+
+        let rows = query_notes_impl(
+            path.clone(),
+            NoteQueryRequest {
+                filters: NoteQueryFilters {
+                    property_filters: vec![
+                        NotePropertyFilter {
+                            key: "score".to_string(),
+                            op: "gt".to_string(),
+                            value: "50".to_string(),
+                        },
+                        NotePropertyFilter {
+                            key: "reviewed".to_string(),
+                            op: "is_true".to_string(),
+                            value: String::new(),
+                        },
+                        NotePropertyFilter {
+                            key: "owner".to_string(),
+                            op: "contains".to_string(),
+                            value: "ali".to_string(),
+                        },
+                    ],
+                    ..Default::default()
+                },
+                sorts: vec![],
+            },
+        )
+        .expect("query_notes");
+
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].note_id, note_a.id);
+
+        let tag_pair_rows = query_notes_impl(
+            path.clone(),
+            NoteQueryRequest {
+                filters: NoteQueryFilters {
+                    tags_any: vec!["Owner: Alice".to_string()],
+                    tags_all: vec!["Owner: Alice".to_string()],
+                    ..Default::default()
+                },
+                sorts: vec![],
+            },
+        )
+        .expect("query_notes by key:value tag");
+
+        assert_eq!(tag_pair_rows.len(), 1);
+        assert_eq!(tag_pair_rows[0].note_id, note_a.id);
+
+        // Numeric `eq` matches equivalent formatting (80.0 == 80) and `lt` ignores empty values.
+        let mut note_empty = crate::commands::note::create_note_impl(
+            path.clone(),
+            None,
+            "Note Empty Date".to_string(),
+            "📄".to_string(),
+        )
+        .expect("create note_empty");
+        let mut extra_empty = serde_json::Map::new();
+        extra_empty.insert(
+            "custom".to_string(),
+            serde_json::json!([
+                { "id": "p4", "key": "due", "type": "date", "value": "" }
+            ]),
+        );
+        note_empty.properties = Some(NoteProperties {
+            note_type: Some(NoteType::Note),
+            tags: vec![],
+            date: None,
+            status: None,
+            extra: extra_empty,
+        });
+        crate::commands::note_index::index::upsert_note_document(&path, &note_empty, "")
+            .expect("upsert note_empty");
+
+        let eq_rows = query_notes_impl(
+            path.clone(),
+            NoteQueryRequest {
+                filters: NoteQueryFilters {
+                    property_filters: vec![NotePropertyFilter {
+                        key: "score".to_string(),
+                        op: "eq".to_string(),
+                        value: "90.0".to_string(),
+                    }],
+                    ..Default::default()
+                },
+                sorts: vec![],
+            },
+        )
+        .expect("query_notes numeric eq");
+        assert_eq!(eq_rows.len(), 1);
+        assert_eq!(eq_rows[0].note_id, note_a.id);
+
+        let lt_rows = query_notes_impl(
+            path,
+            NoteQueryRequest {
+                filters: NoteQueryFilters {
+                    property_filters: vec![NotePropertyFilter {
+                        key: "due".to_string(),
+                        op: "lt".to_string(),
+                        value: "2026-06-01".to_string(),
+                    }],
+                    ..Default::default()
+                },
+                sorts: vec![],
+            },
+        )
+        .expect("query_notes lt non-empty");
+        assert!(lt_rows.is_empty());
     }
 }

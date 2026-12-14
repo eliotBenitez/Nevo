@@ -69,6 +69,25 @@ export interface DatabaseCleanup {
  * cancels it. Extracted from `useEditorCore` to keep the transaction side effects
  * (asset + database reference cleanup) in one framework-agnostic place.
  */
+function transactionInsertsDatabaseBlock(transaction: Transaction): boolean {
+  if (!Array.isArray(transaction?.steps)) return true
+  for (let i = 0; i < transaction.steps.length; i += 1) {
+    const slice = (transaction.steps[i] as unknown as { slice?: { content?: Node } }).slice
+    if (!slice?.content) continue
+    let found = false
+    slice.content.descendants((node) => {
+      if (found) return false
+      if (node.type.name === 'database_block') {
+        found = true
+        return false
+      }
+      return true
+    })
+    if (found) return true
+  }
+  return false
+}
+
 export function createDatabaseCleanup(): DatabaseCleanup {
   const pendingDeletions = new Set<string>()
   let repository: DatabaseRepository | null = null
@@ -81,7 +100,7 @@ export function createDatabaseCleanup(): DatabaseCleanup {
     for (const databaseId of collectRemovedDatabaseIds(prevDoc, transaction)) {
       pendingDeletions.add(databaseId)
     }
-    if (pendingDeletions.size > 0) {
+    if (pendingDeletions.size > 0 && transactionInsertsDatabaseBlock(transaction)) {
       for (const liveId of collectDatabaseIds(nextDoc)) pendingDeletions.delete(liveId)
     }
   }

@@ -33,6 +33,16 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const graphStore = useGraphStore()
 const treeStore = useTreeStore()
+
+watch(
+  () => props.note?.id,
+  (noteId) => {
+    if (noteId && graphStore.activeNoteId !== noteId) {
+      void graphStore.loadNoteGraph?.(noteId)
+    }
+  },
+  { immediate: true, flush: 'post' },
+)
 const canvasCompRef = ref<{ canvasRef: HTMLCanvasElement | null } | null>(null)
 const containerRef = ref<HTMLDivElement | null>(null)
 

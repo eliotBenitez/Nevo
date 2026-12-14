@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
@@ -10,6 +10,7 @@ import NvSelect from '../../../ui/primitives/NvSelect.vue'
 import NvTextInput from '../../../ui/primitives/NvTextInput.vue'
 import { emptyQueryBlockData } from '@nevo/editor/schema/queryBlockData'
 import en from '../../../locales/en.json'
+import { useTreeStore } from '../../../stores/tree'
 import { useWorkspaceStore } from '../../../stores/workspace'
 import type { FolderMeta, SidebarNotePreview } from '../../../types/note'
 import type { WorkspaceManifest } from '../../../types/workspace'
@@ -215,6 +216,75 @@ describe('EditorQueryPopover', () => {
       .find((select) => select.props('ariaLabel') === en.editor.queryBlock.filters.tagsAny)!
 
     expect(tagsAnySelect.props('options').map((option) => option.value)).toEqual(['legacy-a', 'legacy-b'])
+    wrapper.unmount()
+  })
+
+  it('adds and updates custom property filters', async () => {
+    const onUpdateData = vi.fn()
+    const wrapper = mountPopover(onUpdateData)
+
+    await wrapper.get('[data-testid="query-prop-add-rule"]').trigger('click')
+    expect(onUpdateData.mock.calls[0]?.[0].filters.propertyFilters).toEqual([
+      { key: '', op: 'eq', value: '' },
+    ])
+
+    await wrapper.setProps({ data: onUpdateData.mock.calls[0][0] })
+    await wrapper.get('[data-testid="query-prop-key-0"]').setValue('priority')
+    await wrapper.setProps({ data: onUpdateData.mock.calls[1][0] })
+    await wrapper.get('[data-testid="query-prop-value-0"]').setValue('high')
+
+    expect(onUpdateData.mock.calls[2]?.[0].filters.propertyFilters).toEqual([
+      { key: 'priority', op: 'eq', value: 'high' },
+    ])
+    wrapper.unmount()
+  })
+
+  it('keeps the property key input mounted when rule.key changes', async () => {
+    let latestData = emptyQueryBlockData()
+    latestData.filters.propertyFilters = [{ key: 'p', op: 'eq', value: '' }]
+    const wrapper = mountPopover((next) => {
+      latestData = next
+    }, { data: latestData })
+
+    const inputEl = wrapper.get('[data-testid="query-prop-key-0"]').element as HTMLInputElement
+    await wrapper.get('[data-testid="query-prop-key-0"]').setValue('pr')
+    await wrapper.setProps({ data: latestData })
+
+    expect(wrapper.get('[data-testid="query-prop-key-0"]').element).toBe(inputEl)
+    wrapper.unmount()
+  })
+
+  it('includes workspace property facets as key: value options in tagsAny and resolves note titles', async () => {
+    const treeStore = useTreeStore()
+    treeStore.noteById.set('b9c5d44d-f299-4c91-a406-1d9ad9958fde', {
+      id: 'b9c5d44d-f299-4c91-a406-1d9ad9958fde',
+      title: '00. Карта подготовки и навигация',
+      icon: '🗺️',
+      folderId: null,
+      updatedAt: '2026-12-10T10:00:00Z',
+    })
+
+    const workspaceStore = useWorkspaceStore()
+    const listFacets = vi.fn().mockResolvedValue([
+      { key: 'Приоритет', propType: 'text', values: ['высокий'], count: 1 },
+      { key: '1', propType: 'note_link', values: ['b9c5d44d-f299-4c91-a406-1d9ad9958fde'], count: 1 },
+    ])
+    Object.defineProperty(workspaceStore, 'backend', {
+      configurable: true,
+      get: () => ({ listWorkspacePropertyFacets: listFacets }),
+    })
+
+    const wrapper = mountPopover()
+    await flushPromises()
+
+    const tagsAnySelect = wrapper.findAllComponents(NvSelect)
+      .find((select) => select.props('ariaLabel') === en.editor.queryBlock.filters.tagsAny)!
+    const options = tagsAnySelect.props('options')
+    expect(options).toContainEqual({ value: 'Приоритет: высокий', label: 'Приоритет: высокий' })
+    expect(options).toContainEqual({
+      value: '1: b9c5d44d-f299-4c91-a406-1d9ad9958fde',
+      label: '1: 00. Карта подготовки и навигация',
+    })
     wrapper.unmount()
   })
 })

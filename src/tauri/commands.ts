@@ -12,7 +12,12 @@ import type {
   MarketplaceMigrationBundle,
 } from '../types/workspace'
 import type { FolderMeta, ImportedImageAsset, NoteDocument, NoteSnapshotMeta, NoteSnapshotsEntry, PickedImportedAsset, RestoreNoteSnapshotResult, SidebarNotePreview, VaultManifest } from '../types/note'
-import type { WorkspaceBlockSearchItem } from '../types/search'
+import type {
+  PropertySearchFilter,
+  PropertySearchMatch,
+  WorkspaceBlockSearchItem,
+  WorkspacePropertyFacet,
+} from '../types/search'
 import type { BacklinkRef, GraphEdge } from '../types/graph'
 import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { KanbanBoard, KanbanCard } from '../types/kanban'
@@ -26,6 +31,11 @@ export interface TypstAsset {
   name: string
   bytesBase64?: string
   relPath?: string
+}
+
+export interface PdfPreviewInfo {
+  token: number
+  totalPages: number
 }
 
 /** An export asset supplied as bytes rather than as a workspace-relative
@@ -291,6 +301,9 @@ export const workspaceCommands = {
       method: string
       headers?: Record<string, string>
       bodyBase64?: string
+      auth?:
+        | { type: 'bearer'; secretKey: string }
+        | { type: 'header'; name: string; secretKey: string; prefix?: string }
     },
   ) => invokeCommand<{
     status: number
@@ -373,6 +386,9 @@ export const folderCommands = {
 
   deleteFolder: (workspacePath: string, folderId: string, recursive: boolean) =>
     invokeCommand<void>('delete_folder', { workspacePath, folderId, recursive }),
+
+  moveFolder: (workspacePath: string, folderId: string, targetParentId: string | null) =>
+    invokeCommand<void>('move_folder', { workspacePath, folderId, targetParentId }),
 }
 
 export const noteCommands = {
@@ -503,7 +519,10 @@ export const noteCommands = {
     invokeCommand<boolean>('export_draw_file', bytes, { headers: { 'nv-file-name': encodeURIComponent(defaultFileName) } }),
 
   prepareNotePdfPreview: (workspacePath: string, typstSource: string, assets: TypstAsset[]) =>
-    invokeCommand<{ token: number; totalPages: number }>('prepare_note_pdf_preview', { workspacePath, typstSource, assets }),
+    invokeCommand<PdfPreviewInfo>('prepare_note_pdf_preview', { workspacePath, typstSource, assets }),
+
+  exportCachedPdfPreview: (token: number, defaultFileName: string) =>
+    invokeCommand<boolean>('export_cached_pdf_preview', { token, defaultFileName }),
 
   renderNotePdfPreviewPages: (token: number, start: number, count: number) =>
     invokeCommand<string[]>('render_note_pdf_preview_pages', { token, start, count }),
@@ -640,6 +659,12 @@ export const graphCommands = {
 export const noteQueryCommands = {
   queryNotes: (workspacePath: string, request: NoteQueryRequest) =>
     invokeCommand<NoteRow[]>('query_notes', { workspacePath, request }),
+
+  listWorkspacePropertyFacets: (workspacePath: string) =>
+    invokeCommand<WorkspacePropertyFacet[]>('list_workspace_property_facets', { workspacePath }),
+
+  searchNotesByProperties: (workspacePath: string, filters: PropertySearchFilter[], limit?: number) =>
+    invokeCommand<PropertySearchMatch[]>('search_notes_by_properties', { workspacePath, filters, limit }),
 
   reindexNotes: (workspacePath: string) =>
     invokeCommand<number>('reindex_notes', { workspacePath }),

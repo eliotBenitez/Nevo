@@ -143,4 +143,47 @@ describe('createSaveQueue', () => {
     expect(commit).toHaveBeenCalledWith(0)
     expect(queue.persistedRevision('note-1')).toBe(0)
   })
+
+  it('drainAll waits for all keys and their coalesced follow-up commits, and surfaces failures', async () => {
+    const queue = createSaveQueue()
+    const gateA = deferred<void>()
+    const gateB = deferred<void>()
+    const completed: string[] = []
+
+    const pA1 = queue.enqueue('note-a', 1, async () => {
+      await gateA.promise
+      completed.push('a1')
+    })
+    const pA2 = queue.enqueue('note-a', 2, async () => {
+      completed.push('a2')
+    })
+    const pB1 = queue.enqueue('note-b', 1, async () => {
+      await gateB.promise
+      completed.push('b1')
+    })
+
+    let drained = false
+    const drainPromise = queue.drainAll().then(() => { drained = true })
+    await Promise.resolve()
+    expect(drained).toBe(false)
+
+    gateA.resolve()
+    await Promise.all([pA1, pA2])
+    expect(drained).toBe(false)
+
+    gateB.resolve()
+    await Promise.all([pB1, drainPromise])
+    expect(drained).toBe(true)
+    expect(completed).toEqual(['a1', 'a2', 'b1'])
+
+    const failGate = deferred<void>()
+    const failing = queue.enqueue('note-c', 1, async () => {
+      await failGate.promise
+      throw new Error('bg write failed')
+    }).catch(() => {})
+    const drainErr = queue.drainAll()
+    failGate.resolve()
+    await failing
+    await expect(drainErr).rejects.toThrow('bg write failed')
+  })
 })

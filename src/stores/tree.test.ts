@@ -8,6 +8,9 @@ import { useGraphStore } from './graph'
 
 const mockBackend = vi.hoisted(() => ({
   deleteFolder: vi.fn(async () => {}),
+  moveFolder: vi.fn(async () => {}),
+  saveManifest: vi.fn(async () => {}),
+  listSidebarNotePreviews: vi.fn(async () => []),
   createNotebook: vi.fn(async (_folderId: string | null, _title: string, _icon: string, _paper: 'plain' | 'grid' | 'ruled') => ({
     id: 'created-notebook', title: 'Notebook', icon: '📓', folderId: null,
     createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
@@ -55,6 +58,8 @@ describe('useTreeStore computeds', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     mockBackend.deleteFolder.mockClear()
+    mockBackend.moveFolder.mockClear()
+    mockBackend.saveManifest.mockClear()
   })
 
   it('resolves the root tree in rootOrder, interleaving folders and notes', () => {
@@ -176,6 +181,106 @@ describe('useTreeStore computeds', () => {
       expect(treeStore.resolveNoteIdByTitle('nope')).toBeNull()
       expect(treeStore.resolveNoteIdByTitle('')).toBeNull()
       expect(treeStore.resolveNoteIdByTitle('   ')).toBeNull()
+    })
+  })
+
+  describe('folder move and reorder', () => {
+    it('moves a folder with its nested subfolder and notes into another folder', async () => {
+      const workspaceStore = useWorkspaceStore()
+      workspaceStore.activeHandle = { kind: 'local', path: '/workspace' }
+      const manifest = buildManifest()
+      const f2 = folder('f2', { notes: [note('n-f2', 'f2')] })
+      manifest.tree.push(f2)
+      manifest.rootOrder.push('f2')
+      workspaceStore.manifest = manifest
+      const treeStore = useTreeStore()
+
+      await treeStore.moveFolder('f1', 'f2')
+
+      expect(mockBackend.moveFolder).toHaveBeenCalledWith('f1', 'f2')
+      expect(manifest.rootOrder).toEqual(['rn1', 'rn2', 'f2'])
+      expect(manifest.tree.map(f => f.id)).toEqual(['f2'])
+      expect(f2.children.map(f => f.id)).toEqual(['f1'])
+      expect(f2.children[0].parentId).toBe('f2')
+      expect(f2.children[0].children.map(f => f.id)).toEqual(['child'])
+      expect(f2.children[0].notes.map(n => n.id)).toEqual(['n-f1'])
+    })
+
+    it('moves a subfolder back to root', async () => {
+      const workspaceStore = useWorkspaceStore()
+      workspaceStore.activeHandle = { kind: 'local', path: '/workspace' }
+      const manifest = buildManifest()
+      workspaceStore.manifest = manifest
+      const treeStore = useTreeStore()
+
+      await treeStore.moveFolder('child', null)
+
+      expect(mockBackend.moveFolder).toHaveBeenCalledWith('child', null)
+      expect(manifest.rootOrder).toEqual(['rn1', 'f1', 'rn2', 'child'])
+      expect(manifest.tree.map(f => f.id)).toEqual(['f1', 'child'])
+      expect(treeStore.folderById.get('child')?.parentId).toBeNull()
+      expect(treeStore.folderById.get('f1')?.children).toEqual([])
+    })
+
+    it('rejects moving a folder into itself or its descendant', async () => {
+      const workspaceStore = useWorkspaceStore()
+      workspaceStore.activeHandle = { kind: 'local', path: '/workspace' }
+      workspaceStore.manifest = buildManifest()
+      const treeStore = useTreeStore()
+
+      await treeStore.moveFolder('f1', 'f1')
+      await treeStore.moveFolder('f1', 'child')
+
+      expect(mockBackend.moveFolder).not.toHaveBeenCalled()
+    })
+
+    it('moves a subfolder to a specific root position and saves manifest', async () => {
+      const workspaceStore = useWorkspaceStore()
+      workspaceStore.activeHandle = { kind: 'local', path: '/workspace' }
+      const manifest = buildManifest()
+      workspaceStore.manifest = manifest
+      const treeStore = useTreeStore()
+
+      await treeStore.moveFolderToPosition('child', 'rn1', 'before', null)
+
+      expect(mockBackend.moveFolder).toHaveBeenCalledWith('child', null)
+      expect(mockBackend.saveManifest).toHaveBeenCalledWith(manifest)
+      expect(manifest.rootOrder).toEqual(['child', 'rn1', 'f1', 'rn2'])
+      expect(treeStore.folderById.get('child')?.parentId).toBeNull()
+    })
+
+    it('moves a folder before a subfolder inside another parent', async () => {
+      const workspaceStore = useWorkspaceStore()
+      workspaceStore.activeHandle = { kind: 'local', path: '/workspace' }
+      const manifest = buildManifest()
+      const f2 = folder('f2')
+      manifest.tree.push(f2)
+      manifest.rootOrder.push('f2')
+      workspaceStore.manifest = manifest
+      const treeStore = useTreeStore()
+
+      await treeStore.moveFolderToPosition('f2', 'child', 'before', 'f1')
+
+      expect(mockBackend.moveFolder).toHaveBeenCalledWith('f2', 'f1')
+      expect(mockBackend.saveManifest).toHaveBeenCalledWith(manifest)
+      expect(manifest.rootOrder).toEqual(['rn1', 'f1', 'rn2'])
+      expect(treeStore.folderById.get('f1')?.children.map(f => f.id)).toEqual(['f2', 'child'])
+      expect(treeStore.folderById.get('f2')?.parentId).toBe('f1')
+    })
+
+    it('reorders sibling subfolders inside a parent folder', async () => {
+      const workspaceStore = useWorkspaceStore()
+      workspaceStore.activeHandle = { kind: 'local', path: '/workspace' }
+      const manifest = buildManifest()
+      const f1 = manifest.tree[0]
+      f1.children.push(folder('child-2', { parentId: 'f1' }))
+      workspaceStore.manifest = manifest
+      const treeStore = useTreeStore()
+
+      await treeStore.reorderItem('child-2', 'child', 'before', 'f1')
+
+      expect(mockBackend.saveManifest).toHaveBeenCalledWith(manifest)
+      expect(f1.children.map(f => f.id)).toEqual(['child-2', 'child'])
     })
   })
 })

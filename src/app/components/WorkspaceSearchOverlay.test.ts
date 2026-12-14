@@ -234,6 +234,33 @@ describe('WorkspaceSearchOverlay', () => {
     wrapper.unmount()
   })
 
+  it('closes on window Escape even when focus is outside the search input', async () => {
+    const onClose = vi.fn()
+    const wrapper = mount(WorkspaceSearchOverlay, {
+      attachTo: document.body,
+      global: {
+        plugins: [i18n],
+      },
+      props: {
+        open: true,
+        manifest,
+        workspacePath: '/workspace',
+        settingsItems,
+        onClose,
+      },
+    })
+
+    await flushSearch()
+
+    const closeBtn = document.body.querySelector<HTMLButtonElement>('.search-overlay__close')
+    closeBtn?.focus()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+
+    wrapper.unmount()
+  })
+
   it('exposes combobox and listbox semantics for keyboard navigation', async () => {
     const wrapper = mount(WorkspaceSearchOverlay, {
       attachTo: document.body,

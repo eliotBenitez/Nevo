@@ -43,10 +43,10 @@ For a custom block that reads the document:
 
 | Capability | Allows |
 | --- | --- |
-| `ui.contributions` | Host-rendered popovers and sidebar items |
+| `ui.contributions` | Host-rendered popovers, sidebar items and settings actions |
 | `ui.iframe` | Sandboxed workspace views and modals |
 | `ui.blockFrame` | A sandboxed iframe inside a content-less block |
-| `ui.navigation` | Brokered in-app navigation, when the method is published by the host |
+| `ui.navigation` | Brokered in-app navigation via `api.ui.navigate` |
 
 `workspace.view.register` and `workspace.navigation` exist only for
 trusted SDK V1. Do not add them to a new V2 manifest.
@@ -73,12 +73,14 @@ Without `editor.write.self`, the frame renders read-only.
 | `template.write` | `template_create`, `template_update`, `template_delete`, `template_create_note` |
 | `kanban.read` | `kanban_list_boards`, `kanban_list_cards` |
 | `kanban.write` | Create/update/delete/move card/board and save board schema |
-| `workspace.read/write` | Reserved for the workspace domain broker |
-| `note.read/write` | Reserved for the note domain broker |
+| `workspace.read` | `load_workspace_manifest` (`api.workspace.getManifest()`) |
+| `workspace.write` | `create_folder`, `rename_folder`, `delete_folder` |
+| `note.read` | `list_sidebar_note_previews`, `load_note`, `list_note_snapshots`, `search_workspace_blocks` (`api.notes.list/get/search`) |
+| `note.write` | `create_note`, `save_note`, `delete_note`, `move_note` (`api.notes.create/save/delete/move`) |
 
-The current public `api.workspace.invoke()` exposes only allow-listed template
-and kanban commands. A capability does not allow calling an arbitrary Tauri
-command and does not create an SDK method that is not in `PluginSetupApi`.
+The current public `api.workspace.invoke()` exposes only allow-listed domain
+commands. A capability does not allow calling an arbitrary Tauri command and does
+not create an SDK method that is not in `PluginSetupApi`.
 
 ## Settings, storage, and secrets
 
@@ -161,6 +163,7 @@ Worker's global `fetch` and does not open network access for an iframe.
 | `workspaceView` | `ui.iframe` |
 | `sidebarItem` | `ui.contributions` |
 | `modal` | `ui.iframe` |
+| `settingsAction` | `ui.contributions` |
 | `editorEvent` | `runtime.events` |
 
 A handler may use additional brokers, so the final manifest contains the union

@@ -88,13 +88,21 @@
 }
 
 @media (max-width: 719px) {
+  .settings-row:not(.settings-row--stacked):has(> .row-control > :is(.slider-wrap, .nv-select):only-child) {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 719px) {
   .settings-row .slider-wrap .ui-range {
     width: 132px;
   }
 
-  /* Overrides NvSelect's per-instance min-width so the copy keeps room beside it. */
+  /* Stack-laid selects span the full card width on phones instead of truncating. */
   .settings-row:not(.settings-row--stacked) > .row-control > .nv-select:only-child {
-    width: 150px;
+    width: 100%;
     min-width: 0;
   }
 }

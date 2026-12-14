@@ -192,7 +192,7 @@ pub fn plugin_code_response(uri: &str) -> tauri::http::Response<Vec<u8>> {
             .header("X-Content-Type-Options", "nosniff")
             .header(
                 "Content-Security-Policy",
-                "default-src 'none'; script-src 'self' nevoplugin: http://nevoplugin.localhost; style-src 'unsafe-inline'; img-src data: blob: nevoplugin-asset: http://nevoplugin-asset.localhost; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+                "default-src 'none'; script-src 'self' nevoplugin: http://nevoplugin.localhost https://nevoplugin.localhost; style-src 'unsafe-inline'; img-src data: blob: nevoplugin-asset: http://nevoplugin-asset.localhost https://nevoplugin-asset.localhost; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
             )
             .body(bytes)
             .unwrap_or_else(|_| tauri::http::Response::new(Vec::new())),

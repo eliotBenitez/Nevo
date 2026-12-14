@@ -144,6 +144,11 @@ describe('useMcpBridgeHost', () => {
     send('e1', 'editor.applyEdit', edit)
     const markdown = { noteId: 'note-2', markdown: '# Hi', mode: 'append' }
     send('m1', 'editor.writeMarkdown', markdown)
+    await vi.waitFor(() => {
+      expect(respondToMcpRequest).toHaveBeenCalledWith('s1', { noteId: 'note-2', revision: 7 }, null)
+      expect(respondToMcpRequest).toHaveBeenCalledWith('e1', { applied: true, noteId: 'note-2', revision: 8 }, null)
+      expect(respondToMcpRequest).toHaveBeenCalledWith('m1', { applied: true, noteId: 'note-2', revision: 9 }, null)
+    })
     await flushPromises()
 
     expect(closedNotes.isOpenInEditor).toHaveBeenCalledWith('note-2')

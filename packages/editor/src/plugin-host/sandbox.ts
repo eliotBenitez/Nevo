@@ -8,6 +8,7 @@ import type {
   NevoSandboxPluginDefinition,
 } from '../types/editorPlugin'
 import {
+  MAX_SANDBOX_ERROR_LENGTH,
   MAX_SANDBOX_MESSAGE_BYTES,
   SANDBOX_HANDLER_TIMEOUT_MS,
   SANDBOX_LIFECYCLE_TIMEOUT_MS,
@@ -63,6 +64,7 @@ const CONTRIBUTION_CAPABILITIES: Readonly<Record<NevoSandboxContribution['kind']
   workspaceView: 'ui.iframe',
   sidebarItem: 'ui.contributions',
   modal: 'ui.iframe',
+  settingsAction: 'ui.contributions',
   editorEvent: 'runtime.events',
 }
 
@@ -73,6 +75,7 @@ const HANDLER_REQUIRED = new Set<NevoSandboxContribution['kind']>([
   'toolbarAction',
   'serializer',
   'importer',
+  'settingsAction',
   'editorEvent',
 ])
 
@@ -228,6 +231,17 @@ function validateContribution(
       throw new Error(`${field}.descriptor.source must be a plugin-relative iframe entry`)
     }
   }
+  if (typedKind === 'settingsAction') {
+    stringField(value.descriptor, 'title', `${field}.descriptor`, MAX_TITLE_LENGTH, true)
+    stringField(value.descriptor, 'description', `${field}.descriptor`, 400)
+    const variant = value.descriptor.variant
+    if (variant !== undefined && variant !== 'primary' && variant !== 'secondary' && variant !== 'danger') {
+      throw new Error(`${field}.descriptor.variant is invalid`)
+    }
+    if (value.descriptor.order !== undefined && typeof value.descriptor.order !== 'number') {
+      throw new Error(`${field}.descriptor.order must be a number`)
+    }
+  }
   if (typedKind === 'workspaceView' || typedKind === 'sidebarItem') {
     const route = stringField(value.descriptor, 'route', `${field}.descriptor`, 240)
     const prefix = `/workspace/plugin/${manifest.id}`
@@ -238,6 +252,7 @@ function validateContribution(
         || route.includes('?')
         || route.includes('#')
         || route.includes('\\')
+        || route.includes('//')
         || Array.from(route).some((character) => {
           const code = character.charCodeAt(0)
           return code <= 31 || code === 127
@@ -245,6 +260,29 @@ function validateContribution(
       )
     ) {
       throw new Error(`${field}.descriptor.route must stay inside ${prefix}`)
+    }
+    if (route) {
+      const rest = route === prefix ? '' : route.slice(prefix.length + 1)
+      if (rest) {
+        for (const segment of rest.split('/')) {
+          if (segment === '.' || segment === '..') {
+            throw new Error(`${field}.descriptor.route segment is invalid: ${segment}`)
+          }
+          if (typedKind === 'workspaceView' && segment.startsWith(':')) {
+            const paramName = segment.slice(1)
+            if (
+              !/^:[A-Za-z][A-Za-z0-9_]{0,39}$/.test(segment)
+              || paramName === 'constructor'
+              || paramName === 'prototype'
+              || paramName === '__proto__'
+            ) {
+              throw new Error(`${field}.descriptor.route param segment is invalid: ${segment}`)
+            }
+          } else if (!/^[A-Za-z0-9._-]+$/.test(segment)) {
+            throw new Error(`${field}.descriptor.route segment is invalid: ${segment}`)
+          }
+        }
+      }
     }
   }
   return {
@@ -538,6 +576,9 @@ export class SandboxedPluginSession {
     error?: { code: string; message: string },
   ): void {
     if (!this.worker) return
+    const safeError = error
+      ? { code: error.code, message: error.message.slice(0, MAX_SANDBOX_ERROR_LENGTH) }
+      : undefined
     const message: SandboxWorkerRequest = {
       protocolVersion: SANDBOX_PROTOCOL_VERSION,
       requestId: id,
@@ -545,10 +586,33 @@ export class SandboxedPluginSession {
       type: 'hostResponse',
       ok,
       ...(result === undefined ? {} : { result }),
-      ...(error ? { error } : {}),
+      ...(safeError ? { error: safeError } : {}),
     }
-    assertSandboxMessageSize(message)
-    this.worker.postMessage(message)
+    let sizeOk = false
+    try {
+      assertSandboxMessageSize(message)
+      sizeOk = true
+      this.worker.postMessage(message)
+    } catch (err) {
+      const errMsg = (err instanceof Error ? err.message : String(err)).slice(0, MAX_SANDBOX_ERROR_LENGTH)
+      const fallback: SandboxWorkerRequest = {
+        protocolVersion: SANDBOX_PROTOCOL_VERSION,
+        requestId: id,
+        sessionToken: this.token,
+        type: 'hostResponse',
+        ok: false,
+        error: {
+          code: sizeOk ? 'HOST_RESPONSE_INVALID' : 'MESSAGE_TOO_LARGE',
+          message: errMsg,
+        },
+      }
+      try {
+        assertSandboxMessageSize(fallback)
+        this.worker.postMessage(fallback)
+      } catch {
+        // Ignore if even the fallback error message cannot be delivered.
+      }
+    }
   }
 
   private readonly onError = (event: ErrorEvent) => {

@@ -1,7 +1,6 @@
 import { reactive, toRaw } from 'vue'
 import type { NoteDocument } from '../types/note'
 import { noteCommands, type InlineExportAsset } from '../tauri/commands'
-import { loadHyperformula } from '@nevo/editor/tableFormula'
 import type { DocxExportOptions } from '../utils/noteExport/docxOptions'
 import { DEFAULT_PDF_OPTIONS } from '../utils/noteExport/pdfOptions'
 import { i18n } from '../i18n'
@@ -88,8 +87,11 @@ export function useNoteExport() {
     const { note: exportNote, inlineAssets } = await prepareNoteForExport(note, workspacePath)
     const safeName = sanitizeFilename(note.title, `note-${note.id}`)
     const assetsSubfolderName = `${safeName}_assets`
+    const [{ loadHyperformula }, { serializeNoteToMarkdownAsync }] = await Promise.all([
+      import('@nevo/editor/tableFormula'),
+      import('../utils/noteExport/markdownSerializer'),
+    ])
     await loadHyperformula()
-    const { serializeNoteToMarkdownAsync } = await import('../utils/noteExport/markdownSerializer')
     const { markdown, assetSrcs } = await serializeNoteToMarkdownAsync(exportNote, assetsSubfolderName, i18n.global.t('media.transcript'))
 
     await noteCommands.exportNoteMarkdown(
@@ -120,12 +122,13 @@ export function useNoteExport() {
     assertDocumentExportSupported(note)
     const safeName = sanitizeFilename(note.title, `note-${note.id}`)
 
-    await loadHyperformula()
-    const [{ serializeNoteToDocx }, { createDocxExportHelpers }, { Packer }] = await Promise.all([
+    const [{ loadHyperformula }, { serializeNoteToDocx }, { createDocxExportHelpers }, { Packer }] = await Promise.all([
+      import('@nevo/editor/tableFormula'),
       import('../utils/noteExport/docxSerializer'),
       import('../utils/noteExport/docxAssets'),
       import('docx'),
     ])
+    await loadHyperformula()
     const helpers = createDocxExportHelpers(workspacePath)
     const doc = await serializeNoteToDocx(note, helpers, options)
     const blob = await Packer.toBlob(doc)
@@ -139,8 +142,11 @@ export function useNoteExport() {
     const safeName = sanitizeFilename(note.title, `note-${note.id}`)
 
     const assetsSubfolderName = `${safeName}_assets`
+    const [{ loadHyperformula }, { serializeNoteToHtml }] = await Promise.all([
+      import('@nevo/editor/tableFormula'),
+      import('../utils/noteExport/htmlSerializer'),
+    ])
     await loadHyperformula()
-    const { serializeNoteToHtml } = await import('../utils/noteExport/htmlSerializer')
     const { html, assetSrcs } = await serializeNoteToHtml(exportNote, assetsSubfolderName, i18n.global.t('media.transcript'))
     await noteCommands.exportNoteHtml(
       workspacePath,
@@ -158,8 +164,11 @@ export function useNoteExport() {
     const safeName = sanitizeFilename(note.title, `note-${note.id}`)
 
     const stem = `${safeName}-typst`
+    const [{ loadHyperformula }, { buildTypstExport }] = await Promise.all([
+      import('@nevo/editor/tableFormula'),
+      import('../utils/noteExport/buildTypstExport'),
+    ])
     await loadHyperformula()
-    const { buildTypstExport } = await import('../utils/noteExport/buildTypstExport')
     const { source, assets } = await buildTypstExport(exportNote, { ...DEFAULT_PDF_OPTIONS, transcriptLabel: i18n.global.t('media.transcript') }, {
       assetPathPrefix: `${stem}_assets/`,
       assetBytes: bytesByName,

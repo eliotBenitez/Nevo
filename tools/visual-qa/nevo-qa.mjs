@@ -20,7 +20,8 @@ const DEFAULTS = { size: '1440x900', port: '4444', app: join(REPO_ROOT, 'src-tau
 const HELP = `Usage: node tools/visual-qa/nevo-qa.mjs <command> [args]
 
   start [--size WxH] [--port N] [--app PATH] [--profile DIR] [--fresh] [--color-scheme default|prefer-dark|prefer-light]
-                       Boot headless GNOME + Vite (if 1420 is free) + the Tauri debug app.
+                        [--compositor gnome|hyprland|kwin]
+                       Boot headless GNOME, Hyprland, or KWin + Vite (if 1420 is free) + the Tauri debug app.
                        Profile (app data, dconf, keyring) defaults to .qa/profile.
   stop                 Close the app, GNOME session, and the Vite server started by 'start'.
   status               Print the running session, current URL and window size.
@@ -91,11 +92,17 @@ function killGroup(pid) {
   }
 }
 
-function requireTools() {
-  const missing = ['gnome-shell', 'dbus-run-session', 'WebKitWebDriver'].filter(
+const COMPOSITORS = {
+  gnome: { bin: 'gnome-shell', script: 'session.sh' },
+  hyprland: { bin: 'Hyprland', script: 'session-hyprland.sh', extra: ['hyprctl'] },
+  kwin: { bin: 'kwin_wayland', script: 'session-kwin.sh' },
+}
+
+function requireTools(compositor) {
+  const missing = [compositor.bin, ...(compositor.extra ?? []), 'dbus-run-session', 'WebKitWebDriver'].filter(
     (tool) => spawnSync('sh', ['-c', `command -v ${tool}`]).status !== 0,
   )
-  if (missing.length) throw new Error(`Missing tools: ${missing.join(', ')} (Linux + GNOME + webkit2gtk-4.1 driver required)`)
+  if (missing.length) throw new Error(`Missing tools: ${missing.join(', ')} (Linux + GNOME/Hyprland/KWin + webkit2gtk-4.1 driver required)`)
 }
 
 function spawnDetached(command, args, { cwd, env, logFile }) {
@@ -106,7 +113,9 @@ function spawnDetached(command, args, { cwd, env, logFile }) {
 }
 
 async function start(flags) {
-  requireTools()
+  const compositor = COMPOSITORS[flags.compositor ?? 'gnome']
+  if (!compositor) throw new Error(`Unknown --compositor ${flags.compositor}; use ${Object.keys(COMPOSITORS).join(', ')}`)
+  requireTools(compositor)
   if (existsSync(STATE_FILE)) throw new Error('A QA session is already recorded. Run `stop` first.')
   const size = flags.size ?? DEFAULTS.size
   const port = String(flags.port ?? DEFAULTS.port)
@@ -131,7 +140,7 @@ async function start(flags) {
     await waitFor(() => httpOk(DEV_URL), 60_000, `Vite on ${DEV_URL} (see .qa/logs/vite.log)`)
   }
 
-  const sessionPid = spawnDetached('dbus-run-session', ['--', 'bash', join(SCRIPT_DIR, 'session.sh')], {
+  const sessionPid = spawnDetached('dbus-run-session', ['--', 'bash', join(SCRIPT_DIR, compositor.script)], {
     cwd: REPO_ROOT,
     env: {
       ...process.env,

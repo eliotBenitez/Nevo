@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ChevronRight, Plus } from '../../ui/icons'
+import { ChevronRight, Folder, Plus } from '../../ui/icons'
 import { useI18n } from 'vue-i18n'
 import type { TreeNode } from '../../types/note'
 import NvNoteIcon from '../../ui/primitives/NvNoteIcon.vue'
 import { folderNoteCount } from '../../utils/folder-note-count'
+import { getNoteHueColor, isDefaultFolderIcon, isDefaultNoteIcon } from '../../utils/note-display-icon'
 import type { SidebarDragOver, SidebarDragSource } from '../composables/useSidebarDrag'
 
 interface Props {
@@ -82,6 +83,12 @@ const children = computed<TreeNode[]>(() => {
 function onFolderClick() {
   if (!folder.value) return
   if (props.dragEnabled && props.draggedId) return
+  emit('toggle-folder', folder.value.id)
+}
+
+function onFolderDoubleClick() {
+  if (!folder.value) return
+  if (props.dragEnabled && props.draggedId) return
   emit('open-folder', folder.value.id)
 }
 
@@ -156,7 +163,7 @@ const rowDataAttrs = computed(() => {
   <div class="tree-node">
     <div
       v-if="isFolder && folder"
-      class="tree-row tw:w-full tw:border-0 tw:bg-transparent tw:text-content-secondary tw:h-[30px] tw:rounded-[calc(12px*var(--radius-scale,1))] tw:flex tw:items-center tw:gap-2 tw:text-[13px] tw:cursor-pointer tw:pr-2.5 tw:relative tw:transition-[background,color] tw:duration-[120ms]"
+      class="tree-row tw:w-full tw:border-0 tw:bg-transparent tw:text-content-secondary tw:h-[30px] tw:rounded-[calc(12px*var(--radius-scale,1))] tw:flex tw:items-center tw:gap-2 tw:text-[13px] tw:cursor-pointer tw:select-none tw:pr-2.5 tw:relative tw:transition-[background,color] tw:duration-[120ms]"
       :class="{
         'tree-row--active': isActive,
         'tree-row--dragging': isDragging,
@@ -170,16 +177,20 @@ const rowDataAttrs = computed(() => {
       tabindex="0"
       v-bind="rowDataAttrs"
       @click="onFolderClick"
-      @keydown.enter.prevent="onFolderClick"
+      @dblclick="onFolderDoubleClick"
+      @keydown.enter.prevent="onFolderDoubleClick"
       @keydown.space.prevent="onFolderClick"
       @contextmenu="onContextMenu"
       @pointerdown="onPointerDown"
     >
       <span class="tree-drop-line tree-drop-line--top tw:absolute tw:left-1.5 tw:right-1.5 tw:h-0 tw:rounded-[calc(2px*var(--radius-scale,1))] tw:pointer-events-none tw:transition-[height,opacity,background,box-shadow] tw:duration-100 tw:-top-0.5" aria-hidden="true" />
-      <span class="tree-arrow tw:w-3 tw:h-3 tw:grid tw:place-items-center tw:text-content-muted" @click.stop="toggleFolder">
+      <span class="tree-arrow tw:w-3 tw:h-3 tw:grid tw:place-items-center tw:text-content-muted" @click.stop="toggleFolder" @dblclick.stop>
         <ChevronRight :size="12" :style="{ transform: isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)' }" />
       </span>
-      <NvNoteIcon :value="folder.icon || '📁'" :size="14" class="tree-note-emoji tw:w-[18px] tw:inline-flex tw:justify-center tw:flex-none tw:leading-none" />
+      <span class="tree-note-emoji tw:w-[18px] tw:inline-flex tw:items-center tw:justify-center tw:flex-none tw:leading-none">
+        <Folder v-if="isDefaultFolderIcon(folder.icon)" :size="14" class="tw:text-accent" aria-hidden="true" />
+        <NvNoteIcon v-else :value="folder.icon" :size="14" />
+      </span>
       <span class="tree-title tw:flex-1 tw:min-w-0 tw:whitespace-nowrap tw:overflow-hidden tw:text-ellipsis tw:text-left">{{ folder.title }}</span>
       <span v-if="noteCount > 0" class="tree-folder-count tw:flex-none tw:text-content-muted tw:text-[11px] tw:[font-variant-numeric:tabular-nums] tw:text-right">{{ noteCount }}</span>
       <button
@@ -188,6 +199,7 @@ const rowDataAttrs = computed(() => {
         :title="t('workspace.actions.newNote')"
         :aria-label="t('workspace.actions.newNote')"
         @click="createInFolder"
+        @dblclick.stop
       >
         <Plus :size="12" aria-hidden="true" />
       </button>
@@ -215,7 +227,15 @@ const rowDataAttrs = computed(() => {
       @pointerdown="onPointerDown"
     >
       <span class="tree-drop-line tree-drop-line--top tw:absolute tw:left-1.5 tw:right-1.5 tw:h-0 tw:rounded-[calc(2px*var(--radius-scale,1))] tw:pointer-events-none tw:transition-[height,opacity,background,box-shadow] tw:duration-100 tw:-top-0.5" aria-hidden="true" />
-      <NvNoteIcon :value="note.icon || '📄'" :size="14" class="tree-note-emoji tw:w-[18px] tw:inline-flex tw:justify-center tw:flex-none tw:leading-none" />
+      <span class="tree-note-emoji tw:w-[18px] tw:inline-flex tw:items-center tw:justify-center tw:flex-none tw:leading-none">
+        <span
+          v-if="isDefaultNoteIcon(note.icon)"
+          class="tw:size-2 tw:rounded-full"
+          :style="{ backgroundColor: getNoteHueColor(note.id) }"
+          aria-hidden="true"
+        />
+        <NvNoteIcon v-else :value="note.icon" :size="14" />
+      </span>
       <span class="tree-title tw:flex-1 tw:min-w-0 tw:whitespace-nowrap tw:overflow-hidden tw:text-ellipsis tw:text-left">{{ note.title }}</span>
       <span class="tree-drop-line tree-drop-line--bottom tw:absolute tw:left-1.5 tw:right-1.5 tw:h-0 tw:rounded-[calc(2px*var(--radius-scale,1))] tw:pointer-events-none tw:transition-[height,opacity,background,box-shadow] tw:duration-100 tw:-bottom-0.5" aria-hidden="true" />
     </div>

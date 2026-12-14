@@ -17,7 +17,7 @@ export function rememberNoteView(workspaceId: string, noteId: string, mode: Note
 }
 
 export function readCanvasCamera(workspaceId: string, noteId: string): CanvasCamera {
-  const fallback = { x: -80, y: -80, zoom: 1 }
+  const fallback = { x: -80, y: -116, zoom: 1 }
   if (typeof localStorage === 'undefined') return fallback
   try {
     const parsed = JSON.parse(localStorage.getItem(storageKey(workspaceId, noteId, 'camera')) ?? '')

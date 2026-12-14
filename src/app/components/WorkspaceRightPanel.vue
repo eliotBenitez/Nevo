@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
 import { ChevronRight, ExternalLink, FileText, X } from '../../ui/icons'
 import { useI18n } from 'vue-i18n'
 import { refDebounced } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
-import type { NoteDocument, NoteProperties, NoteStatus, NoteType } from '../../types/note'
+import type { NoteCustomProperty, NoteDocument, NoteProperties, NoteStatus, NoteType } from '../../types/note'
 import { extractOutline, countWords, extractExternalLinks } from '../composables/useNoteOutline'
 import { useGraphStore } from '../../stores/graph'
 import { useNoteStore } from '../../stores/note'
+import { useTreeStore } from '../../stores/tree'
 import { useWorkspaceStore } from '../../stores/workspace'
+import NvCheckbox from '../../ui/primitives/NvCheckbox.vue'
+import NvNoteIcon from '../../ui/primitives/NvNoteIcon.vue'
 import NvSelect from '../../ui/primitives/NvSelect.vue'
 import NvDatePicker from '../../ui/primitives/NvDatePicker.vue'
+import { getNoteHueColor, isDefaultNoteIcon } from '../../utils/note-display-icon'
 import { systemCommands } from '../../tauri/commands'
 
 const LocalGraphPanel = defineAsyncComponent(() => import('../../features/graph/LocalGraphPanel.vue'))
@@ -26,6 +30,7 @@ const emit = defineEmits<{ close: []; 'open-note': [noteId: string]; 'open-graph
 const { t, locale } = useI18n()
 const graphStore = useGraphStore()
 const noteStore = useNoteStore()
+const treeStore = useTreeStore()
 const workspaceStore = useWorkspaceStore()
 
 type PanelTab = 'document' | 'links' | 'graph'
@@ -48,7 +53,16 @@ function onTabKeydown(event: KeyboardEvent) {
   event.preventDefault()
 }
 const { backlinks } = storeToRefs(graphStore)
-const tagInput = ref('')
+
+watch(
+  () => props.note?.id,
+  (noteId) => {
+    if (noteId && graphStore.activeNoteId !== noteId) {
+      void graphStore.loadNoteGraph?.(noteId)
+    }
+  },
+  { immediate: true, flush: 'post' },
+)
 
 const emptyProperties: NoteProperties = {
   type: null,
@@ -148,21 +162,27 @@ function updateDate(value: string | null) {
   noteStore.setPropertiesPatch({ date: value })
 }
 
-function addTags() {
-  const tags = tagInput.value.split(',').map(tag => tag.trim()).filter(Boolean)
-  if (!tags.length) return
-  noteStore.setPropertiesPatch({ tags: [...properties.value.tags, ...tags] })
-  tagInput.value = ''
+function updateCustomPropertyValue(id: string, value: NoteCustomProperty['value']) {
+  const custom = properties.value.custom ?? []
+  noteStore.setPropertiesPatch({
+    custom: custom.map(item => (item.id === id ? { ...item, value } : item)),
+  })
 }
 
-function removeTag(index: number) {
-  noteStore.setPropertiesPatch({ tags: properties.value.tags.filter((_, tagIndex) => tagIndex !== index) })
+function removeCustomProperty(id: string) {
+  const custom = properties.value.custom ?? []
+  noteStore.setPropertiesPatch({
+    custom: custom.filter(item => item.id !== id),
+  })
 }
 
-function onTagKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Enter' && event.key !== ',') return
-  event.preventDefault()
-  addTags()
+function formatCustomPropertyValue(item: NoteCustomProperty): string {
+  if (Array.isArray(item.value)) return item.value.join(', ')
+  if (typeof item.value === 'boolean') return item.value ? '✓' : '—'
+  if (item.type === 'note_link' && typeof item.value === 'string' && item.value) {
+    return treeStore.noteById?.get(item.value)?.title || item.value
+  }
+  return item.value == null ? '' : String(item.value)
 }
 </script>
 
@@ -260,37 +280,54 @@ function onTagKeydown(event: KeyboardEvent) {
             @update:model-value="updateDate"
           />
         </div>
-        <div class="right-panel__property-row right-panel__property-row--tags tw:min-h-8 tw:grid tw:grid-cols-[76px_minmax(0,1fr)] tw:items-start tw:gap-2 tw:pt-1">
-          <span class="right-panel__property-label tw:text-xs tw:text-content-muted tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap tw:leading-6">{{ t('workspace.rightPanel.properties.tags') }}</span>
-          <div class="right-panel__property-tags tw:min-w-0 tw:flex tw:items-center tw:flex-wrap tw:gap-1" :aria-label="t('workspace.rightPanel.properties.tags')">
-            <span
-              v-for="(tag, index) in properties.tags"
-              :key="`${tag}-${index}`"
-              class="right-panel__tag tw:max-w-full tw:min-w-0 tw:h-6 tw:inline-flex tw:items-center tw:gap-0.5 tw:pt-0 tw:pr-1 tw:pb-0 tw:pl-[9px] tw:rounded-full tw:bg-[color-mix(in_oklab,var(--frame-bg)_90%,var(--text-primary))] tw:text-content-secondary tw:text-xs"
-            >
-              <span class="right-panel__tag-text tw:min-w-0 tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap">{{ tag }}</span>
-              <button type="button" class="right-panel__tag-remove tw:size-4 tw:flex-shrink-0 tw:grid tw:place-items-center tw:border-none tw:rounded-full tw:bg-transparent tw:text-content-muted tw:cursor-pointer tw:p-0 tw:hover:bg-(--hover-strong) tw:hover:text-content-primary" :aria-label="t('workspace.rightPanel.properties.removeTag', { tag })" @click="removeTag(index)">
-                <X :size="10" />
-              </button>
-            </span>
-            <input
-              v-model="tagInput"
-              class="right-panel__tag-input tw:flex-[1_1_72px] tw:min-w-[72px] tw:h-6 tw:px-1 tw:border tw:border-solid tw:border-transparent tw:rounded-[calc(6px*var(--radius-scale,1))] tw:outline-none tw:bg-transparent tw:text-content-secondary tw:font-inherit tw:text-xs tw:hover:bg-(--hover) tw:focus:bg-input-bg tw:focus:shadow-[0_0_0_2px_var(--input-ring)] tw:placeholder:text-content-muted tw:disabled:cursor-not-allowed tw:disabled:opacity-55"
-              type="text"
-              :disabled="!note"
-              :placeholder="properties.tags.length ? t('workspace.rightPanel.properties.addTag') : t('workspace.rightPanel.properties.tagsPlaceholder')"
-              @keydown="onTagKeydown"
-              @blur="addTags"
-            >
-          </div>
+        <div
+          v-for="customProp in (properties.custom ?? [])"
+          :key="customProp.id"
+          class="right-panel__property-row right-panel__property-row--custom tw:group tw:min-h-8 tw:grid tw:grid-cols-[76px_minmax(0,1fr)_auto] tw:items-center tw:gap-2"
+        >
+          <span class="right-panel__property-label tw:text-xs tw:text-content-muted tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap" :title="customProp.key">{{ customProp.key }}</span>
+          <input
+            v-if="customProp.type === 'text' || customProp.type === 'number'"
+            :type="customProp.type === 'number' ? 'number' : 'text'"
+            :step="customProp.type === 'number' ? 'any' : undefined"
+            class="tw:min-w-0 tw:w-full tw:h-7 tw:px-1.5 tw:border tw:border-solid tw:border-transparent tw:rounded-[calc(6px*var(--radius-scale,1))] tw:outline-none tw:bg-transparent tw:text-content-primary tw:text-xs tw:hover:bg-(--hover) tw:focus:bg-input-bg tw:focus:shadow-[0_0_0_2px_var(--input-ring)]"
+            :class="{ 'tw:font-nv-mono tw:[font-variant-numeric:tabular-nums]': customProp.type === 'number' }"
+            :value="customProp.value ?? ''"
+            :disabled="!note"
+            @input="updateCustomPropertyValue(customProp.id, customProp.type === 'number' ? (($event.target as HTMLInputElement).value === '' ? null : Number(($event.target as HTMLInputElement).value)) : ($event.target as HTMLInputElement).value)"
+          >
+          <NvDatePicker
+            v-else-if="customProp.type === 'date'"
+            class="right-panel__property-control tw:min-w-0 tw:w-full"
+            :model-value="typeof customProp.value === 'string' ? customProp.value : null"
+            :placeholder="t('workspace.rightPanel.properties.datePlaceholder')"
+            :disabled="!note"
+            @update:model-value="updateCustomPropertyValue(customProp.id, $event)"
+          />
+          <NvCheckbox
+            v-else-if="customProp.type === 'checkbox'"
+            size="sm"
+            :model-value="Boolean(customProp.value)"
+            :disabled="!note"
+            @update:model-value="updateCustomPropertyValue(customProp.id, $event)"
+          />
+          <span v-else class="tw:min-w-0 tw:truncate tw:text-xs tw:text-content-secondary">{{ formatCustomPropertyValue(customProp) }}</span>
+          <button
+            type="button"
+            class="tw:size-5 tw:grid tw:place-items-center tw:border-0 tw:rounded-[calc(5px*var(--radius-scale,1))] tw:bg-transparent tw:text-content-muted tw:opacity-0 tw:group-hover:opacity-100 tw:focus-visible:opacity-100 tw:cursor-pointer tw:hover:bg-(--hover-strong) tw:hover:text-content-primary"
+            :aria-label="t('workspace.noteProperties.removeProperty')"
+            @click="removeCustomProperty(customProp.id)"
+          >
+            <X :size="10" aria-hidden="true" />
+          </button>
         </div>
       </div>
 
       <div class="right-panel__section tw:flex-shrink-0 tw:pt-3 tw:px-4 tw:pb-3.5 tw:flex tw:flex-col tw:gap-1.5">
         <div class="right-panel__section-label tw:mb-1 tw:font-nv-mono tw:text-[10.5px] tw:font-medium tw:tracking-[0.06em] tw:uppercase tw:text-content-muted">{{ t('workspace.rightPanel.metadata') }}</div>
         <div class="right-panel__meta-row tw:min-h-6 tw:flex tw:items-center tw:gap-1.25 tw:text-xs tw:text-content-secondary tw:[&>svg]:text-content-muted"><FileText :size="12" aria-hidden="true" /><span>{{ t('workspace.rightPanel.words', { n: wordCount }) }}</span><span class="right-panel__meta-sep tw:text-content-muted">·</span><span>{{ t('workspace.rightPanel.readTime', { n: readMinutes }) }}</span></div>
-        <div class="right-panel__meta-row tw:min-h-6 tw:flex tw:items-center tw:gap-1.25 tw:text-xs tw:text-content-secondary tw:[&>svg]:text-content-muted"><span class="right-panel__meta-key tw:text-content-muted tw:w-[76px] tw:flex-shrink-0 tw:mr-[3px]">{{ t('workspace.rightPanel.updated') }}</span><span class="right-panel__meta-value tw:[font-variant-numeric:tabular-nums]">{{ updatedAgo }}</span></div>
-        <div class="right-panel__meta-row tw:min-h-6 tw:flex tw:items-center tw:gap-1.25 tw:text-xs tw:text-content-secondary tw:[&>svg]:text-content-muted"><span class="right-panel__meta-key tw:text-content-muted tw:w-[76px] tw:flex-shrink-0 tw:mr-[3px]">{{ t('workspace.rightPanel.created') }}</span><span class="right-panel__meta-value tw:[font-variant-numeric:tabular-nums]">{{ createdFormatted }}</span></div>
+        <div class="right-panel__meta-row tw:min-h-6 tw:flex tw:items-center tw:gap-1.25 tw:text-xs tw:text-content-secondary tw:[&>svg]:text-content-muted"><span class="right-panel__meta-key tw:text-content-muted tw:w-[76px] tw:flex-shrink-0 tw:mr-[3px]">{{ t('workspace.rightPanel.updated') }}</span><span class="right-panel__meta-value tw:[font-variant-numeric:tabular-nums]">{{ updatedAgo || '—' }}</span></div>
+        <div class="right-panel__meta-row tw:min-h-6 tw:flex tw:items-center tw:gap-1.25 tw:text-xs tw:text-content-secondary tw:[&>svg]:text-content-muted"><span class="right-panel__meta-key tw:text-content-muted tw:w-[76px] tw:flex-shrink-0 tw:mr-[3px]">{{ t('workspace.rightPanel.created') }}</span><span class="right-panel__meta-value tw:[font-variant-numeric:tabular-nums]">{{ createdFormatted || '—' }}</span></div>
       </div>
     </div>
 
@@ -307,7 +344,15 @@ function onTagKeydown(event: KeyboardEvent) {
         </div>
         <div v-if="!backlinks.length" class="right-panel__empty right-panel__empty--sm tw:text-xs tw:text-content-muted">{{ t('workspace.rightPanel.noBacklinks') }}</div>
         <button v-for="bl in backlinks" :key="bl.sourceId" type="button" class="right-panel__backlink-item tw:w-full tw:min-h-8 tw:flex tw:items-center tw:gap-2 tw:-ml-1.5 tw:px-1.5 tw:border-none tw:rounded-[calc(6px*var(--radius-scale,1))] tw:bg-transparent tw:text-content-secondary tw:text-[12.5px] tw:text-left tw:cursor-pointer tw:transition-[background-color,color] tw:duration-[120ms] tw:ease-[ease] tw:hover:bg-(--hover) tw:hover:text-content-primary tw:focus-visible:outline-2 tw:focus-visible:outline-(--focus-ring) tw:focus-visible:outline-offset-2" @click="emit('open-note', bl.sourceId)">
-          <span class="right-panel__backlink-icon tw:text-[13px] tw:leading-none tw:flex-shrink-0">{{ bl.sourceIcon || '📄' }}</span>
+          <span class="right-panel__backlink-icon tw:inline-flex tw:w-4 tw:flex-shrink-0 tw:items-center tw:justify-center tw:leading-none">
+            <span
+              v-if="isDefaultNoteIcon(bl.sourceIcon)"
+              class="tw:size-2 tw:rounded-full"
+              :style="{ backgroundColor: getNoteHueColor(bl.sourceId) }"
+              aria-hidden="true"
+            />
+            <NvNoteIcon v-else :value="bl.sourceIcon" :size="13" />
+          </span>
           <span class="right-panel__backlink-title tw:flex-1 tw:min-w-0 tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap">{{ bl.sourceTitle }}</span>
           <span v-if="bl.count > 1" class="right-panel__backlink-count tw:font-nv-mono tw:text-[10.5px] tw:text-content-muted tw:flex-shrink-0">{{ bl.count }}</span>
         </button>

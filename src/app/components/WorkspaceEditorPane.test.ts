@@ -762,6 +762,19 @@ describe('WorkspaceEditorPane scrollbar overlay', () => {
     expect(getMenuButton('Graph')).toBeTruthy()
   })
 
+  it('renders note view modes in the keyboard accessible overflow menu without a breadcrumb switcher', async () => {
+    const wrapper = mountPane()
+    await flushPane()
+
+    expect(wrapper.find('.note-view-switcher').exists()).toBe(false)
+    await openOverflowMenu(wrapper)
+    expect(getMenuButton('Document')).toBeTruthy()
+    expect(getMenuButton('Canvas')).toBeTruthy()
+
+    await activateMenuButton('Canvas')
+    expect(wrapper.emitted('change-view')).toContainEqual(['canvas'])
+  })
+
   it('opens an export format submenu from the overflow menu', async () => {
     const wrapper = mountPane()
 

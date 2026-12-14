@@ -1,6 +1,25 @@
+<script lang="ts">
+import { ref } from 'vue'
+
+let resolveLucideFn: ((exportName: string) => Component | null) | null = null
+let lucidePromise: Promise<void> | null = null
+const lucideLoaded = ref(false)
+
+function ensureLucideLoaded(): void {
+  if (resolveLucideFn || lucidePromise) return
+  lucidePromise = import('./iconPickerIcons')
+    .then((mod) => {
+      resolveLucideFn = mod.resolveLucideIcon
+      lucideLoaded.value = true
+    })
+    .catch(() => {
+      lucidePromise = null
+    })
+}
+</script>
+
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
-import * as LucideIcons from '@lucide/vue'
 import { lucideExportNameFromToken } from '../../utils/noteIcon'
 import { isGlyphToken } from '../../utils/workspaceGlyphs'
 import NvGlyph from './NvGlyph.vue'
@@ -21,11 +40,12 @@ const isGlyph = computed(() => isGlyphToken(props.value))
 const lucideComponent = computed<Component | null>(() => {
   const exportName = lucideExportNameFromToken(props.value)
   if (!exportName) return null
+  if (!lucideLoaded.value || !resolveLucideFn) {
+    ensureLucideLoaded()
+    return null
+  }
 
-  const candidate = (LucideIcons as Record<string, unknown>)[exportName]
-  if (!candidate) return null
-  if (typeof candidate !== 'object' && typeof candidate !== 'function') return null
-  return candidate as Component
+  return resolveLucideFn(exportName)
 })
 
 const emojiFallback = computed(() => {

@@ -129,7 +129,10 @@ export function createVoiceRecordingPlaceholderPlugin(options: VoiceRecordingPla
           stopEvent: () => true,
           destroy: node => (node as HTMLElement & { _nvStopTimer?: () => void })._nvStopTimer?.(),
         })
-        return DecorationSet.create(state.doc, [widget])
+        const slotNode = Decoration.node(placeholder.pos, placeholder.end, {
+          class: 'nv-has-voice-recording',
+        })
+        return DecorationSet.create(state.doc, [slotNode, widget])
       },
       handleKeyDown(view, event) {
         const placeholder = voiceRecordingPlaceholderKey.getState(view.state)

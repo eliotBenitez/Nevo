@@ -30,6 +30,14 @@ export interface NoteSortRule {
   direction: NoteSortDirection
 }
 
+export type NotePropertyFilterOp = 'eq' | 'contains' | 'gt' | 'lt' | 'is_true' | 'is_false'
+
+export interface NotePropertyFilter {
+  key: string
+  op: NotePropertyFilterOp
+  value: string
+}
+
 /**
  * Cross-note filter set. All fields are optional/empty-by-default; empty
  * collections and null scalars mean "no constraint". Multiple constraints are
@@ -51,6 +59,8 @@ export interface NoteQueryFilters {
   folderPathPrefix: string | null
   /** When true, also match descendants of `folderPathPrefix`. */
   includeSubtree: boolean
+  /** Optional custom property filters (`key` + operator + `value`). */
+  propertyFilters?: NotePropertyFilter[]
 }
 
 export interface NoteQueryRequest {

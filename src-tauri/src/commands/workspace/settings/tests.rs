@@ -78,6 +78,19 @@ fn falls_back_to_default_ai_provider_for_unknown_api_kind() {
 }
 
 #[test]
+fn preserves_anthropic_and_gemini_api_kinds() {
+    let anthropic = normalize_settings_value(json!({
+        "ai": { "apiKind": "anthropic", "baseUrl": "https://api.anthropic.com/v1" }
+    }));
+    let gemini = normalize_settings_value(json!({
+        "ai": { "apiKind": "gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta" }
+    }));
+
+    assert_eq!(anthropic.ai.api_kind, "anthropic");
+    assert_eq!(gemini.ai.api_kind, "gemini");
+}
+
+#[test]
 fn preserves_arbitrary_plugin_settings_passthrough() {
     let settings = normalize_settings_value(json!({
         "pluginSettings": {

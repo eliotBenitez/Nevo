@@ -3,7 +3,7 @@ import { useTreeStore } from '../stores/tree'
 import { useWorkspaceStore } from '../stores/workspace'
 import { useNoteStore } from '../stores/note'
 import { noteCommands } from '../tauri/commands'
-import { parseMarkdownToBlockNodeAsync, type ParsedMarkdown } from '../utils/noteImport/markdownParser'
+import type { ParsedMarkdown } from '../utils/noteImport/markdownParser'
 import { resolveMarkdownFileAssets } from '../utils/noteImport/markdownFileAssets'
 import type { BlockNode } from '../types/note'
 
@@ -21,6 +21,7 @@ export function useMarkdownImport() {
     const selected = await noteCommands.pickAndReadTextFile()
     if (!selected) return null
     const basename = selected.fileName.replace(/\.(?:md|markdown|mdown|mkd|txt|text)$/i, '') || 'Untitled'
+    const { parseMarkdownToBlockNodeAsync } = await import('../utils/noteImport/markdownParser')
     const parsed = await parseMarkdownToBlockNodeAsync(
       selected.content,
       basename,

@@ -66,7 +66,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../app/WorkspaceShell.vue'),
   },
   {
-    path: '/workspace/plugin/:pluginId/:viewId?',
+    path: '/workspace/plugin/:pluginId/:viewPath(.*)*',
     component: () => import('../app/WorkspaceShell.vue'),
   },
   {

@@ -22,10 +22,10 @@ export interface SidebarDragOver {
 }
 
 export type SidebarDropResult =
-  | { kind: 'move'; sourceId: string; targetFolderId: string }
-  | { kind: 'move-root'; sourceId: string }
-  | { kind: 'move-position'; sourceId: string; targetId: string; position: 'before' | 'after'; parentId: string | null }
-  | { kind: 'reorder'; sourceId: string; targetId: string; position: 'before' | 'after'; parentId: string | null }
+  | { kind: 'move'; sourceKind: SidebarDragKind; sourceId: string; targetFolderId: string }
+  | { kind: 'move-root'; sourceKind: SidebarDragKind; sourceId: string }
+  | { kind: 'move-position'; sourceKind: SidebarDragKind; sourceId: string; targetId: string; position: 'before' | 'after'; parentId: string | null }
+  | { kind: 'reorder'; sourceKind: SidebarDragKind; sourceId: string; targetId: string; position: 'before' | 'after'; parentId: string | null }
 
 // Кастомные MIME-типы для надёжной передачи источника через dataTransfer.
 export const DATA_SOURCE_ID = 'nevo/sourceId'
@@ -55,7 +55,10 @@ function resolveRowOffset(event: DragEvent): { offsetY: number; rowHeight: numbe
  * (`onRowPointerDown`); HTML5-часть (`onDragStart`/`onDragOverRow`/...) осталась
  * только для tag-preview.
  */
-export function useSidebarDrag(options: { onTreeDrop?: (result: SidebarDropResult) => unknown } = {}) {
+export function useSidebarDrag(options: {
+  onTreeDrop?: (result: SidebarDropResult) => unknown
+  isFolderDescendant?: (ancestorId: string, candidateId: string) => boolean
+} = {}) {
   const draggedSource = ref<SidebarDragSource | null>(null)
   const dragOver = ref<SidebarDragOver | null>(null)
   const rootDropActive = ref(false)
@@ -124,32 +127,43 @@ export function useSidebarDrag(options: { onTreeDrop?: (result: SidebarDropResul
     }
   }
 
+  function isInvalidFolderTarget(source: SidebarDragSource, target: SidebarDragTarget): boolean {
+    if (source.kind !== 'folder') return false
+    if (target.id === source.id || target.parentId === source.id) return true
+    if (target.kind === 'folder' && options.isFolderDescendant?.(source.id, target.id)) return true
+    if (target.parentId && options.isFolderDescendant?.(source.id, target.parentId)) return true
+    return false
+  }
+
   /** Разрешает итоговое действие сброса для tree-режима. */
   function resolveTreeDrop(source: SidebarDragSource, target: SidebarDragTarget, position: DropPosition): SidebarDropResult | null {
-    if (source.id === target.id) return null
+    if (source.id === target.id || isInvalidFolderTarget(source, target)) return null
 
     // Переупорядочивание соседей одного родителя (before/after).
     if (source.parentId === target.parentId && (position === 'before' || position === 'after')) {
-      return { kind: 'reorder', sourceId: source.id, targetId: target.id, position, parentId: target.parentId }
+      if (target.parentId === null || source.kind === target.kind) {
+        return { kind: 'reorder', sourceKind: source.kind, sourceId: source.id, targetId: target.id, position, parentId: target.parentId }
+      }
+      return null
     }
-    // Перемещение заметки между родителями с сохранением позиции рядом с заметкой-целью.
-    if (source.kind === 'note' && target.kind === 'note' && (position === 'before' || position === 'after')) {
-      return { kind: 'move-position', sourceId: source.id, targetId: target.id, position, parentId: target.parentId }
+    // Перемещение между родителями с сохранением позиции (before/after).
+    if (position === 'before' || position === 'after') {
+      if (source.kind === 'note' && (target.kind === 'note' || (target.kind === 'folder' && target.parentId === null))) {
+        return { kind: 'move-position', sourceKind: 'note', sourceId: source.id, targetId: target.id, position, parentId: target.parentId }
+      }
+      if (source.kind === 'folder' && (target.parentId === null || target.kind === 'folder')) {
+        return { kind: 'move-position', sourceKind: 'folder', sourceId: source.id, targetId: target.id, position, parentId: target.parentId }
+      }
     }
-    // Корневой уровень поддерживает смешанный порядок папок и заметок через
-    // rootOrder, поэтому вложенную заметку можно вытащить рядом с корневой папкой.
-    if (source.kind === 'note' && target.kind === 'folder' && target.parentId === null && (position === 'before' || position === 'after')) {
-      return { kind: 'move-position', sourceId: source.id, targetId: target.id, position, parentId: null }
-    }
-    // Перемещение заметки в папку-цель.
-    if (target.kind === 'folder' && source.kind === 'note') {
-      return { kind: 'move', sourceId: source.id, targetFolderId: target.id }
+    // Перемещение заметки или папки в папку-цель.
+    if (position === 'into' && target.kind === 'folder' && source.parentId !== target.id) {
+      return { kind: 'move', sourceKind: source.kind, sourceId: source.id, targetFolderId: target.id }
     }
     return null
   }
 
   function canDropToRoot(source: SidebarDragSource | null): boolean {
-    return !!source && source.kind === 'note' && source.parentId !== null
+    return !!source && source.parentId !== null
   }
 
   function hitTest(x: number, y: number) {
@@ -172,7 +186,7 @@ export function useSidebarDrag(options: { onTreeDrop?: (result: SidebarDropResul
     const hit = hitTest(x, y)
     const source = draggedSource.value
     rootDropActive.value = hit.root && canDropToRoot(source)
-    if (!hit.target || !source || source.id === hit.target.id) {
+    if (!hit.target || !source || !resolveTreeDrop(source, hit.target, hit.position)) {
       dragOver.value = null
       return hit
     }
@@ -203,7 +217,7 @@ export function useSidebarDrag(options: { onTreeDrop?: (result: SidebarDropResul
         const hit = updateHover(e.clientX, e.clientY)
         let result: SidebarDropResult | null = null
         if (hit.target) result = resolveTreeDrop(source, hit.target, hit.position)
-        else if (hit.root && canDropToRoot(source)) result = { kind: 'move-root', sourceId: source.id }
+        else if (hit.root && canDropToRoot(source)) result = { kind: 'move-root', sourceKind: source.kind, sourceId: source.id }
         void finishPointerDrag(result)
       },
       onAbort: () => resetDragState(false),

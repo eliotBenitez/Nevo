@@ -24,7 +24,9 @@ function createParagraphNode(content?: BlockNode[]): BlockNode {
 function normalizeCalloutContent(content: BlockNode[] | undefined): BlockNode[] {
   if (!content || content.length === 0) return [createParagraphNode()]
 
-  const normalizedChildren = content.map(normalizeBlockNode)
+  const normalizedChildren = content
+    .filter((child) => child.type !== 'flashcard_block')
+    .map(normalizeBlockNode)
   const result: BlockNode[] = []
   let inlineBuffer: BlockNode[] = []
 
@@ -61,7 +63,9 @@ function normalizeBlockNode(node: BlockNode): BlockNode {
   }
 
   if (node.type === 'toggle') {
-    const children = node.content?.map(normalizeBlockNode) ?? []
+    const children = (node.content ?? [])
+      .filter((child) => child.type !== 'flashcard_block')
+      .map(normalizeBlockNode)
     const hasTitle = children.length > 0 && children[0].type === 'toggle_title'
     const normalized = hasTitle ? children : [{ type: 'toggle_title', content: [{ type: 'text', text: 'Toggle' }] }, ...children]
     const bodyBlocks = normalized.slice(1)
@@ -74,12 +78,21 @@ function normalizeBlockNode(node: BlockNode): BlockNode {
 
   if (!node.content) return node
   let changed = false
-  const nextContent = node.content.map((child) => {
+  const nextContent: BlockNode[] = []
+  for (const child of node.content) {
+    if (child.type === 'flashcard_block') {
+      changed = true
+      continue
+    }
     const normalizedChild = normalizeBlockNode(child)
     if (normalizedChild !== child) changed = true
-    return normalizedChild
-  })
-  return changed ? { ...node, content: nextContent } : node
+    nextContent.push(normalizedChild)
+  }
+  if (!changed) return node
+  if (nextContent.length === 0 && node.content.length > 0) {
+    return { ...node, content: [createParagraphNode()] }
+  }
+  return { ...node, content: nextContent }
 }
 
 function normalizeNoteContent(content: unknown): unknown {

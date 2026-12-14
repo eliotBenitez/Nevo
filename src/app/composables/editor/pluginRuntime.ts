@@ -1,9 +1,10 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { EditorPluginHostOptions } from '@nevo/editor/plugin-host/utils'
 import { workspaceCommands } from '../../../tauri/commands'
-import { pluginSecretKey, secureStore } from '../../../tauri/secureStore'
+import { getPluginSecretWithLegacyFallback } from '../../../tauri/secureStore'
 import { i18n } from '../../../i18n'
 import { loadLocalPluginMessages } from '../../../core/plugins/pluginMessages'
+import { getPluginShellHandlers } from '../../../core/plugins/pluginUiBridge'
 import type { useWorkspaceStore } from '../../../stores/workspace'
 
 type WorkspaceStore = ReturnType<typeof useWorkspaceStore>
@@ -16,12 +17,51 @@ type WorkspaceStore = ReturnType<typeof useWorkspaceStore>
  * plugin↔host↔Tauri surface lives in one place instead of leaking into the
  * editor lifecycle. Behavior is identical to the previous inline object.
  */
+export interface PluginRuntimeUiCallbacks {
+  openRoute?: (route: string) => void
+  openPluginModal?: (pluginId: string, modalId: string) => boolean | void
+  closePluginModal?: (pluginId: string) => void
+}
+
 export function buildPluginRuntime(
   workspacePath: string,
   workspaceStore: WorkspaceStore,
+  uiCallbacks: PluginRuntimeUiCallbacks = {},
 ): NonNullable<EditorPluginHostOptions['runtime']> {
   return {
-    invoke: (commandId, args = {}) => invoke(commandId, { workspacePath, ...args }),
+    invoke: (commandId, args = {}) => {
+      if (commandId === 'load_workspace_manifest') {
+        return invoke(commandId, { path: workspacePath })
+      }
+      return invoke(commandId, { ...args, workspacePath })
+    },
+    ...(uiCallbacks.openRoute
+      ? { openRoute: uiCallbacks.openRoute }
+      : {
+          openRoute: (route: string) => {
+            const handler = getPluginShellHandlers().openRoute
+            if (!handler) throw new Error('Workspace navigation runtime is unavailable')
+            handler(route)
+          },
+        }),
+    ...(uiCallbacks.openPluginModal
+      ? { openPluginModal: uiCallbacks.openPluginModal }
+      : {
+          openPluginModal: (pluginId: string, modalId: string) => {
+            const handler = getPluginShellHandlers().openPluginModal
+            if (!handler) throw new Error('Plugin modal runtime is unavailable')
+            return handler(pluginId, modalId)
+          },
+        }),
+    ...(uiCallbacks.closePluginModal
+      ? { closePluginModal: uiCallbacks.closePluginModal }
+      : {
+          closePluginModal: (pluginId: string) => {
+            const handler = getPluginShellHandlers().closePluginModal
+            if (!handler) throw new Error('Plugin modal runtime is unavailable')
+            handler(pluginId)
+          },
+        }),
     t: (key, params) => String(i18n.global.t(key, params ?? {})),
     getPluginSetting: (pluginId, key) => workspaceStore.getPluginSetting(pluginId, key),
     setPluginSetting: (pluginId, key, value) => { void workspaceStore.setPluginSetting(pluginId, key, value) },
@@ -65,7 +105,7 @@ export function buildPluginRuntime(
             workspaceCommands.pluginStorageDelete(workspacePath, pluginId, scope, key),
         }
       : {}),
-    getPluginSecret: (pluginId, key) => secureStore.get(pluginSecretKey(pluginId, key)),
+    getPluginSecret: (pluginId, key) => getPluginSecretWithLegacyFallback(pluginId, key),
     ...(typeof workspaceCommands.pluginAssetWrite === 'function'
       ? {
           pluginAssetWrite: (pluginId: string, dataBase64: string) =>
@@ -120,10 +160,13 @@ export function buildPluginRuntime(
             workspaceCommands.pluginNetworkFetch(workspacePath, pluginId, {
               url: String(request.url ?? ''),
               method: String(request.method ?? 'GET'),
-              headers: request.headers && typeof request.headers === 'object'
+              headers: request.headers && typeof request.headers === 'object' && !Array.isArray(request.headers)
                 ? request.headers as Record<string, string>
                 : undefined,
               bodyBase64: typeof request.bodyBase64 === 'string' ? request.bodyBase64 : undefined,
+              auth: request.auth && typeof request.auth === 'object' && !Array.isArray(request.auth)
+                ? request.auth as Parameters<typeof workspaceCommands.pluginNetworkFetch>[2]['auth']
+                : undefined,
             }),
         }
       : {}),

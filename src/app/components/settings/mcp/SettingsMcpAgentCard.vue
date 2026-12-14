@@ -45,6 +45,9 @@ const configPath = computed(() => configPaths[props.agent])
 const statusText = computed(() => {
   if (!props.desktop) return t('settings.mcp.agents.desktopOnly')
   if (!props.status) return t('settings.mcp.agents.loading')
+  if (props.status.message === 'Connect agents from an installed Nevo build') {
+    return t('settings.mcp.agents.installRequired')
+  }
   return props.status.message ?? t(`settings.mcp.agents.status.${props.status.kind}`)
 })
 

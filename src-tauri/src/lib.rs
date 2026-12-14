@@ -89,6 +89,44 @@ fn enable_native_spellcheck(app: &tauri::App) {
     }
 }
 
+#[cfg(target_os = "linux")]
+fn disable_native_pinch_zoom(app: &tauri::App) {
+    use webkit2gtk::glib::{gobject_ffi, object::ObjectExt};
+
+    let webview_windows = app.webview_windows();
+    if webview_windows.is_empty() {
+        return;
+    }
+
+    for (label, webview_window) in webview_windows {
+        if let Err(error) = webview_window.with_webview(move |webview| {
+            // WebKitGTK attaches an internal GtkGestureZoom under this data key,
+            // which scales the viewport on touchpad pinch before DOM/JS sees it.
+            unsafe {
+                if let Some(gesture) = webview
+                    .inner()
+                    .data::<gobject_ffi::GObject>("wk-view-zoom-gesture")
+                {
+                    gobject_ffi::g_signal_handlers_destroy(gesture.as_ptr());
+                }
+            }
+        }) {
+            let logger = logging::logger();
+            let _ = logger.warn(
+                "tauri.app",
+                "pinch_zoom",
+                "Unable to access WebKitGTK webview; native pinch zoom was not disabled",
+                false,
+                logging::LogContext::default().with_error(logging::LogError {
+                    kind: Some("tauri".to_string()),
+                    message: format!("{}: {}", label, error),
+                    details: None,
+                }),
+            );
+        }
+    }
+}
+
 /// Inside an AppImage, WebKitGTK relies on GStreamer for `<video>`/`<audio>`
 /// playback, but the generated AppRun does not export the GStreamer plugin
 /// paths. WebKit then fails to bring up the media/render pipeline, which shows
@@ -215,7 +253,10 @@ pub fn run() {
             );
 
             #[cfg(target_os = "linux")]
-            enable_native_spellcheck(app);
+            {
+                enable_native_spellcheck(app);
+                disable_native_pinch_zoom(app);
+            }
 
             #[cfg(desktop)]
             app.handle()
@@ -224,25 +265,6 @@ pub fn run() {
             #[cfg(desktop)]
             app.handle()
                 .plugin(tauri_plugin_updater::Builder::new().build())?;
-
-            // Start the localhost media streaming server (for <video> playback).
-            // Desktop-only: the loopback server does not fit the mobile sandbox,
-            // where assets are served through Tauri's asset protocol instead.
-            #[cfg(desktop)]
-            {
-                if let Err(error) = media_server::ensure_started() {
-                    let _ = logger.error(
-                        "tauri.app",
-                        "media_server",
-                        "Failed to start media server",
-                        logging::LogContext::default().with_error(logging::LogError {
-                            kind: Some("io".to_string()),
-                            message: error,
-                            details: None,
-                        }),
-                    );
-                }
-            }
 
             Ok(())
         })
@@ -332,6 +354,7 @@ pub fn run() {
             folder::create_folder,
             folder::rename_folder,
             folder::delete_folder,
+            folder::move_folder,
             note::create_note,
             note::create_notebook,
             note::load_note,
@@ -377,6 +400,7 @@ pub fn run() {
             notebook_export::export_note_source,
             typst_export::export_note_typst_archive,
             typst_export::prepare_note_pdf_preview,
+            typst_export::export_cached_pdf_preview,
             typst_export::render_note_pdf_preview_pages,
             note::pick_and_read_text_file,
             note::export_draw_file,
@@ -384,6 +408,8 @@ pub fn run() {
             note::archive_legacy_collab_dir,
             note::has_legacy_collab_dir,
             note_index::query_notes,
+            note_index::list_workspace_property_facets,
+            note_index::search_notes_by_properties,
             note_index::reindex_notes,
             note_index::search_workspace_pdfs,
             pdf::load_pdf_annotations,

@@ -7,7 +7,7 @@ import {
   type ViewportRenderController,
 } from './viewportRenderController'
 
-function buildHeader(): HTMLElement {
+function buildHeader(t?: CoreNodeViewOptions['t']): HTMLElement {
   const header = document.createElement('div')
   header.className = 'nv-draw-header'
 
@@ -29,13 +29,13 @@ function buildHeader(): HTMLElement {
   icon.appendChild(path)
 
   const label = document.createElement('span')
-  label.textContent = 'Drawing'
+  label.textContent = t?.('editor.draw.label') ?? 'Drawing'
 
   left.append(icon, label)
 
   const hint = document.createElement('span')
   hint.className = 'nv-draw-open-hint'
-  hint.textContent = 'Click to open canvas'
+  hint.textContent = t?.('editor.draw.openHint') ?? 'Click to open canvas'
 
   header.append(left, hint)
   return header
@@ -52,10 +52,10 @@ export function createDrawNodeView(node: PMNode, view: EditorView, getPos: NodeV
   const titleEl = document.createElement('div')
   titleEl.className = 'nv-draw-caption'
 
-  dom.append(buildHeader(), rendered, titleEl)
+  dom.append(buildHeader(options?.t), rendered, titleEl)
 
   let currentNode = node
-  let lastRenderedPreview = ''
+  let lastRenderedPreview: string | null = null
   let viewportController: ViewportRenderController | null = null
 
   const sync = () => {
@@ -69,7 +69,7 @@ export function createDrawNodeView(node: PMNode, view: EditorView, getPos: NodeV
         rendered.innerHTML = ''
         const placeholder = document.createElement('div')
         placeholder.className = 'nv-draw-empty'
-        placeholder.textContent = 'Empty drawing — click to open the canvas'
+        placeholder.textContent = options?.t?.('editor.draw.empty') ?? 'Empty drawing — click to open the canvas'
         rendered.appendChild(placeholder)
       } else {
         rendered.innerHTML = svgPreview
@@ -90,7 +90,7 @@ export function createDrawNodeView(node: PMNode, view: EditorView, getPos: NodeV
     render: sync,
     suspend: () => {
       rendered.replaceChildren()
-      lastRenderedPreview = ''
+      lastRenderedPreview = null
     },
     initialPlaceholderHeight: 240,
   })

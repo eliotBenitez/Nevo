@@ -41,7 +41,7 @@ const frontSegments = computed<ClozeSegment[]>(() => {
   <div class="tw:flex tw:flex-1 tw:flex-col tw:justify-center tw:gap-5">
     <div class="tw:flex tw:flex-col tw:gap-2">
       <span class="tw:text-[11px] tw:font-semibold tw:tracking-[0.06em] tw:uppercase tw:text-content-muted">
-        {{ t('editor.flashcard.frontLabel') }}
+        {{ t('flashcards.cardModal.frontLabel') }}
       </span>
       <div class="tw:text-[21px] tw:leading-[1.5] tw:font-medium tw:tracking-[-0.01em] tw:text-content-primary tw:whitespace-pre-wrap">
         <template v-for="(seg, idx) in frontSegments" :key="idx">
@@ -59,7 +59,7 @@ const frontSegments = computed<ClozeSegment[]>(() => {
       class="tw:flex tw:flex-col tw:gap-2 tw:rounded-[var(--radius-md)] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-(--surface-subtle) tw:px-4 tw:py-3.5"
     >
       <span class="tw:text-[11px] tw:font-semibold tw:tracking-[0.06em] tw:uppercase tw:text-content-muted">
-        {{ t('editor.flashcard.backLabel') }}
+        {{ t('flashcards.cardModal.backLabel') }}
       </span>
       <div class="tw:text-[17px] tw:leading-[1.6] tw:text-content-primary tw:whitespace-pre-wrap">
         {{ card.back }}

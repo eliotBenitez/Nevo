@@ -7,7 +7,7 @@ use rusqlite::{Connection, OptionalExtension};
 /// Guards the migration in `migrate` via `PRAGMA user_version` so an
 /// already-current database file skips the (idempotent, but non-free)
 /// `CREATE TABLE`/`CREATE INDEX` batch on every open.
-const SCHEMA_VERSION: i32 = 4;
+const SCHEMA_VERSION: i32 = 6;
 
 /// `index_meta` key marking that a full `reindex_all` backfill has run at
 /// least once for this workspace. See `is_backfilled`/`mark_backfilled`.
@@ -175,6 +175,50 @@ fn migrate(connection: &mut Connection) -> Result<(), String> {
              SELECT p.asset_src, p.page_number, COALESCE(m.filename, ''), p.content
              FROM pdf_pages p
              LEFT JOIN pdf_meta m ON m.asset_src = p.asset_src;
+             DELETE FROM index_meta WHERE key = 'backfilled';",
+        )
+        .map_err(|error| error.to_string())?;
+    }
+    if version < 5 {
+        tx.execute_batch(
+            "CREATE TABLE IF NOT EXISTS note_properties (
+               note_id TEXT NOT NULL,
+               prop_key TEXT NOT NULL,
+               prop_key_lower TEXT NOT NULL,
+               prop_type TEXT NOT NULL,
+               value_text TEXT NOT NULL DEFAULT '',
+               value_text_lower TEXT NOT NULL DEFAULT '',
+               value_num REAL
+             );
+             CREATE INDEX IF NOT EXISTS note_properties_note_id ON note_properties(note_id);
+             CREATE INDEX IF NOT EXISTS note_properties_key_val ON note_properties(prop_key_lower, value_text_lower);
+             DELETE FROM index_meta WHERE key = 'backfilled';",
+        )
+        .map_err(|error| error.to_string())?;
+    }
+    if version < 6 {
+        let mut stmt = tx
+            .prepare("PRAGMA table_info(note_tags)")
+            .map_err(|error| error.to_string())?;
+        let existing_tag_cols: std::collections::HashSet<String> = stmt
+            .query_map([], |row| row.get::<_, String>(1))
+            .map_err(|error| error.to_string())?
+            .collect::<Result<_, _>>()
+            .map_err(|error| error.to_string())?;
+        drop(stmt);
+
+        if !existing_tag_cols.contains("tag_lower") {
+            tx.execute(
+                "ALTER TABLE note_tags ADD COLUMN tag_lower TEXT NOT NULL DEFAULT ''",
+                [],
+            )
+            .map_err(|error| error.to_string())?;
+        }
+
+        tx.execute_batch(
+            "CREATE INDEX IF NOT EXISTS note_tags_tag_lower ON note_tags(tag_lower);
+             CREATE INDEX IF NOT EXISTS note_tags_note_tag_lower ON note_tags(note_id, tag_lower);
+             CREATE INDEX IF NOT EXISTS note_properties_note_key_val ON note_properties(note_id, prop_key_lower, value_text_lower);
              DELETE FROM index_meta WHERE key = 'backfilled';",
         )
         .map_err(|error| error.to_string())?;
@@ -361,6 +405,24 @@ mod tests {
             )
             .expect("query populated pdf_pages_fts");
         assert_eq!(fts_hits, 1);
+
+        let has_tag_lower: bool = upgraded
+            .prepare("PRAGMA table_info(note_tags)")
+            .expect("prepare pragma")
+            .query_map([], |row| row.get::<_, String>(1))
+            .expect("query pragma")
+            .filter_map(Result::ok)
+            .any(|col| col == "tag_lower");
+        assert!(has_tag_lower, "v6 migration must add note_tags.tag_lower");
+
+        let has_prop_table: i64 = upgraded
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'note_properties'",
+                [],
+                |row| row.get(0),
+            )
+            .expect("check note_properties table");
+        assert_eq!(has_prop_table, 1);
 
         let _ = std::fs::remove_dir_all(workspace);
     }

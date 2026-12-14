@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { useWorkspaceStore } from '../stores/workspace'
-import { freeOpenRouterModels, isOpenRouterUrl } from '../core/ai/openrouter'
+import { detectProviderPreset, filterProviderModels } from '../core/ai/providers'
 import { useAiCompletion } from './useAiCompletion'
 
 export type AiModelsStatus = 'idle' | 'checking' | 'ok' | 'error'
@@ -26,13 +26,13 @@ export function useAiModels() {
       // The endpoint changed while the request was in flight; its caller reloads.
       if (sourceKey() !== key) return
       const { apiKind, baseUrl, defaultModel } = workspaceStore.settings.ai
-      const openRouter = apiKind === 'openai' && isOpenRouterUrl(baseUrl)
-      models.value = openRouter ? freeOpenRouterModels(result) : result
+      const presetId = detectProviderPreset(apiKind, baseUrl)
+      models.value = filterProviderModels(presetId, result)
       loadedFor = key
       status.value = 'ok'
       const first = models.value[0]
       // Only replace a model the endpoint does not serve; a paid model the user chose stays.
-      if (openRouter && first && !result.includes(defaultModel)) await select(first)
+      if (presetId === 'openrouter' && first && !result.includes(defaultModel)) await select(first)
     } catch {
       if (sourceKey() !== key) return
       models.value = []

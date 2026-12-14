@@ -1,8 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createI18n } from 'vue-i18n'
 import WindowControls from './WindowControls.vue'
 import { useWorkspaceStore } from '../../stores/workspace'
+import en from '../../locales/en.json'
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'en',
+  messages: { en },
+})
 
 const mockWindow = {
   minimize: vi.fn().mockResolvedValue(undefined),
@@ -40,7 +48,7 @@ describe('WindowControls', () => {
     }
 
     const wrapper = mount(WindowControls, {
-      global: { plugins: [pinia] },
+      global: { plugins: [pinia, i18n] },
     })
     expect(wrapper.find('.win-controls').exists()).toBe(true)
 
@@ -50,6 +58,11 @@ describe('WindowControls', () => {
     const minBtn = wrapper.get('.wc-btn--min')
     const maxBtn = wrapper.get('.wc-btn--max')
     const closeBtn = wrapper.get('.wc-btn--close')
+
+    expect(minBtn.attributes('type')).toBe('button')
+    expect(minBtn.attributes('aria-label')).toBe('Minimize')
+    expect(maxBtn.attributes('aria-label')).toBe('Maximize')
+    expect(closeBtn.attributes('aria-label')).toBe('Close')
 
     await minBtn.trigger('click')
     await flushPromises()
@@ -81,7 +94,7 @@ describe('WindowControls', () => {
     }
 
     const wrapper = mount(WindowControls, {
-      global: { plugins: [pinia] },
+      global: { plugins: [pinia, i18n] },
     })
     expect(wrapper.find('.win-controls').exists()).toBe(false)
   })
@@ -103,7 +116,7 @@ describe('WindowControls', () => {
     }
 
     const wrapper = mount(WindowControls, {
-      global: { plugins: [pinia] },
+      global: { plugins: [pinia, i18n] },
     })
 
     for (const button of wrapper.findAll('.wc-btn')) {

@@ -1,8 +1,10 @@
 use serde::{Deserialize, Serialize};
 
 /// Highest workspace schema understood by this build. New workspaces stay on
-/// schema 1 until their first notebook is created.
-pub const CURRENT_WORKSPACE_SCHEMA_VERSION: u32 = 2;
+/// schema 1 until their first notebook upgrades them to schema 2; schema 3 is
+/// also accepted for backwards compatibility with workspaces previously
+/// upgraded while editions existed.
+pub const CURRENT_WORKSPACE_SCHEMA_VERSION: u32 = 3;
 pub const INITIAL_WORKSPACE_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

@@ -301,6 +301,11 @@
     "decrease": "Verringern",
     "increase": "Erhöhen",
     "close": "Schließen",
+    "window": {
+      "minimize": "Minimieren",
+      "maximize": "Maximieren",
+      "close": "Schließen"
+    },
     "back": "Zurück",
     "loading": "Wird geladen…",
     "keyboard": {
@@ -311,6 +316,7 @@
   "workspace": {
     "back": "Arbeitsbereiche",
     "localWorkspace": "Lokaler Arbeitsbereich",
+    "changeIconFor": "Symbol für {title} ändern",
     "sidebarSubtitle": "{notes} Notiz · lokal | {notes} Notizen · lokal",
     "canvas": {
       "document": "Dokument",
@@ -588,7 +594,7 @@
         "tags": "Tags",
         "allNotes": "Alle Notizen",
         "byDate": "Nach Datum",
-        "noteCount": "{count} Notizen",
+        "noteCount": "{total} Notiz | {total} Notizen",
         "noPreview": "Noch keine Vorschau",
         "noResults": "Keine passenden Notizen",
         "noTags": "Noch keine Tags"
@@ -625,6 +631,36 @@
       "sortNameAsc": "Name (A→Z)",
       "sortNameDesc": "Name (Z→A)",
       "sortUpdated": "Kürzlich aktualisiert"
+    },
+    "noteProperties": {
+      "title": "Eigenschaften",
+      "addButton": "Eigenschaften",
+      "addProperty": "Eigenschaft hinzufügen",
+      "addConfirm": "Hinzufügen",
+      "keyPlaceholder": "Schlüssel",
+      "valuePlaceholder": "Wert",
+      "noNoteSelected": "Notiz wählen…",
+      "clearLink": "Link entfernen",
+      "removeProperty": "Eigenschaft entfernen",
+      "rowOptions": "Optionen für {key}",
+      "changeType": "Feldtyp",
+      "color": "Farbe",
+      "colorNone": "Keine Farbe",
+      "types": {
+        "text": "Text",
+        "number": "Zahl",
+        "date": "Datum",
+        "checkbox": "Kontrollkästchen",
+        "multi_select": "Mehrfachauswahl",
+        "note_link": "Notizlink"
+      },
+      "hues": {
+        "rose": "Rosa",
+        "amber": "Bernstein",
+        "sage": "Salbei",
+        "mist": "Nebel",
+        "plum": "Pflaume"
+      }
     },
     "rightPanel": {
       "tabs": {
@@ -732,6 +768,21 @@
     "emptySubtitle": "Erstellen Sie eine Notiz oder wählen Sie eine aus der Seitenleiste, um zu schreiben.",
     "emptyFolderTitle": "Ordner: {folder}",
     "emptyFolderSubtitle": "Dieser Ordner hat noch keine Notizen. Erstellen Sie eine zum Beginnen.",
+    "containerOverview": {
+      "filterPlaceholder": "Im Ordner filtern…",
+      "clearFilter": "Filter zurücksetzen",
+      "noMatches": "Keine Treffer für „{query}“",
+      "colName": "Name",
+      "colTags": "Tags",
+      "colUpdated": "Geändert",
+      "colFile": "Datei",
+      "kindFolder": "Ordner",
+      "sortDefault": "Standardreihenfolge",
+      "newSubfolder": "Unterordner",
+      "folderCount": "{total} Ordner | {total} Ordner",
+      "noteCount": "{total} Notiz | {total} Notizen",
+      "notebookPages": "{count} S."
+    },
     "cover": "Cover",
     "removeCover": "Cover entfernen",
     "coverGradients": "Verläufe",
@@ -1728,20 +1779,29 @@
       },
       "apiKind": {
         "title": "API-Typ",
-        "description": "Protokoll der lokalen Server-API",
+        "description": "Protokoll des lokalen Servers oder Cloud-Anbieters",
         "ollama": "Ollama",
-        "openai": "OpenAI-kompatibel (LM Studio, llama.cpp)",
+        "openaiOfficial": "OpenAI",
+        "anthropic": "Anthropic (Claude)",
+        "gemini": "Google Gemini",
+        "deepseek": "DeepSeek",
+        "qwen": "Qwen (Alibaba Cloud)",
+        "openaiCompatible": "OpenAI-kompatibel (LM Studio, llama.cpp)",
         "openrouter": "OpenRouter (kostenlose Modelle)",
         "openrouterNotice": "Cloud-Anbieter: Ihre Frage und Notizausschnitte werden an OpenRouter gesendet. Kostenlose Modelle haben strenge Tageslimits, und manche Anbieter protokollieren Anfragen. Benötigt einen kostenlosen API-Schlüssel von openrouter.ai/keys.",
-        "openrouterPrivacy": "Der Datenschutzmodus ist aktiv und blockiert Cloud-Modelle – deaktivieren Sie ihn unten, um OpenRouter zu nutzen."
+        "openrouterPrivacy": "Der Datenschutzmodus ist aktiv und blockiert Cloud-Modelle – deaktivieren Sie ihn unten, um OpenRouter zu nutzen.",
+        "cloudNotice": "Cloud-Anbieter: Ihre Frage und Notizausschnitte werden an {provider} gesendet. Benötigt einen API-Schlüssel von {keyUrl}.",
+        "cloudNoticeGeneric": "Remote-Endpunkt: Ihre Frage und Notizausschnitte werden an diesen Server gesendet.",
+        "cloudPrivacy": "Der Datenschutzmodus ist aktiv und blockiert Cloud-Modelle – deaktivieren Sie ihn unten, um {provider} zu nutzen."
       },
       "endpoint": {
-        "title": "Ollama-Endpunkt",
-        "description": "URL des lokalen Ollama-Servers",
+        "title": "API-Endpunkt",
+        "description": "Basis-URL des Servers oder KI-Anbieters",
         "placeholder": "http://localhost:11434"
       },
       "testConnection": {
         "button": "Verbindung testen",
+        "description": "Zugriff auf den konfigurierten KI-Endpunkt prüfen",
         "checking": "Wird geprüft…",
         "success": "Verbunden · {count} Modelle",
         "error": "Verbindung fehlgeschlagen"
@@ -1772,7 +1832,7 @@
       },
       "apiKey": {
         "title": "API-Schlüssel",
-        "description": "Wird von OpenAI-kompatiblen Cloud-Anbietern wie OpenRouter oder Groq benötigt. Wird im Schlüsselbund des Systems gespeichert, nie in den Arbeitsbereich-Einstellungen",
+        "description": "Wird von Cloud-Anbietern wie OpenAI, Anthropic, Gemini, DeepSeek, Qwen oder OpenRouter benötigt. Wird im Schlüsselbund des Systems gespeichert, nie in den Arbeitsbereich-Einstellungen",
         "saved": "Ein Schlüssel ist im Schlüsselbund des Systems gespeichert",
         "error": "Kein Zugriff auf den Schlüsselbund des Systems",
         "placeholder": "API-Schlüssel einfügen",
@@ -1976,6 +2036,7 @@
         "antigravityCli": "Antigravity CLI",
         "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "Nur in der Desktop-App verfügbar.",
+        "installRequired": "Agenten lassen sich über einen installierten Nevo-Build verbinden",
         "loading": "Verbindung wird geprüft…",
         "connect": "Verbinden",
         "reconnect": "Erneut verbinden",
@@ -2001,7 +2062,7 @@
       "conflictSummary": "Konflikte",
       "searchLabel": "Kürzel suchen",
       "searchPlaceholder": "Kürzel suchen…",
-      "matches": "{count} Treffer",
+      "matches": "{total} Treffer | {total} Treffer",
       "conflicts": "Konflikt mit {count} Belegung(en)",
       "pressKeys": "Tasten drücken…",
       "fixed": "Fix",
@@ -2062,7 +2123,7 @@
       },
       "paths": {
         "title": "Arbeitsbereich-Pfade",
-        "description": "Direkt zum Arbeitsbereich-Stamm und zum versteckten `.nevo`-Speicher springen",
+        "description": "Direkt zum Arbeitsbereich-Stamm und zum versteckten .nevo-Speicher springen",
         "revealWorkspace": "Arbeitsbereich anzeigen",
         "openNotes": "Notizen öffnen",
         "openAssets": "Assets öffnen",
@@ -2084,7 +2145,7 @@
       },
       "orphanedAssets": {
         "title": "Verwaiste Assets bereinigen",
-        "description": "`.nevo/assets`-Dateien entfernen, die nicht mehr von Notizen referenziert werden",
+        "description": ".nevo/assets-Dateien entfernen, die nicht mehr von Notizen referenziert werden",
         "clean": "Assets bereinigen"
       },
       "diagnostics": {
@@ -2326,6 +2387,21 @@
         "folder": "Ordner",
         "folderPlaceholder": "Beliebiger Ordner",
         "includeSubtree": "Unterordner einbeziehen"
+      },
+      "propertyFilters": {
+        "label": "Eigenschaften",
+        "addRule": "Eigenschaftsfilter hinzufügen",
+        "removeRule": "Filter entfernen",
+        "keyPlaceholder": "Schlüssel",
+        "valuePlaceholder": "Wert",
+        "ops": {
+          "eq": "Gleich",
+          "contains": "Enthält",
+          "gt": "Größer als",
+          "lt": "Kleiner als",
+          "is_true": "Aktiviert",
+          "is_false": "Nicht aktiviert"
+        }
       }
     },
     "vega": {
@@ -2349,7 +2425,29 @@
     },
     "draw": {
       "label": "Zeichnung",
+      "tools": {
+        "toolbar": "Zeichenwerkzeuge",
+        "select": "Auswählen",
+        "pencil": "Stift",
+        "highlighter": "Textmarker",
+        "rectangle": "Rechteck",
+        "line": "Linie",
+        "arrow": "Pfeil",
+        "ellipse": "Ellipse",
+        "diamond": "Raute",
+        "text": "Text",
+        "pan": "Verschieben",
+        "eraser": "Radierer",
+        "undo": "Rückgängig",
+        "redo": "Wiederholen",
+        "clear": "Zeichenfläche leeren",
+        "zoom": "Zoom",
+        "zoomOut": "Verkleinern",
+        "zoomIn": "Vergrößern",
+        "fit": "An Inhalt anpassen"
+      },
       "openCanvas": "Leinwand öffnen",
+      "openHint": "Klicken, um die Leinwand zu öffnen",
       "empty": "Leere Zeichnung — klicken, um die Leinwand zu öffnen",
       "settings": {
         "title": "Leinwand",
@@ -2504,17 +2602,6 @@
       "languageAria": "Programmiersprache",
       "copy": "Code kopieren",
       "copied": "Kopiert"
-    },
-    "flashcard": {
-      "title": "Lernkarte",
-      "frontLabel": "Vorderseite",
-      "backLabel": "Rückseite",
-      "frontPlaceholder": "Frage oder Hinweis…",
-      "backPlaceholder": "Antwort…",
-      "oneSided": "1-seitig",
-      "twoSided": "2-seitig",
-      "reverseTooltip": "Auch umgekehrte Karte erstellen",
-      "removeTooltip": "Lernkarte entfernen"
     }
   },
   "version": "v{version} · Tauri",
@@ -2618,8 +2705,7 @@
     "saveDocx": "DOCX speichern",
     "docxPreviewTitle": "Word-Vorschau",
     "docxGenerating": "Word-Dokument wird vorbereitet…",
-    "docxSaveError": "DOCX konnte nicht gespeichert werden.",
-    "pageBreak": "Seitenumbruch"
+    "docxSaveError": "DOCX konnte nicht gespeichert werden."
   },
   "media": {
     "showPreview": "Vorschau anzeigen",
@@ -2751,8 +2837,7 @@
       "divider": "Trennlinie",
       "ai_continue": "Weiterschreiben",
       "ai_summarize": "Zusammenfassen",
-      "ai_ask": "KI fragen",
-      "flashcard": "Lernkarte"
+      "ai_ask": "KI fragen"
     }
   },
   "noteEmbed": {
@@ -3756,6 +3841,10 @@
       "typeLabel": "Typ",
       "typeQa": "F&A",
       "typeCloze": "Lückentext",
+      "frontLabel": "Vorderseite",
+      "backLabel": "Rückseite",
+      "frontPlaceholder": "Frage oder Hinweis…",
+      "backPlaceholder": "Antwort…",
       "clozeInputLabel": "Text mit Lücken",
       "clozePlaceholder": "Wasser kocht bei {'{{'}100°C{'}}'} oder {'{{'}Antwort::Hinweis{'}}'}.",
       "clozeHint": "Antworten in {'{{'}...{'}}'} oder {'{{'}Antwort::Hinweis{'}}'} einschließen.",

@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, GripVertical, Search, Trash2 } from '../../ui/icons
 import NvModal from '../../ui/primitives/NvModal.vue'
 import FavoritesManagerRow from './home/FavoritesManagerRow.vue'
 import FavoritesManagerCandidate from './home/FavoritesManagerCandidate.vue'
-import NvNoteIcon from '../../ui/primitives/NvNoteIcon.vue'
+import HomeItemIcon from './home/HomeItemIcon.vue'
 import type { WorkspaceHomeItem, WorkspaceHomeItemKind } from '../composables/useWorkspaceHome'
 
 interface Props {
@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
       aria-hidden="true"
     >
       <span class="home-manager__drag tw:grid tw:w-8 tw:h-8 tw:flex-none tw:place-items-center tw:border-0 tw:rounded-lg tw:text-content-muted tw:bg-transparent tw:cursor-grab"><GripVertical :size="16" /></span>
-      <span class="home-manager__item-icon tw:grid tw:w-[34px] tw:h-[34px] tw:flex-none tw:place-items-center tw:rounded-[9px] tw:bg-(--hover)"><NvNoteIcon :value="floatingFavorite.icon" :size="17" /></span>
+      <span class="home-manager__item-icon tw:grid tw:w-[34px] tw:h-[34px] tw:flex-none tw:place-items-center tw:rounded-[9px] tw:bg-(--hover)"><HomeItemIcon :item="floatingFavorite" :size="17" /></span>
       <span class="home-manager__item-copy tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-0.5">
         <strong class="tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap tw:text-xs tw:font-[620]">{{ floatingFavorite.title }}</strong>
         <span class="tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap tw:text-content-muted tw:text-[10px]">

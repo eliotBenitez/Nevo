@@ -231,7 +231,7 @@ export function useWorkspaceEditorLifecycle(options: WorkspaceEditorLifecycleOpt
   watch(
     () => options.getNote()?.id,
     (noteId) => {
-      if (noteId) options.loadNoteGraph(noteId)
+      if (noteId && options.localGraphOpen.value) options.loadNoteGraph(noteId)
       else options.clearGraph()
     },
     { immediate: true },

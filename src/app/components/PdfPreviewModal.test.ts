@@ -12,6 +12,7 @@ vi.mock('../../tauri/commands', () => ({
   noteCommands: {
     prepareNotePdfPreview: vi.fn(async () => ({ token: 1, totalPages: 2 })),
     renderNotePdfPreviewPages: vi.fn(async () => ['cGFnZTE=', 'cGFnZTI=']),
+    exportCachedPdfPreview: vi.fn(async () => true),
     exportNotePdf: vi.fn(async () => true),
   },
 }))
@@ -62,6 +63,7 @@ describe('PdfPreviewModal', () => {
       totalPages: 2,
     }))
     vi.mocked(noteCommands.renderNotePdfPreviewPages).mockResolvedValue(['cGFnZTE=', 'cGFnZTI='])
+    vi.mocked(noteCommands.exportCachedPdfPreview).mockResolvedValue(true)
     vi.mocked(noteCommands.exportNotePdf).mockResolvedValue(true)
     vi.mocked(buildTypstExport).mockResolvedValue({ source: '#set page()', assets: [] })
   })
@@ -85,7 +87,7 @@ describe('PdfPreviewModal', () => {
     expect(vi.mocked(buildTypstExport).mock.calls[1]?.[1]?.fontSize).toBe(12)
   })
 
-  it('asks the backend to export the PDF when saving', async () => {
+  it('exports from the cached preview document when saving without recompiling', async () => {
     const wrapper = mountModal()
     await flushPdfModal()
 
@@ -94,6 +96,20 @@ describe('PdfPreviewModal', () => {
     await saveButton.trigger('click')
     await flushPdfModal()
 
+    expect(noteCommands.exportCachedPdfPreview).toHaveBeenCalledWith(1, 'PDF Note.pdf')
+    expect(noteCommands.exportNotePdf).not.toHaveBeenCalled()
+    expect(wrapper.emitted('close')).toBeTruthy()
+  })
+
+  it('falls back to exportNotePdf when cached preview token is stale', async () => {
+    vi.mocked(noteCommands.exportCachedPdfPreview).mockRejectedValueOnce(new Error('stale preview token'))
+    const wrapper = mountModal()
+    await flushPdfModal()
+
+    await wrapper.find('.nv-btn--primary').trigger('click')
+    await flushPdfModal()
+
+    expect(noteCommands.exportCachedPdfPreview).toHaveBeenCalledWith(1, 'PDF Note.pdf')
     expect(noteCommands.exportNotePdf).toHaveBeenCalledWith(
       '/workspace',
       'PDF Note.pdf',
@@ -104,25 +120,26 @@ describe('PdfPreviewModal', () => {
   })
 
   it('stays open when the backend save dialog is cancelled', async () => {
-    vi.mocked(noteCommands.exportNotePdf).mockResolvedValueOnce(false)
+    vi.mocked(noteCommands.exportCachedPdfPreview).mockResolvedValueOnce(false)
     const wrapper = mountModal()
     await flushPdfModal()
 
     await wrapper.find('.nv-btn--primary').trigger('click')
     await flushPdfModal()
 
-    expect(noteCommands.exportNotePdf).toHaveBeenCalledOnce()
+    expect(noteCommands.exportCachedPdfPreview).toHaveBeenCalledOnce()
     expect(wrapper.emitted('close')).toBeFalsy()
   })
 
   it('shows an error when export fails', async () => {
-    vi.mocked(noteCommands.exportNotePdf).mockRejectedValueOnce(new Error('export failed'))
+    vi.mocked(noteCommands.exportCachedPdfPreview).mockRejectedValueOnce(new Error('export failed'))
     const wrapper = mountModal()
     await flushPdfModal()
 
     await wrapper.find('.nv-btn--primary').trigger('click')
     await flushPdfModal()
 
+    expect(noteCommands.exportNotePdf).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('Failed to save PDF.')
   })
 

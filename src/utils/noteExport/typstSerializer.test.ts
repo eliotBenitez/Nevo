@@ -89,6 +89,20 @@ describe('serializeNoteToTypst', () => {
     expect(source).toContain('#strong[Важно];.При этом#linebreak();#raw("x");.len')
   })
 
+  it('does not double-escape typst special characters inside inline code marks', () => {
+    const { source } = serializeNoteToTypst(note({
+      type: 'doc',
+      content: [{
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'foo_bar(a/b) #1 *2*', marks: [{ type: 'code' }] },
+        ],
+      }],
+    }))
+    expect(source).toContain('#raw("foo_bar(a/b) #1 *2*");')
+    expect(source).not.toContain('foo\\_bar')
+  })
+
   it('escapes typst special characters in text', () => {
     const { source } = serializeNoteToTypst(note({
       type: 'doc',
@@ -318,17 +332,22 @@ describe('serializeNoteToTypst — html_block', () => {
   })
 })
 
-describe('serializeNoteToTypst — flashcard_block', () => {
-  it('renders Q&A block and escapes Typst characters', () => {
+describe('serializeNoteToTypst — formal academic block styling', () => {
+  it('emits formal table, code listing, blockquote preamble defaults and sharp callouts', () => {
     const { source } = serializeNoteToTypst(note({
       type: 'doc',
-      content: [{
-        type: 'flashcard_block',
-        attrs: { cardId: 'c1', front: 'What is #1?', back: 'Answer [here]', reversed: false },
-      }],
+      content: [
+        {
+          type: 'callout',
+          attrs: { icon: '!' },
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Note text' }] }],
+        },
+      ],
     }))
-    expect(source).toContain('#strong[Q:]')
-    expect(source).toContain('#strong[A:]')
-    expect(source).toContain('\\#1?')
+
+    expect(source).toContain('#set table(stroke: 0.5pt + luma(60), inset: 6pt)')
+    expect(source).toContain('#show raw.where(block: true): block.with(stroke: (left: 1.5pt + luma(60), rest: 0.5pt + luma(210)), fill: luma(250), inset: 8pt, radius: 0pt, width: 100%)')
+    expect(source).toContain('#show quote.where(block: true): block.with(stroke: (left: 1.5pt + luma(60)), inset: (left: 10pt, y: 4pt))')
+    expect(source).toContain('#block(stroke: (left: 2pt + luma(40)), fill: luma(249), inset: (left: 10pt, rest: 8pt), radius: 0pt, width: 100%)[! Note text]')
   })
 })

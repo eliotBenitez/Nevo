@@ -52,6 +52,7 @@ interface WorkerSetupApi {
   workspaceView(descriptor: JsonRecord, handler?: Handler): string | undefined
   sidebarItem(descriptor: JsonRecord, handler?: Handler): string | undefined
   modal(descriptor: JsonRecord, handler?: Handler): string | undefined
+  settingsAction(descriptor: JsonRecord, handler: Handler): string
   onEditorEvent(descriptor: JsonRecord, handler: Handler): string
   scheduling: {
     setTimeout(handler: Handler, delayMs: number): Promise<unknown>
@@ -72,8 +73,23 @@ interface WorkerSetupApi {
   network: {
     fetch(request: unknown): Promise<unknown>
   }
+  ui: {
+    navigate(route: string): Promise<unknown>
+    openModal(modalId: string): Promise<unknown>
+    closeModal(): Promise<unknown>
+  }
+  notes: {
+    list(): Promise<unknown>
+    get(noteId: string): Promise<unknown>
+    search(query: string): Promise<unknown>
+    create(input: { title: string; folderId?: string | null; icon?: string }): Promise<unknown>
+    save(note: unknown): Promise<unknown>
+    delete(noteId: string): Promise<unknown>
+    move(noteId: string, targetFolderId: string | null): Promise<unknown>
+  }
   workspace: {
     invoke(commandId: string, args?: unknown): Promise<unknown>
+    getManifest(): Promise<unknown>
   }
 }
 
@@ -183,6 +199,7 @@ function registrationApi(
     workspaceView: optionalHandler('workspaceView'),
     sidebarItem: optionalHandler('sidebarItem'),
     modal: optionalHandler('modal'),
+    settingsAction: requiredHandler('settingsAction'),
     onEditorEvent: requiredHandler('editorEvent'),
     scheduling: Object.freeze({
       setTimeout: (handler: Handler, delayMs: number) => schedule(handler, delayMs, false),
@@ -240,9 +257,33 @@ function registrationApi(
     network: Object.freeze({
       fetch: (request: unknown) => hostCall('network.fetch', request),
     }),
+    ui: Object.freeze({
+      navigate: (route: string) => hostCall('ui.navigate', { route }),
+      openModal: (modalId: string) => hostCall('ui.openModal', { modalId }),
+      closeModal: () => hostCall('ui.closeModal', {}),
+    }),
+    notes: Object.freeze({
+      list: () => hostCall('workspace.invoke', { commandId: 'list_sidebar_note_previews', args: {} }),
+      get: (noteId: string) => hostCall('workspace.invoke', { commandId: 'load_note', args: { noteId } }),
+      search: (query: string) => hostCall('workspace.invoke', { commandId: 'search_workspace_blocks', args: { query } }),
+      create: (input: { title: string; folderId?: string | null; icon?: string }) =>
+        hostCall('workspace.invoke', {
+          commandId: 'create_note',
+          args: {
+            folderId: input?.folderId ?? null,
+            title: input?.title ?? '',
+            icon: input?.icon ?? '',
+          },
+        }),
+      save: (note: unknown) => hostCall('workspace.invoke', { commandId: 'save_note', args: { note } }),
+      delete: (noteId: string) => hostCall('workspace.invoke', { commandId: 'delete_note', args: { noteId } }),
+      move: (noteId: string, targetFolderId: string | null) =>
+        hostCall('workspace.invoke', { commandId: 'move_note', args: { noteId, targetFolderId } }),
+    }),
     workspace: Object.freeze({
       invoke: (commandId: string, args: unknown = {}) =>
         hostCall('workspace.invoke', { commandId, args }),
+      getManifest: () => hostCall('workspace.invoke', { commandId: 'load_workspace_manifest', args: {} }),
     }),
   })
 }

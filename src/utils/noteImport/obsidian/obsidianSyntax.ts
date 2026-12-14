@@ -210,45 +210,132 @@ export function transformCallouts(doc: BlockNode): BlockNode {
 
 const HIGHLIGHT_COLOR = '#fef08a'
 
-function splitHighlightsInText(node: BlockNode): BlockNode[] {
-  const text = node.text
-  if (typeof text !== 'string' || hasCodeMark(node)) return [node]
+interface HighlightDelimiter {
+  childIndex: number
+  offset: number
+}
+
+interface HighlightRange {
+  open: HighlightDelimiter
+  close: HighlightDelimiter
+}
+
+function withHighlightMark(node: BlockNode): BlockNode {
+  if (node.marks?.some(mark => mark.type === 'highlight')) return node
+  return {
+    ...node,
+    marks: [...(node.marks ?? []), { type: 'highlight', attrs: { color: HIGHLIGHT_COLOR } }],
+  }
+}
+
+function isEmptyHighlightSpan(
+  children: BlockNode[],
+  open: HighlightDelimiter,
+  close: HighlightDelimiter,
+): boolean {
+  const openEnd = open.offset + 2
+  if (open.childIndex === close.childIndex) {
+    return close.offset <= openEnd
+  }
+  const openText = children[open.childIndex]?.text
+  if (typeof openText === 'string' && openEnd < openText.length) return false
+  if (close.offset > 0) return false
+  return close.childIndex - open.childIndex === 1
+}
+
+function findHighlightDelimiters(children: BlockNode[]): HighlightDelimiter[] {
+  const delims: HighlightDelimiter[] = []
+  for (let childIndex = 0; childIndex < children.length; childIndex++) {
+    const child = children[childIndex]
+    if (typeof child.text !== 'string' || hasCodeMark(child)) continue
+    let pos = 0
+    while (pos < child.text.length) {
+      const idx = child.text.indexOf('==', pos)
+      if (idx === -1) break
+      let end = idx + 2
+      while (end < child.text.length && child.text[end] === '=') end++
+      if (end - idx === 2) {
+        delims.push({ childIndex, offset: idx })
+      }
+      pos = end
+    }
+  }
+  return delims
+}
+
+function pairHighlightDelimiters(children: BlockNode[], delims: HighlightDelimiter[]): HighlightRange[] {
+  const ranges: HighlightRange[] = []
+  for (let i = 0; i + 1 < delims.length; i += 2) {
+    const open = delims[i]
+    const close = delims[i + 1]
+    if (isEmptyHighlightSpan(children, open, close)) continue
+    ranges.push({ open, close })
+  }
+  return ranges
+}
+
+function applyHighlightsToChildren(children: BlockNode[]): BlockNode[] {
+  const delims = findHighlightDelimiters(children)
+  const ranges = pairHighlightDelimiters(children, delims)
+  if (ranges.length === 0) {
+    return children.map(child => (typeof child.text === 'string' ? child : applyHighlightsToNode(child)))
+  }
 
   const result: BlockNode[] = []
-  let lastIndex = 0
-  let found = false
-  const re = /==([^=]+)==/g
-  let match: RegExpExecArray | null
-  while ((match = re.exec(text)) !== null) {
-    found = true
-    if (match.index > lastIndex) {
-      result.push({ ...node, text: text.slice(lastIndex, match.index) })
+  let rangeIdx = 0
+  let inHighlight = false
+
+  for (let childIndex = 0; childIndex < children.length; childIndex++) {
+    const child = children[childIndex]
+    if (typeof child.text !== 'string') {
+      result.push(applyHighlightsToNode(child))
+      continue
     }
-    result.push({
-      ...node,
-      text: match[1],
-      marks: [...(node.marks ?? []), { type: 'highlight', attrs: { color: HIGHLIGHT_COLOR } }],
-    })
-    lastIndex = match.index + match[0].length
+    if (hasCodeMark(child)) {
+      result.push(inHighlight ? withHighlightMark(child) : child)
+      continue
+    }
+
+    const text = child.text
+    let cursor = 0
+
+    while (rangeIdx < ranges.length) {
+      const range = ranges[rangeIdx]
+      const target = inHighlight ? range.close : range.open
+      if (target.childIndex !== childIndex) break
+
+      if (target.offset > cursor) {
+        const slice: BlockNode = { ...child, text: text.slice(cursor, target.offset) }
+        result.push(inHighlight ? withHighlightMark(slice) : slice)
+      }
+
+      cursor = target.offset + 2
+      if (inHighlight) {
+        inHighlight = false
+        rangeIdx++
+      } else {
+        inHighlight = true
+      }
+    }
+
+    if (cursor < text.length) {
+      const slice: BlockNode = { ...child, text: text.slice(cursor) }
+      result.push(inHighlight ? withHighlightMark(slice) : slice)
+    }
   }
-  if (!found) return [node]
-  if (lastIndex < text.length) {
-    result.push({ ...node, text: text.slice(lastIndex) })
-  }
+
   return result
 }
 
 function applyHighlightsToNode(node: BlockNode): BlockNode {
   if (!node.content || isVerbatimBlock(node)) return node
-  return { ...node, content: node.content.flatMap(child => (
-    typeof child.text === 'string' ? splitHighlightsInText(child) : [applyHighlightsToNode(child)]
-  )) }
+  return { ...node, content: applyHighlightsToChildren(node.content) }
 }
 
-/** Splits `==highlight==` runs out of every plain text node (skipping ones
- *  already carrying a `code` mark) into a separate text node with a
- *  `highlight` mark added, preserving any pre-existing marks. Returns a new
- *  tree; the input is not mutated. */
+/** Splits `==highlight==` runs out of plain text nodes (including across
+ *  formatted sibling text nodes such as `==**bold**==`, while skipping text
+ *  nodes carrying a `code` mark) and attaches a `highlight` mark, preserving
+ *  any pre-existing marks. Returns a new tree; the input is not mutated. */
 export function applyHighlights(doc: BlockNode): BlockNode {
   return applyHighlightsToNode(doc)
 }

@@ -16,9 +16,9 @@ export function describeEndpoint(baseUrl: string): { local: boolean; host: strin
 export function classifyAiError(message: string): AiErrorKind {
   const m = message.toLowerCase()
   if (m.includes('privacy mode')) return 'privacy'
-  // reqwest status errors read "HTTP status client error (429 Too Many Requests) for url (…)".
-  if (/\(429\b|too many requests|rate limit/.test(m)) return 'rateLimit'
-  if (/\(40[13]\b|unauthorized|forbidden/.test(m)) return 'auth'
+  // Rust formats non-2xx responses as "HTTP 429: …" or reqwest "HTTP status client error (429 …)".
+  if (/\b(?:http\s+|\()429\b|too many requests|rate limit/.test(m)) return 'rateLimit'
+  if (/\b(?:http\s+|\()40[13]\b|unauthorized|forbidden|invalid api[- ]?key|authentication/.test(m)) return 'auth'
   if (/connection refused|error sending request|tcp connect|timed out|dns/.test(m)) return 'offline'
   return 'other'
 }

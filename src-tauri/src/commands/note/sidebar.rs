@@ -177,19 +177,6 @@ fn collect_preview_lines(
     if node_type == "text" {
         return;
     }
-    if node_type == "flashcard_block" {
-        let front = node
-            .get("attrs")
-            .and_then(|a| a.get("front"))
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .unwrap_or_default();
-        if !front.is_empty() {
-            *approx_chars += front.chars().count() + 3;
-            lines.push(front.to_string());
-        }
-        return;
-    }
     if is_skipped_block(node_type) {
         return;
     }

@@ -22,6 +22,10 @@ export interface SpellcheckPluginOptions {
   enabled: () => boolean
   checkBlocks: (blocks: SpellcheckBlockInput[]) => Promise<SpellcheckBlockResult[]>
   debounceMs?: number
+  /** Optional shared block cache persisted across note switches. */
+  cache?: Map<string, SpellErrorSpan[]>
+  /** Optional delay before initial IPC check on mount when uncached blocks exist. */
+  initialDelayMs?: number
 }
 
 interface SpellcheckPluginState {
@@ -152,8 +156,9 @@ export function replaceSpellRange(
 }
 
 export function createSpellcheckPlugin(options: SpellcheckPluginOptions): Plugin<SpellcheckPluginState> {
-  const blockCache = new Map<string, SpellErrorSpan[]>()
+  const blockCache = options.cache ?? new Map<string, SpellErrorSpan[]>()
   const debounceMs = options.debounceMs ?? DEFAULT_DEBOUNCE_MS
+  const initialDelayMs = options.initialDelayMs ?? 0
 
   return new Plugin<SpellcheckPluginState>({
     key: spellcheckPluginKey,
@@ -296,8 +301,31 @@ export function createSpellcheckPlugin(options: SpellcheckPluginOptions): Plugin
         }, debounceMs)
       }
 
-      // Initial check on mount.
-      scheduleCheck(editorView.state.doc, true)
+      // Initial check on mount: if all blocks are already cached (e.g. switching back
+      // to a previously viewed note), defer by a microtask so EditorView finishes
+      // constructing before dispatch() runs; otherwise optionally defer IPC.
+      const deferInitialCheck = () => {
+        queueMicrotask(() => {
+          if (!destroyed) void runCheck(editorView.state.doc)
+        })
+      }
+
+      if (initialDelayMs > 0) {
+        if (options.enabled()) {
+          const initialBlocks = extractCheckableBlocks(editorView.state.doc)
+          const hasUncached = initialBlocks.some((b) => !blockCache.has(b.text))
+          if (!hasUncached) {
+            deferInitialCheck()
+          } else {
+            timer = setTimeout(() => {
+              timer = null
+              void runCheck(editorView.state.doc)
+            }, initialDelayMs)
+          }
+        }
+      } else if (options.enabled()) {
+        deferInitialCheck()
+      }
 
       return {
         update(view, prevState) {

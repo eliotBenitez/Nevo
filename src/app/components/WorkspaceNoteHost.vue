@@ -28,6 +28,7 @@ interface Props {
   saveStatus: SaveStatus
   containerTitle: string | null
   containerKind: 'root' | 'folder' | null
+  containerFolderId?: string | null
   containerItems: TreeNode[]
   pendingBlockTarget?: WorkspaceBlockNavigationTarget | null
   pendingDrawUpdate?: { drawId: string; svgPreview: string; src: string; title?: string } | null
@@ -40,6 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
   noteId: null,
   loadError: false,
   formatResult: null,
+  containerFolderId: null,
   pendingBlockTarget: undefined,
   pendingDrawUpdate: undefined,
   workspaceId: '',
@@ -52,6 +54,8 @@ const emit = defineEmits<{
   'update:content': [value: NoteDocument['content']]
   'content-dirty': []
   'create-note': []
+  'create-folder': []
+  'open-home': []
   'consumed-pending-target': []
   'consumed-draw-update': []
   'open-note': [noteId: string, anchor?: string | null]
@@ -72,6 +76,7 @@ const editorRef = ref<{
   flushPendingContent?: () => void
   updateDrawBlock?: (payload: { drawId: string; svgPreview: string; src: string; title?: string }) => void
   dispatchPluginUiEvent?: (pluginId: string, contributionId: string, event: { type: string; payload: unknown }) => Promise<unknown>
+  dispatchPluginSettingsAction?: (pluginId: string, actionId: string) => Promise<unknown>
   openFindInNote?: (withReplace?: boolean) => boolean
   toggleDictation?: () => void
 } | null>(null)
@@ -121,6 +126,10 @@ function dispatchPluginUiEvent(pluginId: string, contributionId: string, event: 
   return editorRef.value?.dispatchPluginUiEvent?.(pluginId, contributionId, event) ?? Promise.resolve(undefined)
 }
 
+function dispatchPluginSettingsAction(pluginId: string, actionId: string): Promise<unknown> {
+  return editorRef.value?.dispatchPluginSettingsAction?.(pluginId, actionId) ?? Promise.resolve(undefined)
+}
+
 function toggleDictation(): void {
   editorRef.value?.toggleDictation?.()
 }
@@ -155,7 +164,7 @@ async function exportRawSource(): Promise<void> {
   }
 }
 
-defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginUiEvent, openFindInNote, toggleDictation })
+defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginUiEvent, dispatchPluginSettingsAction, openFindInNote, toggleDictation })
 </script>
 
 <template>
@@ -178,6 +187,7 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
     :save-status="saveStatus"
     :container-title="containerTitle"
     :container-kind="containerKind"
+    :container-folder-id="containerFolderId"
     :container-items="containerItems"
     :pending-block-target="pendingBlockTarget"
     :pending-draw-update="pendingDrawUpdate"
@@ -191,6 +201,8 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
     @change-view="emit('change-view', $event)"
     @content-dirty="emit('content-dirty')"
     @create-note="emit('create-note')"
+    @create-folder="emit('create-folder')"
+    @open-home="emit('open-home')"
     @consumed-pending-target="emit('consumed-pending-target')"
     @consumed-draw-update="emit('consumed-draw-update')"
     @open-note="forwardOpenNote"

@@ -3,10 +3,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Keyboard, RotateCcw, Search } from '../../../ui/icons'
 import { useSettingsHotkeys } from '../../composables/useSettingsHotkeys'
+import { pluralChoice } from '../../../utils/plural-index'
 import NvButton from '../../../ui/primitives/NvButton.vue'
 import SettingsSectionHeader from './ui/SettingsSectionHeader.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const {
   capturingBindingId,
   hotkeyQuery,
@@ -72,7 +73,7 @@ const conflictCount = computed(() => Object.keys(hotkeyConflicts.value).length)
             :placeholder="t('settings.hotkeys.searchPlaceholder')"
             autocomplete="off"
           >
-          <span class="nv-chip">{{ t('settings.hotkeys.matches', { count: filteredHotkeys.length }) }}</span>
+          <span class="nv-chip">{{ t('settings.hotkeys.matches', pluralChoice(String(locale), filteredHotkeys.length), { named: { total: filteredHotkeys.length } }) }}</span>
         </div>
       </div>
 
@@ -122,6 +123,7 @@ const conflictCount = computed(() => Object.keys(hotkeyConflicts.value).length)
               variant="ghost"
               size="xs"
               icon
+              class="tw:text-content-secondary"
               :disabled="!isEditableHotkey(binding)"
               :aria-label="t('settings.hotkeys.resetOne', { command: hotkeyLabel(binding) })"
               @click="resetHotkey(binding.commandId)"

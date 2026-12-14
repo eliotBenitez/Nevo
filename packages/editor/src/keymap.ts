@@ -20,7 +20,6 @@ const PARAGRAPH_AFTER_SELECTED_BLOCK_TYPES = new Set([
   'markmap_block',
   'vega_block',
   'query_block',
-  'flashcard_block',
   'table',
   'divider',
   'math_block',

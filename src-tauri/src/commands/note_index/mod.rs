@@ -11,6 +11,7 @@
 
 pub(crate) mod index;
 pub(crate) mod pdf_index;
+pub(crate) mod properties;
 mod query;
 pub(crate) mod schema;
 
@@ -26,4 +27,5 @@ mod perf_bench;
 // types) for `note::crud`/`note::trash` and for other callers.
 pub use index::*;
 pub use pdf_index::*;
+pub use properties::*;
 pub use query::*;

@@ -47,7 +47,7 @@ const RESTORABLE_FIELDS: [&str; 8] = [
     "documentKind",
     "notebook",
 ];
-const KNOWN_PROPERTY_FIELDS: [&str; 4] = ["type", "tags", "date", "status"];
+const KNOWN_PROPERTY_FIELDS: [&str; 5] = ["type", "tags", "date", "status", "custom"];
 
 #[derive(Debug, Serialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
