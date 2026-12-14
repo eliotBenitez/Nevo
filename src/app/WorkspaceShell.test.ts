@@ -895,7 +895,9 @@ describe('WorkspaceShell', () => {
     await flushAnimationFrame()
 
     expect(wrapper.find('.workspace-titlebar').exists()).toBe(false)
-    expect(wrapper.get('.mobile-editor-header__context').text()).toBe('Workspace')
+    await vi.waitFor(() => {
+      expect(wrapper.get('.mobile-editor-header__context').text()).toBe('Workspace')
+    })
 
     await wrapper.get('button[aria-label="More"]').trigger('click')
     await flushUi()
@@ -906,8 +908,8 @@ describe('WorkspaceShell', () => {
 
     await vi.waitFor(() => {
       expect(router.currentRoute.value.path).toBe('/workspace/note/note-1/canvas')
+      expect(wrapper.get('.mobile-editor-header__canvas-title').text()).toContain('Canvas ·')
     })
-    expect(wrapper.get('.mobile-editor-header__canvas-title').text()).toContain('Canvas ·')
 
     await wrapper.get('button[aria-label="More"]').trigger('click')
     await flushUi()
