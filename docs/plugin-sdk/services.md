@@ -15,8 +15,11 @@ installed manifest and automatically adds the workspace/plugin namespace.
 | `api.secrets.get` | `secrets.read` | The plugin's secure store namespace |
 | `api.assets.read/url` | `assets.read` | Workspace binary asset store |
 | `api.assets.write/upload/delete` | `assets.write` | Workspace binary asset store |
-| `api.network.fetch` | `network.fetch` + policy | Allow-listed HTTPS |
+| `api.network.fetch` | `network.fetch` + policy (+ `secrets.read` with `auth`) | Allow-listed HTTPS |
 | `api.scheduling` | `runtime.scheduling` | Host-managed timers |
+| `api.ui.*` | `ui.navigation` / `ui.iframe` | In-app navigation and modals |
+| `api.notes.*` | `note.read` / `note.write` | Workspace note queries and actions |
+| `api.workspace.getManifest` | `workspace.read` | Workspace manifest metadata |
 | `api.workspace.invoke` | Domain capability | Allow-listed commands |
 
 ## JSON storage
@@ -112,9 +115,10 @@ if (!token) throw new Error('Configure API token in plugin settings')
 
 A secret is available only to the Worker. Do not return it in a handler result,
 store it in storage/node attrs or pass it to an iframe. `api.network.fetch`
-deliberately forbids `Authorization` and cookies, so a secret cannot be used as
-an arbitrary credential header of this broker. Design the integration around a
-supported server authentication flow.
+forbids raw `Authorization` and `Cookie` headers from the Worker; instead, pass
+`auth: { type: 'bearer', secretKey }` or `auth: { type: 'header', name, secretKey, prefix? }`
+so the host injects the secret on the Rust side only for the declared allow-listed
+host (and strips it on cross-host redirects).
 
 ## Binary assets
 
@@ -226,7 +230,9 @@ The broker:
 - does not use browser cookies or a credential store.
 
 `authorization`, `cookie`, `host`, `content-length`, proxy/connection headers
-and browser-owned `sec-*` are forbidden. The wildcard host `*.example.com`
+and browser-owned `sec-*` are forbidden from the Worker; to authenticate requests,
+pass `auth` with `secrets.read` and a `secret: true` setting so Rust injects
+the credential on the host side. The wildcard host `*.example.com`
 allows subdomains, but not the apex `example.com`.
 
 ## Scheduling
@@ -285,6 +291,10 @@ a fixed list:
 | `kanban_delete_card` | `kanban.write` |
 | `kanban_move_card` | `kanban.write` |
 | `kanban_save_board_schema` | `kanban.write` |
+| `list_sidebar_note_previews` / `load_note` / `list_note_snapshots` / `search_workspace_blocks` | `note.read` |
+| `create_note` / `save_note` / `delete_note` / `move_note` | `note.write` |
+| `load_workspace_manifest` | `workspace.read` |
+| `create_folder` / `rename_folder` / `delete_folder` | `workspace.write` |
 
 ```ts
 const boards = await api.workspace.invoke<JsonValue>(
@@ -293,13 +303,12 @@ const boards = await api.workspace.invoke<JsonValue>(
 )
 ```
 
+For notes and workspace metadata, prefer the typed helpers `api.notes.*`
+(`list`, `get`, `search`, `create`, `save`, `delete`, `move`) and
+`api.workspace.getManifest()`.
+
 The command name and arguments must match the current host contract. Do not
 build a command ID from untrusted input.
-
-The `workspace.*` and `note.*` capabilities are reserved for the corresponding
-domain brokers, but the current public `PluginSetupApi.workspace.invoke` does
-not expose arbitrary workspace/note commands. Having a capability does not by
-itself create a method that does not exist in the SDK.
 
 ## Handling broker errors
 

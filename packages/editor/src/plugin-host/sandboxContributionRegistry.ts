@@ -431,6 +431,20 @@ export class SandboxContributionRegistry {
       }
       return
     }
+    if (contribution.kind === 'settingsAction') {
+      if (!handlerId) throw new Error(`Settings action ${contribution.id} requires a handler`)
+      const variant = descriptor.variant
+      this.registries.settingsActions.set(contribution.id, {
+        id: contribution.id,
+        pluginId: manifest.id,
+        title,
+        description: typeof descriptor.description === 'string' ? descriptor.description : undefined,
+        variant: variant === 'primary' || variant === 'secondary' || variant === 'danger' ? variant : undefined,
+        order: typeof descriptor.order === 'number' ? descriptor.order : undefined,
+      })
+      this.uiHandlers.set(`${manifest.id}:${contribution.id}`, handlerId)
+      return
+    }
     if (contribution.kind === 'editorEvent') {
       const event = typeof descriptor.event === 'string' ? descriptor.event : ''
       if (!event || !handlerId) throw new Error(`Editor event ${contribution.id} is invalid`)

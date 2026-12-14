@@ -57,6 +57,7 @@ export class EditorPluginHost {
     workspaceViews: new Map(),
     sidebarItems: new Map(),
     modals: new Map(),
+    settingsActions: new Map(),
     toolbarActions: new Map<string, NevoToolbarAction>(),
     nodeViews: new Map(),
     decorationProviders: new Map(),
@@ -245,7 +246,22 @@ export class EditorPluginHost {
           pluginId: modal.pluginId,
           frame: modal.component as NevoSandboxFrameDescriptor,
         })),
+      settingsActions: [...this.registries.settingsActions.values()]
+        .filter(action => this.sandboxedSessions.has(action.pluginId))
+        .map(action => ({ ...action }))
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)),
     }
+  }
+
+  async dispatchSandboxSettingsAction(
+    pluginId: string,
+    actionId: string,
+  ): Promise<unknown> {
+    if (this.registries.settingsActions.get(actionId)?.pluginId !== pluginId) return null
+    const session = this.sandboxedSessions.get(pluginId)
+    const handlerId = this.sandboxContributions.uiHandlerId(pluginId, actionId)
+    if (!session || !handlerId) return null
+    return session.invoke(handlerId, { actionId })
   }
 
   async dispatchSandboxUiEvent(

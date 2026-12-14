@@ -149,6 +149,7 @@ export class SandboxHostBroker {
     }
     if (method === 'network.fetch') {
       requireCapability('network.fetch')
+      if (values.auth !== undefined) requireCapability('secrets.read')
       if (!this.runtime?.pluginNetworkFetch) throw new Error('Plugin network broker is unavailable')
       return this.runtime.pluginNetworkFetch(manifest.id, values)
     }
@@ -195,6 +196,35 @@ export class SandboxHostBroker {
       }
       return null
     }
+    if (method === 'ui.navigate') {
+      requireCapability('ui.navigation')
+      const route = typeof values.route === 'string' ? values.route : ''
+      if (!isAllowedNavigationRoute(manifest.id, route)) {
+        throw new Error(`Plugin navigation route is not allowed: ${route}`)
+      }
+      if (!this.runtime?.openRoute) throw new Error('Workspace navigation runtime is unavailable')
+      this.runtime.openRoute(route)
+      return null
+    }
+    if (method === 'ui.openModal') {
+      requireCapability('ui.iframe')
+      const modalId = typeof values.modalId === 'string' ? values.modalId : ''
+      if (!modalId || !modalId.startsWith(`${manifest.id}.`)) {
+        throw new Error(`Plugin modal id is not allowed: ${modalId}`)
+      }
+      if (!this.runtime?.openPluginModal) throw new Error('Plugin modal runtime is unavailable')
+      const opened = this.runtime.openPluginModal(manifest.id, modalId)
+      if (opened === false) {
+        throw new Error(`Plugin modal is not registered: ${modalId}`)
+      }
+      return null
+    }
+    if (method === 'ui.closeModal') {
+      requireCapability('ui.iframe')
+      if (!this.runtime?.closePluginModal) throw new Error('Plugin modal runtime is unavailable')
+      this.runtime.closePluginModal(manifest.id)
+      return null
+    }
     if (method === 'workspace.invoke') {
       const commandId = typeof values.commandId === 'string' ? values.commandId : ''
       assertWorkspaceCommandCapability(manifest, commandId)
@@ -216,4 +246,49 @@ export class SandboxHostBroker {
     }
     this.schedules.clear()
   }
+}
+
+function isSafeDecodedSegment(segment: string): boolean {
+  if (!segment || segment === '.' || segment === '..') return false
+  if (segment.includes('/') || segment.includes('\\') || segment.includes('?') || segment.includes('#')) {
+    return false
+  }
+  for (let i = 0; i < segment.length; i += 1) {
+    const code = segment.charCodeAt(i)
+    if (code <= 31 || code === 127) return false
+  }
+  return true
+}
+
+function isAllowedNavigationRoute(pluginId: string, route: string): boolean {
+  if (!route || route.length > 240) return false
+  if (route.includes('..') || route.includes('\\') || route.includes('?') || route.includes('#')) {
+    return false
+  }
+  for (let i = 0; i < route.length; i += 1) {
+    const code = route.charCodeAt(i)
+    if (code <= 31 || code === 127) return false
+  }
+  if (route === '/workspace') return true
+  if (route.startsWith('/workspace/note/')) {
+    const segment = route.slice('/workspace/note/'.length)
+    return /^[A-Za-z0-9._-]+$/.test(segment) && segment !== '.' && segment !== '..'
+  }
+  if (route.startsWith('/workspace/folder/')) {
+    const segment = route.slice('/workspace/folder/'.length)
+    return /^[A-Za-z0-9._-]+$/.test(segment) && segment !== '.' && segment !== '..'
+  }
+  const pluginPrefix = `/workspace/plugin/${pluginId}`
+  if (route === pluginPrefix) return true
+  if (!route.startsWith(`${pluginPrefix}/`)) return false
+  const rest = route.slice(pluginPrefix.length + 1)
+  if (!rest) return false
+  return rest.split('/').every((segment) => {
+    if (!/^[A-Za-z0-9._~%-]+$/.test(segment)) return false
+    try {
+      return isSafeDecodedSegment(decodeURIComponent(segment))
+    } catch {
+      return false
+    }
+  })
 }

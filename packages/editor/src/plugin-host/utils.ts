@@ -54,6 +54,8 @@ export interface EditorPluginHostOptions {
   runtime?: {
     invoke?: <T = unknown>(commandId: string, args?: Record<string, unknown>) => Promise<T>
     openRoute?: (route: string) => void
+    openPluginModal?: (pluginId: string, modalId: string) => boolean | void
+    closePluginModal?: (pluginId: string) => void
     backToWorkspace?: () => void
     t?: (key: string, params?: Record<string, unknown>) => string
     getPluginSetting?: <T = unknown>(pluginId: string, key: string) => T | undefined

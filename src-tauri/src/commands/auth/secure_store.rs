@@ -186,6 +186,16 @@ pub(crate) fn read_host_secret(app: &AppHandle, key: &str) -> Result<Option<Stri
     get_migrating(stores.primary.as_ref(), legacy_ref(&stores), key)
 }
 
+/// Blocking read of a plugin-scoped secret (`plugin:<id>:<key>`); call from a blocking thread.
+pub(crate) fn read_plugin_secret(app: &AppHandle, key: &str) -> Result<Option<String>, String> {
+    if !key.starts_with("plugin:") {
+        return Err("invalid_plugin_secret_key".to_string());
+    }
+    reject_host_secret(key)?;
+    let stores = resolve(app)?;
+    get_migrating(stores.primary.as_ref(), legacy_ref(&stores), key)
+}
+
 /// Blocking write of a host-owned secret; call from a blocking thread.
 pub(crate) fn write_host_secret(app: &AppHandle, key: &str, value: &str) -> Result<(), String> {
     let stores = resolve(app)?;

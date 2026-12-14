@@ -94,6 +94,7 @@ export type NevoSandboxContributionKind =
   | 'workspaceView'
   | 'sidebarItem'
   | 'modal'
+  | 'settingsAction'
   | 'editorEvent'
 
 export interface NevoSandboxContribution {
@@ -259,10 +260,20 @@ export interface NevoSandboxModal {
   frame: NevoSandboxFrameDescriptor
 }
 
+export interface NevoSandboxSettingsAction {
+  id: string
+  pluginId: string
+  title: string
+  description?: string
+  variant?: 'primary' | 'secondary' | 'danger'
+  order?: number
+}
+
 export interface NevoSandboxUiContributionSnapshot {
   workspaceViews: NevoSandboxWorkspaceView[]
   sidebarItems: NevoSandboxSidebarItem[]
   modals: NevoSandboxModal[]
+  settingsActions: NevoSandboxSettingsAction[]
 }
 
 /**
@@ -532,6 +543,7 @@ export interface NevoEditorRegistries {
   workspaceViews: Map<string, NevoWorkspaceViewRegistration & { pluginId: string }>
   sidebarItems: Map<string, NevoSidebarItemRegistration & { pluginId: string }>
   modals: Map<string, NevoModalRegistration & { pluginId: string }>
+  settingsActions: Map<string, NevoSandboxSettingsAction>
   toolbarActions: Map<string, NevoToolbarAction>
   nodeViews: Map<string, NodeViewConstructor>
   decorationProviders: Map<string, NevoDecorationProviderEntry>

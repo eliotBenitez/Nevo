@@ -1,6 +1,18 @@
 import type { NevoEditorPluginManifest, NevoWorkspaceCapability } from '../types/editorPlugin'
 
 const WORKSPACE_COMMAND_CAPABILITIES: Readonly<Record<string, NevoWorkspaceCapability>> = {
+  load_workspace_manifest: 'workspace.read',
+  create_folder: 'workspace.write',
+  rename_folder: 'workspace.write',
+  delete_folder: 'workspace.write',
+  list_sidebar_note_previews: 'note.read',
+  load_note: 'note.read',
+  list_note_snapshots: 'note.read',
+  search_workspace_blocks: 'note.read',
+  create_note: 'note.write',
+  save_note: 'note.write',
+  delete_note: 'note.write',
+  move_note: 'note.write',
   template_list: 'template.read',
   template_get: 'template.read',
   template_create: 'template.write',

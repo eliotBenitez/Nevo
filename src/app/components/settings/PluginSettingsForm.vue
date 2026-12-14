@@ -2,7 +2,7 @@
 import { onMounted, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useWorkspaceStore } from '../../../stores/workspace'
-import { pluginSecretKey, secureStore } from '../../../tauri/secureStore'
+import { getPluginSecretWithLegacyFallback, legacyPluginSecretKey, pluginSecretKey, secureStore } from '../../../tauri/secureStore'
 import type { PluginManifest, PluginSettingField } from '../../../types/workspace'
 import { pluginText, type PluginCatalogMessages } from '../../../core/plugins/pluginMessages'
 import NvNumberInput from '../../../ui/primitives/NvNumberInput.vue'
@@ -104,6 +104,7 @@ async function onSecretBlur(field: PluginSettingField) {
   const key = pluginSecretKey(props.plugin.id, field.key)
   if (value === '') {
     await secureStore.delete(key)
+    await secureStore.delete(legacyPluginSecretKey(props.plugin.id, field.key)).catch(() => {})
     secretHasValue[field.key] = false
   } else {
     await secureStore.set(key, value)
@@ -118,7 +119,7 @@ onMounted(async () => {
   for (const field of fields) {
     if (!field.secret) continue
     try {
-      const value = await secureStore.get(pluginSecretKey(props.plugin.id, field.key))
+      const value = await getPluginSecretWithLegacyFallback(props.plugin.id, field.key)
       secretHasValue[field.key] = !!value
     } catch {
       secretHasValue[field.key] = false

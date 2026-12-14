@@ -537,6 +537,31 @@ describe('sandboxed plugin host', () => {
         },
       }],
     })).toThrow('must stay inside /workspace/plugin/plugin.sandbox')
+
+    const contributionManifest = manifest({ capabilities: ['ui.iframe', 'ui.contributions'] })
+    expect(() => validateSandboxDefinition(contributionManifest, {
+      contributions: [{
+        kind: 'sidebarItem',
+        id: 'plugin.sandbox.nav',
+        descriptor: {
+          id: 'plugin.sandbox.nav',
+          title: 'Escape',
+          route: '/workspace/plugin/plugin.sandbox/../../settings',
+        },
+      }],
+    })).toThrow('route segment is invalid: ..')
+
+    expect(() => validateSandboxDefinition(iframeManifest, {
+      contributions: [{
+        kind: 'workspaceView',
+        id: 'plugin.sandbox.dashboard',
+        descriptor: {
+          id: 'plugin.sandbox.dashboard',
+          source: 'view.html',
+          route: '/workspace/plugin/plugin.sandbox/..',
+        },
+      }],
+    })).toThrow('route segment is invalid: ..')
   })
 
   it('exposes host-owned iframe descriptors and brokers their events to the Worker', async () => {
@@ -624,6 +649,7 @@ describe('sandboxed plugin host', () => {
           sandbox: 'allow-scripts',
         },
       }],
+      settingsActions: [],
     })
 
     await host.dispatchSandboxUiEvent('plugin.sandbox', 'plugin.sandbox.dashboard', {
@@ -1311,5 +1337,386 @@ describe('sandboxed plugin host', () => {
     // `note.json` is a note's source of truth, so this is a plain
     // ProseMirror JSON round trip rather than a Y.Doc one.
     expect(schema.nodeFromJSON(documentJson).toJSON()).toEqual(documentJson)
+  })
+
+  it('brokers note.read/write, ui.navigate, ui.openModal/closeModal, and settingsAction with capability checks', async () => {
+    const invokeMock = vi.fn().mockResolvedValue([{ id: 'n1', title: 'Note 1' }])
+    const openRoute = vi.fn()
+    const openPluginModal = vi.fn()
+    const closePluginModal = vi.fn()
+    let invokeRequestId = ''
+    let step = 0
+
+    const worker = new FakeWorker(request => {
+      if (request.type === 'initialize') {
+        return response(request, {
+          contributions: [
+            {
+              kind: 'workspaceView',
+              id: 'plugin.sandbox.board',
+              handlerId: 'plugin.sandbox:h1',
+              descriptor: {
+                id: 'plugin.sandbox.board',
+                title: 'Board',
+                route: '/workspace/plugin/plugin.sandbox/boards/:boardId',
+                source: 'views/board.html',
+              },
+            },
+            {
+              kind: 'settingsAction',
+              id: 'plugin.sandbox.sync',
+              handlerId: 'plugin.sandbox:h2',
+              descriptor: {
+                id: 'plugin.sandbox.sync',
+                title: 'Sync now',
+                variant: 'primary',
+                order: 10,
+              },
+            },
+          ],
+        })
+      }
+      if (request.type === 'lifecycle') return response(request, null)
+      if (request.type === 'invoke') {
+        invokeRequestId = request.requestId
+        step += 1
+        if (step === 1) {
+          return {
+            protocolVersion: SANDBOX_PROTOCOL_VERSION,
+            requestId: 'plugin.sandbox:host:1',
+            sessionToken: request.sessionToken,
+            type: 'hostCall',
+            call: { method: 'workspace.invoke', args: { commandId: 'list_sidebar_note_previews', args: {} } },
+          }
+        }
+        return {
+          protocolVersion: SANDBOX_PROTOCOL_VERSION,
+          requestId: 'plugin.sandbox:host:2',
+          sessionToken: request.sessionToken,
+          type: 'hostCall',
+          call: { method: 'ui.navigate', args: { route: '/workspace/note/n1' } },
+        }
+      }
+      if (request.type === 'hostResponse') {
+        if (request.requestId === 'plugin.sandbox:host:1') {
+          return {
+            protocolVersion: SANDBOX_PROTOCOL_VERSION,
+            requestId: 'plugin.sandbox:host:3',
+            sessionToken: request.sessionToken,
+            type: 'hostCall',
+            call: { method: 'ui.openModal', args: { modalId: 'plugin.sandbox.edit' } },
+          }
+        }
+        if (request.requestId === 'plugin.sandbox:host:3') {
+          return {
+            protocolVersion: SANDBOX_PROTOCOL_VERSION,
+            requestId: 'plugin.sandbox:host:4',
+            sessionToken: request.sessionToken,
+            type: 'hostCall',
+            call: { method: 'ui.closeModal', args: {} },
+          }
+        }
+        return {
+          protocolVersion: SANDBOX_PROTOCOL_VERSION,
+          requestId: invokeRequestId,
+          type: 'response',
+          ok: true,
+          result: { message: 'Synced' },
+        }
+      }
+      return null
+    })
+
+    const host = new EditorPluginHost({
+      workspacePath: '/workspace',
+      manifests: [manifest({
+        capabilities: ['ui.iframe', 'ui.contributions', 'ui.navigation', 'note.read'],
+      })],
+      nevoVersion: '1.0.0',
+      workerFactory: () => worker as unknown as Worker,
+      runtime: {
+        createPluginCodeSession: async () => ({
+          token: '0123456789abcdef0123456789abcdef',
+          entryUrl: 'nevoplugin://0123456789abcdef0123456789abcdef/index.js',
+        }),
+        invoke: invokeMock,
+        openRoute,
+        openPluginModal,
+        closePluginModal,
+      },
+    })
+    await host.initialize()
+
+    const uiSnapshot = host.getSandboxUiContributions()
+    expect(uiSnapshot.workspaceViews[0]?.route).toBe('/workspace/plugin/plugin.sandbox/boards/:boardId')
+    expect(uiSnapshot.settingsActions).toEqual([{
+      id: 'plugin.sandbox.sync',
+      pluginId: 'plugin.sandbox',
+      title: 'Sync now',
+      description: undefined,
+      variant: 'primary',
+      order: 10,
+    }])
+
+    const result = await host.dispatchSandboxSettingsAction('plugin.sandbox', 'plugin.sandbox.sync')
+    expect(result).toEqual({ message: 'Synced' })
+    expect(invokeMock).toHaveBeenCalledWith('list_sidebar_note_previews', {})
+    expect(openPluginModal).toHaveBeenCalledWith('plugin.sandbox', 'plugin.sandbox.edit')
+    expect(closePluginModal).toHaveBeenCalledWith('plugin.sandbox')
+
+    await host.dispatchSandboxUiEvent('plugin.sandbox', 'plugin.sandbox.board', {
+      type: 'openNote',
+      payload: null,
+    })
+    expect(openRoute).toHaveBeenCalledWith('/workspace/note/n1')
+  })
+
+  it('rejects ui.navigate, note.write, and ui.openModal when capability or route/modal guard fails', async () => {
+    const invokeMock = vi.fn().mockResolvedValue(null)
+    const openRoute = vi.fn()
+    const openPluginModal = vi.fn(() => false)
+    let pendingCall: { method: string; args: Record<string, unknown> } = { method: 'ui.navigate', args: { route: '/workspace' } }
+    let lastHostError = ''
+
+    const createNegWorker = () => {
+      let invokeRequestId = ''
+      return new FakeWorker(request => {
+        if (request.type === 'initialize') {
+          return response(request, {
+            contributions: [{
+              kind: 'settingsAction',
+              id: 'plugin.sandbox.check',
+              handlerId: 'plugin.sandbox:h1',
+              descriptor: { id: 'plugin.sandbox.check', title: 'Check' },
+            }],
+          })
+        }
+        if (request.type === 'lifecycle') return response(request, null)
+        if (request.type === 'invoke') {
+          invokeRequestId = request.requestId
+          return {
+            protocolVersion: SANDBOX_PROTOCOL_VERSION,
+            requestId: 'plugin.sandbox:host:neg',
+            sessionToken: request.sessionToken,
+            type: 'hostCall',
+            call: pendingCall,
+          }
+        }
+        if (request.type === 'hostResponse') {
+          lastHostError = request.ok ? '' : (request.error?.message ?? 'error')
+          if (request.ok) {
+            return {
+              protocolVersion: SANDBOX_PROTOCOL_VERSION,
+              requestId: invokeRequestId,
+              type: 'response',
+              ok: true,
+              result: null,
+            }
+          }
+          return {
+            protocolVersion: SANDBOX_PROTOCOL_VERSION,
+            requestId: invokeRequestId,
+            type: 'response',
+            ok: false,
+            error: request.error ?? { code: 'HOST_ERROR', message: 'error' },
+          }
+        }
+        return null
+      })
+    }
+
+    // Host without ui.navigation or note.write
+    const restrictedHost = new EditorPluginHost({
+      workspacePath: '/workspace',
+      manifests: [manifest({ capabilities: ['ui.contributions', 'ui.iframe'] })],
+      nevoVersion: '1.0.0',
+      workerFactory: () => createNegWorker() as unknown as Worker,
+      runtime: {
+        invoke: invokeMock,
+        openRoute,
+        openPluginModal,
+      },
+    })
+    await restrictedHost.initialize()
+
+    pendingCall = { method: 'ui.navigate', args: { route: '/workspace/note/n1' } }
+    await expect(restrictedHost.dispatchSandboxSettingsAction('plugin.sandbox', 'plugin.sandbox.check'))
+      .rejects.toThrow(/ui\.navigation/)
+
+    pendingCall = { method: 'workspace.invoke', args: { commandId: 'create_note', args: { title: 'X' } } }
+    await expect(restrictedHost.dispatchSandboxSettingsAction('plugin.sandbox', 'plugin.sandbox.check'))
+      .rejects.toThrow(/note\.write/)
+
+    pendingCall = { method: 'ui.openModal', args: { modalId: 'other.plugin.modal' } }
+    await expect(restrictedHost.dispatchSandboxSettingsAction('plugin.sandbox', 'plugin.sandbox.check'))
+      .rejects.toThrow(/not allowed/)
+
+    pendingCall = { method: 'ui.openModal', args: { modalId: 'plugin.sandbox.missing' } }
+    await expect(restrictedHost.dispatchSandboxSettingsAction('plugin.sandbox', 'plugin.sandbox.check'))
+      .rejects.toThrow(/not registered/)
+
+    // Host with ui.navigation: disallowed routes must still be rejected
+    const navHost = new EditorPluginHost({
+      workspacePath: '/workspace',
+      manifests: [manifest({ capabilities: ['ui.contributions', 'ui.navigation'] })],
+      nevoVersion: '1.0.0',
+      workerFactory: () => createNegWorker() as unknown as Worker,
+      runtime: { openRoute },
+    })
+    await navHost.initialize()
+
+    for (const badRoute of [
+      '/workspace/note/../secret',
+      '/workspace/note/.',
+      '/workspace/folder/.',
+      '/workspace/note/n1?foo=bar',
+      '/workspace/note/n1#hash',
+      '/workspace/plugin/plugin.sandbox/%2e%2e/settings',
+      '/workspace/plugin/plugin.sandbox/.',
+      '/workspace/plugin/plugin.sandbox/%2f',
+      '/workspace/plugin/plugin.sandbox/%ZZ',
+      '/workspace/plugin/other.plugin/view',
+    ]) {
+      pendingCall = { method: 'ui.navigate', args: { route: badRoute } }
+      await expect(navHost.dispatchSandboxSettingsAction('plugin.sandbox', 'plugin.sandbox.check'))
+        .rejects.toThrow(/not allowed/)
+      expect(lastHostError).toMatch(/not allowed/)
+    }
+    expect(openRoute).not.toHaveBeenCalled()
+    expect(invokeMock).not.toHaveBeenCalled()
+  })
+
+  it('returns MESSAGE_TOO_LARGE to worker when hostBroker response exceeds 1 MiB', async () => {
+    let lastHostErrorCode = ''
+    const createOversizeWorker = () => {
+      let invokeRequestId = ''
+      return new FakeWorker(request => {
+        if (request.type === 'initialize') {
+          return response(request, {
+            contributions: [{
+              kind: 'settingsAction',
+              id: 'plugin.sandbox.check',
+              handlerId: 'plugin.sandbox:h1',
+              descriptor: { id: 'plugin.sandbox.check', title: 'Check' },
+            }],
+          })
+        }
+        if (request.type === 'lifecycle') return response(request, null)
+        if (request.type === 'invoke') {
+          invokeRequestId = request.requestId
+          return {
+            protocolVersion: SANDBOX_PROTOCOL_VERSION,
+            requestId: 'plugin.sandbox:host:big',
+            sessionToken: request.sessionToken,
+            type: 'hostCall',
+            call: { method: 'workspace.invoke', args: { commandId: 'load_note', args: { noteId: 'n1' } } },
+          }
+        }
+        if (request.type === 'hostResponse') {
+          lastHostErrorCode = request.ok ? '' : (request.error?.code ?? '')
+          if (request.ok) {
+            return {
+              protocolVersion: SANDBOX_PROTOCOL_VERSION,
+              requestId: invokeRequestId,
+              type: 'response',
+              ok: true,
+              result: null,
+            }
+          }
+          return {
+            protocolVersion: SANDBOX_PROTOCOL_VERSION,
+            requestId: invokeRequestId,
+            type: 'response',
+            ok: false,
+            error: request.error ?? { code: 'HOST_ERROR', message: 'error' },
+          }
+        }
+        return null
+      })
+    }
+
+    const host = new EditorPluginHost({
+      workspacePath: '/workspace',
+      manifests: [manifest({ capabilities: ['ui.contributions', 'note.read'] })],
+      nevoVersion: '1.0.0',
+      workerFactory: () => createOversizeWorker() as unknown as Worker,
+      runtime: {
+        invoke: vi.fn().mockResolvedValue('x'.repeat(1_100_000)),
+      },
+    })
+    await host.initialize()
+
+    await expect(host.dispatchSandboxSettingsAction('plugin.sandbox', 'plugin.sandbox.check'))
+      .rejects.toThrow(/exceeds 1048576 bytes/i)
+    expect(lastHostErrorCode).toBe('MESSAGE_TOO_LARGE')
+  })
+
+  it('truncates oversized host error messages and reports HOST_RESPONSE_INVALID on postMessage clone failures', async () => {
+    const receivedErrors: Array<{ code: string; message: string }> = []
+    let invokeRequestId = ''
+    const worker = new FakeWorker(request => {
+      if (request.type === 'initialize') {
+        return response(request, {
+          contributions: [{
+            kind: 'settingsAction',
+            id: 'plugin.sandbox.check',
+            handlerId: 'plugin.sandbox:h1',
+            descriptor: { id: 'plugin.sandbox.check', title: 'Check' },
+          }],
+        })
+      }
+      if (request.type === 'lifecycle') return response(request, null)
+      if (request.type === 'invoke') {
+        invokeRequestId = request.requestId
+        return {
+          protocolVersion: SANDBOX_PROTOCOL_VERSION,
+          requestId: 'plugin.sandbox:host:err',
+          sessionToken: request.sessionToken,
+          type: 'hostCall',
+          call: { method: 'workspace.invoke', args: { commandId: 'load_note', args: { noteId: 'n1' } } },
+        }
+      }
+      if (request.type === 'hostResponse') {
+        if (!request.ok && request.error) receivedErrors.push(request.error)
+        return {
+          protocolVersion: SANDBOX_PROTOCOL_VERSION,
+          requestId: invokeRequestId,
+          type: 'response',
+          ok: false,
+          error: request.error ?? { code: 'HOST_ERROR', message: 'error' },
+        }
+      }
+      return null
+    })
+
+    const host = new EditorPluginHost({
+      workspacePath: '/workspace',
+      manifests: [manifest({ capabilities: ['ui.contributions', 'note.read'] })],
+      nevoVersion: '1.0.0',
+      workerFactory: () => worker as unknown as Worker,
+      runtime: {
+        invoke: vi.fn()
+          .mockRejectedValueOnce(new Error('z'.repeat(1_100_000)))
+          .mockResolvedValueOnce({ nonCloneable: 'placeholder' }),
+      },
+    })
+    await host.initialize()
+
+    await expect(host.dispatchSandboxSettingsAction('plugin.sandbox', 'plugin.sandbox.check'))
+      .rejects.toThrow(/z+/)
+    expect(receivedErrors.at(-1)?.code).toBe('Error')
+    expect(receivedErrors.at(-1)?.message.length).toBeLessThanOrEqual(2_000)
+
+    const origPost = worker.postMessage.bind(worker)
+    worker.postMessage = (msg: unknown) => {
+      const req = msg as { type?: string; ok?: boolean }
+      if (req.type === 'hostResponse' && req.ok) {
+        throw new Error('DataCloneError: value could not be cloned')
+      }
+      origPost(msg as Parameters<typeof origPost>[0])
+    }
+    await expect(host.dispatchSandboxSettingsAction('plugin.sandbox', 'plugin.sandbox.check'))
+      .rejects.toThrow(/DataCloneError/i)
+    expect(receivedErrors.at(-1)?.code).toBe('HOST_RESPONSE_INVALID')
   })
 })

@@ -21,7 +21,29 @@ export const secureStore = {
 
 /** Namespaced secure-store key for a plugin settings field marked `secret: true`. */
 export function pluginSecretKey(pluginId: string, fieldKey: string): string {
-  // Otherwise a plugin id such as `nevo:ai` would resolve to a host secret.
-  if (pluginId.includes(':')) throw new Error(`Invalid plugin id for secrets: ${pluginId}`)
+  if (!pluginId || pluginId.includes(':')) {
+    throw new Error(`Invalid plugin id for secrets: ${pluginId}`)
+  }
+  if (!fieldKey || fieldKey.includes(':')) {
+    throw new Error(`Invalid secret field key for plugin ${pluginId}: ${fieldKey}`)
+  }
+  return `plugin:${pluginId}:${fieldKey}`
+}
+
+/** Legacy key format used before `plugin:` namespacing. */
+export function legacyPluginSecretKey(pluginId: string, fieldKey: string): string {
   return `${pluginId}.${fieldKey}`
+}
+
+/** Reads a plugin secret, migrating any legacy `${pluginId}.${fieldKey}` entry on hit. */
+export async function getPluginSecretWithLegacyFallback(pluginId: string, fieldKey: string): Promise<string | null> {
+  const key = pluginSecretKey(pluginId, fieldKey)
+  const current = await secureStore.get(key)
+  if (current !== null) return current
+  const legacyKey = legacyPluginSecretKey(pluginId, fieldKey)
+  const legacy = await secureStore.get(legacyKey)
+  if (legacy === null) return null
+  await secureStore.set(key, legacy).catch(() => {})
+  await secureStore.delete(legacyKey).catch(() => {})
+  return legacy
 }
