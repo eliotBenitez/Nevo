@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import NvSelect from '../../../ui/primitives/NvSelect.vue'
@@ -10,20 +10,18 @@ import SettingsSectionHeader from './ui/SettingsSectionHeader.vue'
 import SettingsGroup from './ui/SettingsGroup.vue'
 import SettingsRow from './ui/SettingsRow.vue'
 import { useWorkspaceStore } from '../../../stores/workspace'
-import type { AIApiKind, WorkspaceSettings } from '../../../types/workspace'
+import type { WorkspaceSettings } from '../../../types/workspace'
 import { useAiModels } from '../../../composables/useAiModels'
 import SettingsAiApiKeyRow from './SettingsAiApiKeyRow.vue'
-import { isOpenRouterUrl, OPENROUTER_BASE_URL } from '../../../core/ai/openrouter'
-
-type ProviderPreset = AIApiKind | 'openrouter'
-
-const OLLAMA_DEFAULT_URL = 'http://localhost:11434'
-const OPENAI_DEFAULT_URL = 'http://localhost:1234/v1'
-const PROVIDER_DEFAULTS: Record<ProviderPreset, string> = {
-  ollama: OLLAMA_DEFAULT_URL,
-  openai: OPENAI_DEFAULT_URL,
-  openrouter: OPENROUTER_BASE_URL,
-}
+import { describeEndpoint } from '../../../core/ai-chat/endpoint'
+import {
+  AI_PROVIDER_PRESETS,
+  detectProviderPreset,
+  getProviderPreset,
+  isKnownPresetModel,
+  isPresetDefaultUrl,
+  type AiProviderPresetId,
+} from '../../../core/ai/providers'
 
 const { t } = useI18n()
 const workspaceStore = useWorkspaceStore()
@@ -33,48 +31,66 @@ const u = (fn: (draft: WorkspaceSettings) => void) => workspaceStore.updateSetti
 
 // Local endpoint input ref seeded from settings
 const endpointInput = ref(settings.value.ai.baseUrl)
+watch(() => settings.value.ai.baseUrl, (val) => {
+  endpointInput.value = val
+})
 
-const apiKindOptions = computed(() => [
-  { value: 'ollama', label: t('settings.ai.apiKind.ollama') },
-  { value: 'openai', label: t('settings.ai.apiKind.openai') },
-  { value: 'openrouter', label: t('settings.ai.apiKind.openrouter') },
-])
+const apiKindOptions = computed(() => AI_PROVIDER_PRESETS.map(item => ({
+  value: item.id,
+  label: t(item.labelKey),
+})))
 
-const preset = computed<ProviderPreset>(() => (
-  settings.value.ai.apiKind === 'openai' && isOpenRouterUrl(settings.value.ai.baseUrl)
-    ? 'openrouter'
-    : settings.value.ai.apiKind
-))
+const preset = computed<AiProviderPresetId>(() =>
+  detectProviderPreset(settings.value.ai.apiKind, settings.value.ai.baseUrl),
+)
+
+const currentPreset = computed(() => getProviderPreset(preset.value))
+
+const isRemoteEndpoint = computed(() => {
+  if (currentPreset.value.isCloud) return true
+  const url = settings.value.ai.baseUrl.trim()
+  return Boolean(url) && !describeEndpoint(url).local
+})
 
 const aiModelOptions = computed(() => [
   { value: 'llama3', label: t('settings.ai.models.llama3.label'), description: t('settings.ai.models.llama3.description') },
   { value: 'mistral', label: t('settings.ai.models.mistral.label'), description: t('settings.ai.models.mistral.description') },
-  { value: 'cloud-gpt', label: t('settings.ai.models.cloudGpt.label'), description: t('settings.ai.models.cloudGpt.description') },
 ])
 
 const modelSelectOptions = computed(() => {
-  if (models.value.length > 0) {
-    return models.value.map(m => ({ value: m, label: m }))
+  const base = models.value.length > 0
+    ? models.value.map(m => ({ value: m, label: m }))
+    : preset.value === 'ollama'
+      ? aiModelOptions.value
+      : currentPreset.value.fallbackModels.map(m => ({ value: m, label: m }))
+
+  const currentModel = settings.value.ai.defaultModel
+  if (currentModel && !base.some(o => o.value === currentModel)) {
+    return [{ value: currentModel, label: currentModel }, ...base]
   }
-  return aiModelOptions.value
+  return base
 })
 
 async function onApiKindChange(v: string) {
-  const next = v as ProviderPreset
-  const newDefault = PROVIDER_DEFAULTS[next]
+  const next = v as AiProviderPresetId
+  const nextPreset = getProviderPreset(next)
+  const newDefault = nextPreset.defaultBaseUrl
   const currentUrl = settings.value.ai.baseUrl
-  // A hand-typed endpoint survives switching between the local kinds; the
-  // OpenRouter preset is its URL, so choosing it always sets it.
-  const shouldAutoFill = next === 'openrouter' || !currentUrl
-    || Object.values(PROVIDER_DEFAULTS).includes(currentUrl)
+  const shouldAutoFill = nextPreset.isCloud || !currentUrl || isPresetDefaultUrl(currentUrl)
+  const currentModel = settings.value.ai.defaultModel
+  const shouldUpdateModel = Boolean(nextPreset.defaultModel) && (!currentModel || isKnownPresetModel(currentModel))
+
   reset()
   if (shouldAutoFill) {
     endpointInput.value = newDefault
   }
   await u(d => {
-    d.ai.apiKind = next === 'openrouter' ? 'openai' : next
+    d.ai.apiKind = nextPreset.apiKind
     if (shouldAutoFill) {
       d.ai.baseUrl = newDefault
+    }
+    if (shouldUpdateModel) {
+      d.ai.defaultModel = nextPreset.defaultModel
     }
   })
   if (next === 'openrouter') await testConnection()
@@ -89,7 +105,10 @@ onMounted(() => {
 function onEndpointChange(e: Event) {
   const val = (e.target as HTMLInputElement).value.trim()
   endpointInput.value = val
-  u(d => { d.ai.baseUrl = val })
+  if (val !== settings.value.ai.baseUrl) {
+    reset()
+    u(d => { d.ai.baseUrl = val })
+  }
 }
 
 </script>
@@ -125,6 +144,16 @@ function onEndpointChange(e: Event) {
               <span class="openrouter-notice">{{ t('settings.ai.apiKind.openrouterNotice') }}</span>
               <span v-if="settings.ai.privacyMode" class="openrouter-privacy tw:block tw:text-[var(--warning)]">{{ t('settings.ai.apiKind.openrouterPrivacy') }}</span>
             </template>
+            <template v-else-if="isRemoteEndpoint">
+              <span class="cloud-notice">
+                {{ currentPreset.keyUrl
+                  ? t('settings.ai.apiKind.cloudNotice', { provider: t(currentPreset.labelKey), keyUrl: currentPreset.keyUrl })
+                  : t('settings.ai.apiKind.cloudNoticeGeneric') }}
+              </span>
+              <span v-if="settings.ai.privacyMode" class="cloud-privacy tw:block tw:text-[var(--warning)]">
+                {{ t('settings.ai.apiKind.cloudPrivacy', { provider: t(currentPreset.labelKey) }) }}
+              </span>
+            </template>
             <span v-else>{{ t('settings.ai.apiKind.description') }}</span>
           </template>
           <NvSelect
@@ -147,14 +176,14 @@ function onEndpointChange(e: Event) {
             type="text"
             :disabled="!settings.ai.enabled"
             :value="endpointInput"
-            :placeholder="t('settings.ai.endpoint.placeholder')"
+            :placeholder="currentPreset.defaultBaseUrl"
             @change="onEndpointChange"
             @blur="onEndpointChange"
           />
         </SettingsRow>
 
-        <!-- API key (OpenAI-compatible only; stored in the OS keychain) -->
-        <SettingsAiApiKeyRow :disabled="!settings.ai.enabled || settings.ai.apiKind !== 'openai'" :base-url="settings.ai.baseUrl" />
+        <!-- API key (stored in the OS keychain, per endpoint origin) -->
+        <SettingsAiApiKeyRow :disabled="!settings.ai.enabled || settings.ai.apiKind === 'ollama'" :base-url="settings.ai.baseUrl" />
 
         <!-- Test connection -->
         <SettingsRow
@@ -162,7 +191,7 @@ function onEndpointChange(e: Event) {
           :disabled="!settings.ai.enabled"
         >
           <template #description>
-            <span v-if="connectionStatus === 'idle'">{{ t('settings.ai.endpoint.description') }}</span>
+            <span v-if="connectionStatus === 'idle'">{{ t('settings.ai.testConnection.description') }}</span>
             <span v-else-if="connectionStatus === 'checking'">{{ t('settings.ai.testConnection.checking') }}</span>
             <span v-else-if="connectionStatus === 'ok'" class="connection-ok tw:text-success">{{ t('settings.ai.testConnection.success', { count: models.length }) }}</span>
             <span v-else class="connection-error tw:text-danger">{{ t('settings.ai.testConnection.error') }}</span>

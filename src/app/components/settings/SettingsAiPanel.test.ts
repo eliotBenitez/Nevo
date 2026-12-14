@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import SettingsAiPanel from './SettingsAiPanel.vue'
+import SettingsAiApiKeyRow from './SettingsAiApiKeyRow.vue'
 import NvSelect from '../../../ui/primitives/NvSelect.vue'
 import en from '../../../locales/en.json'
 import { useWorkspaceStore } from '../../../stores/workspace'
@@ -36,7 +37,7 @@ function setup(ai: Partial<WorkspaceSettings['ai']> = {}) {
 
 const selects = (w: ReturnType<typeof setup>['wrapper']) => w.findAllComponents(NvSelect)
 
-describe('SettingsAiPanel OpenRouter preset', () => {
+describe('SettingsAiPanel presets', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     useAiModels().reset()
@@ -84,5 +85,45 @@ describe('SettingsAiPanel OpenRouter preset', () => {
     await flushPromises()
     expect(store.settings.ai.apiKind).toBe('ollama')
     expect(store.settings.ai.baseUrl).toBe('http://localhost:11434')
+  })
+
+  it.each([
+    ['openai', 'openai', 'https://api.openai.com/v1', 'gpt-4o-mini'],
+    ['anthropic', 'anthropic', 'https://api.anthropic.com/v1', 'claude-sonnet-4-5'],
+    ['gemini', 'gemini', 'https://generativelanguage.googleapis.com/v1beta', 'gemini-2.5-flash'],
+    ['deepseek', 'openai', 'https://api.deepseek.com/v1', 'deepseek-chat'],
+    ['qwen', 'openai', 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', 'qwen-plus'],
+  ] as const)('switches to %s preset with expected endpoint, model, and enabled API key row', async (preset, expectedKind, expectedUrl, expectedModel) => {
+    const { store, wrapper } = setup({ apiKind: 'ollama', baseUrl: 'http://localhost:11434', defaultModel: 'llama3', privacyMode: true })
+    await flushPromises()
+
+    selects(wrapper)[0].vm.$emit('update:modelValue', preset)
+    await flushPromises()
+
+    expect(store.settings.ai.apiKind).toBe(expectedKind)
+    expect(store.settings.ai.baseUrl).toBe(expectedUrl)
+    expect(store.settings.ai.defaultModel).toBe(expectedModel)
+    expect(selects(wrapper)[0].props('modelValue')).toBe(preset)
+    expect(wrapper.findComponent(SettingsAiApiKeyRow).props('disabled')).toBe(false)
+    expect(wrapper.find('.cloud-notice').exists()).toBe(true)
+    expect(wrapper.find('.cloud-privacy').exists()).toBe(true)
+  })
+
+  it('resets cached models and connection status when endpoint URL is edited', async () => {
+    const { store, wrapper } = setup({ apiKind: 'ollama', baseUrl: 'http://localhost:11434' })
+    await flushPromises()
+
+    const testBtn = wrapper.findAll('button').find(b => b.text() === en.settings.ai.testConnection.button)!
+    await testBtn.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.connection-ok').exists()).toBe(true)
+
+    const input = wrapper.find('.ai-endpoint-input')
+    await input.setValue('http://localhost:11435')
+    await input.trigger('change')
+    await flushPromises()
+
+    expect(store.settings.ai.baseUrl).toBe('http://localhost:11435')
+    expect(wrapper.find('.connection-ok').exists()).toBe(false)
   })
 })

@@ -39,18 +39,29 @@ export function useAiCompletion() {
     }
 
     if (settings.streamingOutput) {
+      let settled = false
+      const finishDone = () => {
+        if (settled) return
+        settled = true
+        opts.onDone?.()
+      }
+      const finishError = (msg: string) => {
+        if (settled) return
+        settled = true
+        opts.onError?.(msg)
+      }
       try {
         await aiCommands.completeStream(req, (e) => {
           if (e.type === 'token') {
-            opts.onToken(e.text)
+            if (!settled) opts.onToken(e.text)
           } else if (e.type === 'done') {
-            opts.onDone?.()
+            finishDone()
           } else if (e.type === 'error') {
-            opts.onError?.(e.message)
+            finishError(e.message)
           }
         })
       } catch (err) {
-        opts.onError?.(err instanceof Error ? err.message : String(err))
+        finishError(err instanceof Error ? err.message : String(err))
       }
     } else {
       try {

@@ -1,4 +1,5 @@
 import { invoke, Channel } from '@tauri-apps/api/core'
+import type { AIApiKind } from '../types/workspace'
 
 export interface AiCompleteRequest {
   baseUrl: string
@@ -7,7 +8,7 @@ export interface AiCompleteRequest {
   system?: string
   maxTokens: number
   privacyMode: boolean
-  providerKind: 'ollama' | 'openai'
+  providerKind: AIApiKind
 }
 
 export type AiStreamEvent =
@@ -17,7 +18,7 @@ export type AiStreamEvent =
 
 export const aiCommands = {
   // Rust adds the endpoint-bound API key and applies the workspace privacy setting.
-  listModels: (baseUrl: string, providerKind: string, privacyMode: boolean): Promise<string[]> =>
+  listModels: (baseUrl: string, providerKind: AIApiKind, privacyMode: boolean): Promise<string[]> =>
     invoke('ai_list_models', { baseUrl, providerKind, privacyMode }),
 
   complete: (req: AiCompleteRequest): Promise<string> =>
