@@ -10,4 +10,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://eliotbenitez.github.io/Nevo/"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://eliotbenitez.github.io/Nevo/ru/"/>
   </url>
+  <url>
+    <loc>https://eliotbenitez.github.io/Nevo/ru/docs/</loc>
+  </url>
 </urlset>

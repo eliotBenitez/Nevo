@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Документация Nevo: форматирование, команды и работа с заметками</title>
+<meta name="description" content="Полное руководство по Nevo: Markdown на лету, все 40 слеш-команд, формулы KaTeX и таблицы с формулами, вики-ссылки, 5 представлений, локальный ИИ, MCP-мост, файлы .nevo и горячие клавиши.">
+<link rel="canonical" href="https://eliotbenitez.github.io/Nevo/ru/docs/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Документация Nevo: форматирование и работа в приложении">
+<meta property="og:description" content="Подробный справочник по синтаксису Markdown, слеш-командам, формулам, базам данных, локальному хранению и горячим клавишам Nevo.">
+<meta property="og:url" content="https://eliotbenitez.github.io/Nevo/ru/docs/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://eliotbenitez.github.io/Nevo/assets/logo.png">
+<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161718" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="../../assets/logo-48.png">
+<link rel="preload" href="../../assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/geist-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></symbol>
+  <symbol id="i-table-2" viewBox="0 0 24 24"><path d="M3 9h18"/><path d="M9 3v18"/><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+  <symbol id="i-slash" viewBox="0 0 24 24"><path d="M22 2 2 22"/></symbol>
+  <symbol id="i-waypoints" viewBox="0 0 24 24"><path d="m10.586 5.414-5.172 5.172"/><path d="m18.586 13.414-5.172 5.172"/><path d="M6 12h12"/><circle cx="12" cy="20" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="4" cy="12" r="2"/></symbol>
+  <symbol id="i-shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+  <symbol id="i-square-kanban" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-file-braces" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-sun-moon" viewBox="0 0 24 24"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+
+<a class="skip" href="#note-content">Перейти к руководству</a>
+
+<div class="app-shell">
+  <header class="titlebar">
+    <button type="button" class="btn btn-ghost nav-toggle" id="nav-toggle" aria-expanded="false" aria-label="Открыть разделы"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="brand" href="../"><img src="../../assets/logo-48.png" alt="" width="22" height="22">Nevo</a>
+    <div class="tb-crumbs">
+      <span>Документация</span>
+      <span aria-hidden="true">/</span>
+      <span>Полное руководство</span>
+    </div>
+    <div class="tb-end">
+      <button type="button" class="btn btn-ghost" id="theme-toggle" aria-label="Переключить тему"><svg class="ic" aria-hidden="true"><use href="#i-sun-moon"/></svg><span id="theme-label">Тема: авто</span></button>
+      <a class="btn btn-tonal tb-home" href="../">На главную</a>
+      <a class="btn btn-primary" href="../#download"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Скачать</a>
+    </div>
+  </header>
+
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Разделы документации">
+      <div class="sb-mobile-home">
+        <a class="sb-link" href="../"><svg class="ic" aria-hidden="true"><use href="#i-layout"/></svg>На главную Nevo</a>
+      </div>
+      <div>
+        <div class="sb-group-title">Начало работы</div>
+        <nav class="sb-nav">
+          <a class="sb-link is-active" href="#getting-started"><svg class="ic" aria-hidden="true"><use href="#i-rocket"/></svg>Быстрый старт</a>
+          <a class="sb-link" href="#workspace"><svg class="ic" aria-hidden="true"><use href="#i-layout"/></svg>Интерфейс и навигация</a>
+        </nav>
+      </div>
+      <div>
+        <div class="sb-group-title">Редактор и форматирование</div>
+        <nav class="sb-nav">
+          <a class="sb-link" href="#markdown"><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg>Markdown на лету</a>
+          <a class="sb-link" href="#rich-blocks"><svg class="ic" aria-hidden="true"><use href="#i-sigma"/></svg>Формулы, код и схемы</a>
+          <a class="sb-link" href="#tables-media"><svg class="ic" aria-hidden="true"><use href="#i-table-2"/></svg>Таблицы и медиа</a>
+          <a class="sb-link" href="#slash-commands"><svg class="ic" aria-hidden="true"><use href="#i-slash"/></svg>Все слеш-команды (/)</a>
+        </nav>
+      </div>
+      <div>
+        <div class="sb-group-title">Знания и представления</div>
+        <nav class="sb-nav">
+          <a class="sb-link" href="#links-views"><svg class="ic" aria-hidden="true"><use href="#i-waypoints"/></svg>Связи и 5 видов</a>
+          <a class="sb-link" href="#ai-mcp"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg>ИИ и MCP-мост</a>
+        </nav>
+      </div>
+      <div>
+        <div class="sb-group-title">Система и клавиши</div>
+        <nav class="sb-nav">
+          <a class="sb-link" href="#files-settings"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Файлы, экспорт и тема</a>
+          <a class="sb-link" href="#hotkeys"><svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg>Горячие клавиши</a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="island" id="note-content">
+      <article class="note-col">
+        <h1 class="note-title">Полное руководство по Nevo</h1>
+        <p class="note-lead">Справочник по Markdown на лету, слеш-командам, формулам, связям и локальным файлам Nevo. Все примеры интерактивны, скриншоты открываются крупно.</p>
+
+        <!-- 1. Быстрый старт -->
+        <section class="sec" id="getting-started" aria-labelledby="gs-h">
+          <h2 id="gs-h">Быстрый старт и установка</h2>
+          <p>Nevo не требует аккаунта, подписки и подключения к облаку. При первом запуске программа предлагает создать новое рабочее пространство или открыть существующую папку на диске.</p>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-shot data-caption="Экран приветствия Nevo: выбор или создание локальной папки рабочего пространства">
+              <img src="../../assets/screens/welcome.webp" width="1600" height="949" alt="Экран приветствия Nevo с выбором папки на диске">
+            </button>
+            <figcaption>
+              <span>Экран приветствия: создание или открытие локальной папки</span>
+              <span class="shot-hint">Нажмите для увеличения</span>
+            </figcaption>
+          </figure>
+
+          <div class="plat-grid">
+            <div class="plat-card"><strong>Windows</strong><span>Установщик <code>.exe</code> или пакет <code>.msi</code> для x64.</span></div>
+            <div class="plat-card"><strong>macOS</strong><span>Образ <code>.dmg</code> отдельно для Apple Silicon и Intel.</span></div>
+            <div class="plat-card"><strong>Linux</strong><span>Пакеты <code>.deb</code>, <code>.rpm</code>, а также Flatpak и AppImage.</span></div>
+            <div class="plat-card"><strong>Android</strong><span>Пакет <code>.apk</code> для работы с заметками на телефоне и планшете.</span></div>
+          </div>
+
+          <details class="tip-details">
+            <summary>macOS: что делать, если система блокирует первый запуск</summary>
+            <p>Сборки для macOS подписаны локально без нотаризации Apple, поэтому Gatekeeper может остановить первый запуск. Перетащите <code>Nevo.app</code> в папку Программы и выберите «Открыть» через правый клик, либо выполните в Терминале команду: <code>xattr -dr com.apple.quarantine /Applications/Nevo.app</code></p>
+          </details>
+        </section>
+
+        <!-- 2. Интерфейс и навигация -->
+        <section class="sec" id="workspace" aria-labelledby="ws-h">
+          <h2 id="ws-h">Интерфейс и навигация</h2>
+          <p>Окно Nevo разделено на спокойную рамку навигации и скруглённый остров заметки. Слева расположены быстрые разделы (Главный экран, Граф, История, Корзина, Настройки), дерево папок и список досок.</p>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-shot data-caption="Главный экран рабочего пространства: последние заметки, быстрые действия, первые шаги и боковое дерево">
+              <img src="../../assets/screens/home.webp" width="1600" height="949" alt="Главный экран рабочего пространства Nevo">
+            </button>
+            <figcaption>
+              <span>Главный экран пространства: недавние заметки, избранное и быстрые действия</span>
+              <span class="shot-hint">Нажмите для увеличения</span>
+            </figcaption>
+          </figure>
+
+          <ul>
+            <li><strong>Быстрый поиск (<kbd>Ctrl+P</kbd>):</strong> мгновенно находит любую заметку или папку по названию без отрыва рук от клавиатуры.</li>
+            <li><strong>Вкладки и панели:</strong> открывайте несколько заметок во вкладках, скрывайте левое дерево (<kbd>Ctrl+\</kbd>) или правую панель структуры и обратных ссылок (<kbd>Ctrl+Alt+\</kbd>).</li>
+            <li><strong>Избранное на главном экране:</strong> закрепляйте важные заметки и доски в блоке «Закреплено для фокуса».</li>
+          </ul>
+        </section>
+
+        <!-- 3. Markdown на лету -->
+        <section class="sec" id="markdown" aria-labelledby="md-h">
+          <h2 id="md-h">Markdown на лету</h2>
+          <p>Редактор Nevo построен на ProseMirror и форматирует текст прямо во время набора. Как только вы закрываете тег (например, <code>**слово**</code>) или нажимаете пробел после префиксов <code>#</code>, <code>-</code> или <code>&gt;</code>, блок сразу принимает готовый вид.</p>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-shot data-caption="Редактор заметки: заголовки, чек-лист с зачёркиванием выполненных задач, цитата и блочная формула KaTeX">
+              <img src="../../assets/screens/editor.webp" width="1600" height="949" alt="Редактор заметки Nevo с чек-листами, цитатой и формулой">
+            </button>
+            <figcaption>
+              <span>Редактор заметки: заголовки, чек-листы, цитата и формула KaTeX</span>
+              <span class="shot-hint">Нажмите для увеличения</span>
+            </figcaption>
+          </figure>
+
+          <h3>Текстовые акценты</h3>
+          <div class="example-card" data-ex>
+            <div class="ex-bar">
+              <span class="ex-title"><span class="dot" style="--hue: var(--hue-mist)"></span>Выделение текста в строке</span>
+              <div class="seg" role="group" aria-label="Режим примера">
+                <button type="button" data-ex-mode="rendered" aria-pressed="true">Вид в Nevo</button>
+                <button type="button" data-ex-mode="raw" aria-pressed="false">Ввод</button>
+              </div>
+            </div>
+            <div class="ex-body">
+              <div class="ex-rendered">
+                <div class="inline-marks">
+                  <div class="inline-mark-row"><span><strong>Жирный</strong> · <code>**слово**</code></span><kbd>Ctrl+B</kbd></div>
+                  <div class="inline-mark-row"><span><em>Курсив</em> · <code>*слово*</code></span><kbd>Ctrl+I</kbd></div>
+                  <div class="inline-mark-row"><span><u>Подчёркнутый</u></span><kbd>Ctrl+U</kbd></div>
+                  <div class="inline-mark-row"><span><s>Зачёркнутый</s> · <code>~~слово~~</code></span><kbd>Ctrl+Shift+S</kbd></div>
+                  <div class="inline-mark-row"><span><span class="hl">Маркер</span> · <code>==слово==</code></span><span class="mono">текст</span></div>
+                  <div class="inline-mark-row"><span><code>строчный код</code> · <kbd>Enter</kbd></span><kbd>Ctrl+E</kbd></div>
+                </div>
+              </div>
+              <pre class="ex-raw" hidden>**Жирный** (или __Жирный__), *курсив* (или _курсив_), ~~зачёркнутый~~, ==маркер==, `строчный код`.
+Подчёркивание: Ctrl+U, оформление клавиши: Ctrl+E, тег: Ctrl+Shift+T.</pre>
+            </div>
+          </div>
+
+          <h3>Заголовки, списки и чек-листы</h3>
+          <div class="example-card" data-ex>
+            <div class="ex-bar">
+              <span class="ex-title"><span class="dot" style="--hue: var(--hue-sage)"></span>Структура текста и задачи</span>
+              <div class="seg" role="group" aria-label="Режим примера">
+                <button type="button" data-ex-mode="rendered" aria-pressed="true">Вид в Nevo</button>
+                <button type="button" data-ex-mode="raw" aria-pressed="false">Ввод</button>
+              </div>
+            </div>
+            <div class="ex-body">
+              <div class="ex-rendered">
+                <p><strong>Заголовки H1..H6</strong> поддерживают сворачивание вложенного текста по клику на стрелку слева.</p>
+                <div class="check-row"><span class="check-box on">✓</span><s style="color: var(--text-muted)">Собрать черновик исследования</s></div>
+                <div class="check-row"><span class="check-box"></span><span>Проверить ссылки через <span class="wl">[[Граф связей]]</span></span></div>
+              </div>
+              <pre class="ex-raw" hidden># Заголовок 1 .. ###### Заголовок 6 (или Ctrl+Alt+1..6)
+- Маркированный список (или * и пробел, Ctrl+Shift+8)
+1. Нумерованный список (Ctrl+Shift+7)
+[x] Выполненная задача
+[ ] Активная задача (Tab для вложения)</pre>
+            </div>
+          </div>
+
+          <h3>Цитаты, выноски и скрытые блоки</h3>
+          <div class="example-card" data-ex>
+            <div class="ex-bar">
+              <span class="ex-title"><span class="dot" style="--hue: var(--hue-plum)"></span>Выделенные блоки</span>
+              <div class="seg" role="group" aria-label="Режим примера">
+                <button type="button" data-ex-mode="rendered" aria-pressed="true">Вид в Nevo</button>
+                <button type="button" data-ex-mode="raw" aria-pressed="false">Ввод</button>
+              </div>
+            </div>
+            <div class="ex-body">
+              <div class="ex-rendered">
+                <blockquote class="ex-quote">Цитата помогает отделить чужую мысль от собственного вывода.</blockquote>
+                <div class="callout"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><div>Выноска (<code>/callout</code>) удобна для предупреждений, заметок и итогов раздела.</div></div>
+                <details class="ex-toggle-btn" open>
+                  <summary>Раскрывающийся блок (/toggle)</summary>
+                  <p>Скрывает длинные списки, фрагменты кода или дополнительные пояснения до клика.</p>
+                </details>
+                <hr class="ex-divider">
+              </div>
+              <pre class="ex-raw" hidden>&gt; Цитата помогает отделить чужую мысль от собственного вывода. (Ctrl+Shift+9)
+/callout Выноска удобна для предупреждений и итогов раздела.
+/toggle Раскрывающийся блок
+--- (три дефиса создают разделитель)</pre>
+            </div>
+          </div>
+
+          <div class="callout">
+            <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
+            <div><strong>Режимы комфортного письма:</strong> в настройках редактора можно включить режим фокуса (приглушает соседние абзацы), режим «пишущей машинки» (держит активную строку на удобной высоте), подсветку текущего блока, а также поиск и замену по заметке (<kbd>Ctrl+F</kbd> и <kbd>Ctrl+H</kbd>).</div>
+          </div>
+        </section>
+
+        <!-- 4. Формулы, код и схемы -->
+        <section class="sec" id="rich-blocks" aria-labelledby="rb-h">
+          <h2 id="rb-h">Формулы, код и диаграммы</h2>
+          <p>Математические выражения рендерятся через KaTeX без подключения к интернету. Блоки кода, диаграммы и рисунки создаются как из Markdown-префиксов, так и через слеш-меню.</p>
+
+          <div class="example-card" data-ex>
+            <div class="ex-bar">
+              <span class="ex-title"><span class="dot" style="--hue: var(--hue-amber)"></span>Математика KaTeX и блоки схем</span>
+              <div class="seg" role="group" aria-label="Режим примера">
+                <button type="button" data-ex-mode="rendered" aria-pressed="true">Вид в Nevo</button>
+                <button type="button" data-ex-mode="raw" aria-pressed="false">Ввод</button>
+              </div>
+            </div>
+            <div class="ex-body">
+              <div class="ex-rendered">
+                <p>Строчная формула внутри абзаца: <span class="math"><i>E</i> = <i>mc</i><sup>2</sup></span> (вставляется через <code>$...$</code> или <kbd>Ctrl+M</kbd>).</p>
+                <div class="ex-math-block"><span class="math"><i>R</i>(<i>t</i>) = <i>e</i><sup>-<i>t</i>/<i>S</i><sub>n</sub></sup>, &nbsp; <i>S</i><sub>n</sub> = <i>S</i><sub>0</sub> &middot; <i>k</i><sup>n</sup></span></div>
+              </div>
+              <pre class="ex-raw" hidden>Строчная формула: $E = mc^2$ (или /math-inline, Ctrl+M)
+Блок формулы: $$ (или /math)
+Блок кода с подсветкой: ```typescript + пробел
+Диаграмма: ```mermaid + пробел
+Интеллект-карта: ```markmap + пробел
+Рисунок от руки: ```draw + пробел</pre>
+            </div>
+          </div>
+
+          <ul>
+            <li><strong>Блок кода (<code>```lang</code> + пробел):</strong> подсветка синтаксиса, выбор языка и быстрое копирование содержимого.</li>
+            <li><strong>Диаграммы Mermaid (<code>```mermaid</code> + пробел):</strong> блок-схемы, последовательности, диаграммы состояний и ER-схемы.</li>
+            <li><strong>Интеллект-карты Markmap (<code>```markmap</code> + пробел):</strong> строит дерево связей из обычного вложенного списка Markdown.</li>
+            <li><strong>Графики и HTML (<code>/chart</code>, <code>/html</code>):</strong> визуализация данных и изолированные HTML-фрагменты.</li>
+            <li><strong>Рисунок от руки (<code>```draw</code> + пробел или <code>/draw</code>):</strong> встроенный холст для набросков пером или мышью прямо в теле заметки.</li>
+          </ul>
+        </section>
+
+        <!-- 5. Таблицы и медиа -->
+        <section class="sec" id="tables-media" aria-labelledby="tm-h">
+          <h2 id="tm-h">Таблицы с формулами, медиа и голос</h2>
+          <p>Таблицы в Nevo поддерживают сортировку столбцов, контекстное меню строк/колонок и вычисления в ячейках на движке HyperFormula.</p>
+
+          <div class="example-card" data-ex>
+            <div class="ex-bar">
+              <span class="ex-title"><span class="dot" style="--hue: var(--hue-rose)"></span>Таблица с вычисляемыми ячейками (/table)</span>
+              <div class="seg" role="group" aria-label="Режим примера">
+                <button type="button" data-ex-mode="rendered" aria-pressed="true">Вид в Nevo</button>
+                <button type="button" data-ex-mode="raw" aria-pressed="false">Формулы</button>
+              </div>
+            </div>
+            <div class="ex-body">
+              <div class="ex-rendered">
+                <div class="table-scroll">
+                  <table class="formula-table">
+                    <thead><tr><th>Статья расхода</th><th class="num">План</th><th class="num">Факт</th></tr></thead>
+                    <tbody>
+                      <tr><td>Сервер и домен</td><td class="num">1200</td><td class="num">1150</td></tr>
+                      <tr><td>Резервные диски</td><td class="num">4500</td><td class="num">4200</td></tr>
+                      <tr><td><strong>Итого</strong></td><td class="num"><strong>5700</strong></td><td class="num"><strong>5350</strong></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <pre class="ex-raw" hidden>В ячейке «Итого (План)»: =SUM(B2:B3)
+В ячейке «Итого (Факт)»: =SUM(C2:C3)
+Среднее значение: =AVERAGE(B2:C3)</pre>
+            </div>
+          </div>
+
+          <ul>
+            <li><strong>Изображения и файлы (<code>/image</code>, <code>/file</code>):</strong> вставка по клику или перетаскиванию. Вложения копируются в локальную папку <code>.nevo/assets/</code>, для картинок доступны ширина (маленький, средний, большой, во всю ширину), выравнивание, подпись и просмотр на весь экран.</li>
+            <li><strong>Аудио и видео (<code>/audio</code>, <code>/video</code>):</strong> встроенный плеер для локальных медиафайлов.</li>
+            <li><strong>Запись голоса и закладки (<code>/voice-recording</code>):</strong> диктофон прямо в заметке с возможностью ставить временные метки.</li>
+            <li><strong>Локальная диктовка (<code>/dictation</code> или <kbd>Ctrl+Shift+D</kbd>):</strong> распознавание речи в текст на вашем устройстве.</li>
+            <li><strong>Карты и внешние ссылки (<code>/map</code>, <code>/embed</code>):</strong> быстрая вставка адреса на карте или веб-встраивания по URL.</li>
+          </ul>
+        </section>
+
+        <!-- 6. Полный каталог слеш-команд -->
+        <section class="sec" id="slash-commands" aria-labelledby="sc-h">
+          <h2 id="sc-h">Все слеш-команды (/)</h2>
+          <p>Введите <code>/</code> в начале строки или после пробела. Поиск работает одновременно по имени команды (например, <code>/table</code>) и по русскому названию.</p>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-shot data-caption="Слеш-меню в редакторе: быстрая вставка блоков по клавише /">
+              <img src="../../assets/screens/slash-menu.webp" width="1600" height="955" loading="lazy" alt="Открытое слеш-меню в редакторе Nevo">
+            </button>
+            <figcaption>
+              <span>Слеш-меню в редакторе: быстрая вставка блоков по клавише /</span>
+              <span class="shot-hint">Нажмите для увеличения</span>
+            </figcaption>
+          </figure>
+
+          <div class="filter-toolbar">
+            <label class="sr-only" for="slash-filter">Поиск по слеш-командам</label>
+            <input class="filter-input" id="slash-filter" type="search" placeholder="Поиск команды (/table, формула, AI...)">
+            <div class="cat-pills" role="group" aria-label="Категории слеш-команд">
+              <button type="button" class="cat-pill" data-slash-cat="popular" aria-pressed="true">Популярные</button>
+              <button type="button" class="cat-pill" data-slash-cat="text" aria-pressed="false">Текст</button>
+              <button type="button" class="cat-pill" data-slash-cat="lists" aria-pressed="false">Списки</button>
+              <button type="button" class="cat-pill" data-slash-cat="code" aria-pressed="false">Код</button>
+              <button type="button" class="cat-pill" data-slash-cat="media" aria-pressed="false">Медиа</button>
+              <button type="button" class="cat-pill" data-slash-cat="layout" aria-pressed="false">Разметка</button>
+              <button type="button" class="cat-pill" data-slash-cat="ai" aria-pressed="false">ИИ</button>
+              <button type="button" class="cat-pill" data-slash-cat="all" aria-pressed="false">Все (40)</button>
+            </div>
+          </div>
+          <div class="filter-count" id="slash-count"></div>
+
+          <div class="slash-grid" id="slash-grid">
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Абзац</div><div class="slash-desc">Обычный текстовый блок</div></div><code class="slash-cmd">/paragraph</code></div>
+            <div class="slash-item" data-slash-cat-item="text" data-slash-popular="true"><div><div class="slash-name">Заголовок 1</div><div class="slash-desc">Крупный заголовок, или #</div></div><code class="slash-cmd">/h1</code></div>
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Заголовок 2</div><div class="slash-desc">Раздел второго уровня, или ##</div></div><code class="slash-cmd">/h2</code></div>
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Заголовок 3</div><div class="slash-desc">Подраздел, или ###</div></div><code class="slash-cmd">/h3</code></div>
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Заголовок 4</div><div class="slash-desc">Четвёртый уровень, или ####</div></div><code class="slash-cmd">/h4</code></div>
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Заголовок 5</div><div class="slash-desc">Пятый уровень, или #####</div></div><code class="slash-cmd">/h5</code></div>
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Заголовок 6</div><div class="slash-desc">Шестой уровень, или ######</div></div><code class="slash-cmd">/h6</code></div>
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Цитата</div><div class="slash-desc">Блок цитирования, или &gt;</div></div><code class="slash-cmd">/quote</code></div>
+            <div class="slash-item" data-slash-cat-item="text" data-slash-popular="true"><div><div class="slash-name">Выноска</div><div class="slash-desc">Заметный блок с иконкой</div></div><code class="slash-cmd">/callout</code></div>
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Разделитель</div><div class="slash-desc">Горизонтальная линия, или ---</div></div><code class="slash-cmd">/divider</code></div>
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Дата</div><div class="slash-desc">Вставка текущей или выбранной даты</div></div><code class="slash-cmd">/date</code></div>
+            <div class="slash-item" data-slash-cat-item="text"><div><div class="slash-name">Эмодзи</div><div class="slash-desc">Быстрый выбор символа</div></div><code class="slash-cmd">/emoji</code></div>
+
+            <div class="slash-item" data-slash-cat-item="lists"><div><div class="slash-name">Маркированный список</div><div class="slash-desc">Пункты с точкой, или - / *</div></div><code class="slash-cmd">/ul</code></div>
+            <div class="slash-item" data-slash-cat-item="lists"><div><div class="slash-name">Нумерованный список</div><div class="slash-desc">Список по порядку, или 1.</div></div><code class="slash-cmd">/ol</code></div>
+            <div class="slash-item" data-slash-cat-item="lists" data-slash-popular="true"><div><div class="slash-name">Чек-лист</div><div class="slash-desc">Задачи с отметкой, или [ ]</div></div><code class="slash-cmd">/checklist</code></div>
+            <div class="slash-item" data-slash-cat-item="lists" data-slash-popular="true"><div><div class="slash-name">Раскрывающийся блок</div><div class="slash-desc">Сворачиваемый раздел заметки</div></div><code class="slash-cmd">/toggle</code></div>
+
+            <div class="slash-item" data-slash-cat-item="code" data-slash-popular="true"><div><div class="slash-name">Блок кода</div><div class="slash-desc">Подсветка синтаксиса, или ```lang</div></div><code class="slash-cmd">/code</code></div>
+            <div class="slash-item" data-slash-cat-item="code" data-slash-popular="true"><div><div class="slash-name">Формула (блок)</div><div class="slash-desc">Крупная формула KaTeX, или $$</div></div><code class="slash-cmd">/math</code></div>
+            <div class="slash-item" data-slash-cat-item="code"><div><div class="slash-name">Формула (строчная)</div><div class="slash-desc">Формула в тексте, или $...$</div></div><code class="slash-cmd">/math-inline</code></div>
+            <div class="slash-item" data-slash-cat-item="code"><div><div class="slash-name">Диаграмма Mermaid</div><div class="slash-desc">Схемы и графы из кода</div></div><code class="slash-cmd">/mermaid</code></div>
+            <div class="slash-item" data-slash-cat-item="code"><div><div class="slash-name">Интеллект-карта</div><div class="slash-desc">Дерево Markmap из списка</div></div><code class="slash-cmd">/markmap</code></div>
+            <div class="slash-item" data-slash-cat-item="code"><div><div class="slash-name">Диаграмма / График</div><div class="slash-desc">Визуализация числовых данных</div></div><code class="slash-cmd">/chart</code></div>
+            <div class="slash-item" data-slash-cat-item="code"><div><div class="slash-name">HTML</div><div class="slash-desc">Встроенный HTML-блок</div></div><code class="slash-cmd">/html</code></div>
+
+            <div class="slash-item" data-slash-cat-item="media"><div><div class="slash-name">Изображение</div><div class="slash-desc">Картинка из файла с подписями</div></div><code class="slash-cmd">/image</code></div>
+            <div class="slash-item" data-slash-cat-item="media" data-slash-popular="true"><div><div class="slash-name">Рисунок</div><div class="slash-desc">Скетч от руки, или ```draw</div></div><code class="slash-cmd">/draw</code></div>
+            <div class="slash-item" data-slash-cat-item="media"><div><div class="slash-name">Запись голоса</div><div class="slash-desc">Аудиозаметка с метками времени</div></div><code class="slash-cmd">/voice-recording</code></div>
+            <div class="slash-item" data-slash-cat-item="media"><div><div class="slash-name">Диктовка</div><div class="slash-desc">Преобразование речи в текст</div></div><code class="slash-cmd">/dictation</code></div>
+            <div class="slash-item" data-slash-cat-item="media"><div><div class="slash-name">Аудио</div><div class="slash-desc">Вставка аудиофайла</div></div><code class="slash-cmd">/audio</code></div>
+            <div class="slash-item" data-slash-cat-item="media"><div><div class="slash-name">Видео</div><div class="slash-desc">Вставка видеоролика</div></div><code class="slash-cmd">/video</code></div>
+            <div class="slash-item" data-slash-cat-item="media"><div><div class="slash-name">Файл</div><div class="slash-desc">Прикрепление любого документа</div></div><code class="slash-cmd">/file</code></div>
+
+            <div class="slash-item" data-slash-cat-item="layout" data-slash-popular="true"><div><div class="slash-name">Таблица</div><div class="slash-desc">Сортировка и формулы HyperFormula</div></div><code class="slash-cmd">/table</code></div>
+            <div class="slash-item" data-slash-cat-item="layout"><div><div class="slash-name">База данных</div><div class="slash-desc">Структурированные записи и виды</div></div><code class="slash-cmd">/database</code></div>
+            <div class="slash-item" data-slash-cat-item="layout"><div><div class="slash-name">Запрос</div><div class="slash-desc">Динамическая выборка заметок</div></div><code class="slash-cmd">/query</code></div>
+            <div class="slash-item" data-slash-cat-item="layout"><div><div class="slash-name">Вставка заметки</div><div class="slash-desc">Живое встраивание другой заметки</div></div><code class="slash-cmd">/note-embed</code></div>
+            <div class="slash-item" data-slash-cat-item="layout"><div><div class="slash-name">Вставить шаблон</div><div class="slash-desc">Готовая заготовка из шаблонов</div></div><code class="slash-cmd">/insert-template</code></div>
+            <div class="slash-item" data-slash-cat-item="layout"><div><div class="slash-name">Карта</div><div class="slash-desc">Место по адресу или координатам</div></div><code class="slash-cmd">/map</code></div>
+            <div class="slash-item" data-slash-cat-item="layout"><div><div class="slash-name">Встраивание</div><div class="slash-desc">Внешний ресурс по URL</div></div><code class="slash-cmd">/embed</code></div>
+
+            <div class="slash-item" data-slash-cat-item="ai"><div><div class="slash-name">Продолжить текст</div><div class="slash-desc">Дописывает абзац по контексту</div></div><code class="slash-cmd">/ai-continue</code></div>
+            <div class="slash-item" data-slash-cat-item="ai"><div><div class="slash-name">Кратко изложить</div><div class="slash-desc">Собирает выжимку из заметки</div></div><code class="slash-cmd">/ai-summarize</code></div>
+            <div class="slash-item" data-slash-cat-item="ai"><div><div class="slash-name">Спросить AI</div><div class="slash-desc">Свободный запрос в редакторе</div></div><code class="slash-cmd">/ai-ask</code></div>
+          </div>
+          <div class="callout" id="slash-empty" hidden><span>Команды по этому запросу не найдены.</span><button type="button" class="btn btn-tonal" data-reset-slash>Сбросить фильтр</button></div>
+        </section>
+
+        <!-- 7. Связи и 5 видов -->
+        <section class="sec" id="links-views" aria-labelledby="lv-h">
+          <h2 id="lv-h">Вики-ссылки и пять представлений</h2>
+          <p>Чтобы связать две заметки, введите <code>[[</code> и выберите цель из подсказки. Переход по <span class="wl">[[вики-ссылке]]</span> работает мгновенно, а список обратных ссылок отображается в правой панели. Для включения целой заметки внутрь другой используйте <code>/note-embed</code>.</p>
+
+          <div class="views-grid">
+            <div class="view-card">
+              <div class="view-card-head"><strong><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg>Документ</strong><span class="pill" style="--hue: var(--hue-mist)">Редактор</span></div>
+              <p>Основной текстовый вид с блоками, формулами, медиа и оглавлением.</p>
+            </div>
+            <div class="view-card">
+              <div class="view-card-head"><strong><svg class="ic" aria-hidden="true"><use href="#i-shapes"/></svg>Холст</strong><span class="pill" style="--hue: var(--hue-sage)">Схемы</span></div>
+              <p>Бесконечная доска с карточками, фреймами, стрелками, мини-картой и режимом презентации.</p>
+            </div>
+            <div class="view-card">
+              <div class="view-card-head"><strong><svg class="ic" aria-hidden="true"><use href="#i-waypoints"/></svg>Граф</strong><span class="pill" style="--hue: var(--hue-plum)">Связи</span></div>
+              <p>Интерактивная карта всех заметок и связей <code>[[...]]</code>. Открывается по <kbd>Ctrl+Alt+G</kbd>.</p>
+            </div>
+            <div class="view-card">
+              <div class="view-card-head"><strong><svg class="ic" aria-hidden="true"><use href="#i-square-kanban"/></svg>Канбан</strong><span class="pill" style="--hue: var(--hue-rose)">Задачи</span></div>
+              <p>Колонки статусов, перетаскивание карточек, правила автоматизации и календарный вид.</p>
+            </div>
+            <div class="view-card">
+              <div class="view-card-head"><strong><svg class="ic" aria-hidden="true"><use href="#i-table-2"/></svg>База данных</strong><span class="pill" style="--hue: var(--hue-amber)">Свойства</span></div>
+              <p>Табличное представление записей с фильтрами, сортировкой и произвольными полями.</p>
+            </div>
+          </div>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-shot data-caption="Граф связей: поиск узлов, масштаб и фильтры по типам связей">
+              <img src="../../assets/screens/graph.webp" width="1600" height="955" loading="lazy" alt="Граф связей между заметками в Nevo">
+            </button>
+            <figcaption>
+              <span>Граф связей: поиск узлов, масштаб и фильтры по типам связей</span>
+              <span class="shot-hint">Нажмите для увеличения</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- 8. ИИ и MCP-мост -->
+        <section class="sec" id="ai-mcp" aria-labelledby="ai-h">
+          <h2 id="ai-h">Локальный ИИ и MCP-мост</h2>
+          <p>Встроенный ИИ-чат открывается по <kbd>Ctrl+J</kbd> (или через слеш-команды <code>/ai-continue</code>, <code>/ai-summarize</code>, <code>/ai-ask</code>). По умолчанию используется локальная модель Ollama, но можно подключить любой OpenAI-совместимый адрес.</p>
+          <ul>
+            <li><strong>Режим приватности:</strong> в настройках ИИ можно жёстко ограничить обращения только локальным адресом (loopback), чтобы ни один запрос не уходил за пределы компьютера.</li>
+            <li><strong>MCP-мост для кодовых агентов:</strong> позволяет внешним инструментам (например, Claude Code или Codex) читать и обновлять открытое пространство. По умолчанию мост выключен; включается в «Настройки → ИИ-агенты» с выбором уровня доступа.</li>
+          </ul>
+        </section>
+
+        <!-- 9. Файлы, экспорт и тема -->
+        <section class="sec" id="files-settings" aria-labelledby="fs-h">
+          <h2 id="fs-h">Файлы на диске, история и оформление</h2>
+          <p>Всё рабочее пространство Nevo представляет собой обычную папку. Заметки хранятся в открытом JSON-формате <code>.nevo</code>, поэтому их легко копировать, шифровать или держать под контролем Git.</p>
+
+          <div class="disk-box">
+            <div class="tree" aria-label="Структура папки рабочего пространства">
+              <div class="row"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>Моё пространство</span></div>
+              <div class="row d1"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="mono">.nevo/</span></div>
+              <div class="row d2"><svg class="ic" aria-hidden="true"><use href="#i-file-braces"/></svg><span class="mono">workspace.json</span></div>
+              <div class="row d2"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="mono">assets/</span></div>
+              <div class="row d1"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="mono">notes/</span></div>
+              <div class="row d2 on"><svg class="ic" aria-hidden="true"><use href="#i-file-braces"/></svg><span class="mono">note-4f1c.nevo</span></div>
+              <div class="row d2"><svg class="ic" aria-hidden="true"><use href="#i-file-braces"/></svg><span class="mono">note-9a07.nevo</span></div>
+            </div>
+            <div class="json-wrap">
+              <div class="ex-bar">
+                <span class="ex-title mono">notes/note-4f1c.nevo</span>
+                <button type="button" class="btn btn-ghost" data-copy="json-sample">Копировать</button>
+              </div>
+<pre class="json-pre" id="json-sample"><code>{
+  <span class="k">"id"</span>: <span class="s">"4f1c..."</span>,
+  <span class="k">"title"</span>: <span class="s">"План исследования"</span>,
+  <span class="k">"updatedAt"</span>: <span class="s">"2026-10-19T09:12:00Z"</span>,
+  <span class="k">"properties"</span>: { <span class="k">"tags"</span>: [<span class="s">"заметка"</span>] },
+  <span class="k">"content"</span>: {
+    <span class="k">"type"</span>: <span class="s">"doc"</span>,
+    <span class="k">"content"</span>: [ ... ]
+  }
+}</code></pre>
+            </div>
+          </div>
+
+          <ul>
+            <li><strong>История и корзина:</strong> снимки изменений хранятся локально (<kbd>Ctrl+Alt+H</kbd>), удалённые заметки сначала попадают в корзину (<kbd>Ctrl+Alt+T</kbd>).</li>
+            <li><strong>Экспорт и плагины:</strong> выгрузка заметок в Markdown, HTML и PDF (через встроенный движок Typst), а также расширяемость через Plugin SDK v2.</li>
+            <li><strong>Внешний вид:</strong> 7 акцентных цветов (Mineral, Azure, Violet, Ember, Sage, Ocean, Rose), выбор шрифта редактора (UI, Serif, Mono), ширина строки (узкая, средняя, широкая) и подключение собственного <code>custom.css</code>.</li>
+          </ul>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-shot data-caption="Экран настроек: язык, редактор, ИИ, плагины, горячие клавиши и резервные копии">
+              <img src="../../assets/screens/settings.webp" width="1600" height="955" loading="lazy" alt="Экран настроек рабочего пространства и приложения Nevo">
+            </button>
+            <figcaption>
+              <span>Экран настроек: язык, редактор, ИИ, плагины, горячие клавиши и резервные копии</span>
+              <span class="shot-hint">Нажмите для увеличения</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- 10. Полный справочник горячих клавиш -->
+        <section class="sec" id="hotkeys" aria-labelledby="hk-h">
+          <h2 id="hk-h">Горячие клавиши</h2>
+          <p>Все 33 сочетания клавиш по умолчанию. Любую команду можно переназначить в настройках (<kbd>Ctrl+,</kbd>).</p>
+
+          <div class="filter-toolbar">
+            <label class="sr-only" for="hk-filter">Поиск по клавишам</label>
+            <input class="filter-input" id="hk-filter" type="search" placeholder="Поиск действия или клавиш (граф, Ctrl+F...)">
+            <div class="cat-pills" role="group" aria-label="Раздел клавиш">
+              <button type="button" class="cat-pill" data-hk-cat="popular" aria-pressed="true">Основные</button>
+              <button type="button" class="cat-pill" data-hk-cat="format" aria-pressed="false">Формат</button>
+              <button type="button" class="cat-pill" data-hk-cat="editor" aria-pressed="false">Редактор</button>
+              <button type="button" class="cat-pill" data-hk-cat="workspace" aria-pressed="false">Окно</button>
+              <button type="button" class="cat-pill" data-hk-cat="all" aria-pressed="false">Все (33)</button>
+            </div>
+            <div class="seg" role="group" aria-label="Обозначение клавиш для ОС">
+              <button type="button" data-hk-os="win" aria-pressed="true">Win / Linux</button>
+              <button type="button" data-hk-os="mac" aria-pressed="false">macOS</button>
+            </div>
+          </div>
+          <div class="filter-count" id="hk-count"></div>
+
+          <div class="slash-grid" id="hk-grid">
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Отменить</span><kbd>Ctrl+Z</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Повторить</span><kbd>Ctrl+Shift+Z</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format" data-hk-popular="true"><span class="slash-name">Жирный</span><kbd>Ctrl+B</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format" data-hk-popular="true"><span class="slash-name">Курсив</span><kbd>Ctrl+I</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Подчёркнутый</span><kbd>Ctrl+U</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Зачёркнутый</span><kbd>Ctrl+Shift+S</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Клавиша / строчный код</span><kbd>Ctrl+E</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Тег</span><kbd>Ctrl+Shift+T</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format" data-hk-popular="true"><span class="slash-name">Заголовок 1</span><kbd>Ctrl+Alt+1</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Заголовок 2</span><kbd>Ctrl+Alt+2</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Заголовок 3</span><kbd>Ctrl+Alt+3</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Заголовок 4</span><kbd>Ctrl+Alt+4</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Заголовок 5</span><kbd>Ctrl+Alt+5</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Заголовок 6</span><kbd>Ctrl+Alt+6</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Нумерованный список</span><kbd>Ctrl+Shift+7</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Маркированный список</span><kbd>Ctrl+Shift+8</kbd></div>
+            <div class="slash-item" data-hk-cat-item="format"><span class="slash-name">Цитата</span><kbd>Ctrl+Shift+9</kbd></div>
+            <div class="slash-item" data-hk-cat-item="editor"><span class="slash-name">Вставить блок в конец</span><kbd>Ctrl+Shift+Enter</kbd></div>
+            <div class="slash-item" data-hk-cat-item="editor" data-hk-popular="true"><span class="slash-name">Строчная формула</span><kbd>Ctrl+M</kbd></div>
+            <div class="slash-item" data-hk-cat-item="editor" data-hk-popular="true"><span class="slash-name">Поиск в заметке</span><kbd>Ctrl+F</kbd></div>
+            <div class="slash-item" data-hk-cat-item="editor"><span class="slash-name">Замена в заметке</span><kbd>Ctrl+H</kbd></div>
+            <div class="slash-item" data-hk-cat-item="editor"><span class="slash-name">Голосовая диктовка</span><kbd>Ctrl+Shift+D</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace" data-hk-popular="true"><span class="slash-name">Новая заметка</span><kbd>Ctrl+N</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace"><span class="slash-name">Новая папка</span><kbd>Ctrl+Shift+N</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace"><span class="slash-name">Сохранить заметку</span><kbd>Ctrl+S</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace" data-hk-popular="true"><span class="slash-name">Быстрый поиск по базе</span><kbd>Ctrl+P</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace" data-hk-popular="true"><span class="slash-name">Левая панель</span><kbd>Ctrl+\</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace"><span class="slash-name">Правая панель</span><kbd>Ctrl+Alt+\</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace" data-hk-popular="true"><span class="slash-name">Открыть граф</span><kbd>Ctrl+Alt+G</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace"><span class="slash-name">История версий</span><kbd>Ctrl+Alt+H</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace"><span class="slash-name">Открыть корзину</span><kbd>Ctrl+Alt+T</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace" data-hk-popular="true"><span class="slash-name">ИИ-чат</span><kbd>Ctrl+J</kbd></div>
+            <div class="slash-item" data-hk-cat-item="workspace"><span class="slash-name">Настройки приложения</span><kbd>Ctrl+,</kbd></div>
+          </div>
+          <div class="callout" id="hk-empty" hidden><span>Сочетаний по этому запросу не найдено.</span><button type="button" class="btn btn-tonal" data-reset-hk>Сбросить фильтр</button></div>
+        </section>
+
+        <footer class="doc-foot">
+          <span>Nevo, открытое локальное пространство для знаний (AGPL-3.0)</span>
+          <span>
+            <a href="../">Главная страница</a> ·
+            <a href="https://github.com/eliotBenitez/Nevo">GitHub</a> ·
+            <a href="https://github.com/eliotBenitez/Nevo/releases">Релизы</a>
+          </span>
+        </footer>
+      </article>
+
+      <aside class="toc" aria-label="На этой странице">
+        <div class="toc-head">На странице</div>
+        <a class="is-active" href="#getting-started">Быстрый старт</a>
+        <a href="#workspace">Интерфейс и навигация</a>
+        <a href="#markdown">Markdown на лету</a>
+        <a href="#rich-blocks">Формулы, код и схемы</a>
+        <a href="#tables-media">Таблицы и медиа</a>
+        <a href="#slash-commands">Все слеш-команды</a>
+        <a href="#links-views">Связи и 5 видов</a>
+        <a href="#ai-mcp">ИИ и MCP-мост</a>
+        <a href="#files-settings">Файлы, экспорт и тема</a>
+        <a href="#hotkeys">Горячие клавиши</a>
+      </aside>
+    </main>
+  </div>
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="Просмотр скриншота">
+  <div class="lb-inner">
+    <div class="lb-head">
+      <span id="lb-cap"></span>
+      <button type="button" class="btn btn-tonal" id="lb-close" aria-label="Закрыть"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Закрыть</button>
+    </div>
+    <img class="lb-img" id="lb-img" src="../../assets/screens/welcome.webp" alt="">
+  </div>
+</dialog>
+
+<script src="../../assets/docs.js" defer></script>
+</body>
+</html>
