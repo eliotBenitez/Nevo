@@ -82,13 +82,12 @@ export function useWorkspaceNavigation(options: UseWorkspaceNavigationOptions) {
   }
 
   function routeForNote(noteId: string, mode?: NoteViewMode): string {
-    const kind = activeNote.value?.id === noteId ? activeNote.value.documentKind : undefined
-    if (kind === 'notebook' || kind === 'edition') return `/workspace/note/${noteId}`
+    if (activeNote.value?.id === noteId && activeNote.value.documentKind === 'notebook') return `/workspace/note/${noteId}`
     const workspaceId = manifest.value?.id
     const resolved = mode ?? (workspaceId ? readRememberedNoteView(workspaceId, noteId) : 'document')
-    if (resolved === 'canvas') return `/workspace/note/${noteId}/canvas`
-    if (resolved === 'proof') return `/workspace/note/${noteId}/proof`
-    return `/workspace/note/${noteId}`
+    return resolved === 'canvas'
+      ? `/workspace/note/${noteId}/canvas`
+      : `/workspace/note/${noteId}`
   }
 
   function openNote(noteId: string, anchor?: string | null) {
@@ -117,9 +116,8 @@ export function useWorkspaceNavigation(options: UseWorkspaceNavigationOptions) {
   function changeNoteView(mode: NoteViewMode) {
     const noteId = activeNoteId.value
     const workspaceId = manifest.value?.id
-    const kind = activeNote.value?.documentKind
-    if (!noteId || !workspaceId || kind === 'notebook' || kind === 'edition' || noteViewMode.value === mode) return
-    if (mode !== 'proof') rememberNoteView(workspaceId, noteId, mode)
+    if (!noteId || !workspaceId || activeNote.value?.documentKind === 'notebook' || noteViewMode.value === mode) return
+    rememberNoteView(workspaceId, noteId, mode)
     void router.push(routeForNote(noteId, mode))
   }
   function closeTab(tabId: string) {

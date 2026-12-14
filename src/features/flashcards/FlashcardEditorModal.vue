@@ -225,11 +225,11 @@ function submit(addAnother = false) {
           class="tw:flex tw:flex-col tw:gap-1.5 tw:rounded-[var(--radius-md)] tw:border tw:border-solid tw:border-(--border-subtle) tw:bg-(--surface-subtle) tw:px-3.5 tw:py-2.5 tw:text-[12.5px]"
         >
           <div>
-            <span class="tw:font-medium tw:text-content-muted">{{ t('editor.flashcard.frontLabel') }}: </span>
+            <span class="tw:font-medium tw:text-content-muted">{{ t('flashcards.cardModal.frontLabel') }}: </span>
             <span class="tw:text-content-primary">{{ parsedCloze.front }}</span>
           </div>
           <div>
-            <span class="tw:font-medium tw:text-content-muted">{{ t('editor.flashcard.backLabel') }}: </span>
+            <span class="tw:font-medium tw:text-content-muted">{{ t('flashcards.cardModal.backLabel') }}: </span>
             <span class="tw:font-medium tw:text-accent">{{ parsedCloze.back }}</span>
           </div>
         </div>
@@ -238,24 +238,24 @@ function submit(addAnother = false) {
       <template v-else>
         <label class="tw:flex tw:flex-col tw:gap-1.5">
           <span class="tw:text-[12px] tw:font-medium tw:text-content-secondary">
-            {{ t('editor.flashcard.frontLabel') }}
+            {{ t('flashcards.cardModal.frontLabel') }}
           </span>
           <textarea
             v-model="front"
             rows="3"
-            :placeholder="t('editor.flashcard.frontPlaceholder')"
+            :placeholder="t('flashcards.cardModal.frontPlaceholder')"
             class="tw:w-full tw:resize-y tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:bg-[var(--input-bg)] tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13px] tw:text-content-primary tw:caret-accent tw:outline-none tw:transition-[background-color,box-shadow] tw:duration-[140ms] tw:placeholder:text-content-muted focus-visible:tw:bg-(--surface-raised) focus-visible:tw:shadow-[0_0_0_2px_var(--input-ring)]"
           />
         </label>
 
         <label class="tw:flex tw:flex-col tw:gap-1.5">
           <span class="tw:text-[12px] tw:font-medium tw:text-content-secondary">
-            {{ t('editor.flashcard.backLabel') }}
+            {{ t('flashcards.cardModal.backLabel') }}
           </span>
           <textarea
             v-model="back"
             rows="3"
-            :placeholder="t('editor.flashcard.backPlaceholder')"
+            :placeholder="t('flashcards.cardModal.backPlaceholder')"
             class="tw:w-full tw:resize-y tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border tw:border-solid tw:border-transparent tw:bg-[var(--input-bg)] tw:px-3 tw:py-2 tw:font-nv-ui tw:text-[13px] tw:text-content-primary tw:caret-accent tw:outline-none tw:transition-[background-color,box-shadow] tw:duration-[140ms] tw:placeholder:text-content-muted focus-visible:tw:bg-(--surface-raised) focus-visible:tw:shadow-[0_0_0_2px_var(--input-ring)]"
           />
         </label>

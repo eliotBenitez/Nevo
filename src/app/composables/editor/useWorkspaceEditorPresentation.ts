@@ -16,7 +16,7 @@ interface WorkspaceEditorPresentationOptions {
   resolveWorkspaceAssetSrc: (src: string) => string | null
   titleInputRef: Ref<HTMLTextAreaElement | null>
   localGraphOpen: Ref<boolean>
-  translate: (key: string) => string
+  translate: (key: string, params?: Record<string, unknown>) => string
   emitTitle: (title: string) => void
   requestExport: (format: 'markdown' | 'html' | 'docx' | 'typst' | 'pdf') => void
   requestMarkdownImport: () => void
@@ -41,7 +41,7 @@ export function useWorkspaceEditorPresentation(options: WorkspaceEditorPresentat
   })
   const noteIconButtonLabel = computed(() => {
     const title = options.getNote()?.title.trim() || options.translate('workspace.titlePlaceholder')
-    return `Change icon for ${title}`
+    return options.translate('workspace.changeIconFor', { title })
   })
   const editorBodyClasses = computed(() => {
     const settings = options.getSettings()

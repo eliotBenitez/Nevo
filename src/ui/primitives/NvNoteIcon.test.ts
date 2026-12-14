@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import NvNoteIcon from './NvNoteIcon.vue'
 import { WORKSPACE_GLYPHS, glyphToken } from '../../utils/workspaceGlyphs'
 
@@ -13,10 +13,13 @@ describe('NvNoteIcon', () => {
     expect(wrapper.find('.nv-note-icon__emoji').exists()).toBe(false)
   })
 
-  it('still renders a lucide token as a component icon', () => {
+  it('still renders a lucide token as a component icon', async () => {
     const wrapper = mount(NvNoteIcon, { props: { value: 'lucide:Star' } })
+    await vi.waitFor(async () => {
+      await flushPromises()
+      expect(wrapper.find('svg').exists()).toBe(true)
+    })
 
-    expect(wrapper.find('svg').exists()).toBe(true)
     expect(wrapper.find('.nv-note-icon__emoji').exists()).toBe(false)
   })
 

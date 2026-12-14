@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import NvNoteIcon from '../../../ui/primitives/NvNoteIcon.vue'
+import HomeItemIcon from './HomeItemIcon.vue'
 import type { WorkspaceHomeItem } from '../../composables/useWorkspaceHome'
 
 defineProps<{
@@ -43,7 +43,7 @@ function formatDate(value: string | null) {
         @click="emit('open-item', item)"
       >
         <span class="workspace-home__recent-icon tw:grid tw:[grid-area:icon] tw:w-5 tw:h-6 tw:flex-none tw:place-items-center tw:text-content-muted">
-          <NvNoteIcon :value="item.icon" :size="15" />
+          <HomeItemIcon :item="item" :size="15" />
         </span>
         <span class="workspace-home__recent-title tw:[grid-area:title] tw:self-end tw:overflow-hidden tw:text-content-primary tw:text-sm tw:font-[550] tw:text-ellipsis tw:whitespace-nowrap">{{ item.title }}</span>
         <span class="workspace-home__recent-kind tw:[grid-area:kind] tw:self-start tw:overflow-hidden tw:text-content-muted tw:text-[12.5px] tw:text-ellipsis tw:whitespace-nowrap">{{ itemType(item) }}</span>

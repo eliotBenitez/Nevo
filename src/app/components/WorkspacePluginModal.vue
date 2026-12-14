@@ -8,6 +8,7 @@ defineProps<{
   modal: NevoSandboxModal
   isDark: boolean
   supported: boolean
+  invokeHandler?: (event: { type: string; payload: unknown }) => Promise<unknown>
 }>()
 
 defineEmits<{
@@ -44,6 +45,7 @@ const { t, locale } = useI18n()
           :plugin-id="modal.pluginId"
           :locale="String(locale)"
           :theme="isDark ? 'dark' : 'light'"
+          :invoke-handler="invokeHandler"
           :supported="supported"
           :unsupported-label="t('workspace.pluginUi.unsupportedMobile')"
           @event="$emit('event', $event)"

@@ -37,7 +37,7 @@ mod tests;
 /// The editable fields a restore copies from the snapshot onto the current
 /// note. Everything else on the current note (id, createdAt, folderId, and
 /// any field this build doesn't know about) is left untouched.
-const RESTORABLE_FIELDS: [&str; 10] = [
+const RESTORABLE_FIELDS: [&str; 8] = [
     "title",
     "icon",
     "cover",
@@ -46,10 +46,8 @@ const RESTORABLE_FIELDS: [&str; 10] = [
     "canvas",
     "documentKind",
     "notebook",
-    "edition",
-    "pageLayout",
 ];
-const KNOWN_PROPERTY_FIELDS: [&str; 4] = ["type", "tags", "date", "status"];
+const KNOWN_PROPERTY_FIELDS: [&str; 5] = ["type", "tags", "date", "status", "custom"];
 
 #[derive(Debug, Serialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -158,15 +156,12 @@ pub(crate) fn restore_note_snapshot_impl(
     if current_format != snapshot_format {
         return Err("Cannot restore a snapshot with a different document format".to_string());
     }
-    if current_format == DocumentFormat::Notebook || current_format == DocumentFormat::Edition {
+    if current_format == DocumentFormat::Notebook {
         let lock = manifest_lock(&workspace_path);
         let _manifest_guard = lock.lock().map_err(|error| error.to_string())?;
         let manifest = load_manifest(&workspace_path)?;
-        if current_format == DocumentFormat::Notebook && manifest.schema_version < 2 {
+        if manifest.schema_version < 2 {
             return Err("Notebook workspace schema upgrade is required before restore".to_string());
-        }
-        if current_format == DocumentFormat::Edition && manifest.schema_version < 3 {
-            return Err("Edition workspace schema upgrade is required before restore".to_string());
         }
         if manifest.schema_version > CURRENT_WORKSPACE_SCHEMA_VERSION {
             return Err(format!(

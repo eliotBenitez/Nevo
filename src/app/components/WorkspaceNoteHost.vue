@@ -4,8 +4,6 @@ import { useI18n } from 'vue-i18n'
 import { decodeNoteFormat } from '../../core/notebook'
 import { exportNotebookSource } from '../../tauri/notebook'
 import type { NoteFormatResult, NotebookSnapshotV1 } from '../../core/notebook'
-import type { EditionSnapshotV1 } from '../../core/edition'
-import type { NotePageLayout } from '../../core/pageLayout'
 import type { NoteDocument } from '../../types/note'
 import type { SaveStatus } from '../../stores/note'
 import type { CanvasSnapshotV1 } from '../../core/canvas'
@@ -17,7 +15,6 @@ import type { WorkspaceBlockNavigationTarget } from '../../types/search'
 
 const WorkspaceEditorPane = defineAsyncComponent(() => import('./WorkspaceEditorPane.vue'))
 const NotebookView = defineAsyncComponent(() => import('../../features/notebook/NotebookView.vue'))
-const EditionView = defineAsyncComponent(() => import('../../features/edition/EditionView.vue'))
 
 interface Props {
   note: NoteDocument | null
@@ -31,6 +28,7 @@ interface Props {
   saveStatus: SaveStatus
   containerTitle: string | null
   containerKind: 'root' | 'folder' | null
+  containerFolderId?: string | null
   containerItems: TreeNode[]
   pendingBlockTarget?: WorkspaceBlockNavigationTarget | null
   pendingDrawUpdate?: { drawId: string; svgPreview: string; src: string; title?: string } | null
@@ -43,6 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
   noteId: null,
   loadError: false,
   formatResult: null,
+  containerFolderId: null,
   pendingBlockTarget: undefined,
   pendingDrawUpdate: undefined,
   workspaceId: '',
@@ -55,6 +54,8 @@ const emit = defineEmits<{
   'update:content': [value: NoteDocument['content']]
   'content-dirty': []
   'create-note': []
+  'create-folder': []
+  'open-home': []
   'consumed-pending-target': []
   'consumed-draw-update': []
   'open-note': [noteId: string, anchor?: string | null]
@@ -67,8 +68,6 @@ const emit = defineEmits<{
   'change-view': [mode: NoteViewMode]
   'update:canvas': [snapshot: CanvasSnapshotV1]
   'update:notebook': [snapshot: NotebookSnapshotV1]
-  'update:edition': [snapshot: EditionSnapshotV1]
-  'update:page-layout': [layout: NotePageLayout]
 }>()
 
 const { t } = useI18n()
@@ -77,18 +76,14 @@ const editorRef = ref<{
   flushPendingContent?: () => void
   updateDrawBlock?: (payload: { drawId: string; svgPreview: string; src: string; title?: string }) => void
   dispatchPluginUiEvent?: (pluginId: string, contributionId: string, event: { type: string; payload: unknown }) => Promise<unknown>
+  dispatchPluginSettingsAction?: (pluginId: string, actionId: string) => Promise<unknown>
   openFindInNote?: (withReplace?: boolean) => boolean
   toggleDictation?: () => void
-  openPageLayoutMenu?: () => void
 } | null>(null)
 const notebookRef = ref<{
   editorRootEl?: HTMLElement | null
   flushSave?: () => Promise<void>
   suspend?: () => void
-} | null>(null)
-const editionRef = ref<{
-  editorRootEl?: HTMLElement | null
-  flushSave?: () => void
 } | null>(null)
 const diagnosticRoot = ref<HTMLElement | null>(null)
 const sourceExporting = ref(false)
@@ -108,22 +103,18 @@ const renderer = computed(() => {
   if (!props.note) return 'empty'
   if (resolvedFormat.value?.status === 'document') return 'document'
   if (resolvedFormat.value?.status === 'notebook') return 'notebook'
-  if (resolvedFormat.value?.status === 'edition') return 'edition'
   return 'readonly'
 })
 const editorRoot = computed(() =>
   renderer.value === 'notebook'
     ? notebookRef.value?.editorRootEl ?? null
-    : renderer.value === 'edition'
-      ? editionRef.value?.editorRootEl ?? null
-      : renderer.value === 'readonly'
-        ? diagnosticRoot.value
-        : editorRef.value?.editorRoot ?? null,
+    : renderer.value === 'readonly'
+      ? diagnosticRoot.value
+      : editorRef.value?.editorRoot ?? null,
 )
 
 function flushPendingContent(): void | Promise<void> {
   if (renderer.value === 'notebook') return notebookRef.value?.flushSave?.()
-  if (renderer.value === 'edition') return editionRef.value?.flushSave?.()
   return editorRef.value?.flushPendingContent?.()
 }
 
@@ -135,16 +126,16 @@ function dispatchPluginUiEvent(pluginId: string, contributionId: string, event: 
   return editorRef.value?.dispatchPluginUiEvent?.(pluginId, contributionId, event) ?? Promise.resolve(undefined)
 }
 
+function dispatchPluginSettingsAction(pluginId: string, actionId: string): Promise<unknown> {
+  return editorRef.value?.dispatchPluginSettingsAction?.(pluginId, actionId) ?? Promise.resolve(undefined)
+}
+
 function toggleDictation(): void {
   editorRef.value?.toggleDictation?.()
 }
 
 function openFindInNote(withReplace = false): boolean {
   return editorRef.value?.openFindInNote?.(withReplace) ?? false
-}
-
-function openPageLayoutMenu(): void {
-  editorRef.value?.openPageLayoutMenu?.()
 }
 
 function forwardOpenNote(noteId: string, anchor?: string | null): void {
@@ -173,7 +164,7 @@ async function exportRawSource(): Promise<void> {
   }
 }
 
-defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginUiEvent, openFindInNote, toggleDictation, openPageLayoutMenu })
+defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginUiEvent, dispatchPluginSettingsAction, openFindInNote, toggleDictation })
 </script>
 
 <template>
@@ -196,6 +187,7 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
     :save-status="saveStatus"
     :container-title="containerTitle"
     :container-kind="containerKind"
+    :container-folder-id="containerFolderId"
     :container-items="containerItems"
     :pending-block-target="pendingBlockTarget"
     :pending-draw-update="pendingDrawUpdate"
@@ -206,10 +198,11 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
     @update:cover="emit('update:cover', $event)"
     @update:content="emit('update:content', $event)"
     @update:canvas="emit('update:canvas', $event)"
-    @update:page-layout="emit('update:page-layout', $event)"
     @change-view="emit('change-view', $event)"
     @content-dirty="emit('content-dirty')"
     @create-note="emit('create-note')"
+    @create-folder="emit('create-folder')"
+    @open-home="emit('open-home')"
     @consumed-pending-target="emit('consumed-pending-target')"
     @consumed-draw-update="emit('consumed-draw-update')"
     @open-note="forwardOpenNote"
@@ -229,17 +222,6 @@ defineExpose({ editorRoot, flushPendingContent, updateDrawBlock, dispatchPluginU
     :save-status="saveStatus"
     @update:notebook="emit('update:notebook', $event)"
     @update:title="emit('update:title', $event)"
-  />
-  <EditionView
-    v-else-if="renderer === 'edition' && note"
-    :key="note.id"
-    ref="editionRef"
-    :note="note"
-    :workspace-path="workspacePath ?? ''"
-    :save-status="saveStatus"
-    @update:edition="emit('update:edition', $event)"
-    @update:title="emit('update:title', $event)"
-    @open-note="forwardOpenNote($event)"
   />
   <section v-else ref="diagnosticRoot" class="workspace-note-host__readonly" role="status" tabindex="-1">
     <h2>{{ t('app.notebook.readOnlyTitle') }}</h2>

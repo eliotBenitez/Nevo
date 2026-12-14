@@ -298,15 +298,6 @@ pub(crate) fn save_note_impl(workspace_path: String, note: NoteDocument) -> Resu
         if manifest.schema_version < 2 {
             return Err("Notebook workspace schema upgrade is required before saving".to_string());
         }
-    } else if format == DocumentFormat::Edition {
-        if !path.is_file() {
-            return Err(
-                "unsupported-format: editions must be created with create_edition".to_string(),
-            );
-        }
-        if manifest.schema_version < 3 {
-            return Err("Edition workspace schema upgrade is required before saving".to_string());
-        }
     }
 
     let content = serde_json::to_string(&note).map_err(|error| {

@@ -135,6 +135,7 @@ export function useBlockHandle(core: EditorCore, options: UseBlockHandleOptions 
   let hideTimer: ReturnType<typeof setTimeout> | null = null
   let focusOutTimer: ReturnType<typeof setTimeout> | null = null
   let mouseMoveFrame: number | null = null
+  let activeBlockFrame: number | null = null
   let pendingMousePoint: { x: number; y: number } | null = null
   let coarseTapStart: { pointerId: number; x: number; y: number; time: number } | null = null
 
@@ -321,7 +322,7 @@ export function useBlockHandle(core: EditorCore, options: UseBlockHandleOptions 
   }
 
   function onWindowMouseMove(event: MouseEvent) {
-    if (!blockHandle.visible || !hoveredBlockDom || blockHandle.typeMenuOpen) return
+    if (hideTimer === null || !blockHandle.visible || !hoveredBlockDom || blockHandle.typeMenuOpen) return
     if (isPointInBlockHandleStickyArea(
       { x: event.clientX, y: event.clientY },
       hoveredBlockDom.getBoundingClientRect(),
@@ -423,16 +424,24 @@ export function useBlockHandle(core: EditorCore, options: UseBlockHandleOptions 
     }, 120)
   }
 
+  function scheduleActiveBlockUpdate() {
+    if (activeBlockFrame !== null) return
+    activeBlockFrame = window.requestAnimationFrame(() => {
+      activeBlockFrame = null
+      updateActiveBlock()
+    })
+  }
+
   function onDocumentSelectionChange() {
     const view = core.editorView
     if (!view || view.isDestroyed || !isEditorFocused(view)) return
     isHoveringAnotherBlock = false
-    updateActiveBlock()
+    scheduleActiveBlockUpdate()
   }
 
   function onEditorKeyUp() {
     isHoveringAnotherBlock = false
-    updateActiveBlock()
+    scheduleActiveBlockUpdate()
   }
 
   function mount() {
@@ -464,6 +473,10 @@ export function useBlockHandle(core: EditorCore, options: UseBlockHandleOptions 
     if (mouseMoveFrame !== null) {
       window.cancelAnimationFrame(mouseMoveFrame)
       mouseMoveFrame = null
+    }
+    if (activeBlockFrame !== null) {
+      window.cancelAnimationFrame(activeBlockFrame)
+      activeBlockFrame = null
     }
     pendingMousePoint = null
     if (currentDom) {

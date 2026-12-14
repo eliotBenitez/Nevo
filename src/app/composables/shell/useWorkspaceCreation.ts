@@ -12,7 +12,6 @@ import { formatDateOnly } from '@nevo/editor/utils/dateOnly'
 import type { NoteDocument } from '../../../types/note'
 import type { TemplateDocument, TemplateFieldValues } from '../../../types/template'
 import { useNotebookCreation } from '../useNotebookCreation'
-import { useEditionCreation } from '../useEditionCreation'
 
 export interface UseWorkspaceCreationOptions {
   router: Router
@@ -70,7 +69,6 @@ export function useWorkspaceCreation(options: UseWorkspaceCreationOptions) {
   }
 
   const notebookCreation = useNotebookCreation(openCreatedNote)
-  const editionCreation = useEditionCreation(openCreatedNote)
 
   async function createPlainNote(folderId: string | null) {
     const icon = settings.value.workspace.defaultNoteIcon || '📄'
@@ -115,11 +113,6 @@ export function useWorkspaceCreation(options: UseWorkspaceCreationOptions) {
   async function createNotebook() {
     mobileSidebarOpen.value = false
     await notebookCreation.create(resolveNotePlacementFolder())
-  }
-
-  async function createEdition() {
-    mobileSidebarOpen.value = false
-    await editionCreation.create(resolveNotePlacementFolder())
   }
 
   async function handleTemplateCreate(payload: { template: TemplateDocument; fieldValues: TemplateFieldValues }) {
@@ -211,7 +204,6 @@ export function useWorkspaceCreation(options: UseWorkspaceCreationOptions) {
     createNote,
     createNoteInFolder,
     createNotebook,
-    createEdition,
     handleTemplateCreate,
     closeTemplatePicker,
     createFolder,

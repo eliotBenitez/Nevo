@@ -10,9 +10,113 @@ use super::pdf_index::{
 use super::schema::{is_backfilled, mark_backfilled, open_notes_index};
 use crate::commands::note::{
     build_preview_text, flatten_note_blocks, normalize_tags, notebook_page_count,
-    preview_document_kind, NoteDocument, NoteStatus, NoteType, PREVIEW_LIMIT,
+    preview_document_kind, NoteDocument, NoteProperties, NoteStatus, NoteType, PREVIEW_LIMIT,
 };
 use crate::commands::workspace::FolderMeta;
+
+#[derive(Clone, Debug)]
+pub(crate) struct IndexedNoteProperty {
+    pub key: String,
+    pub key_lower: String,
+    pub prop_type: String,
+    pub value_text: String,
+    pub value_text_lower: String,
+    pub value_num: Option<f64>,
+}
+
+pub(crate) fn extract_custom_properties(
+    properties: Option<&NoteProperties>,
+) -> Vec<IndexedNoteProperty> {
+    let Some(custom) = properties
+        .and_then(|p| p.extra.get("custom"))
+        .and_then(|v| v.as_array())
+    else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for item in custom {
+        let Some(obj) = item.as_object() else {
+            continue;
+        };
+        let key = obj
+            .get("key")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .unwrap_or("");
+        if key.is_empty() {
+            continue;
+        }
+        let prop_type = obj.get("type").and_then(|v| v.as_str()).unwrap_or("text");
+        let key_lower = key.to_lowercase();
+        let value = obj.get("value");
+
+        match prop_type {
+            "multi_select" => {
+                if let Some(arr) = value.and_then(|v| v.as_array()) {
+                    for chip in arr {
+                        let Some(s) = chip.as_str().map(str::trim).filter(|s| !s.is_empty()) else {
+                            continue;
+                        };
+                        out.push(IndexedNoteProperty {
+                            key: key.to_string(),
+                            key_lower: key_lower.clone(),
+                            prop_type: prop_type.to_string(),
+                            value_text: s.to_string(),
+                            value_text_lower: s.to_lowercase(),
+                            value_num: None,
+                        });
+                    }
+                }
+            }
+            "number" => {
+                let num = value.and_then(|v| {
+                    v.as_f64()
+                        .or_else(|| v.as_str().and_then(|s| s.trim().parse::<f64>().ok()))
+                });
+                let text = num
+                    .filter(|n| n.is_finite())
+                    .map(|n| n.to_string())
+                    .unwrap_or_default();
+                out.push(IndexedNoteProperty {
+                    key: key.to_string(),
+                    key_lower,
+                    prop_type: prop_type.to_string(),
+                    value_text_lower: text.to_lowercase(),
+                    value_text: text,
+                    value_num: num.filter(|n| n.is_finite()),
+                });
+            }
+            "checkbox" => {
+                let checked = value.and_then(|v| v.as_bool()).unwrap_or(false);
+                let text = if checked { "true" } else { "false" }.to_string();
+                out.push(IndexedNoteProperty {
+                    key: key.to_string(),
+                    key_lower,
+                    prop_type: prop_type.to_string(),
+                    value_text_lower: text.clone(),
+                    value_text: text,
+                    value_num: None,
+                });
+            }
+            _ => {
+                let text = value
+                    .and_then(|v| v.as_str())
+                    .map(str::trim)
+                    .unwrap_or("")
+                    .to_string();
+                out.push(IndexedNoteProperty {
+                    key: key.to_string(),
+                    key_lower,
+                    prop_type: prop_type.to_string(),
+                    value_text_lower: text.to_lowercase(),
+                    value_text: text,
+                    value_num: None,
+                });
+            }
+        }
+    }
+    out
+}
 
 fn backfill_lock(workspace_str: &str) -> Arc<Mutex<()>> {
     static LOCKS: OnceLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = OnceLock::new();
@@ -115,6 +219,7 @@ pub fn upsert_note(
         None,
         tags,
         &[],
+        &[],
     )?;
     transaction.commit().map_err(|error| error.to_string())
 }
@@ -142,6 +247,7 @@ pub fn upsert_note_document(
     let document_kind = preview_document_kind(&note.extra);
     let page_count = notebook_page_count(&note.extra).map(|n| n as i64);
     let blocks = flatten_note_blocks(&note.content);
+    let custom_props = extract_custom_properties(properties);
 
     let workspace = Path::new(workspace_path);
     let mut connection = open_notes_index(workspace)?;
@@ -165,6 +271,7 @@ pub fn upsert_note_document(
         page_count,
         &tags,
         &blocks,
+        &custom_props,
     )?;
     let pdf_links_touched =
         sync_note_pdf_links_tx(&transaction, workspace, &note.id, &note.content)?;
@@ -231,6 +338,7 @@ pub fn reindex_all(workspace_path: &str) -> Result<usize, String> {
         document_kind: Option<&'static str>,
         page_count: Option<i64>,
         blocks: Vec<String>,
+        custom_props: Vec<IndexedNoteProperty>,
     }
 
     // Read & parse all notes BEFORE opening the SQLite write transaction so note
@@ -256,6 +364,7 @@ pub fn reindex_all(workspace_path: &str) -> Result<usize, String> {
         let document_kind = preview_document_kind(&note.extra);
         let page_count = notebook_page_count(&note.extra).map(|n| n as i64);
         let blocks = flatten_note_blocks(&note.content);
+        let custom_props = extract_custom_properties(properties);
 
         parsed_entries.push(ParsedIndexEntry {
             note,
@@ -269,6 +378,7 @@ pub fn reindex_all(workspace_path: &str) -> Result<usize, String> {
             document_kind,
             page_count,
             blocks,
+            custom_props,
         });
     }
 
@@ -283,6 +393,7 @@ pub fn reindex_all(workspace_path: &str) -> Result<usize, String> {
              DELETE FROM note_blocks;
              DELETE FROM notes_index;
              DELETE FROM note_tags;
+             DELETE FROM note_properties;
              DELETE FROM note_pdf_links;",
         )
         .map_err(|error| error.to_string())?;
@@ -306,6 +417,7 @@ pub fn reindex_all(workspace_path: &str) -> Result<usize, String> {
             entry.page_count,
             &entry.tags,
             &entry.blocks,
+            &entry.custom_props,
         )?;
         sync_note_pdf_links_tx(
             &transaction,
@@ -440,6 +552,7 @@ fn upsert_note_tx(
     notebook_page_count: Option<i64>,
     tags: &[String],
     blocks: &[String],
+    custom_props: &[IndexedNoteProperty],
 ) -> Result<(), String> {
     {
         let mut stmt = transaction
@@ -491,11 +604,43 @@ fn upsert_note_tx(
     }
     if !tags.is_empty() {
         let mut ins_tag = transaction
-            .prepare_cached("INSERT INTO note_tags(note_id, tag) VALUES (?1, ?2)")
+            .prepare_cached("INSERT INTO note_tags(note_id, tag, tag_lower) VALUES (?1, ?2, ?3)")
             .map_err(|error| error.to_string())?;
         for tag in tags {
+            let tag_lower = tag.to_lowercase();
             ins_tag
-                .execute(params![note_id, tag])
+                .execute(params![note_id, tag, tag_lower])
+                .map_err(|error| error.to_string())?;
+        }
+    }
+
+    {
+        let mut del_props = transaction
+            .prepare_cached("DELETE FROM note_properties WHERE note_id = ?1")
+            .map_err(|error| error.to_string())?;
+        del_props
+            .execute(params![note_id])
+            .map_err(|error| error.to_string())?;
+    }
+    if !custom_props.is_empty() {
+        let mut ins_prop = transaction
+            .prepare_cached(
+                "INSERT INTO note_properties(
+                   note_id, prop_key, prop_key_lower, prop_type, value_text, value_text_lower, value_num
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            )
+            .map_err(|error| error.to_string())?;
+        for prop in custom_props {
+            ins_prop
+                .execute(params![
+                    note_id,
+                    prop.key,
+                    prop.key_lower,
+                    prop.prop_type,
+                    prop.value_text,
+                    prop.value_text_lower,
+                    prop.value_num,
+                ])
                 .map_err(|error| error.to_string())?;
         }
     }
@@ -576,6 +721,14 @@ fn remove_note_tx(transaction: &Transaction, note_id: &str) -> Result<(), String
             .prepare_cached("DELETE FROM note_tags WHERE note_id = ?1")
             .map_err(|error| error.to_string())?;
         del_tags
+            .execute(params![note_id])
+            .map_err(|error| error.to_string())?;
+    }
+    {
+        let mut del_props = transaction
+            .prepare_cached("DELETE FROM note_properties WHERE note_id = ?1")
+            .map_err(|error| error.to_string())?;
+        del_props
             .execute(params![note_id])
             .map_err(|error| error.to_string())?;
     }

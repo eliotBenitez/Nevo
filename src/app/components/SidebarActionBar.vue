@@ -3,7 +3,7 @@ import { computed, markRaw, ref } from 'vue'
 import type { Component } from 'vue'
 import {
   ArrowDownAZ, ArrowDownUp, ArrowDownZA, ChevronDown, ChevronsDownUp, ChevronsUpDown,
-  ArchiveRestore, BookOpen, Clock, FileText, FileUp, FolderInput, FolderPlus, Kanban, Library, List, Plus, Upload,
+  ArchiveRestore, BookOpen, Clock, FileText, FileUp, FolderInput, FolderPlus, Kanban, List, Plus, Upload,
 } from '../../ui/icons'
 import { useI18n } from 'vue-i18n'
 import NvPopupMenu from '../../ui/primitives/NvPopupMenu.vue'
@@ -24,7 +24,6 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   'create-note': []
   'create-notebook': []
-  'create-edition': []
   'create-folder': []
   'create-board': []
   'import-md': []
@@ -53,7 +52,6 @@ const newMenuItems = computed<NvMenuItemDef[]>(() => {
   const items: NvMenuItemDef[] = [
     { label: t('workspace.actions.newNote'), icon: markRaw(FileText), shortcut: newNoteShortcut.value, action: () => emit('create-note') },
     { label: t('app.notebook.create'), icon: markRaw(BookOpen), action: () => emit('create-notebook') },
-    { label: t('app.edition.create'), icon: markRaw(Library), action: () => emit('create-edition') },
     { label: t('workspace.actions.newFolder'), icon: markRaw(FolderPlus), shortcut: newFolderShortcut.value, action: () => emit('create-folder') },
   ]
 

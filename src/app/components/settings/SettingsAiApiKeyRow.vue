@@ -47,7 +47,7 @@ function save() {
 
 function clear() {
   return run(async () => {
-    await deleteAiApiKey()
+    await deleteAiApiKey(props.baseUrl)
     draft.value = ''
     saved.value = false
   })

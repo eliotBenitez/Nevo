@@ -1,11 +1,20 @@
 import { defineStore } from 'pinia'
 import { markRaw, ref } from 'vue'
-import type { NoteDocument, NoteProperties, NoteSnapshotMeta, RestoreNoteSnapshotResult } from '../types/note'
+import type {
+  NoteCustomProperty,
+  NoteCustomPropertyType,
+  NoteCustomPropertyValue,
+  NoteDocument,
+  NoteProperties,
+  NotePropertyHue,
+  NoteSnapshotMeta,
+  RestoreNoteSnapshotResult,
+} from '../types/note'
 import type { CanvasSnapshotV1 } from '../core/canvas'
 import { decodeNotebook, decodeNoteFormat, type NoteFormatResult, type NotebookSnapshotV1 } from '../core/notebook'
-import type { EditionSnapshotV1 } from '../core/edition/types'
-import { arePageLayoutsEqual, normalizePageLayout, type NotePageLayout } from '../core/pageLayout'
 import { appLogger } from '../utils/logger'
+import { i18n } from '../i18n'
+import { useToast } from '../ui/composables/useToast'
 import { useGraphStore } from './graph'
 import { useTreeStore } from './tree'
 import { useWorkspaceStore } from './workspace'
@@ -70,25 +79,116 @@ function normalizeNullableString<T extends string>(value: T | null | undefined):
   return value && value.trim() ? value : null
 }
 
+const VALID_PROPERTY_HUES = new Set<NotePropertyHue>(['rose', 'amber', 'sage', 'mist', 'plum'])
+const VALID_PROPERTY_TYPES = new Set<NoteCustomPropertyType>([
+  'text',
+  'number',
+  'date',
+  'checkbox',
+  'multi_select',
+  'note_link',
+])
+
+function normalizePropertyHue(hue: NotePropertyHue | null | undefined): NotePropertyHue | undefined {
+  return hue && VALID_PROPERTY_HUES.has(hue) ? hue : undefined
+}
+
+function normalizeCustomPropertyValue(
+  type: NoteCustomPropertyType,
+  value: unknown,
+): NoteCustomPropertyValue {
+  switch (type) {
+    case 'text':
+      return typeof value === 'string' ? value : (value == null ? '' : String(value))
+    case 'number': {
+      if (typeof value === 'number') return Number.isFinite(value) ? value : null
+      if (typeof value === 'string' && value.trim()) {
+        const parsed = Number(value)
+        return Number.isFinite(parsed) ? parsed : null
+      }
+      return null
+    }
+    case 'date':
+      return typeof value === 'string' && value.trim() ? value.trim() : null
+    case 'checkbox':
+      return Boolean(value)
+    case 'multi_select':
+      return Array.isArray(value)
+        ? normalizeTagList(value.filter((item): item is string => typeof item === 'string'))
+        : []
+    case 'note_link':
+      return typeof value === 'string' && value.trim() ? value.trim() : null
+  }
+}
+
+function normalizeCustomProperties(custom: readonly NoteCustomProperty[] | undefined): NoteCustomProperty[] {
+  if (!Array.isArray(custom)) return []
+  const normalized: NoteCustomProperty[] = []
+  for (const item of custom) {
+    if (!item || typeof item !== 'object') continue
+    const id = typeof item.id === 'string' ? item.id.trim() : ''
+    const key = typeof item.key === 'string' ? item.key.trim() : ''
+    if (!id || !key) continue
+    const type: NoteCustomPropertyType = VALID_PROPERTY_TYPES.has(item.type) ? item.type : 'text'
+    const entry: NoteCustomProperty = {
+      id,
+      key,
+      type,
+      value: normalizeCustomPropertyValue(type, item.value),
+    }
+    const hue = normalizePropertyHue(item.hue)
+    if (hue) entry.hue = hue
+    normalized.push(entry)
+  }
+  return normalized
+}
+
+function areCustomPropertyValuesEqual(a: NoteCustomPropertyValue, b: NoteCustomPropertyValue): boolean {
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i])
+  }
+  return a === b
+}
+
 function normalizeProperties(properties: NoteProperties | undefined): NoteProperties {
-  return {
+  const normalizedCustom = normalizeCustomProperties(properties?.custom)
+  const result: NoteProperties = {
     ...properties,
     type: normalizeNullableString(properties?.type),
     tags: normalizeTagList(properties?.tags),
     date: normalizeNullableString(properties?.date),
     status: normalizeNullableString(properties?.status),
   }
+  if (normalizedCustom.length > 0) {
+    result.custom = normalizedCustom
+  } else {
+    delete result.custom
+  }
+  return result
 }
 
 function arePropertiesEqual(a: NoteProperties | undefined, b: NoteProperties | undefined): boolean {
   const left = normalizeProperties(a)
   const right = normalizeProperties(b)
+  const leftCustom = left.custom ?? []
+  const rightCustom = right.custom ?? []
   return (
     left.type === right.type
     && left.date === right.date
     && left.status === right.status
     && left.tags.length === right.tags.length
     && left.tags.every((tag, index) => tag === right.tags[index])
+    && leftCustom.length === rightCustom.length
+    && leftCustom.every((prop, index) => {
+      const other = rightCustom[index]
+      return (
+        prop.id === other.id
+        && prop.key === other.key
+        && prop.type === other.type
+        && (prop.hue ?? undefined) === (other.hue ?? undefined)
+        && areCustomPropertyValuesEqual(prop.value, other.value)
+      )
+    })
   )
 }
 
@@ -109,6 +209,8 @@ export const useNoteStore = defineStore('note', () => {
   const dirtyRevision = ref(0)
   let activeFormat: { note: NoteDocument; result: NoteFormatResult } | null = null
   let noteSessionToken = 0
+  let lastLoadedHandleKey: string | null = null
+  const inFlightSaveRevisions = new Map<string, number>()
   // Serializes `backend.saveNote()` calls per note id. Autosave, blur,
   // navigation, unmount, and app-close can all decide to save around the
   // same time; without a single-writer queue, two overlapping saves race the
@@ -157,8 +259,6 @@ export const useNoteStore = defineStore('note', () => {
       && a.canvas === b.canvas
       && a.documentKind === b.documentKind
       && a.notebook === b.notebook
-      && a.edition === b.edition
-      && arePageLayoutsEqual(a.pageLayout, b.pageLayout)
       // Content identity is preserved across setContent (mutates in place) and
       // saveNote (spreads meta only), so a reference check is sufficient and
       // avoids O(document) JSON.stringify on large notes.
@@ -176,7 +276,10 @@ export const useNoteStore = defineStore('note', () => {
     // could be served here, and later saved, as if it belonged to this one.
     noteCache.clearExcept(handleKey)
     const sessionToken = ++noteSessionToken
-    resetNoteState()
+    const shouldClearUpfront = lastLoadedHandleKey !== handleKey || activeNote.value === null
+    if (shouldClearUpfront) {
+      resetNoteState()
+    }
 
     if (externalWrites.isPending(noteId)) {
       await externalWrites.settled(noteId)
@@ -187,6 +290,9 @@ export const useNoteStore = defineStore('note', () => {
     if (cachedNote && !options.force) {
       noteCache.set(handleKey, cachedNote)
       if (sessionToken !== noteSessionToken || workspaceStore.backend !== backend) return
+      lastLoadedHandleKey = handleKey
+      snapshots.value = []
+      activeFormat = null
       activeNote.value = keepContentRaw(cachedNote)
       formatFor(activeNote.value)
       isDirty.value = false
@@ -206,6 +312,7 @@ export const useNoteStore = defineStore('note', () => {
         if (sessionToken !== noteSessionToken || workspaceStore.backend !== backend) return
       }
     } catch (error) {
+      if (sessionToken === noteSessionToken) resetNoteState()
       await appLogger.error({
         source: 'frontend.note',
         event: 'load_note',
@@ -219,6 +326,9 @@ export const useNoteStore = defineStore('note', () => {
 
     if (sessionToken !== noteSessionToken || workspaceStore.backend !== backend) return
 
+    lastLoadedHandleKey = handleKey
+    snapshots.value = []
+    activeFormat = null
     activeNote.value = keepContentRaw(note)
     formatFor(activeNote.value)
     isDirty.value = false
@@ -334,37 +444,113 @@ export const useNoteStore = defineStore('note', () => {
     const sessionToken = noteSessionToken
     const handleKey = workspaceHandleKey(backend.handle)
     saveStatus.value = 'saving'
+    inFlightSaveRevisions.set(noteId, revision)
 
-    await saveQueue.enqueue(noteId, revision, async (committedRevision) => {
-      // Re-check staleness here too: this closure may run later than it was
-      // created, if an earlier commit for the same note was still in flight
-      // when this one was queued (or it may not run at all, if a still-newer
-      // request supersedes it — see saveQueue's coalescing).
-      const noteToSave = activeNote.value
-      if (!noteToSave || noteToSave.id !== noteId || sessionToken !== noteSessionToken || workspaceStore.backend !== backend) {
-        return
+    try {
+      await saveQueue.enqueue(noteId, revision, async (committedRevision) => {
+        // Re-check staleness here too: this closure may run later than it was
+        // created, if an earlier commit for the same note was still in flight
+        // when this one was queued (or it may not run at all, if a still-newer
+        // request supersedes it — see saveQueue's coalescing).
+        const noteToSave = activeNote.value
+        if (!noteToSave || noteToSave.id !== noteId || sessionToken !== noteSessionToken || workspaceStore.backend !== backend) {
+          return
+        }
+        const note = { ...noteToSave, updatedAt: new Date().toISOString() }
+        await backend.saveNote(note)
+
+        if (sessionToken !== noteSessionToken || workspaceStore.backend !== backend || activeNote.value?.id !== note.id) {
+          return
+        }
+        // The save re-indexed this note's links on the backend.
+        void useGraphStore().refreshOutlinks(note.id, note.content)
+
+        if (committedRevision >= dirtyRevision.value && isSameDraft(activeNote.value, note)) {
+          activeNote.value = keepContentRaw(note)
+          rebindActiveFormat(activeNote.value)
+          isDirty.value = false
+          saveStatus.value = 'saved'
+          lastSavedAt.value = note.updatedAt
+          noteCache.set(handleKey, note)
+          useTreeStore().syncNoteMeta(note.id, { title: note.title, icon: note.icon }, note.updatedAt)
+          workspaceStore.patchSidebarNotePreview(note)
+        } else {
+          isDirty.value = true
+          saveStatus.value = 'unsaved'
+        }
+      })
+    } finally {
+      if (inFlightSaveRevisions.get(noteId) === revision) {
+        inFlightSaveRevisions.delete(noteId)
       }
-      const note = { ...noteToSave, updatedAt: new Date().toISOString() }
-      await backend.saveNote(note)
+    }
+  }
 
-      if (sessionToken !== noteSessionToken || workspaceStore.backend !== backend || activeNote.value?.id !== note.id) {
-        return
+  /**
+   * Synchronously flushes the active editor session into a snapshot, updates the
+   * in-memory cache/sidebar metadata immediately, and enqueues the disk write
+   * without blocking note-to-note navigation on the Rust save round-trip.
+   */
+  async function flushNoteInBackground(): Promise<void> {
+    const workspaceStore = useWorkspaceStore()
+    const backend = workspaceStore.backend
+    const current = activeNote.value
+    if (!backend || !current) return
+    if (!formatFor(current).editable) return
+
+    const session = getEditorSession(current.id)
+    const flushResult = session?.flushContent()
+    if (flushResult instanceof Promise) await flushResult
+
+    const currentNote = activeNote.value
+    if (!currentNote || currentNote.id !== current.id || !isDirty.value) return
+
+    const noteId = currentNote.id
+    const revision = dirtyRevision.value
+    const handleKey = workspaceHandleKey(backend.handle)
+    const noteSnapshot = { ...currentNote, updatedAt: new Date().toISOString() }
+
+    noteCache.set(handleKey, keepContentRaw(noteSnapshot))
+    isDirty.value = false
+    saveStatus.value = 'saved'
+    useTreeStore().syncNoteMeta(noteSnapshot.id, { title: noteSnapshot.title, icon: noteSnapshot.icon }, noteSnapshot.updatedAt)
+    workspaceStore.patchSidebarNotePreview(noteSnapshot)
+
+    if (inFlightSaveRevisions.get(noteId) === revision || saveQueue.persistedRevision(noteId) >= revision) {
+      return
+    }
+
+    inFlightSaveRevisions.set(noteId, revision)
+    void saveQueue.enqueue(noteId, revision, async () => {
+      if (workspaceStore.backend !== backend) return
+      await backend.saveNote(noteSnapshot)
+      if (workspaceStore.backend === backend && activeNote.value?.id === noteId) {
+        void useGraphStore().refreshOutlinks(noteId, noteSnapshot.content)
       }
-      // The save re-indexed this note's links on the backend.
-      void useGraphStore().refreshOutlinks(note.id, note.content)
-
-      if (committedRevision >= dirtyRevision.value && isSameDraft(activeNote.value, note)) {
-        activeNote.value = keepContentRaw(note)
-        rebindActiveFormat(activeNote.value)
-        isDirty.value = false
-        saveStatus.value = 'saved'
-        lastSavedAt.value = note.updatedAt
-        noteCache.set(handleKey, note)
-        useTreeStore().syncNoteMeta(note.id, { title: note.title, icon: note.icon }, note.updatedAt)
-        workspaceStore.patchSidebarNotePreview(note)
-      } else {
+    }).catch(async (error) => {
+      if (noteCache.get(handleKey, noteId) === noteSnapshot) {
+        noteCache.delete(handleKey, noteId)
+      }
+      if (workspaceStore.backend === backend && activeNote.value?.id === noteId) {
         isDirty.value = true
-        saveStatus.value = 'unsaved'
+        saveStatus.value = 'error'
+      }
+      useToast().showToast({
+        title: i18n.global.t('closeGuard.saveFailedTitle'),
+        message: i18n.global.t('noteView.properties.saveFailed'),
+        variant: 'error',
+      })
+      await appLogger.error({
+        source: 'frontend.note',
+        event: 'background_save_note',
+        message: 'Failed to save note in background on switch',
+        workspacePath: workspaceStore.activePath ?? undefined,
+        error,
+        payload: { noteId },
+      })
+    }).finally(() => {
+      if (inFlightSaveRevisions.get(noteId) === revision) {
+        inFlightSaveRevisions.delete(noteId)
       }
     })
   }
@@ -412,6 +598,7 @@ export const useNoteStore = defineStore('note', () => {
     const sessionToken = noteSessionToken
     try {
       await persistActiveNote(options)
+      await saveQueue.drainAll()
       const backend = workspaceStore.backend
       if (backend !== backendAtStart || noteSessionToken !== sessionToken || activeNote.value?.id !== currentNote?.id) {
         return { ok: false, error: new Error('Active note changed during durable flush') }
@@ -498,18 +685,6 @@ export const useNoteStore = defineStore('note', () => {
     saveStatus.value = 'unsaved'
   }
 
-  function setPageLayout(pageLayout: NotePageLayout) {
-    const note = activeNote.value
-    if (!note || formatFor(note).status !== 'document') return
-    const normalized = normalizePageLayout(pageLayout)
-    if (arePageLayoutsEqual(note.pageLayout, normalized)) return
-    activeNote.value = { ...note, pageLayout: normalized }
-    rebindActiveFormat(activeNote.value)
-    isDirty.value = true
-    dirtyRevision.value += 1
-    saveStatus.value = 'unsaved'
-  }
-
   function setPropertiesPatch(patch: NotePropertiesPatch) {
     if (!activeNote.value || !formatFor(activeNote.value).editable) return
     const current = normalizeProperties(activeNote.value.properties)
@@ -541,17 +716,6 @@ export const useNoteStore = defineStore('note', () => {
     if (!note || note.id !== noteId || formatFor(note).status !== 'notebook') return false
     if (note.notebook === snapshot) return true
     note.notebook = markRaw(snapshot)
-    isDirty.value = true
-    dirtyRevision.value += 1
-    saveStatus.value = 'unsaved'
-    return true
-  }
-
-  function setEditionFromSession(snapshot: EditionSnapshotV1, noteId: string): boolean {
-    const note = activeNote.value
-    if (!note || note.id !== noteId || formatFor(note).status !== 'edition') return false
-    if (note.edition === snapshot) return true
-    note.edition = markRaw(snapshot)
     isDirty.value = true
     dirtyRevision.value += 1
     saveStatus.value = 'unsaved'
@@ -650,6 +814,7 @@ export const useNoteStore = defineStore('note', () => {
     loadNote,
     loadSnapshots,
     saveNote,
+    flushNoteInBackground,
     flushDurably,
     prewarmCache,
     invalidateNoteCache,
@@ -658,12 +823,10 @@ export const useNoteStore = defineStore('note', () => {
     setCanvas,
     setNotebook,
     setNotebookFromSession,
-    setEditionFromSession,
     markContentDirty,
     setTitle,
     setIcon,
     setCover,
-    setPageLayout,
     setPropertiesPatch,
     clearNote,
     restoreSnapshot,

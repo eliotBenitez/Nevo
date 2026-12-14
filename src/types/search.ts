@@ -1,4 +1,25 @@
 import type { SettingsSectionId } from './workspace'
+import type { NoteCustomPropertyType } from './note'
+
+export interface WorkspacePropertyFacet {
+  key: string
+  propType: NoteCustomPropertyType
+  values: string[]
+  count: number
+}
+
+export interface PropertySearchFilter {
+  key: string
+  value: string
+}
+
+export interface PropertySearchMatch {
+  noteId: string
+  title: string
+  icon: string
+  folderPath: string
+  matchedPairs: string[]
+}
 
 export interface WorkspaceNoteSearchItem {
   type: 'note'

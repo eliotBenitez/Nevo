@@ -181,7 +181,7 @@ function onWindowKeydown(event: KeyboardEvent) {
 
     <div class="km-body tw:grid tw:min-h-0 tw:flex-1 tw:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] tw:overflow-hidden tw:max-[980px]:grid-cols-1 tw:max-[720px]:block tw:max-[720px]:overflow-x-hidden tw:max-[720px]:overflow-y-auto tw:max-[720px]:[overscroll-behavior:contain]">
       <div class="km-content tw:min-h-0 tw:min-w-0 tw:overflow-auto tw:max-[720px]:overflow-visible">
-        <div class="km-content__inner tw:flex tw:min-h-full tw:min-w-0 tw:flex-col tw:pt-6 tw:pr-[clamp(20px,4vw,34px)] tw:pb-7 tw:pl-[clamp(20px,4vw,34px)] tw:max-[720px]:min-h-0">
+        <div class="km-content__inner tw:flex tw:min-h-full tw:min-w-0 tw:flex-col tw:pt-6 tw:pr-[clamp(20px,4vw,34px)] tw:pb-12 tw:pl-[clamp(20px,4vw,34px)] tw:max-[720px]:min-h-0">
           <section class="km-section tw:min-w-0">
             <div class="km-section-label tw:m-0 tw:mb-2.5 tw:text-[11px] tw:font-bold tw:tracking-[0.04em] tw:text-content-muted tw:uppercase">{{ t('kanban.card.notes') }}</div>
             <NvMiniEditor

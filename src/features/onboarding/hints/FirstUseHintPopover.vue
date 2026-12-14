@@ -143,7 +143,7 @@ const liveMessage = computed(() => (definition.value ? t(definition.value.titleK
 
 <template>
   <Teleport to="body">
-    <div v-if="activeHint && definition" class="hint-layer tw:fixed tw:inset-0 tw:z-nv-popover tw:pointer-events-none">
+    <div v-if="activeHint && definition" class="hint-layer tw:fixed tw:inset-0 tw:z-nv-dropdown tw:pointer-events-none">
       <div
         v-if="placement"
         class="hint-ring tw:pointer-events-none tw:absolute tw:rounded-[var(--radius-md)] tw:outline tw:outline-2 tw:outline-accent tw:outline-offset-2 tw:transition-[left,top,width,height] tw:duration-[240ms] tw:ease-out tw:motion-reduce:transition-none"

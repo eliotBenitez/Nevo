@@ -52,7 +52,7 @@ describe('SettingsAiApiKeyRow', () => {
     const clear = buttons(wrapper).find(b => b.text() === en.settings.ai.apiKey.clear)!
     await clear.trigger('click')
     await flushPromises()
-    expect(del).toHaveBeenCalled()
+    expect(del).toHaveBeenCalledWith('https://openrouter.ai/api/v1')
     expect(wrapper.text()).toContain(en.settings.ai.apiKey.description)
   })
 

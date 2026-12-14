@@ -20,6 +20,6 @@ describe('canvas local preferences', () => {
 
   it('normalizes corrupt camera values', () => {
     localStorage.setItem('nevo.canvas.workspace-a.note-a.camera', '{"x":"nan","zoom":99}')
-    expect(readCanvasCamera('workspace-a', 'note-a')).toEqual({ x: -80, y: -80, zoom: 1 })
+    expect(readCanvasCamera('workspace-a', 'note-a')).toEqual({ x: -80, y: -116, zoom: 1 })
   })
 })

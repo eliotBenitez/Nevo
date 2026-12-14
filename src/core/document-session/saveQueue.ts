@@ -51,6 +51,9 @@ export interface SaveQueue {
   /** The highest revision known to be durably committed for `key` (`0` if
    *  none has ever committed). */
   persistedRevision(key: string): number
+  /** Waits until all in-flight and queued commits across all keys settle.
+   *  Rejects with the first error if any drained commit failed. */
+  drainAll(): Promise<void>
 }
 
 export function createSaveQueue(): SaveQueue {
@@ -100,7 +103,7 @@ export function createSaveQueue(): SaveQueue {
       return
     }
 
-    state.inFlight = commit(revision)
+    const runPromise = commit(revision)
       .then(
         () => {
           state.persistedRevision = state.persistedRevision === null
@@ -113,12 +116,15 @@ export function createSaveQueue(): SaveQueue {
           // queue itself must keep going — the next request (a retry, or a
           // newer edit) still gets to run.
           waiters.forEach(waiter => waiter.reject(error))
+          throw error
         },
       )
-      .finally(() => {
-        state.inFlight = null
-        runNext(key)
-      })
+    const settled = runPromise.finally(() => {
+      if (state.inFlight === settled) state.inFlight = null
+      runNext(key)
+    })
+    settled.catch(() => {})
+    state.inFlight = settled
   }
 
   function enqueue(
@@ -144,5 +150,25 @@ export function createSaveQueue(): SaveQueue {
     return states.get(key)?.persistedRevision ?? 0
   }
 
-  return { enqueue, persistedRevision }
+  async function drainAll(): Promise<void> {
+    let firstError: unknown = null
+    let hasError = false
+    for (;;) {
+      const pending: Promise<void>[] = []
+      for (const state of states.values()) {
+        if (state.inFlight) pending.push(state.inFlight)
+      }
+      if (pending.length === 0) break
+      const results = await Promise.allSettled(pending)
+      for (const result of results) {
+        if (result.status === 'rejected' && !hasError) {
+          hasError = true
+          firstError = result.reason
+        }
+      }
+    }
+    if (hasError) throw firstError
+  }
+
+  return { enqueue, persistedRevision, drainAll }
 }

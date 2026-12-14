@@ -30,7 +30,7 @@ defineEmits<{ select: [color: string] }>()
       type="button"
       class="nv-color-picker__swatch tw:aspect-square tw:w-full tw:min-w-0 tw:cursor-pointer tw:rounded-[calc(8px*var(--radius-scale,1))] tw:border tw:border-solid tw:p-0 tw:transition-[border-color,box-shadow,transform] tw:duration-[120ms] tw:hover:-translate-y-px tw:hover:border-line-strong tw:focus-visible:outline-2 tw:focus-visible:outline-accent tw:focus-visible:outline-offset-2"
       :class="colorsMatch(opt.color, modelValue ?? null)
-        ? 'is-selected tw:border-[color-mix(in_oklab,var(--accent)_70%,white)] tw:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--shadow)_12%,transparent),0_0_0_2px_var(--accent-soft)]'
+        ? 'is-selected tw:border-white/80 tw:shadow-[0_0_0_2px_var(--surface-panel),0_0_0_4px_var(--text-primary)]'
         : 'tw:border-[color-mix(in_oklab,var(--border-default)_70%,transparent)] tw:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--shadow)_10%,transparent)]'"
       :style="{ background: opt.color }"
       :aria-label="opt.label ?? opt.color"

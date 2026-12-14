@@ -38,11 +38,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../app/WorkspaceShell.vue'),
   },
   {
-    path: '/workspace/note/:noteId/proof',
-    name: 'workspace-note-proof',
-    component: () => import('../app/WorkspaceShell.vue'),
-  },
-  {
     path: '/workspace/note/:noteId/history',
     component: () => import('../app/WorkspaceShell.vue'),
   },
@@ -71,7 +66,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../app/WorkspaceShell.vue'),
   },
   {
-    path: '/workspace/plugin/:pluginId/:viewId?',
+    path: '/workspace/plugin/:pluginId/:viewPath(.*)*',
     component: () => import('../app/WorkspaceShell.vue'),
   },
   {

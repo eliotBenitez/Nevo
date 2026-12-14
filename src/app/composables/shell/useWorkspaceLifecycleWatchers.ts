@@ -11,7 +11,7 @@ import { useKanbanDueDateScheduler } from '../../../features/databases/kanban/us
 import { rememberNoteView } from '../../../features/canvas/canvasPreferences'
 import { resolveStartupTarget } from '../../../utils/workspace-startup'
 import { isSystemPath } from '../../routing/systemRoutes'
-import { forgetAllNoteViews } from '../editor/noteViewMemory'
+import { forgetAllNoteViews } from '../editor/noteViewMemoryStore'
 import type { WorkspaceRouteState } from './useWorkspaceRouteState'
 
 export interface UseWorkspaceLifecycleWatchersOptions {
@@ -40,7 +40,9 @@ export function useWorkspaceLifecycleWatchers(options: UseWorkspaceLifecycleWatc
   const uiStore = useUiStore()
   const { sidebarOpen } = storeToRefs(uiStore)
   const { manifest, settings } = storeToRefs(workspaceStore)
-  const restoredRouteForWorkspace = ref<string | null>(null)
+  const restoredRouteForWorkspace = ref<string | null>(
+    route.fullPath !== '/workspace' && workspaceStore.activePath ? workspaceStore.activePath : null,
+  )
 
   useKanbanDueDateScheduler(kanbanEnabled)
 

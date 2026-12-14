@@ -9,7 +9,7 @@ import type { KanbanBoardMeta } from '../../types/kanban'
 import type { SidebarContentMode, WorkspaceHomeFavorite } from '../../types/workspace'
 import type { NevoSandboxSidebarItem } from '../../types/editor-plugin'
 import SidebarActionBar from './SidebarActionBar.vue'
-import { collectFolderIds, filterTree, sortTree, type SortMode } from '../composables/useSidebarTree'
+import { collectFolderIds, filterTree, isFolderDescendantInTree, sortTree, type SortMode } from '../composables/useSidebarTree'
 import NvPopupMenu from '../../ui/primitives/NvPopupMenu.vue'
 import type { NvMenuItemDef } from '../../ui/primitives/menu-types'
 import NvMenuItem from '../../ui/primitives/NvMenuItem.vue'
@@ -52,6 +52,8 @@ const route = useRoute()
 const isHomeActive = computed(() => route.path === '/workspace')
 const isGraphActive = computed(() => route.path === '/workspace/graph')
 const isFlashcardsActive = computed(() => route.path === '/workspace/flashcards')
+const isHistoryActive = computed(() => route.path === '/workspace/history' || route.path.endsWith('/history'))
+const isTrashActive = computed(() => route.path === '/workspace/archive')
 
 type TreeMenuAction = 'rename' | 'delete' | 'search' | 'history' | 'export'
 type ExportFormat = 'markdown' | 'html' | 'docx' | 'typst' | 'pdf'
@@ -66,7 +68,6 @@ type BoardMenuAction = 'rename' | 'delete'
 const emit = defineEmits<{
   'create-note': []
   'create-notebook': []
-  'create-edition': []
   'create-folder': [parentId?: string]
   'import-md': []
   'import-obsidian': []
@@ -95,7 +96,13 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 const workspaceStore = useWorkspaceStore()
 const treeStore = useTreeStore()
-const drag = useSidebarDrag({ onTreeDrop })
+const drag = useSidebarDrag({
+  onTreeDrop,
+  isFolderDescendant: (ancestorId, candidateId) =>
+    treeStore.folderById.size > 0
+      ? treeStore.isFolderDescendant(ancestorId, candidateId)
+      : isFolderDescendantInTree(props.tree, ancestorId, candidateId),
+})
 
 /** DnD активен во всех режимах сортировки; при переупорядочивании в не-manual
  *  режиме автоматически переключаемся на manual, чтобы порядок применился. */
@@ -238,16 +245,34 @@ const collapseState = computed<'collapsed' | 'expanded'>(() =>
 )
 
 async function onTreeDrop(result: SidebarDropResult) {
-  if (result.kind === 'move') {
-    await treeStore.moveNote(result.sourceId, result.targetFolderId)
-  } else if (result.kind === 'move-root') {
-    await treeStore.moveNote(result.sourceId, null)
-  } else if (result.kind === 'move-position') {
-    ensureManualSort()
-    await treeStore.moveNoteToPosition(result.sourceId, result.targetId, result.position, result.parentId)
-  } else {
-    ensureManualSort()
-    await treeStore.reorderItem(result.sourceId, result.targetId, result.position, result.parentId)
+  try {
+    if (result.kind === 'move') {
+      if (result.sourceKind === 'folder') {
+        await treeStore.moveFolder(result.sourceId, result.targetFolderId)
+      } else {
+        await treeStore.moveNote(result.sourceId, result.targetFolderId)
+      }
+      delete collapsedFolders[result.targetFolderId]
+    } else if (result.kind === 'move-root') {
+      if (result.sourceKind === 'folder') {
+        await treeStore.moveFolder(result.sourceId, null)
+      } else {
+        await treeStore.moveNote(result.sourceId, null)
+      }
+    } else if (result.kind === 'move-position') {
+      ensureManualSort()
+      if (result.sourceKind === 'folder') {
+        await treeStore.moveFolderToPosition(result.sourceId, result.targetId, result.position, result.parentId)
+      } else {
+        await treeStore.moveNoteToPosition(result.sourceId, result.targetId, result.position, result.parentId)
+      }
+    } else {
+      ensureManualSort()
+      await treeStore.reorderItem(result.sourceId, result.targetId, result.position, result.parentId)
+    }
+  } catch (error) {
+    console.error('Failed to apply sidebar tree drop:', error)
+    await workspaceStore.refreshManifest().catch(() => {})
   }
 }
 
@@ -492,7 +517,6 @@ function toggleGenericHome() {
       :backend-kind="backendKind"
       @create-note="emit('create-note')"
       @create-notebook="emit('create-notebook')"
-      @create-edition="emit('create-edition')"
       @create-folder="emit('create-folder')"
       @create-board="emit('create-board')"
       @import-md="emit('import-md')"
@@ -506,6 +530,8 @@ function toggleGenericHome() {
       :is-home-active="isHomeActive"
       :is-graph-active="isGraphActive"
       :is-flashcards-active="isFlashcardsActive"
+      :is-history-active="isHistoryActive"
+      :is-trash-active="isTrashActive"
       :flashcards-enabled="flashcardsEnabled"
       :flashcards-due-count="flashcardsDueCount"
       @open-home="emit('open-home')"

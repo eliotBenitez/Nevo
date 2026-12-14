@@ -12,9 +12,12 @@ import type {
   MarketplaceMigrationBundle,
 } from '../types/workspace'
 import type { FolderMeta, ImportedImageAsset, NoteDocument, NoteSnapshotMeta, NoteSnapshotsEntry, PickedImportedAsset, RestoreNoteSnapshotResult, SidebarNotePreview, VaultManifest } from '../types/note'
-import type { EditionProfile } from '../core/edition/types'
-import type { ProofMarksDocument } from '../core/proof/types'
-import type { WorkspaceBlockSearchItem } from '../types/search'
+import type {
+  PropertySearchFilter,
+  PropertySearchMatch,
+  WorkspaceBlockSearchItem,
+  WorkspacePropertyFacet,
+} from '../types/search'
 import type { BacklinkRef, GraphEdge } from '../types/graph'
 import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { KanbanBoard, KanbanCard } from '../types/kanban'
@@ -30,18 +33,9 @@ export interface TypstAsset {
   relPath?: string
 }
 
-export interface BlockLayoutAnchor {
-  noteId: string
-  blockId: string
-  page: number
-  xPt: number
-  yPt: number
-}
-
 export interface PdfPreviewInfo {
   token: number
   totalPages: number
-  anchors: BlockLayoutAnchor[]
 }
 
 /** An export asset supplied as bytes rather than as a workspace-relative
@@ -307,6 +301,9 @@ export const workspaceCommands = {
       method: string
       headers?: Record<string, string>
       bodyBase64?: string
+      auth?:
+        | { type: 'bearer'; secretKey: string }
+        | { type: 'header'; name: string; secretKey: string; prefix?: string }
     },
   ) => invokeCommand<{
     status: number
@@ -389,19 +386,14 @@ export const folderCommands = {
 
   deleteFolder: (workspacePath: string, folderId: string, recursive: boolean) =>
     invokeCommand<void>('delete_folder', { workspacePath, folderId, recursive }),
+
+  moveFolder: (workspacePath: string, folderId: string, targetParentId: string | null) =>
+    invokeCommand<void>('move_folder', { workspacePath, folderId, targetParentId }),
 }
 
 export const noteCommands = {
   createNote: (workspacePath: string, folderId: string | null, title: string, icon: string) =>
     invokeCommand<NoteDocument>('create_note', { workspacePath, folderId, title, icon }),
-
-  createEdition: (
-    workspacePath: string,
-    folderId: string | null,
-    title: string,
-    icon: string,
-    profile: EditionProfile,
-  ) => invokeCommand<NoteDocument>('create_edition', { workspacePath, folderId, title, icon, profile }),
 
   loadNote: (workspacePath: string, noteId: string) =>
     invokeCommand<NoteDocument>('load_note', { workspacePath, noteId }),
@@ -531,18 +523,6 @@ export const noteCommands = {
 
   exportCachedPdfPreview: (token: number, defaultFileName: string) =>
     invokeCommand<boolean>('export_cached_pdf_preview', { token, defaultFileName }),
-
-  readCachedPdfPreview: (token: number) =>
-    invoke<ArrayBuffer>('read_cached_pdf_preview', { token }),
-
-  loadProofMarks: (workspacePath: string, noteId: string) =>
-    invokeCommand<ProofMarksDocument>('load_proof_marks', { workspacePath, noteId }),
-
-  saveProofMarks: (workspacePath: string, noteId: string, document: ProofMarksDocument) =>
-    invokeCommand<void>('save_proof_marks', { workspacePath, noteId, document }),
-
-  createProofRecoverySnapshot: (workspacePath: string, noteId: string) =>
-    invokeCommand<string>('create_proof_recovery_snapshot', { workspacePath, noteId }),
 
   renderNotePdfPreviewPages: (token: number, start: number, count: number) =>
     invokeCommand<string[]>('render_note_pdf_preview_pages', { token, start, count }),
@@ -679,6 +659,12 @@ export const graphCommands = {
 export const noteQueryCommands = {
   queryNotes: (workspacePath: string, request: NoteQueryRequest) =>
     invokeCommand<NoteRow[]>('query_notes', { workspacePath, request }),
+
+  listWorkspacePropertyFacets: (workspacePath: string) =>
+    invokeCommand<WorkspacePropertyFacet[]>('list_workspace_property_facets', { workspacePath }),
+
+  searchNotesByProperties: (workspacePath: string, filters: PropertySearchFilter[], limit?: number) =>
+    invokeCommand<PropertySearchMatch[]>('search_notes_by_properties', { workspacePath, filters, limit }),
 
   reindexNotes: (workspacePath: string) =>
     invokeCommand<number>('reindex_notes', { workspacePath }),

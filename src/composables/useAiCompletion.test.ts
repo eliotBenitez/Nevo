@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useWorkspaceStore } from '../stores/workspace'
+import type { AIApiKind } from '../types/workspace'
 import { useAiCompletion } from './useAiCompletion'
 
 const complete = vi.fn()
@@ -14,13 +15,13 @@ vi.mock('../tauri/ai', () => ({
   },
 }))
 
-function configure(apiKind: 'ollama' | 'openai') {
+function configure(apiKind: AIApiKind, baseUrl = 'https://openrouter.ai/api/v1') {
   const store = useWorkspaceStore()
   store.settings.ai = {
     ...store.settings.ai,
     enabled: true,
     apiKind,
-    baseUrl: 'https://openrouter.ai/api/v1',
+    baseUrl,
     streamingOutput: false,
   }
   return store
@@ -45,5 +46,17 @@ describe('useAiCompletion', () => {
     store.settings.ai.privacyMode = true
     await useAiCompletion().testConnection()
     expect(listModels).toHaveBeenCalledWith('https://openrouter.ai/api/v1', 'openai', true)
+  })
+
+  it('passes anthropic and gemini providerKind without apiKey', async () => {
+    configure('anthropic', 'https://api.anthropic.com/v1')
+    await useAiCompletion().generate({ prompt: 'hi', onToken: vi.fn() })
+    expect(complete).toHaveBeenLastCalledWith(expect.objectContaining({ providerKind: 'anthropic' }))
+    expect(complete.mock.calls.at(-1)?.[0]).not.toHaveProperty('apiKey')
+
+    configure('gemini', 'https://generativelanguage.googleapis.com/v1beta')
+    await useAiCompletion().generate({ prompt: 'hi', onToken: vi.fn() })
+    expect(complete).toHaveBeenLastCalledWith(expect.objectContaining({ providerKind: 'gemini' }))
+    expect(complete.mock.calls.at(-1)?.[0]).not.toHaveProperty('apiKey')
   })
 })

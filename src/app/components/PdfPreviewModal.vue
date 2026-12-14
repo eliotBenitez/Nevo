@@ -244,7 +244,7 @@ onBeforeUnmount(() => {
       <h2 id="pdf-modal-title" class="pdf-modal__heading tw:m-0 tw:text-xs tw:font-semibold tw:text-content-muted">{{ t('export.formatPdf') }}</h2>
     </template>
 
-    <div class="pdf-modal__shell tw:grid tw:min-h-0 tw:flex-1 tw:grid-cols-[260px_minmax(0,1fr)] tw:bg-modal tw:max-[719px]:grid-cols-1 tw:max-[719px]:grid-rows-[auto_minmax(0,1fr)]">
+    <div class="pdf-modal__shell tw:grid tw:min-h-0 tw:flex-1 tw:grid-cols-[288px_minmax(0,1fr)] tw:bg-modal tw:max-[719px]:grid-cols-1 tw:max-[719px]:grid-rows-[auto_minmax(0,1fr)]">
       <aside class="pdf-settings tw:flex tw:min-h-0 tw:min-w-0 tw:flex-col tw:gap-3.5 tw:overflow-y-auto tw:bg-modal tw:p-[18px] tw:max-[719px]:max-h-[42dvh]">
         <div class="pdf-settings__header tw:pb-1">
           <h2 class="tw:m-0 tw:[font-family:var(--font-serif)] tw:text-lg tw:leading-[1.25] tw:font-normal tw:text-content-primary tw:wrap-anywhere">{{ note.title }}</h2>
@@ -396,7 +396,7 @@ onBeforeUnmount(() => {
         <div
           v-else-if="previewReady"
           ref="previewSurfaceRef"
-          class="pdf-preview__surface tw:flex tw:h-full tw:w-full tw:flex-col tw:items-center tw:gap-4 tw:overflow-auto tw:bg-transparent tw:p-5"
+          class="pdf-preview__surface tw:flex tw:h-full tw:w-full tw:flex-col tw:items-center tw:gap-4 tw:overflow-auto tw:bg-transparent tw:p-5 tw:[&>*:last-child]:mb-6"
           role="document"
           :aria-label="t('export.pdfPreviewTitle')"
         >

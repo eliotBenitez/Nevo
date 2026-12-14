@@ -4,20 +4,12 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { useI18n } from 'vue-i18n'
 import { respondToMcpRequest } from '../../tauri/mcp'
 import { useConfirmDialog } from '../../ui/composables/useConfirmDialog'
-import {
-  applyEditorEdit,
-  assertEditorFormatSupportsEdit,
-  readEditorSnapshot,
-  waitForActiveEditor,
-  writeEditorMarkdown,
-  type WriteMarkdownRequest,
-} from './editor/mcpEditorOperations'
-import {
-  applyClosedNoteEdit,
-  isOpenInEditor,
-  readClosedNoteSnapshot,
-  writeClosedNoteMarkdown,
-} from './editor/mcpClosedNoteEdits'
+import type { WriteMarkdownRequest } from './editor/mcpEditorOperations'
+
+let editorOpsPromise: Promise<typeof import('./editor/mcpEditorOperations')> | null = null
+let closedNoteEditsPromise: Promise<typeof import('./editor/mcpClosedNoteEdits')> | null = null
+const loadEditorOps = () => (editorOpsPromise ??= import('./editor/mcpEditorOperations'))
+const loadClosedNoteEdits = () => (closedNoteEditsPromise ??= import('./editor/mcpClosedNoteEdits'))
 import { appLogger } from '../../utils/logger'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useNoteStore } from '../../stores/note'
@@ -63,7 +55,10 @@ export function useMcpBridgeHost(options: McpBridgeHostOptions): void {
     switch (request.kind) {
       case 'editor.snapshot': {
         const noteId = request.payload.noteId as string | null
-        return isOpenInEditor(noteId) ? readEditorSnapshot(noteId) : readClosedNoteSnapshot(noteId!)
+        const [editorOps, closedEdits] = await Promise.all([loadEditorOps(), loadClosedNoteEdits()])
+        return closedEdits.isOpenInEditor(noteId)
+          ? editorOps.readEditorSnapshot(noteId)
+          : closedEdits.readClosedNoteSnapshot(noteId!)
       }
       case 'editor.applyEdit': {
         const edit = {
@@ -71,20 +66,25 @@ export function useMcpBridgeHost(options: McpBridgeHostOptions): void {
           revision: request.payload.revision as number,
           operations: request.payload.operations as unknown[],
         }
-        if (!isOpenInEditor(edit.noteId)) return applyClosedNoteEdit(edit)
-        assertEditorFormatSupportsEdit(noteStore.getActiveNoteFormat(edit.noteId))
-        return applyEditorEdit(edit)
+        const closedEdits = await loadClosedNoteEdits()
+        if (!closedEdits.isOpenInEditor(edit.noteId)) return closedEdits.applyClosedNoteEdit(edit)
+        const editorOps = await loadEditorOps()
+        editorOps.assertEditorFormatSupportsEdit(noteStore.getActiveNoteFormat(edit.noteId))
+        return editorOps.applyEditorEdit(edit)
       }
       case 'editor.open': {
         const noteId = request.payload.noteId as string
+        const editorOps = await loadEditorOps()
         options.openNote(noteId)
-        return waitForActiveEditor(noteId)
+        return editorOps.waitForActiveEditor(noteId)
       }
       case 'editor.writeMarkdown': {
         const payload = request.payload as unknown as WriteMarkdownRequest
-        if (!isOpenInEditor(payload.noteId)) return writeClosedNoteMarkdown(payload)
-        assertEditorFormatSupportsEdit(noteStore.getActiveNoteFormat(payload.noteId))
-        return writeEditorMarkdown(payload)
+        const closedEdits = await loadClosedNoteEdits()
+        if (!closedEdits.isOpenInEditor(payload.noteId)) return closedEdits.writeClosedNoteMarkdown(payload)
+        const editorOps = await loadEditorOps()
+        editorOps.assertEditorFormatSupportsEdit(noteStore.getActiveNoteFormat(payload.noteId))
+        return editorOps.writeEditorMarkdown(payload)
       }
       case 'notes.rename': {
         const { noteId, title } = request.payload as { noteId: string, title: string }

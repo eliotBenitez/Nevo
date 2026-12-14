@@ -88,8 +88,8 @@
           }
         },
         "pm": {
-          "name": "PM",
-          "sub": "Roadmap, OKR",
+          "name": "Продукт",
+          "sub": "Планы, цели (OKR)",
           "starter": {
             "roadmaps": "Дорожные карты",
             "specs": "Спецификации",
@@ -301,6 +301,11 @@
     "decrease": "Уменьшить",
     "increase": "Увеличить",
     "close": "Закрыть",
+    "window": {
+      "minimize": "Свернуть",
+      "maximize": "Развернуть",
+      "close": "Закрыть"
+    },
     "back": "Назад",
     "loading": "Загрузка…",
     "keyboard": {
@@ -311,6 +316,7 @@
   "workspace": {
     "back": "Пространства",
     "localWorkspace": "Локальное пространство",
+    "changeIconFor": "Изменить иконку: {title}",
     "sidebarSubtitle": "{notes} заметка · локально | {notes} заметки · локально | {notes} заметок · локально",
     "canvas": {
       "document": "Документ",
@@ -588,7 +594,7 @@
         "tags": "Теги",
         "allNotes": "Все заметки",
         "byDate": "По дате",
-        "noteCount": "{count} заметок",
+        "noteCount": "{total} заметка | {total} заметки | {total} заметок",
         "noPreview": "Предпросмотра пока нет",
         "noResults": "Подходящих заметок нет",
         "noTags": "Тегов пока нет"
@@ -625,6 +631,36 @@
       "sortNameAsc": "По имени (А→Я)",
       "sortNameDesc": "По имени (Я→А)",
       "sortUpdated": "По дате изменения"
+    },
+    "noteProperties": {
+      "title": "Свойства",
+      "addButton": "Свойства",
+      "addProperty": "Добавить свойство",
+      "addConfirm": "Добавить",
+      "keyPlaceholder": "Ключ",
+      "valuePlaceholder": "Значение",
+      "noNoteSelected": "Выбрать заметку…",
+      "clearLink": "Очистить ссылку",
+      "removeProperty": "Удалить свойство",
+      "rowOptions": "Настройки свойства {key}",
+      "changeType": "Тип поля",
+      "color": "Цвет",
+      "colorNone": "Без цвета",
+      "types": {
+        "text": "Текст",
+        "number": "Число",
+        "date": "Дата",
+        "checkbox": "Флажок",
+        "multi_select": "Мультивыбор",
+        "note_link": "Ссылка на заметку"
+      },
+      "hues": {
+        "rose": "Розовый",
+        "amber": "Янтарный",
+        "sage": "Шалфейный",
+        "mist": "Туманный",
+        "plum": "Сливовый"
+      }
     },
     "rightPanel": {
       "tabs": {
@@ -732,6 +768,21 @@
     "emptySubtitle": "Создайте заметку или выберите её в боковой панели.",
     "emptyFolderTitle": "Папка: {folder}",
     "emptyFolderSubtitle": "В этой папке пока нет заметок. Создайте первую.",
+    "containerOverview": {
+      "filterPlaceholder": "Фильтр в папке…",
+      "clearFilter": "Сбросить фильтр",
+      "noMatches": "По запросу «{query}» ничего не найдено",
+      "colName": "Название",
+      "colTags": "Теги",
+      "colUpdated": "Изменено",
+      "colFile": "Файл",
+      "kindFolder": "Папка",
+      "sortDefault": "По умолчанию",
+      "newSubfolder": "Подпапка",
+      "folderCount": "{total} папка | {total} папки | {total} папок",
+      "noteCount": "{total} заметка | {total} заметки | {total} заметок",
+      "notebookPages": "{count} с."
+    },
     "cover": "Обложка",
     "removeCover": "Удалить обложку",
     "coverGradients": "Градиенты",
@@ -1375,7 +1426,7 @@
       },
       "mode": {
         "title": "Режим",
-        "description": "Глобальная настройка приложения, сохранённая в AppConfig"
+        "description": "Глобальная настройка внешнего вида приложения"
       },
       "themeSchedule": {
         "title": "Авто-смена темы по расписанию",
@@ -1728,20 +1779,29 @@
       },
       "apiKind": {
         "title": "Тип API",
-        "description": "Протокол API локального сервера",
+        "description": "Протокол API локального сервера или облачного провайдера",
         "ollama": "Ollama",
-        "openai": "OpenAI-совместимый (LM Studio, llama.cpp)",
+        "openaiOfficial": "OpenAI",
+        "anthropic": "Anthropic (Claude)",
+        "gemini": "Google Gemini",
+        "deepseek": "DeepSeek",
+        "qwen": "Qwen (Alibaba Cloud)",
+        "openaiCompatible": "OpenAI-совместимый (LM Studio, llama.cpp)",
         "openrouter": "OpenRouter (бесплатные модели)",
         "openrouterNotice": "Облачный провайдер: ваш вопрос и фрагменты заметок отправляются в OpenRouter. У бесплатных моделей жёсткие дневные лимиты, а некоторые провайдеры могут сохранять запросы. Нужен бесплатный API-ключ с openrouter.ai/keys.",
-        "openrouterPrivacy": "Включён режим приватности, он блокирует облачные модели — выключите его ниже, чтобы использовать OpenRouter."
+        "openrouterPrivacy": "Включён режим приватности, он блокирует облачные модели — выключите его ниже, чтобы использовать OpenRouter.",
+        "cloudNotice": "Облачный провайдер: ваш вопрос и фрагменты заметок отправляются в {provider}. Нужен API-ключ с {keyUrl}.",
+        "cloudNoticeGeneric": "Удалённый сервер: ваш вопрос и фрагменты заметок отправляются на указанный адрес.",
+        "cloudPrivacy": "Включён режим приватности, он блокирует облачные модели — выключите его ниже, чтобы использовать {provider}."
       },
       "endpoint": {
-        "title": "Адрес Ollama",
-        "description": "URL локального сервера Ollama",
+        "title": "Адрес API",
+        "description": "Базовый URL сервера или провайдера ИИ",
         "placeholder": "http://localhost:11434"
       },
       "testConnection": {
         "button": "Проверить соединение",
+        "description": "Проверить доступность настроенного адреса API",
         "checking": "Проверка…",
         "success": "Подключено · моделей: {count}",
         "error": "Не удалось подключиться"
@@ -1772,7 +1832,7 @@
       },
       "apiKey": {
         "title": "API-ключ",
-        "description": "Нужен облачным OpenAI-совместимым провайдерам, например OpenRouter или Groq. Хранится в системной связке ключей, а не в настройках пространства",
+        "description": "Нужен облачным провайдерам: OpenAI, Anthropic, Gemini, DeepSeek, Qwen, OpenRouter и др. Хранится в системной связке ключей, а не в настройках пространства",
         "saved": "Ключ сохранён в системной связке ключей",
         "error": "Не удалось получить доступ к системной связке ключей",
         "placeholder": "Вставьте API-ключ",
@@ -1966,7 +2026,7 @@
         "description": "Зарегистрируйте Nevo в установленном агенте. Подключение не открывает доступ к пространству: при необходимости выберите режим доступа выше."
       },
       "codeMode": {
-        "title": "Code Mode",
+        "title": "Режим кода",
         "description": "Использовать песочницу JS вместо 20 отдельных инструментов для экономии токенов. После переключения переподключите и перезапустите агента."
       },
       "agents": {
@@ -1976,6 +2036,7 @@
         "antigravityCli": "Antigravity CLI",
         "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "Доступно только в настольном приложении.",
+        "installRequired": "Подключение агентов доступно в установленной сборке Nevo",
         "loading": "Проверяем подключение…",
         "connect": "Подключить",
         "reconnect": "Переподключить",
@@ -2001,7 +2062,7 @@
       "conflictSummary": "Конфликты",
       "searchLabel": "Поиск сочетаний",
       "searchPlaceholder": "Поиск сочетаний…",
-      "matches": "{count} совпадений",
+      "matches": "{total} совпадение | {total} совпадения | {total} совпадений",
       "conflicts": "Конфликтов: {count}",
       "pressKeys": "Нажмите клавиши…",
       "fixed": "Фиксировано",
@@ -2062,7 +2123,7 @@
       },
       "paths": {
         "title": "Пути пространства",
-        "description": "Быстрый переход к корню пространства и скрытому хранилищу `.nevo`",
+        "description": "Быстрый переход к корню пространства и скрытому хранилищу .nevo",
         "revealWorkspace": "Показать пространство",
         "openNotes": "Открыть заметки",
         "openAssets": "Открыть вложения",
@@ -2084,7 +2145,7 @@
       },
       "orphanedAssets": {
         "title": "Очистка неиспользуемых файлов",
-        "description": "Удалить файлы из `.nevo/assets`, на которые больше не ссылаются заметки",
+        "description": "Удалить файлы из .nevo/assets, на которые больше не ссылаются заметки",
         "clean": "Очистить файлы"
       },
       "diagnostics": {
@@ -2326,6 +2387,21 @@
         "folder": "Папка",
         "folderPlaceholder": "Любая папка",
         "includeSubtree": "Включая подпапки"
+      },
+      "propertyFilters": {
+        "label": "Свойства",
+        "addRule": "Добавить фильтр по свойству",
+        "removeRule": "Удалить фильтр",
+        "keyPlaceholder": "Ключ",
+        "valuePlaceholder": "Значение",
+        "ops": {
+          "eq": "Равно",
+          "contains": "Содержит",
+          "gt": "Больше",
+          "lt": "Меньше",
+          "is_true": "Отмечено",
+          "is_false": "Не отмечено"
+        }
       }
     },
     "vega": {
@@ -2349,7 +2425,29 @@
     },
     "draw": {
       "label": "Рисунок",
+      "tools": {
+        "toolbar": "Инструменты рисования",
+        "select": "Выбор",
+        "pencil": "Карандаш",
+        "highlighter": "Маркер",
+        "rectangle": "Прямоугольник",
+        "line": "Линия",
+        "arrow": "Стрелка",
+        "ellipse": "Эллипс",
+        "diamond": "Ромб",
+        "text": "Текст",
+        "pan": "Перемещение",
+        "eraser": "Ластик",
+        "undo": "Отменить",
+        "redo": "Повторить",
+        "clear": "Очистить холст",
+        "zoom": "Масштаб",
+        "zoomOut": "Уменьшить",
+        "zoomIn": "Увеличить",
+        "fit": "Вместить"
+      },
       "openCanvas": "Открыть холст",
+      "openHint": "Нажмите, чтобы открыть холст",
       "empty": "Пустой рисунок — нажмите, чтобы открыть холст",
       "settings": {
         "title": "Холст",
@@ -2504,17 +2602,6 @@
       "languageAria": "Язык кода",
       "copy": "Копировать код",
       "copied": "Скопировано"
-    },
-    "flashcard": {
-      "title": "Карточка",
-      "frontLabel": "Вопрос",
-      "backLabel": "Ответ",
-      "frontPlaceholder": "Вопрос или подсказка…",
-      "backPlaceholder": "Ответ…",
-      "oneSided": "1-сторонняя",
-      "twoSided": "2-сторонняя",
-      "reverseTooltip": "Создать также обратную карточку",
-      "removeTooltip": "Удалить карточку"
     }
   },
   "version": "v{version} · Tauri",
@@ -2618,8 +2705,7 @@
     "saveDocx": "Сохранить DOCX",
     "docxPreviewTitle": "Предпросмотр Word",
     "docxGenerating": "Подготовка Word документа…",
-    "docxSaveError": "Не удалось сохранить DOCX.",
-    "pageBreak": "Разрыв страницы"
+    "docxSaveError": "Не удалось сохранить DOCX."
   },
   "media": {
     "showPreview": "Показать превью",
@@ -2751,8 +2837,7 @@
       "divider": "Разделитель",
       "ai_continue": "Продолжить текст",
       "ai_summarize": "Кратко изложить",
-      "ai_ask": "Спросить AI",
-      "flashcard": "Карточка"
+      "ai_ask": "Спросить AI"
     }
   },
   "noteEmbed": {
@@ -3456,122 +3541,6 @@
       "unsupportedTextExport": "Этот формат тетради нельзя экспортировать как текстовый документ.",
       "loadErrorTitle": "Не удалось открыть тетрадь",
       "loadErrorDescription": "Не удалось безопасно прочитать данные тетради. Экспортируйте исходный файл для восстановления."
-    },
-    "edition": {
-      "create": "Создать издание",
-      "saveStatus": {
-        "saved": "Сохранено",
-        "saving": "Сохранение…",
-        "unsaved": "Не сохранено",
-        "error": "Ошибка сохранения"
-      },
-      "defaultTitle": "Новое издание",
-      "createError": "Не удалось создать издание",
-      "titleLabel": "Название издания",
-      "subtitleLabel": "Подзаголовок",
-      "yearLabel": "Год",
-      "chaptersCount": "Глав: {count}",
-      "profileLabel": "Профиль издания",
-      "profiles": {
-        "book": "Книга",
-        "report": "Отчёт",
-        "article": "Статья"
-      },
-      "cover": "Обложка",
-      "off": "Выкл.",
-      "buildPdf": "Собрать PDF",
-      "previewLoading": "Подготовка предпросмотра издания…",
-      "previewUnavailable": "Предпросмотр издания недоступен",
-      "unavailableChapters": "Не удаётся собрать PDF. Восстановите отсутствующие главы или исключите их из состава.",
-      "compositionLabel": "Состав издания",
-      "excluded": "Исключена",
-      "oddPageShort": "С новой стр.",
-      "stale": "Изменено после сборки",
-      "missingBadge": "Удалена",
-      "missingChapter": "Заметка не найдена",
-      "restoreChapter": "Восстановить главу",
-      "retryChapter": "Повторить загрузку главы",
-      "moveUp": "Выше",
-      "moveDown": "Ниже",
-      "startOnOddPage": "Начинать с нечётной страницы",
-      "include": "Включить",
-      "exclude": "Исключить",
-      "openNote": "Открыть заметку",
-      "removeChapter": "Убрать главу",
-      "chapterActions": "Действия с главой",
-      "words": "Слов",
-      "addNote": "Добавить заметку",
-      "searchNotes": "Поиск заметок...",
-      "noAvailableNotes": "Нет доступных заметок",
-      "spreadLabel": "Разворот издания",
-      "emptyState": "Добавьте заметки из базы знаний, чтобы собрать издание.",
-      "prevSpread": "Предыдущий разворот",
-      "nextSpread": "Следующий разворот"
-    },
-    "proof": {
-      "tab": "Корректура",
-      "loadingMarks": "Загрузка пометок корректуры…",
-      "marksInvalid": "Файл пометок повреждён или относится к другой заметке.",
-      "toolbar": "Инструменты корректуры",
-      "pointer": "Указатель",
-      "comment": "Комментарий (C)",
-      "strike": "Вычеркнуть (D)",
-      "insert": "Вставка (I)",
-      "compareSnapshot": "Сравнить с прошлой версией",
-      "exportPdf": "Экспорт PDF",
-      "apply": "Применить",
-      "fixHere": "Исправить здесь",
-      "resolve": "Решено",
-      "resolved": "Решено",
-      "deleteMark": "Удалить пометку",
-      "save": "Сохранить",
-      "cancel": "Отмена",
-      "counters": "Открыто: {open} · Решено: {resolved}",
-      "movedFromPage": "Сместился со стр. {page}",
-      "noSnapshots": "Нет сохранённых версий для сравнения",
-      "selectBlockHint": "Выделите текст на странице корректуры, чтобы добавить пометку",
-      "notePlaceholder": "Текст замечания или вставки...",
-      "blocksHeader": "Блоки оттиска",
-      "marginHeader": "Пометки на полях",
-      "errors": {
-        "applyInProgress": "Изменение корректуры уже выполняется.",
-        "staleInlineFix": "Заметка изменилась, пока эта правка была открыта. Откройте её заново и повторите попытку.",
-        "selectionNoMatch": "Выберите текст из одного блока с привязкой в корректуре.",
-        "quoteNotFound": "Не удалось найти выбранный текст в заметке.",
-        "applyFailure": "Не удалось применить исправление корректуры.",
-        "marksLoadFailure": "Не удалось загрузить пометки. Изменения заблокированы.",
-        "marksSaveFailure": "Не удалось сохранить пометки корректуры.",
-        "previewFailure": "Не удалось подготовить PDF корректуры.",
-        "compareFailure": "Не удалось сравнить эту версию."
-      }
-    },
-    "pageLayout": {
-      "button": "Лист",
-      "popoverTitle": "Режим листа A4",
-      "enableSheet": "Набор на листах A4",
-      "profileLabel": "Профиль вёрстки",
-      "profiles": {
-        "academic": "Academic",
-        "brief": "Brief",
-        "gost": "ГОСТ",
-        "tufte": "Tufte"
-      },
-      "profileDetails": {
-        "academic": "с засечками",
-        "brief": "Geist без засечек",
-        "gost": "интервал 1,5",
-        "tufte": "широкие поля"
-      },
-      "marginsLabel": "Поля страницы",
-      "margins": {
-        "narrow": "Узкие",
-        "normal": "Обычные",
-        "wide": "Широкие"
-      },
-      "pagesCount": "{count} стр.",
-      "exportPdf": "Экспорт PDF",
-      "headingMovedGuard": "заголовок перенесён: не остаётся внизу листа",
-      "lowFillGuard": "лист заполнен на {percent}%"
     }
   },
   "notebook": {
@@ -3734,7 +3703,7 @@
     "scope": {
       "searchingIn": "Ищу в",
       "menuLabel": "Область поиска",
-      "workspace": "Весь workspace",
+      "workspace": "Всё пространство",
       "note": "Только эта заметка",
       "removeNote": "Убрать заметку из контекста",
       "addNote": "Добавить заметку в контекст"
@@ -3872,6 +3841,10 @@
       "typeLabel": "Тип",
       "typeQa": "Вопрос–ответ",
       "typeCloze": "Пропуск",
+      "frontLabel": "Вопрос",
+      "backLabel": "Ответ",
+      "frontPlaceholder": "Вопрос или подсказка…",
+      "backPlaceholder": "Ответ…",
       "clozeInputLabel": "Текст с пропусками",
       "clozePlaceholder": "Вода кипит при {'{{'}100°C{'}}'} или {'{{'}ответ::подсказка{'}}'}.",
       "clozeHint": "Выделите ответы через {'{{'}...{'}}'} или {'{{'}ответ::подсказка{'}}'}.",

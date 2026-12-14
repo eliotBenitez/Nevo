@@ -24,6 +24,12 @@ const supportsUpdates = computed(() => !resolveRuntimeCapabilities(appMetadata.v
 const workspacePath = computed(() => diagnostics.value?.workspacePath
   ? formatWorkspacePath(diagnostics.value.workspacePath, appMetadata.value?.platform)
   : t('settings.about.notAvailable'))
+const platformLabel = computed(() => {
+  const raw = appMetadata.value?.platform
+  if (!raw) return t('settings.common.desktop')
+  const map: Record<string, string> = { linux: 'Linux', windows: 'Windows', macos: 'macOS', android: 'Android', ios: 'iOS' }
+  return map[raw.toLowerCase()] ?? raw
+})
 
 async function onCheckUpdates() {
   await checkForUpdates({ silent: false })
@@ -66,9 +72,7 @@ async function openExternalUrl(url: string) {
             <div class="meta-key tw:text-content-muted tw:text-xs">{{ t('settings.about.meta.engine') }}</div>
             <div class="meta-value mono tw:text-content-muted tw:text-[11.5px] tw:font-nv-mono tw:[overflow-wrap:anywhere]">{{ appMetadata?.engine ?? 'Tauri 2' }}</div>
             <div class="meta-key tw:text-content-muted tw:text-xs">{{ t('settings.about.meta.platform') }}</div>
-            <div class="meta-value mono tw:text-content-muted tw:text-[11.5px] tw:font-nv-mono tw:[overflow-wrap:anywhere]">{{ appMetadata?.platform ?? t('settings.common.desktop') }}</div>
-            <div class="meta-key tw:text-content-muted tw:text-xs">{{ t('settings.about.meta.workspace') }}</div>
-            <div class="meta-value mono tw:text-content-muted tw:text-[11.5px] tw:font-nv-mono tw:[overflow-wrap:anywhere]">{{ workspacePath }}</div>
+            <div class="meta-value mono tw:text-content-muted tw:text-[11.5px] tw:font-nv-mono tw:[overflow-wrap:anywhere]">{{ platformLabel }}</div>
           </div>
 
           <div class="about-actions tw:mt-5 tw:flex tw:flex-wrap tw:items-center tw:gap-2">
@@ -101,7 +105,7 @@ async function openExternalUrl(url: string) {
         <div class="about-diagnostic-card tw:grid tw:min-w-0 tw:grid-cols-[auto_minmax(0,1fr)] tw:items-center tw:gap-x-2 tw:gap-y-2 tw:rounded-[calc(12px*var(--radius-scale,1))] tw:border tw:border-transparent tw:bg-surface-subtle tw:p-[14px]">
           <Monitor :size="15" class="tw:text-accent" />
           <span class="tw:min-w-0 tw:overflow-hidden tw:text-content-muted tw:text-[10.5px] tw:font-[650] tw:tracking-[0.08em] tw:text-ellipsis tw:whitespace-nowrap tw:uppercase">{{ t('settings.about.meta.platform') }}</span>
-          <strong class="tw:col-span-full tw:text-content-primary tw:text-xs tw:font-[550] tw:[overflow-wrap:anywhere]">{{ appMetadata?.platform ?? t('settings.common.desktop') }}</strong>
+          <strong class="tw:col-span-full tw:text-content-primary tw:text-xs tw:font-[550] tw:[overflow-wrap:anywhere]">{{ platformLabel }}</strong>
         </div>
         <div class="about-diagnostic-card tw:grid tw:min-w-0 tw:grid-cols-[auto_minmax(0,1fr)] tw:items-center tw:gap-x-2 tw:gap-y-2 tw:rounded-[calc(12px*var(--radius-scale,1))] tw:border tw:border-transparent tw:bg-surface-subtle tw:p-[14px]">
           <HardDrive :size="15" class="tw:text-accent" />

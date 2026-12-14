@@ -301,6 +301,11 @@
     "decrease": "Decrease",
     "increase": "Increase",
     "close": "Close",
+    "window": {
+      "minimize": "Minimize",
+      "maximize": "Maximize",
+      "close": "Close"
+    },
     "back": "Back",
     "loading": "Loading…",
     "keyboard": {
@@ -311,6 +316,7 @@
   "workspace": {
     "back": "Workspaces",
     "localWorkspace": "Local workspace",
+    "changeIconFor": "Change icon for {title}",
     "sidebarSubtitle": "{notes} note · locally | {notes} notes · locally",
     "canvas": {
       "document": "Document",
@@ -588,7 +594,7 @@
         "tags": "Tags",
         "allNotes": "All notes",
         "byDate": "By date",
-        "noteCount": "{count} notes",
+        "noteCount": "{total} note | {total} notes",
         "noPreview": "No preview yet",
         "noResults": "No matching notes",
         "noTags": "No tags yet"
@@ -625,6 +631,36 @@
       "sortNameAsc": "Name (A→Z)",
       "sortNameDesc": "Name (Z→A)",
       "sortUpdated": "Recently updated"
+    },
+    "noteProperties": {
+      "title": "Properties",
+      "addButton": "Properties",
+      "addProperty": "Add property",
+      "addConfirm": "Add",
+      "keyPlaceholder": "Key",
+      "valuePlaceholder": "Value",
+      "noNoteSelected": "Select note…",
+      "clearLink": "Clear link",
+      "removeProperty": "Remove property",
+      "rowOptions": "Property options for {key}",
+      "changeType": "Field type",
+      "color": "Color",
+      "colorNone": "No color",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "date": "Date",
+        "checkbox": "Checkbox",
+        "multi_select": "Multi-select",
+        "note_link": "Note link"
+      },
+      "hues": {
+        "rose": "Rose",
+        "amber": "Amber",
+        "sage": "Sage",
+        "mist": "Mist",
+        "plum": "Plum"
+      }
     },
     "rightPanel": {
       "tabs": {
@@ -732,6 +768,21 @@
     "emptySubtitle": "Create a note or choose one from the sidebar to start writing.",
     "emptyFolderTitle": "Folder: {folder}",
     "emptyFolderSubtitle": "This folder has no notes yet. Create one to begin.",
+    "containerOverview": {
+      "filterPlaceholder": "Filter in folder…",
+      "clearFilter": "Clear filter",
+      "noMatches": "No items match “{query}”",
+      "colName": "Name",
+      "colTags": "Tags",
+      "colUpdated": "Updated",
+      "colFile": "File",
+      "kindFolder": "Folder",
+      "sortDefault": "Default order",
+      "newSubfolder": "Subfolder",
+      "folderCount": "{total} folder | {total} folders",
+      "noteCount": "{total} note | {total} notes",
+      "notebookPages": "{count} p."
+    },
     "cover": "Cover",
     "removeCover": "Remove cover",
     "coverGradients": "Gradients",
@@ -1728,20 +1779,29 @@
       },
       "apiKind": {
         "title": "API type",
-        "description": "Local server API protocol",
+        "description": "Local server or cloud provider API",
         "ollama": "Ollama",
-        "openai": "OpenAI-compatible (LM Studio, llama.cpp)",
+        "openaiOfficial": "OpenAI",
+        "anthropic": "Anthropic (Claude)",
+        "gemini": "Google Gemini",
+        "deepseek": "DeepSeek",
+        "qwen": "Qwen (Alibaba Cloud)",
+        "openaiCompatible": "OpenAI-compatible (LM Studio, llama.cpp)",
         "openrouter": "OpenRouter (free models)",
         "openrouterNotice": "Cloud provider: your question and note excerpts are sent to OpenRouter. Free models have strict daily limits and some providers may log prompts. Needs a free API key from openrouter.ai/keys.",
-        "openrouterPrivacy": "Privacy mode is on and blocks cloud models — turn it off below to use OpenRouter."
+        "openrouterPrivacy": "Privacy mode is on and blocks cloud models — turn it off below to use OpenRouter.",
+        "cloudNotice": "Cloud provider: your question and note excerpts are sent to {provider}. Needs an API key from {keyUrl}.",
+        "cloudNoticeGeneric": "Remote endpoint: your question and note excerpts are sent to this server.",
+        "cloudPrivacy": "Privacy mode is on and blocks cloud models — turn it off below to use {provider}."
       },
       "endpoint": {
-        "title": "Ollama endpoint",
-        "description": "Local Ollama server URL",
+        "title": "API endpoint",
+        "description": "Server or provider API base URL",
         "placeholder": "http://localhost:11434"
       },
       "testConnection": {
         "button": "Test connection",
+        "description": "Verify access to the configured AI endpoint",
         "checking": "Checking…",
         "success": "Connected · {count} models",
         "error": "Connection failed"
@@ -1772,7 +1832,7 @@
       },
       "apiKey": {
         "title": "API key",
-        "description": "Needed by cloud OpenAI-compatible providers such as OpenRouter or Groq. Stored in the system keychain, never in workspace settings",
+        "description": "Needed by cloud providers such as OpenAI, Anthropic, Gemini, DeepSeek, Qwen, or OpenRouter. Stored in the system keychain, never in workspace settings",
         "saved": "A key is saved in the system keychain",
         "error": "Could not access the system keychain",
         "placeholder": "Paste API key",
@@ -1976,6 +2036,7 @@
         "antigravityCli": "Antigravity CLI",
         "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "Available in the desktop app only.",
+        "installRequired": "Connect agents from an installed Nevo build",
         "loading": "Checking connection…",
         "connect": "Connect",
         "reconnect": "Reconnect",
@@ -2001,7 +2062,7 @@
       "conflictSummary": "Conflicts",
       "searchLabel": "Search shortcuts",
       "searchPlaceholder": "Search shortcuts…",
-      "matches": "{count} matches",
+      "matches": "{total} match | {total} matches",
       "conflicts": "Conflicts with {count} binding(s)",
       "pressKeys": "Press keys…",
       "fixed": "Fixed",
@@ -2062,7 +2123,7 @@
       },
       "paths": {
         "title": "Workspace paths",
-        "description": "Jump directly to the workspace root and hidden `.nevo` storage",
+        "description": "Jump directly to the workspace root and hidden .nevo storage",
         "revealWorkspace": "Reveal workspace",
         "openNotes": "Open notes",
         "openAssets": "Open assets",
@@ -2084,7 +2145,7 @@
       },
       "orphanedAssets": {
         "title": "Orphaned assets cleanup",
-        "description": "Remove `.nevo/assets` files that are no longer referenced by notes",
+        "description": "Remove .nevo/assets files that are no longer referenced by notes",
         "clean": "Clean assets"
       },
       "diagnostics": {
@@ -2326,6 +2387,21 @@
         "folder": "Folder",
         "folderPlaceholder": "Any folder",
         "includeSubtree": "Include subfolders"
+      },
+      "propertyFilters": {
+        "label": "Properties",
+        "addRule": "Add property filter",
+        "removeRule": "Remove filter",
+        "keyPlaceholder": "Key",
+        "valuePlaceholder": "Value",
+        "ops": {
+          "eq": "Equals",
+          "contains": "Contains",
+          "gt": "Greater than",
+          "lt": "Less than",
+          "is_true": "Is checked",
+          "is_false": "Is unchecked"
+        }
       }
     },
     "vega": {
@@ -2349,7 +2425,29 @@
     },
     "draw": {
       "label": "Drawing",
+      "tools": {
+        "toolbar": "Drawing tools",
+        "select": "Select",
+        "pencil": "Pencil",
+        "highlighter": "Highlighter",
+        "rectangle": "Rectangle",
+        "line": "Line",
+        "arrow": "Arrow",
+        "ellipse": "Ellipse",
+        "diamond": "Diamond",
+        "text": "Text",
+        "pan": "Pan",
+        "eraser": "Eraser",
+        "undo": "Undo",
+        "redo": "Redo",
+        "clear": "Clear canvas",
+        "zoom": "Zoom",
+        "zoomOut": "Zoom out",
+        "zoomIn": "Zoom in",
+        "fit": "Fit to content"
+      },
       "openCanvas": "Open canvas",
+      "openHint": "Click to open canvas",
       "empty": "Empty drawing — click to open the canvas",
       "settings": {
         "title": "Canvas",
@@ -2504,17 +2602,6 @@
       "languageAria": "Code language",
       "copy": "Copy code",
       "copied": "Copied"
-    },
-    "flashcard": {
-      "title": "Flashcard",
-      "frontLabel": "Front",
-      "backLabel": "Back",
-      "frontPlaceholder": "Question or prompt…",
-      "backPlaceholder": "Answer…",
-      "oneSided": "1-sided",
-      "twoSided": "2-sided",
-      "reverseTooltip": "Create reverse card too",
-      "removeTooltip": "Remove flashcard"
     }
   },
   "version": "v{version} · Tauri",
@@ -2618,8 +2705,7 @@
     "saveDocx": "Save DOCX",
     "docxPreviewTitle": "Word preview",
     "docxGenerating": "Preparing Word document…",
-    "docxSaveError": "Failed to save DOCX.",
-    "pageBreak": "Page break"
+    "docxSaveError": "Failed to save DOCX."
   },
   "media": {
     "showPreview": "Show preview",
@@ -2751,8 +2837,7 @@
       "divider": "Divider",
       "ai_continue": "Continue writing",
       "ai_summarize": "Summarize",
-      "ai_ask": "Ask AI",
-      "flashcard": "Flashcard"
+      "ai_ask": "Ask AI"
     }
   },
   "noteEmbed": {
@@ -3456,122 +3541,6 @@
       "unsupportedTextExport": "This notebook format cannot be exported as a text document.",
       "loadErrorTitle": "Notebook couldn't be opened",
       "loadErrorDescription": "The notebook data could not be read safely. Export the source file to recover it."
-    },
-    "edition": {
-      "create": "Create edition",
-      "saveStatus": {
-        "saved": "Saved",
-        "saving": "Saving…",
-        "unsaved": "Unsaved",
-        "error": "Save failed"
-      },
-      "defaultTitle": "Untitled edition",
-      "createError": "Could not create edition",
-      "titleLabel": "Edition title",
-      "subtitleLabel": "Subtitle",
-      "yearLabel": "Year",
-      "chaptersCount": "{count} chapters",
-      "profileLabel": "Edition profile",
-      "profiles": {
-        "book": "Book",
-        "report": "Report",
-        "article": "Article"
-      },
-      "cover": "Cover",
-      "off": "Off",
-      "buildPdf": "Build PDF",
-      "previewLoading": "Preparing edition preview…",
-      "previewUnavailable": "Edition preview unavailable",
-      "unavailableChapters": "Cannot build PDF. Restore or exclude missing chapters.",
-      "compositionLabel": "Edition composition",
-      "excluded": "Excluded",
-      "oddPageShort": "Odd page",
-      "stale": "Edited after build",
-      "missingBadge": "Missing",
-      "missingChapter": "Missing note",
-      "restoreChapter": "Restore chapter",
-      "retryChapter": "Retry loading chapter",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
-      "startOnOddPage": "Start on odd page",
-      "include": "Include",
-      "exclude": "Exclude",
-      "openNote": "Open note",
-      "removeChapter": "Remove chapter",
-      "chapterActions": "Chapter actions",
-      "words": "Words",
-      "addNote": "Add note",
-      "searchNotes": "Search notes...",
-      "noAvailableNotes": "No available notes",
-      "spreadLabel": "Edition spread",
-      "emptyState": "Add notes from your workspace to assemble an edition.",
-      "prevSpread": "Previous spread",
-      "nextSpread": "Next spread"
-    },
-    "proof": {
-      "tab": "Proof",
-      "loadingMarks": "Loading proof marks…",
-      "marksInvalid": "Proof marks file is invalid or belongs to another note.",
-      "toolbar": "Proof tools",
-      "pointer": "Pointer",
-      "comment": "Comment (C)",
-      "strike": "Strike (D)",
-      "insert": "Insert (I)",
-      "compareSnapshot": "Compare with previous version",
-      "exportPdf": "Export PDF",
-      "apply": "Apply",
-      "fixHere": "Fix here",
-      "resolve": "Resolve",
-      "resolved": "Resolved",
-      "deleteMark": "Delete mark",
-      "save": "Save",
-      "cancel": "Cancel",
-      "counters": "{open} open · {resolved} resolved",
-      "movedFromPage": "Moved from p. {page}",
-      "noSnapshots": "No previous snapshots to compare",
-      "selectBlockHint": "Select text on the proof page to attach a mark",
-      "notePlaceholder": "Write proof note or insertion text...",
-      "blocksHeader": "Anchored blocks",
-      "marginHeader": "Proof marks",
-      "errors": {
-        "applyInProgress": "A proof change is already being applied.",
-        "staleInlineFix": "The note changed while this correction was open. Reopen it and try again.",
-        "selectionNoMatch": "Select text from a single anchored block in the proof.",
-        "quoteNotFound": "The selected text could not be matched to the note.",
-        "applyFailure": "Could not apply the proof correction.",
-        "marksLoadFailure": "Could not load proof marks. Editing is blocked.",
-        "marksSaveFailure": "Could not save proof marks.",
-        "previewFailure": "Could not prepare the proof PDF.",
-        "compareFailure": "Could not compare this snapshot."
-      }
-    },
-    "pageLayout": {
-      "button": "Sheet",
-      "popoverTitle": "A4 sheet mode",
-      "enableSheet": "Write on A4 sheets",
-      "profileLabel": "Typst profile",
-      "profiles": {
-        "academic": "Academic",
-        "brief": "Brief",
-        "gost": "GOST",
-        "tufte": "Tufte"
-      },
-      "profileDetails": {
-        "academic": "Serif",
-        "brief": "Geist sans",
-        "gost": "1.5 line spacing",
-        "tufte": "Wide margins"
-      },
-      "marginsLabel": "Margins",
-      "margins": {
-        "narrow": "Narrow",
-        "normal": "Normal",
-        "wide": "Wide"
-      },
-      "pagesCount": "{count} pp.",
-      "exportPdf": "Export PDF",
-      "headingMovedGuard": "heading kept with next block",
-      "lowFillGuard": "page {percent}% filled"
     }
   },
   "notebook": {
@@ -3872,6 +3841,10 @@
       "typeLabel": "Type",
       "typeQa": "Q&A",
       "typeCloze": "Cloze",
+      "frontLabel": "Front",
+      "backLabel": "Back",
+      "frontPlaceholder": "Question or prompt…",
+      "backPlaceholder": "Answer…",
       "clozeInputLabel": "Text with cloze deletions",
       "clozePlaceholder": "Water boils at {'{{'}100°C{'}}'} or {'{{'}answer::hint{'}}'}.",
       "clozeHint": "Wrap answers in {'{{'}...{'}}'} or {'{{'}answer::hint{'}}'}.",

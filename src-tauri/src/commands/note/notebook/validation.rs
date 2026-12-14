@@ -16,20 +16,18 @@ const MAX_NOTEBOOK_COORDINATE: f64 = 9_007_199_254_740_991.0;
 pub(crate) enum DocumentFormat {
     Document,
     Notebook,
-    Edition,
 }
 
 /// Classifies raw format markers without normalizing or dropping unknown data.
 /// A malformed or future marker remains readable but cannot pass a write gate.
 pub(crate) fn validate_note_for_write(note: &NoteDocument) -> Result<DocumentFormat, String> {
     let has_notebook = note.extra.contains_key("notebook");
-    let has_edition = note.extra.contains_key("edition");
     match note.extra.get("documentKind") {
-        None if !has_notebook && !has_edition => Ok(DocumentFormat::Document),
-        Some(Value::String(kind)) if kind == "document" && !has_notebook && !has_edition => {
+        None if !has_notebook => Ok(DocumentFormat::Document),
+        Some(Value::String(kind)) if kind == "document" && !has_notebook => {
             Ok(DocumentFormat::Document)
         }
-        Some(Value::String(kind)) if kind == "notebook" && has_notebook && !has_edition => {
+        Some(Value::String(kind)) if kind == "notebook" && has_notebook => {
             let notebook = note.extra.get("notebook").expect("checked above");
             validate_notebook_snapshot(notebook)?;
             if note.canvas.is_some() || !is_empty_doc(&note.content) {
@@ -37,74 +35,12 @@ pub(crate) fn validate_note_for_write(note: &NoteDocument) -> Result<DocumentFor
             }
             Ok(DocumentFormat::Notebook)
         }
-        Some(Value::String(kind)) if kind == "edition" && has_edition && !has_notebook => {
-            let edition = note.extra.get("edition").expect("checked above");
-            validate_edition_snapshot(edition)?;
-            if note.canvas.is_some() || !is_empty_doc(&note.content) {
-                return Err("Edition has inconsistent document content".to_string());
-            }
-            Ok(DocumentFormat::Edition)
-        }
-        Some(Value::String(kind))
-            if kind == "document" || kind == "notebook" || kind == "edition" =>
-        {
+        Some(Value::String(kind)) if kind == "document" || kind == "notebook" => {
             Err("Note has inconsistent document format fields".to_string())
         }
         Some(_) => Err("Unsupported document format; the note is read-only".to_string()),
         None => Err("Note has inconsistent document format fields".to_string()),
     }
-}
-
-pub(crate) fn validate_edition_snapshot(value: &Value) -> Result<(), String> {
-    let root = value
-        .as_object()
-        .ok_or_else(|| "Edition data is not an object".to_string())?;
-    if root.get("version").and_then(Value::as_u64) != Some(1) {
-        return Err("Unsupported edition version; the note is read-only".to_string());
-    }
-    if !matches!(
-        root.get("profile").and_then(Value::as_str),
-        Some("book" | "report" | "article")
-    ) {
-        return Err("Edition profile is invalid".to_string());
-    }
-    let cover = root
-        .get("cover")
-        .and_then(Value::as_object)
-        .ok_or_else(|| "Edition cover configuration is missing".to_string())?;
-    if cover.get("enabled").and_then(Value::as_bool).is_none() {
-        return Err("Edition cover.enabled must be a boolean".to_string());
-    }
-    if cover
-        .get("subtitle")
-        .is_some_and(|value| !value.is_string())
-        || cover.get("year").is_some_and(|value| !value.is_string())
-    {
-        return Err("Edition cover subtitle and year must be strings".to_string());
-    }
-    let chapters = root
-        .get("chapters")
-        .and_then(Value::as_array)
-        .ok_or_else(|| "Edition chapters must be an array".to_string())?;
-    let mut ids = HashSet::new();
-    for ch in chapters {
-        let ch = ch
-            .as_object()
-            .ok_or_else(|| "Edition chapter must be an object".to_string())?;
-        insert_id(&mut ids, ch.get("id"), "chapter")?;
-        let Some(note_id) = ch.get("noteId").and_then(Value::as_str) else {
-            return Err("Edition chapter noteId must be a string".to_string());
-        };
-        if note_id.is_empty() {
-            return Err("Edition chapter noteId must not be empty".to_string());
-        }
-        if ch.get("startOnOddPage").and_then(Value::as_bool).is_none()
-            || ch.get("excluded").and_then(Value::as_bool).is_none()
-        {
-            return Err("Edition chapter flags must be booleans".to_string());
-        }
-    }
-    Ok(())
 }
 
 pub(crate) fn validate_notebook_snapshot(value: &Value) -> Result<(), String> {

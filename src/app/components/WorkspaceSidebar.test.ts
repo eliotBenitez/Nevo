@@ -467,6 +467,58 @@ describe('WorkspaceSidebar folder actions', () => {
     expect(wrapper.emitted('create-folder')).toEqual([['folder-1']])
     wrapper.unmount()
   })
+
+  it('toggles folder collapse on single click without emitting open-folder', async () => {
+    const wrapper = mountSidebar({ tree: treeWithNestedNotes })
+    await flushUi()
+    const folderRow = wrapper.findAll('.tree-row').find(row => row.text().includes('Projects'))!
+
+    expect(wrapper.findAll('.tree-row').some(row => row.text().includes('Folder note'))).toBe(true)
+
+    await folderRow.trigger('click')
+    expect(wrapper.findAll('.tree-row').some(row => row.text().includes('Folder note'))).toBe(false)
+    expect(wrapper.emitted('open-folder')).toBeUndefined()
+
+    await folderRow.trigger('click')
+    expect(wrapper.findAll('.tree-row').some(row => row.text().includes('Folder note'))).toBe(true)
+    expect(wrapper.emitted('open-folder')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('emits open-folder on folder double click', async () => {
+    const wrapper = mountSidebar({ tree: treeWithFolder })
+    await flushUi()
+    const folderRow = wrapper.findAll('.tree-row').find(row => row.text().includes('Projects'))!
+
+    await folderRow.trigger('dblclick')
+    expect(wrapper.emitted('open-folder')).toEqual([['folder-1']])
+    wrapper.unmount()
+  })
+
+  it('does not emit open-folder when double-clicking the folder chevron or add button', async () => {
+    const wrapper = mountSidebar({ tree: treeWithFolder })
+    await flushUi()
+    const folderRow = wrapper.findAll('.tree-row').find(row => row.text().includes('Projects'))!
+
+    await folderRow.get('.tree-arrow').trigger('dblclick')
+    await folderRow.get('.tree-folder-add').trigger('dblclick')
+    expect(wrapper.emitted('open-folder')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('toggles folder on Space and opens folder on Enter', async () => {
+    const wrapper = mountSidebar({ tree: treeWithNestedNotes })
+    await flushUi()
+    const folderRow = wrapper.findAll('.tree-row').find(row => row.text().includes('Projects'))!
+
+    await folderRow.trigger('keydown.space')
+    expect(wrapper.findAll('.tree-row').some(row => row.text().includes('Folder note'))).toBe(false)
+    expect(wrapper.emitted('open-folder')).toBeUndefined()
+
+    await folderRow.trigger('keydown.enter')
+    expect(wrapper.emitted('open-folder')).toEqual([['folder-1']])
+    wrapper.unmount()
+  })
 })
 
 /** Pointer drag: pointerdown on `from`, move past the threshold, release over `over` at clientY `y`; the nearest .tree-row is a 30px row at top 100. */
@@ -645,6 +697,318 @@ describe('WorkspaceSidebar drag-and-drop', () => {
 
     expect(orderSpy).toHaveBeenCalledWith(['note-2', 'note-1'])
     orderSpy.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('moves a folder into another folder when dropped in the middle', async () => {
+    const twoFoldersTree: TreeNode[] = [
+      {
+        kind: 'folder',
+        meta: {
+          id: 'folder-a',
+          title: 'Alpha',
+          icon: '📁',
+          parentId: null,
+          order: 0,
+          children: [],
+          notes: [],
+        },
+      },
+      {
+        kind: 'folder',
+        meta: {
+          id: 'folder-b',
+          title: 'Beta',
+          icon: '📁',
+          parentId: null,
+          order: 1,
+          children: [],
+          notes: [],
+        },
+      },
+    ]
+    const wrapper = mountSidebar({ tree: twoFoldersTree })
+    await flushUi()
+    const treeStore = useTreeStore()
+    const moveFolderSpy = vi.spyOn(treeStore, 'moveFolder').mockResolvedValue(undefined)
+
+    const rows = wrapper.findAll('.tree-row')
+    const folderA = rows.find((r) => r.text().includes('Alpha'))!
+    const folderB = rows.find((r) => r.text().includes('Beta'))!
+
+    await pointerDrag(folderA.element, folderB.get('.tree-title').element, 115)
+
+    expect(moveFolderSpy).toHaveBeenCalledWith('folder-a', 'folder-b')
+    moveFolderSpy.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('moves a subfolder to root when dropped on the tree empty area', async () => {
+    const nestedFoldersTree: TreeNode[] = [
+      {
+        kind: 'folder',
+        meta: {
+          id: 'parent-f',
+          title: 'Parent',
+          icon: '📁',
+          parentId: null,
+          order: 0,
+          children: [
+            {
+              id: 'child-f',
+              title: 'Child',
+              icon: '📁',
+              parentId: 'parent-f',
+              order: 0,
+              children: [],
+              notes: [],
+            },
+          ],
+          notes: [],
+        },
+      },
+    ]
+    const wrapper = mountSidebar({ tree: nestedFoldersTree })
+    const treeStore = useTreeStore()
+    const moveFolderSpy = vi.spyOn(treeStore, 'moveFolder').mockResolvedValue(undefined)
+
+    const childRow = wrapper.findAll('.tree-row').find((r) => r.text().includes('Child'))!
+    const rootDropZone = wrapper.get('.tree-root-drop-zone')
+
+    await pointerDrag(childRow.element, rootDropZone.element, 300)
+
+    expect(moveFolderSpy).toHaveBeenCalledWith('child-f', null)
+    moveFolderSpy.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('moves a subfolder before a root item when dropped on its top edge', async () => {
+    const nestedFoldersTree: TreeNode[] = [
+      {
+        kind: 'note',
+        meta: {
+          id: 'root-note',
+          title: 'Root note',
+          icon: '📄',
+          folderId: null,
+          updatedAt: '2026-05-14T10:00:00.000Z',
+        },
+      },
+      {
+        kind: 'folder',
+        meta: {
+          id: 'parent-f',
+          title: 'Parent',
+          icon: '📁',
+          parentId: null,
+          order: 1,
+          children: [
+            {
+              id: 'child-f',
+              title: 'Child',
+              icon: '📁',
+              parentId: 'parent-f',
+              order: 0,
+              children: [],
+              notes: [],
+            },
+          ],
+          notes: [],
+        },
+      },
+    ]
+    const wrapper = mountSidebar({ tree: nestedFoldersTree })
+    const treeStore = useTreeStore()
+    const moveFolderPosSpy = vi.spyOn(treeStore, 'moveFolderToPosition').mockResolvedValue(undefined)
+
+    const rows = wrapper.findAll('.tree-row')
+    const rootNote = rows.find((r) => r.text().includes('Root note'))!
+    const childRow = rows.find((r) => r.text().includes('Child'))!
+
+    await pointerDrag(childRow.element, rootNote.element, 102)
+
+    expect(moveFolderPosSpy).toHaveBeenCalledWith('child-f', 'root-note', 'before', null)
+    moveFolderPosSpy.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('prevents dropping a folder into its own descendant and does not highlight it', async () => {
+    const nestedFoldersTree: TreeNode[] = [
+      {
+        kind: 'folder',
+        meta: {
+          id: 'parent-f',
+          title: 'Parent',
+          icon: '📁',
+          parentId: null,
+          order: 0,
+          children: [
+            {
+              id: 'child-f',
+              title: 'Child',
+              icon: '📁',
+              parentId: 'parent-f',
+              order: 0,
+              children: [
+                {
+                  id: 'grandchild-f',
+                  title: 'Grandchild',
+                  icon: '📁',
+                  parentId: 'child-f',
+                  order: 0,
+                  children: [],
+                  notes: [
+                    {
+                      id: 'grandchild-note',
+                      title: 'Grandchild note',
+                      icon: '📄',
+                      folderId: 'grandchild-f',
+                      updatedAt: '2026-05-14T10:00:00.000Z',
+                    },
+                  ],
+                },
+              ],
+              notes: [],
+            },
+          ],
+          notes: [],
+        },
+      },
+    ]
+    const wrapper = mountSidebar({ tree: nestedFoldersTree })
+    const treeStore = useTreeStore()
+    const moveFolderSpy = vi.spyOn(treeStore, 'moveFolder').mockResolvedValue(undefined)
+    const moveFolderPosSpy = vi.spyOn(treeStore, 'moveFolderToPosition').mockResolvedValue(undefined)
+    const reorderSpy = vi.spyOn(treeStore, 'reorderItem').mockResolvedValue(undefined)
+
+    const rows = wrapper.findAll('.tree-row')
+    const parentRow = rows.find((r) => r.text().includes('Parent'))!
+    const grandchildRow = rows.find((r) => r.text().includes('Grandchild'))!
+    const grandchildNoteRow = rows.find((r) => r.text().includes('Grandchild note'))!
+
+    for (const targetRow of [grandchildRow, grandchildNoteRow]) {
+      targetRow.element.getBoundingClientRect = vi.fn(() => ({
+        x: 0, y: 100, top: 100, left: 0, right: 240, bottom: 130, width: 240, height: 30, toJSON: () => ({}),
+      }))
+      document.elementFromPoint = vi.fn(() => targetRow.element)
+      const init = { bubbles: true, pointerId: 1, isPrimary: true, button: 0 }
+      parentRow.element.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientX: 10, clientY: 10 }))
+      window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: 10, clientY: 30 }))
+      window.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: 10, clientY: 115 }))
+      await flushUi()
+
+      expect(targetRow.classes()).not.toContain('tree-row--drop-into')
+      expect(targetRow.classes()).not.toContain('tree-row--drop-before')
+
+      window.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: 10, clientY: 115 }))
+      await flushUi()
+    }
+
+    expect(moveFolderSpy).not.toHaveBeenCalled()
+    expect(moveFolderPosSpy).not.toHaveBeenCalled()
+    expect(reorderSpy).not.toHaveBeenCalled()
+    moveFolderSpy.mockRestore()
+    moveFolderPosSpy.mockRestore()
+    reorderSpy.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('does not drop a note into a nested subfolder when released on its top edge', async () => {
+    const nestedFoldersTree: TreeNode[] = [
+      {
+        kind: 'note',
+        meta: {
+          id: 'root-note',
+          title: 'Root note',
+          icon: '📄',
+          folderId: null,
+          updatedAt: '2026-05-14T10:00:00.000Z',
+        },
+      },
+      {
+        kind: 'folder',
+        meta: {
+          id: 'parent-f',
+          title: 'Parent',
+          icon: '📁',
+          parentId: null,
+          order: 1,
+          children: [
+            {
+              id: 'child-f',
+              title: 'Child',
+              icon: '📁',
+              parentId: 'parent-f',
+              order: 0,
+              children: [],
+              notes: [],
+            },
+          ],
+          notes: [],
+        },
+      },
+    ]
+    const wrapper = mountSidebar({ tree: nestedFoldersTree })
+    const treeStore = useTreeStore()
+    const moveNoteSpy = vi.spyOn(treeStore, 'moveNote').mockResolvedValue(undefined)
+
+    const rows = wrapper.findAll('.tree-row')
+    const rootNote = rows.find((r) => r.text().includes('Root note'))!
+    const childRow = rows.find((r) => r.text().includes('Child'))!
+
+    await pointerDrag(rootNote.element, childRow.element, 102)
+
+    expect(moveNoteSpy).not.toHaveBeenCalled()
+    moveNoteSpy.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('reorders sibling subfolders inside a parent folder', async () => {
+    const siblingSubfoldersTree: TreeNode[] = [
+      {
+        kind: 'folder',
+        meta: {
+          id: 'parent-f',
+          title: 'Parent',
+          icon: '📁',
+          parentId: null,
+          order: 0,
+          children: [
+            {
+              id: 'sub-1',
+              title: 'Sub 1',
+              icon: '📁',
+              parentId: 'parent-f',
+              order: 0,
+              children: [],
+              notes: [],
+            },
+            {
+              id: 'sub-2',
+              title: 'Sub 2',
+              icon: '📁',
+              parentId: 'parent-f',
+              order: 1,
+              children: [],
+              notes: [],
+            },
+          ],
+          notes: [],
+        },
+      },
+    ]
+    const wrapper = mountSidebar({ tree: siblingSubfoldersTree })
+    const treeStore = useTreeStore()
+    const reorderSpy = vi.spyOn(treeStore, 'reorderItem').mockResolvedValue(undefined)
+
+    const rows = wrapper.findAll('.tree-row')
+    const sub1 = rows.find((r) => r.text().includes('Sub 1'))!
+    const sub2 = rows.find((r) => r.text().includes('Sub 2'))!
+
+    await pointerDrag(sub2.element, sub1.element, 102)
+
+    expect(reorderSpy).toHaveBeenCalledWith('sub-2', 'sub-1', 'before', 'parent-f')
+    reorderSpy.mockRestore()
     wrapper.unmount()
   })
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Search, X } from '../../ui/icons'
 import { useI18n } from 'vue-i18n'
 import { useWorkspaceSearch } from '../composables/useWorkspaceSearch'
@@ -130,6 +130,19 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+function onWindowKeydown(event: KeyboardEvent) {
+  if (!props.open || event.key !== 'Escape' || event.defaultPrevented) return
+  event.preventDefault()
+  event.stopPropagation()
+  emit('close')
+}
+
+onMounted(() => window.addEventListener('keydown', onWindowKeydown, true))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onWindowKeydown, true)
+  if (props.open) deactivate()
+})
+
 watch(() => props.open, (open) => {
   if (open) {
     query.value = props.seed ?? ''
@@ -156,6 +169,7 @@ watch(() => props.open, (open) => {
         role="dialog"
         aria-modal="true"
         :aria-label="t('workspace.searchOverlay.ariaLabel')"
+        @keydown.escape.prevent.stop="emit('close')"
       >
         <div class="search-overlay__field tw:flex tw:items-center tw:flex-shrink-0 tw:gap-2.5 tw:mt-2 tw:mx-2 tw:mb-0 tw:px-3 tw:py-3.5 tw:rounded-[calc(12px*var(--radius-scale,1))] tw:bg-surface-subtle tw:max-[719px]:min-h-[calc(64px+max(var(--safe-area-top),0px))] tw:max-[719px]:m-0 tw:max-[719px]:pt-[max(var(--safe-area-top),0px)] tw:max-[719px]:pr-[calc(8px+max(var(--safe-area-right),0px))] tw:max-[719px]:pb-0 tw:max-[719px]:pl-[calc(16px+max(var(--safe-area-left),0px))] tw:max-[719px]:gap-3 tw:max-[719px]:rounded-none tw:max-[719px]:bg-transparent">
           <Search :size="16" class="search-overlay__icon tw:flex-shrink-0 tw:text-content-muted" />

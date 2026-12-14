@@ -22,11 +22,4 @@ describe('note commands with a raw binary body', () => {
     expect(invoke).toHaveBeenNthCalledWith(1, 'export_draw_file', bytes, { headers: { 'nv-file-name': encodeURIComponent('рис.png') } })
     expect(invoke).toHaveBeenNthCalledWith(2, 'export_note_docx', bytes, { headers: { 'nv-file-name': encodeURIComponent('заметка.docx') } })
   })
-
-  it('reads the cached preview PDF as a raw ArrayBuffer', async () => {
-    invoke.mockResolvedValue(new ArrayBuffer(4))
-    const bytes = await noteCommands.readCachedPdfPreview(17)
-    expect(bytes).toBeInstanceOf(ArrayBuffer)
-    expect(invoke).toHaveBeenLastCalledWith('read_cached_pdf_preview', { token: 17 })
-  })
 })

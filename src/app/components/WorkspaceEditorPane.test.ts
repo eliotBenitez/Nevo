@@ -276,11 +276,6 @@ const paneStubs = {
   LocalGraphPanel: {
     template: '<div class="local-graph-panel-stub" />',
   },
-  ProofView: {
-    props: ['note', 'workspacePath'],
-    emits: ['exit'],
-    template: '<div class="proof-view-stub"><button data-proof-exit @click="$emit(\'exit\')" /></div>',
-  },
   NoteBreadcrumb: {
     props: ['note'],
     template: '<div class="note-breadcrumb-stub"><slot name="actions" /></div>',
@@ -767,16 +762,14 @@ describe('WorkspaceEditorPane scrollbar overlay', () => {
     expect(getMenuButton('Graph')).toBeTruthy()
   })
 
-  it('moves alternate views into the keyboard accessible overflow menu in sheet mode', async () => {
-    const note = createNote()
-    note.pageLayout = { enabled: true, profile: 'academic', margins: 'normal' }
-    const wrapper = mountPane(note)
+  it('renders note view modes in the keyboard accessible overflow menu without a breadcrumb switcher', async () => {
+    const wrapper = mountPane()
     await flushPane()
 
     expect(wrapper.find('.note-view-switcher').exists()).toBe(false)
     await openOverflowMenu(wrapper)
+    expect(getMenuButton('Document')).toBeTruthy()
     expect(getMenuButton('Canvas')).toBeTruthy()
-    expect(getMenuButton('Proof')).toBeTruthy()
 
     await activateMenuButton('Canvas')
     expect(wrapper.emitted('change-view')).toContainEqual(['canvas'])
@@ -1176,74 +1169,5 @@ describe('WorkspaceEditorPane scrollbar overlay', () => {
     await wrapper.get('.editor-empty .nv-btn--primary').trigger('click')
 
     expect(wrapper.emitted('create-note')).toHaveLength(1)
-  })
-
-  it('applies page-sheet classes and running head and foot when pageLayout is enabled', async () => {
-    const note = createNote()
-    note.pageLayout = { enabled: true, profile: 'gost', margins: 'wide' }
-    const wrapper = mountPane(note)
-    await flushPane()
-
-    expect(wrapper.get('.doc-body').classes()).toContain('doc-body--page-sheet')
-    expect(wrapper.get('.doc-content').classes()).toEqual(
-      expect.arrayContaining([
-        'doc-content--page-sheet',
-        'doc-content--margins-wide',
-        'doc-content--profile-gost',
-      ]),
-    )
-    expect(wrapper.find('.doc-sheet-running-head').exists()).toBe(true)
-    expect(wrapper.find('.doc-sheet-running-foot').exists()).toBe(true)
-    expect(wrapper.find('.doc-sheet-running-foot').text()).toContain('1 / 1')
-    expect(wrapper.find('[data-page-layout-count]').exists()).toBe(true)
-    expect(wrapper.find('[data-page-layout-export-quick]').exists()).toBe(true)
-  })
-
-  it('opens PageLayoutPopover from breadcrumb action and emits update:page-layout', async () => {
-    const wrapper = mountPane()
-    await flushPane()
-
-    expect(wrapper.find('[data-page-layout-toggle]').exists()).toBe(false)
-    await wrapper.get('[data-page-layout-button]').trigger('click')
-    expect(wrapper.find('[data-page-layout-toggle]').exists()).toBe(true)
-
-    await wrapper.get('[data-page-layout-profile="gost"]').trigger('click')
-    expect(wrapper.emitted('update:page-layout')).toEqual([
-      [{ enabled: true, profile: 'gost', margins: 'normal' }],
-    ])
-  })
-
-  it('mounts ProofView outside .doc-body and hides .doc-body in proof mode', async () => {
-    const wrapper = mount(WorkspaceEditorPane, {
-      attachTo: document.body,
-      global: {
-        plugins: [i18n, createPinia()],
-        stubs: paneStubs,
-      },
-      props: {
-        note: createNote(),
-        workspacePath: '/workspace',
-        pluginManifests: [],
-        settings: defaultSettings,
-        saveStatus: 'saved',
-        containerTitle: null,
-        containerKind: null,
-        containerItems: [],
-        pendingBlockTarget: null,
-        viewMode: 'proof',
-      },
-    })
-    wrappers.push(wrapper)
-    await flushPane()
-
-    expect(wrapper.get('.editor-pane').classes()).toContain('editor-pane--proof')
-    expect(wrapper.find('.doc-body .proof-view-stub').exists()).toBe(false)
-    expect(wrapper.find('.doc-body-wrap > .proof-view-stub').exists()).toBe(true)
-    expect(wrapper.find('.note-breadcrumb-stub').exists()).toBe(false)
-    expect((wrapper.get('.doc-body').element as HTMLElement).style.display).toBe('none')
-    expect(wrapper.find('.editor-stats-corner').exists()).toBe(false)
-
-    await wrapper.get('[data-proof-exit]').trigger('click')
-    expect(wrapper.emitted('change-view')).toEqual([['document']])
   })
 })

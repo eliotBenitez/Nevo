@@ -372,7 +372,10 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         applyCustomCssStyle('', false)
       }
 
-      void loadDiagnostics().catch(() => {})
+      const targetPath = activePath.value
+      setTimeout(() => {
+        if (activePath.value === targetPath) void loadDiagnostics().catch(() => {})
+      }, 1200)
     } catch (error) {
       await appLogger.error({
         source: 'frontend.workspace',

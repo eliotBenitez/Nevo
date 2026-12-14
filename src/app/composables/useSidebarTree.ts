@@ -60,6 +60,36 @@ export function collectFolderIds(nodes: TreeNode[]): string[] {
   return ids
 }
 
+/** Checks whether `candidateId` is a descendant folder of `ancestorId` in `nodes`. */
+export function isFolderDescendantInTree(nodes: TreeNode[], ancestorId: string, candidateId: string): boolean {
+  const visited = new Set<string>()
+  function containsFolder(folders: FolderMeta[], targetId: string): boolean {
+    for (const folder of folders) {
+      if (visited.has(folder.id)) continue
+      visited.add(folder.id)
+      if (folder.id === targetId || containsFolder(folder.children, targetId)) return true
+    }
+    return false
+  }
+  const searchVisited = new Set<string>()
+  function findAncestor(folders: FolderMeta[]): FolderMeta | null {
+    for (const folder of folders) {
+      if (searchVisited.has(folder.id)) continue
+      searchVisited.add(folder.id)
+      if (folder.id === ancestorId) return folder
+      const found = findAncestor(folder.children)
+      if (found) return found
+    }
+    return null
+  }
+  const rootFolders = nodes
+    .filter((n): n is Extract<TreeNode, { kind: 'folder' }> => n.kind === 'folder')
+    .map((n) => n.meta)
+  const ancestor = findAncestor(rootFolders)
+  if (!ancestor) return false
+  return containsFolder(ancestor.children, candidateId)
+}
+
 /** Recursively filters out empty folders from the tree if showEmpty is false. */
 export function filterTree(nodes: TreeNode[], showEmpty: boolean): TreeNode[] {
   if (showEmpty) return nodes

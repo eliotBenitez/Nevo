@@ -100,7 +100,7 @@ function handleKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="trv-side tw:flex tw:min-h-0 tw:flex-col tw:overflow-hidden tw:bg-[color-mix(in_oklab,var(--workspace-navigation-surface)_34%,var(--workspace-editor-surface))] tw:pt-3.5 tw:pr-3 tw:pb-3.5 tw:pl-4">
+  <div class="trv-side tw:flex tw:min-h-0 tw:flex-col tw:overflow-hidden tw:bg-[color-mix(in_oklab,var(--workspace-navigation-surface)_34%,var(--workspace-editor-surface))] tw:pt-3.5 tw:pr-3 tw:pb-14 tw:pl-4">
     <div class="tl-h tw:flex tw:shrink-0 tw:flex-col tw:gap-2">
       <button
         type="button"

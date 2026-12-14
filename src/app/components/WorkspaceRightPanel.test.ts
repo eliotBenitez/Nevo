@@ -101,21 +101,12 @@ describe('WorkspaceRightPanel', () => {
     wrapper.unmount()
   })
 
-  it('adds and removes tags from tag input', async () => {
+  it('does not render the legacy tags row in the right panel', () => {
     const noteStore = useNoteStore()
     noteStore.activeNote = createNote()
     const wrapper = mountPanel(noteStore.activeNote)
 
-    const input = wrapper.find('.right-panel__tag-input')
-    await input.setValue('work')
-    await input.trigger('keydown', { key: 'Enter' })
-
-    expect(noteStore.activeNote?.properties?.tags).toEqual(['work'])
-
-    await wrapper.setProps({ note: noteStore.activeNote })
-    await wrapper.find('.right-panel__tag-remove').trigger('click')
-
-    expect(noteStore.activeNote?.properties?.tags).toEqual([])
+    expect(wrapper.find('.right-panel__property-row--tags').exists()).toBe(false)
     wrapper.unmount()
   })
 

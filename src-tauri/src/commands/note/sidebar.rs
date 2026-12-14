@@ -84,7 +84,6 @@ pub(crate) fn list_sidebar_note_previews_impl(
                 preview_text: row.get(5)?,
                 document_kind: match doc_kind.as_deref() {
                     Some("notebook") => Some("notebook"),
-                    Some("edition") => Some("edition"),
                     _ => None,
                 },
                 notebook_page_count: page_count.and_then(|n| usize::try_from(n).ok()),
@@ -127,15 +126,12 @@ pub(crate) fn preview_document_kind(
 ) -> Option<&'static str> {
     match extra.get("documentKind").and_then(Value::as_str) {
         Some("notebook") => Some("notebook"),
-        Some("edition") => Some("edition"),
         _ => None,
     }
 }
 
 pub(crate) fn notebook_page_count(extra: &serde_json::Map<String, Value>) -> Option<usize> {
-    if preview_document_kind(extra) != Some("notebook") {
-        return None;
-    }
+    preview_document_kind(extra)?;
     extra
         .get("notebook")
         .and_then(|notebook| notebook.get("pages"))
@@ -179,19 +175,6 @@ fn collect_preview_lines(
     }
     let node_type = node.get("type").and_then(Value::as_str).unwrap_or_default();
     if node_type == "text" {
-        return;
-    }
-    if node_type == "flashcard_block" {
-        let front = node
-            .get("attrs")
-            .and_then(|a| a.get("front"))
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .unwrap_or_default();
-        if !front.is_empty() {
-            *approx_chars += front.chars().count() + 3;
-            lines.push(front.to_string());
-        }
         return;
     }
     if is_skipped_block(node_type) {
@@ -291,10 +274,6 @@ mod tests {
         assert_eq!(
             kind(serde_json::json!({ "documentKind": "notebook" })),
             Some("notebook")
-        );
-        assert_eq!(
-            kind(serde_json::json!({ "documentKind": "edition" })),
-            Some("edition")
         );
         assert_eq!(
             kind(serde_json::json!({ "documentKind": "document" })),

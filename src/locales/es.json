@@ -301,6 +301,11 @@
     "decrease": "Disminuir",
     "increase": "Aumentar",
     "close": "Cerrar",
+    "window": {
+      "minimize": "Minimizar",
+      "maximize": "Maximizar",
+      "close": "Cerrar"
+    },
     "back": "Atrás",
     "loading": "Cargando…",
     "keyboard": {
@@ -311,6 +316,7 @@
   "workspace": {
     "back": "Espacios",
     "localWorkspace": "Espacio local",
+    "changeIconFor": "Cambiar icono de {title}",
     "sidebarSubtitle": "{notes} nota · localmente | {notes} notas · localmente",
     "canvas": {
       "document": "Documento",
@@ -588,7 +594,7 @@
         "tags": "Etiquetas",
         "allNotes": "Todas las notas",
         "byDate": "Por fecha",
-        "noteCount": "{count} notas",
+        "noteCount": "{total} nota | {total} notas",
         "noPreview": "Sin vista previa",
         "noResults": "No hay notas coincidentes",
         "noTags": "Aún no hay etiquetas"
@@ -625,6 +631,36 @@
       "sortNameAsc": "Nombre (A→Z)",
       "sortNameDesc": "Nombre (Z→A)",
       "sortUpdated": "Modificados recientemente"
+    },
+    "noteProperties": {
+      "title": "Propiedades",
+      "addButton": "Propiedades",
+      "addProperty": "Añadir propiedad",
+      "addConfirm": "Añadir",
+      "keyPlaceholder": "Clave",
+      "valuePlaceholder": "Valor",
+      "noNoteSelected": "Seleccionar nota…",
+      "clearLink": "Quitar enlace",
+      "removeProperty": "Eliminar propiedad",
+      "rowOptions": "Opciones de {key}",
+      "changeType": "Tipo de campo",
+      "color": "Color",
+      "colorNone": "Sin color",
+      "types": {
+        "text": "Texto",
+        "number": "Número",
+        "date": "Fecha",
+        "checkbox": "Casilla",
+        "multi_select": "Selección múltiple",
+        "note_link": "Enlace a nota"
+      },
+      "hues": {
+        "rose": "Rosa",
+        "amber": "Ámbar",
+        "sage": "Salvia",
+        "mist": "Niebla",
+        "plum": "Ciruela"
+      }
     },
     "rightPanel": {
       "tabs": {
@@ -732,6 +768,21 @@
     "emptySubtitle": "Crea una nota o elige una de la barra lateral para empezar a escribir.",
     "emptyFolderTitle": "Carpeta: {folder}",
     "emptyFolderSubtitle": "Esta carpeta aún no tiene notas. Crea una para empezar.",
+    "containerOverview": {
+      "filterPlaceholder": "Filtrar en la carpeta…",
+      "clearFilter": "Limpiar filtro",
+      "noMatches": "No hay coincidencias para «{query}»",
+      "colName": "Nombre",
+      "colTags": "Etiquetas",
+      "colUpdated": "Modificado",
+      "colFile": "Archivo",
+      "kindFolder": "Carpeta",
+      "sortDefault": "Orden predeterminado",
+      "newSubfolder": "Subcarpeta",
+      "folderCount": "{total} carpeta | {total} carpetas",
+      "noteCount": "{total} nota | {total} notas",
+      "notebookPages": "{count} p."
+    },
     "cover": "Portada",
     "removeCover": "Quitar portada",
     "coverGradients": "Degradados",
@@ -1728,20 +1779,29 @@
       },
       "apiKind": {
         "title": "Tipo de API",
-        "description": "Protocolo del servidor local",
+        "description": "Protocolo del servidor local o proveedor en la nube",
         "ollama": "Ollama",
-        "openai": "Compatible con OpenAI (LM Studio, llama.cpp)",
+        "openaiOfficial": "OpenAI",
+        "anthropic": "Anthropic (Claude)",
+        "gemini": "Google Gemini",
+        "deepseek": "DeepSeek",
+        "qwen": "Qwen (Alibaba Cloud)",
+        "openaiCompatible": "Compatible con OpenAI (LM Studio, llama.cpp)",
         "openrouter": "OpenRouter (modelos gratuitos)",
         "openrouterNotice": "Proveedor en la nube: tu pregunta y fragmentos de notas se envían a OpenRouter. Los modelos gratuitos tienen límites diarios estrictos y algunos proveedores pueden registrar las solicitudes. Necesita una clave de API gratuita de openrouter.ai/keys.",
-        "openrouterPrivacy": "El modo de privacidad está activado y bloquea los modelos en la nube: desactívalo abajo para usar OpenRouter."
+        "openrouterPrivacy": "El modo de privacidad está activado y bloquea los modelos en la nube: desactívalo abajo para usar OpenRouter.",
+        "cloudNotice": "Proveedor en la nube: tu pregunta y fragmentos de notas se envían a {provider}. Necesita una clave de API de {keyUrl}.",
+        "cloudNoticeGeneric": "Endpoint remoto: tu pregunta y fragmentos de notas se envían a este servidor.",
+        "cloudPrivacy": "El modo de privacidad está activado y bloquea los modelos en la nube: desactívalo abajo para usar {provider}."
       },
       "endpoint": {
-        "title": "Endpoint de Ollama",
-        "description": "URL del servidor Ollama local",
+        "title": "Endpoint de API",
+        "description": "URL base del servidor o proveedor de IA",
         "placeholder": "http://localhost:11434"
       },
       "testConnection": {
         "button": "Probar conexión",
+        "description": "Verificar el acceso al punto de conexión de IA configurado",
         "checking": "Comprobando…",
         "success": "Conectado · {count} modelos",
         "error": "Error de conexión"
@@ -1772,7 +1832,7 @@
       },
       "apiKey": {
         "title": "Clave de API",
-        "description": "La necesitan los proveedores en la nube compatibles con OpenAI, como OpenRouter o Groq. Se guarda en el llavero del sistema, nunca en los ajustes del espacio de trabajo",
+        "description": "La necesitan los proveedores en la nube como OpenAI, Anthropic, Gemini, DeepSeek, Qwen u OpenRouter. Se guarda en el llavero del sistema, nunca en los ajustes del espacio de trabajo",
         "saved": "Hay una clave guardada en el llavero del sistema",
         "error": "No se pudo acceder al llavero del sistema",
         "placeholder": "Pega la clave de API",
@@ -1976,6 +2036,7 @@
         "antigravityCli": "Antigravity CLI",
         "antigravityDesktop": "Antigravity Desktop",
         "desktopOnly": "Solo disponible en la aplicación de escritorio.",
+        "installRequired": "Conecta agentes desde una compilación instalada de Nevo",
         "loading": "Comprobando conexión…",
         "connect": "Conectar",
         "reconnect": "Reconectar",
@@ -2001,7 +2062,7 @@
       "conflictSummary": "Conflictos",
       "searchLabel": "Buscar atajos",
       "searchPlaceholder": "Buscar atajos…",
-      "matches": "{count} coincidencias",
+      "matches": "{total} coincidencia | {total} coincidencias",
       "conflicts": "Conflicto con {count} atajo(s)",
       "pressKeys": "Pulsa las teclas…",
       "fixed": "Fijo",
@@ -2062,7 +2123,7 @@
       },
       "paths": {
         "title": "Rutas del espacio",
-        "description": "Salta directamente a la raíz del espacio y al almacenamiento oculto `.nevo`",
+        "description": "Salta directamente a la raíz del espacio y al almacenamiento oculto .nevo",
         "revealWorkspace": "Mostrar espacio",
         "openNotes": "Abrir notas",
         "openAssets": "Abrir recursos",
@@ -2084,7 +2145,7 @@
       },
       "orphanedAssets": {
         "title": "Limpieza de recursos huérfanos",
-        "description": "Eliminar archivos `.nevo/assets` que ya no son referenciados por las notas",
+        "description": "Eliminar archivos .nevo/assets que ya no son referenciados por las notas",
         "clean": "Limpiar recursos"
       },
       "diagnostics": {
@@ -2326,6 +2387,21 @@
         "folder": "Carpeta",
         "folderPlaceholder": "Cualquier carpeta",
         "includeSubtree": "Incluir subcarpetas"
+      },
+      "propertyFilters": {
+        "label": "Propiedades",
+        "addRule": "Añadir filtro de propiedad",
+        "removeRule": "Eliminar filtro",
+        "keyPlaceholder": "Clave",
+        "valuePlaceholder": "Valor",
+        "ops": {
+          "eq": "Igual a",
+          "contains": "Contiene",
+          "gt": "Mayor que",
+          "lt": "Menor que",
+          "is_true": "Marcado",
+          "is_false": "Sin marcar"
+        }
       }
     },
     "vega": {
@@ -2349,7 +2425,29 @@
     },
     "draw": {
       "label": "Dibujo",
+      "tools": {
+        "toolbar": "Herramientas de dibujo",
+        "select": "Seleccionar",
+        "pencil": "Lápiz",
+        "highlighter": "Resaltador",
+        "rectangle": "Rectángulo",
+        "line": "Línea",
+        "arrow": "Flecha",
+        "ellipse": "Elipse",
+        "diamond": "Rombo",
+        "text": "Texto",
+        "pan": "Desplazar",
+        "eraser": "Borrador",
+        "undo": "Deshacer",
+        "redo": "Rehacer",
+        "clear": "Limpiar lienzo",
+        "zoom": "Zoom",
+        "zoomOut": "Alejar",
+        "zoomIn": "Acercar",
+        "fit": "Ajustar al contenido"
+      },
       "openCanvas": "Abrir lienzo",
+      "openHint": "Haz clic para abrir el lienzo",
       "empty": "Dibujo vacío — haz clic para abrir el lienzo",
       "settings": {
         "title": "Lienzo",
@@ -2504,17 +2602,6 @@
       "languageAria": "Lenguaje del código",
       "copy": "Copiar código",
       "copied": "Copiado"
-    },
-    "flashcard": {
-      "title": "Tarjeta",
-      "frontLabel": "Anverso",
-      "backLabel": "Reverso",
-      "frontPlaceholder": "Pregunta o pista…",
-      "backPlaceholder": "Respuesta…",
-      "oneSided": "1 cara",
-      "twoSided": "2 caras",
-      "reverseTooltip": "Crear también la tarjeta inversa",
-      "removeTooltip": "Eliminar tarjeta"
     }
   },
   "version": "v{version} · Tauri",
@@ -2618,8 +2705,7 @@
     "saveDocx": "Guardar DOCX",
     "docxPreviewTitle": "Vista previa de Word",
     "docxGenerating": "Preparando documento Word…",
-    "docxSaveError": "Error al guardar el DOCX.",
-    "pageBreak": "Salto de página"
+    "docxSaveError": "Error al guardar el DOCX."
   },
   "media": {
     "showPreview": "Mostrar vista previa",
@@ -2751,8 +2837,7 @@
       "divider": "Divisor",
       "ai_continue": "Continuar escribiendo",
       "ai_summarize": "Resumir",
-      "ai_ask": "Preguntar a la IA",
-      "flashcard": "Tarjeta"
+      "ai_ask": "Preguntar a la IA"
     }
   },
   "noteEmbed": {
@@ -3456,122 +3541,6 @@
       "unsupportedTextExport": "Este formato de cuaderno no se puede exportar como documento de texto.",
       "loadErrorTitle": "No se pudo abrir el cuaderno",
       "loadErrorDescription": "No se pudieron leer los datos del cuaderno de forma segura. Exporta el archivo de origen para recuperarlo."
-    },
-    "edition": {
-      "create": "Create edition",
-      "saveStatus": {
-        "saved": "Guardado",
-        "saving": "Guardando…",
-        "unsaved": "Sin guardar",
-        "error": "Error al guardar"
-      },
-      "defaultTitle": "Untitled edition",
-      "createError": "Could not create edition",
-      "titleLabel": "Edition title",
-      "subtitleLabel": "Subtítulo",
-      "yearLabel": "Año",
-      "chaptersCount": "{count} chapters",
-      "profileLabel": "Edition profile",
-      "profiles": {
-        "book": "Book",
-        "report": "Report",
-        "article": "Article"
-      },
-      "cover": "Cover",
-      "off": "Off",
-      "buildPdf": "Build PDF",
-      "previewLoading": "Preparando la vista previa de la edición…",
-      "previewUnavailable": "La vista previa de la edición no está disponible",
-      "unavailableChapters": "No se puede crear el PDF. Restaura o excluye los capítulos que faltan.",
-      "compositionLabel": "Edition composition",
-      "excluded": "Excluded",
-      "oddPageShort": "Odd page",
-      "stale": "Edited after build",
-      "missingBadge": "Missing",
-      "missingChapter": "Missing note",
-      "restoreChapter": "Restaurar capítulo",
-      "retryChapter": "Reintentar cargar el capítulo",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
-      "startOnOddPage": "Start on odd page",
-      "include": "Include",
-      "exclude": "Exclude",
-      "openNote": "Open note",
-      "removeChapter": "Remove chapter",
-      "chapterActions": "Acciones del capítulo",
-      "words": "Palabras",
-      "addNote": "Add note",
-      "searchNotes": "Search notes...",
-      "noAvailableNotes": "No available notes",
-      "spreadLabel": "Edition spread",
-      "emptyState": "Add notes from your workspace to assemble an edition.",
-      "prevSpread": "Previous spread",
-      "nextSpread": "Next spread"
-    },
-    "proof": {
-      "tab": "Proof",
-      "loadingMarks": "Cargando marcas de corrección…",
-      "marksInvalid": "El archivo de marcas de corrección no es válido o pertenece a otra nota.",
-      "toolbar": "Proof tools",
-      "pointer": "Pointer",
-      "comment": "Comment (C)",
-      "strike": "Strike (D)",
-      "insert": "Insert (I)",
-      "compareSnapshot": "Compare with previous version",
-      "exportPdf": "Export PDF",
-      "apply": "Apply",
-      "fixHere": "Fix here",
-      "resolve": "Resolve",
-      "resolved": "Resolved",
-      "deleteMark": "Delete mark",
-      "save": "Save",
-      "cancel": "Cancel",
-      "counters": "{open} open · {resolved} resolved",
-      "movedFromPage": "Moved from p. {page}",
-      "noSnapshots": "No previous snapshots to compare",
-      "selectBlockHint": "Selecciona texto en la página de prueba para añadir una marca",
-      "notePlaceholder": "Write proof note or insertion text...",
-      "blocksHeader": "Anchored blocks",
-      "marginHeader": "Proof marks",
-      "errors": {
-        "applyInProgress": "Ya se está aplicando un cambio de corrección.",
-        "staleInlineFix": "La nota cambió mientras esta corrección estaba abierta. Ábrela de nuevo e inténtalo otra vez.",
-        "selectionNoMatch": "Selecciona texto de un único bloque anclado en la prueba.",
-        "quoteNotFound": "No se encontró el texto seleccionado en la nota.",
-        "applyFailure": "No se pudo aplicar la corrección.",
-        "marksLoadFailure": "No se pudieron cargar las marcas de corrección. La edición está bloqueada.",
-        "marksSaveFailure": "No se pudieron guardar las marcas de corrección.",
-        "previewFailure": "No se pudo preparar el PDF de prueba.",
-        "compareFailure": "No se pudo comparar esta instantánea."
-      }
-    },
-    "pageLayout": {
-      "button": "Sheet",
-      "popoverTitle": "A4 sheet mode",
-      "enableSheet": "Write on A4 sheets",
-      "profileLabel": "Typst profile",
-      "profiles": {
-        "academic": "Academic",
-        "brief": "Brief",
-        "gost": "GOST",
-        "tufte": "Tufte"
-      },
-      "profileDetails": {
-        "academic": "Serif",
-        "brief": "Geist sans",
-        "gost": "Interlineado 1,5",
-        "tufte": "Márgenes amplios"
-      },
-      "marginsLabel": "Margins",
-      "margins": {
-        "narrow": "Narrow",
-        "normal": "Normal",
-        "wide": "Wide"
-      },
-      "pagesCount": "{count} pp.",
-      "exportPdf": "Export PDF",
-      "headingMovedGuard": "heading kept with next block",
-      "lowFillGuard": "page {percent}% filled"
     }
   },
   "notebook": {
@@ -3872,6 +3841,10 @@
       "typeLabel": "Tipo",
       "typeQa": "P&R",
       "typeCloze": "Huecos",
+      "frontLabel": "Anverso",
+      "backLabel": "Reverso",
+      "frontPlaceholder": "Pregunta o pista…",
+      "backPlaceholder": "Respuesta…",
       "clozeInputLabel": "Texto con huecos",
       "clozePlaceholder": "El agua hierve a {'{{'}100°C{'}}'} o {'{{'}respuesta::pista{'}}'}.",
       "clozeHint": "Envuelve las respuestas en {'{{'}...{'}}'} o {'{{'}respuesta::pista{'}}'}.",

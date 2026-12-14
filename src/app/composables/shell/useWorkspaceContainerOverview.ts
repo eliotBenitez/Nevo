@@ -26,13 +26,20 @@ export function useWorkspaceContainerOverview(
   }
 
   return computed(() => {
-    if (activeNoteId.value || !manifest.value) return { title: null as string | null, kind: null as 'root' | 'folder' | null, items: [] as TreeNode[] }
+    if (activeNoteId.value || !manifest.value) {
+      return {
+        title: null as string | null,
+        kind: null as 'root' | 'folder' | null,
+        folderId: null as string | null,
+        items: [] as TreeNode[],
+      }
+    }
     if (activeFolderId.value) {
       const folder = folderById.value.get(activeFolderId.value) ?? null
-      if (!folder) return { title: null, kind: null, items: [] }
+      if (!folder) return { title: null, kind: null, folderId: null, items: [] }
       const items: TreeNode[] = [...folder.children.map((c: FolderMeta) => ({ kind: 'folder' as const, meta: c })), ...folder.notes.map(n => ({ kind: 'note' as const, meta: n }))]
-      return { title: folder.title, kind: 'folder' as const, items }
+      return { title: folder.title, kind: 'folder' as const, folderId: folder.id, items }
     }
-    return { title: manifest.value.name, kind: 'root' as const, items: buildRootOverviewItems() }
+    return { title: manifest.value.name, kind: 'root' as const, folderId: null, items: buildRootOverviewItems() }
   })
 }

@@ -232,7 +232,7 @@ function openSearch() {
           </span>
           <span class="mobile-library-row__copy tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-1">
             <strong class="tw:truncate tw:text-[15px] tw:font-[630] tw:tracking-[-0.01em]">{{ folder.title }}</strong>
-            <small class="tw:flex tw:min-h-[18px] tw:items-center tw:gap-[5px] tw:truncate tw:text-[10px] tw:text-content-muted">{{ t('workspace.mobile.library.noteCount', { count: folderNoteCount(folder) }) }}</small>
+            <small class="tw:flex tw:min-h-[18px] tw:items-center tw:gap-[5px] tw:truncate tw:text-[10px] tw:text-content-muted">{{ t('workspace.mobile.library.noteCount', pluralChoice(String(locale), folderNoteCount(folder)), { named: { total: folderNoteCount(folder) } }) }}</small>
           </span>
           <ChevronRight :size="18" aria-hidden="true" />
         </div>

@@ -4,7 +4,11 @@ import App from './App.vue'
 import { router } from './router'
 import { useThemeStore } from './stores/theme'
 import { useWorkspaceStore } from './stores/workspace'
+import { useTabsStore } from './stores/tabs'
+import { useTreeStore } from './stores/tree'
+import { resolveStartupTarget } from './utils/workspace-startup'
 import { initGlobalShortcuts } from './composables/useGlobalShortcuts'
+import { installGlobalZoomGuard } from './utils/preventGlobalZoom'
 import { runLegacyCloudCleanup } from './app/legacyCloudCleanup'
 import { i18n } from './i18n'
 import '@fontsource-variable/geist'
@@ -32,6 +36,7 @@ async function bootstrap() {
   document.documentElement.dataset.platform = workspaceStore.appMetadata?.platform ?? 'web'
   await useThemeStore().init()
   initGlobalShortcuts()
+  installGlobalZoomGuard()
 
   // Prevent native context menu on Windows/Linux unless Shift is held
   window.addEventListener('contextmenu', (e) => {
@@ -56,7 +61,30 @@ async function bootstrap() {
     workspaceStore.restoreLastWorkspace(),
     shellPrefetch,
   ])
-  await router.replace(restored ? '/workspace' : '/onboarding')
+  let initialRoute = '/onboarding'
+  if (restored) {
+    const settings = workspaceStore.settings
+    const target = resolveStartupTarget({
+      defaultStartupView: settings.general.defaultStartupView,
+      startupNoteId: settings.general.startupNoteId,
+      restoreLastContext: settings.general.restoreLastContext,
+      lastNoteId: settings.general.lastContext.noteId,
+      lastFolderId: settings.general.lastContext.folderId,
+      firstBoardId: null,
+    })
+    if (target.kind === 'note') {
+      const meta = useTreeStore().noteById.get(target.noteId)
+      useTabsStore().openTab(target.noteId, meta?.title ?? i18n.global.t('workspace.untitledNote'), meta?.icon ?? '📄')
+      initialRoute = `/workspace/note/${target.noteId}`
+    } else if (target.kind === 'folder') {
+      initialRoute = `/workspace/folder/${target.folderId}`
+    } else if (target.kind === 'graph') {
+      initialRoute = '/workspace/graph'
+    } else {
+      initialRoute = '/workspace'
+    }
+  }
+  await router.replace(initialRoute)
 
   app.mount('#app')
 

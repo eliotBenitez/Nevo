@@ -40,3 +40,10 @@ export function getSearchableIcons(): SearchableIcon[] {
   if (!searchableIcons) searchableIcons = createIconCatalogue()
   return searchableIcons
 }
+
+export function resolveLucideIcon(exportName: string): Component | null {
+  const candidate = (LucideIcons as Record<string, unknown>)[exportName]
+  if (!candidate) return null
+  if (typeof candidate !== 'object' && typeof candidate !== 'function') return null
+  return candidate as Component
+}

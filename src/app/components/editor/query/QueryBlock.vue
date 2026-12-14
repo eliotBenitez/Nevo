@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { getActivePinia } from 'pinia'
+import { useTreeStore } from '../../../../stores/tree'
 import { CircleAlert, Inbox, ListFilter, RefreshCw, SearchX, Settings2 } from '../../../../ui/icons'
 import DatabaseTableView from '../database/DatabaseTableView.vue'
 import DatabaseListView from '../database/DatabaseListView.vue'
@@ -48,9 +50,12 @@ async function runQuery(): Promise<void> {
 watch(() => props.data, () => { void runQuery() }, { immediate: true, deep: true })
 onBeforeUnmount(() => { loadGeneration += 1 })
 
+const treeStore = getActivePinia() ? useTreeStore() : null
 const fields = computed(() => noteQueryFieldsForView(rows.value, props.t, props.data.view))
 const records = computed(() => noteRowsToDbRecords(rows.value))
-const summary = computed(() => summarizeQueryBlockFilters(props.data))
+const summary = computed(() =>
+  summarizeQueryBlockFilters(props.data, (noteId) => treeStore?.noteById.get(noteId)?.title),
+)
 const tableStyle = defaultViewStyle()
 
 // Count badge only makes sense once a query actually ran and produced rows —

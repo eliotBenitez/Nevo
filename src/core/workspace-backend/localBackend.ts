@@ -7,7 +7,13 @@ import { createNotebook as createNotebookCommand } from '../../tauri/notebook'
 import { primeNotebookSave, saveNotebookNote } from '../../tauri/notebookSave'
 import { pdfCommands } from '../../tauri/pdf'
 import type { KanbanBoard, KanbanCard, KanbanPropertyDef } from '../../types/kanban'
-import type { WorkspaceBlockSearchItem, WorkspacePdfSearchItem } from '../../types/search'
+import type {
+  PropertySearchFilter,
+  PropertySearchMatch,
+  WorkspaceBlockSearchItem,
+  WorkspacePdfSearchItem,
+  WorkspacePropertyFacet,
+} from '../../types/search'
 import type { BacklinkRef, GraphEdge } from '../../types/graph'
 import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { KanbanBoardUpdate, KanbanCardUpdate } from './types'
@@ -17,7 +23,6 @@ import type {
 import type { FolderMeta, NoteDocument, NoteSnapshotMeta, ImportedImageAsset, RestoreNoteSnapshotResult, SidebarNotePreview } from '../../types/note'
 import type { TemplateDocument, TemplateFieldValues } from '../../types/template'
 import type { NotebookPaperKind } from '../notebook/types'
-import type { EditionProfile } from '../edition/types'
 import type { DatabaseRepository } from '../../features/database/databaseRepository'
 import { TauriDatabaseRepository } from '../../features/database/databaseRepository'
 import type { WorkspaceBackend, WorkspaceHandle } from './types'
@@ -100,15 +105,15 @@ export class LocalBackend implements WorkspaceBackend {
   deleteFolder(folderId: string, recursive: boolean): Promise<void> {
     return folderCommands.deleteFolder(this.path, folderId, recursive)
   }
+  moveFolder(folderId: string, targetParentId: string | null): Promise<void> {
+    return folderCommands.moveFolder(this.path, folderId, targetParentId)
+  }
 
   createNote(folderId: string | null, title: string, icon: string): Promise<NoteDocument> {
     return noteCommands.createNote(this.path, folderId, title, icon)
   }
   createNotebook(folderId: string | null, title: string, icon: string, paper: NotebookPaperKind): Promise<NoteDocument> {
     return createNotebookCommand({ workspacePath: this.path, folderId, title, icon, paper })
-  }
-  createEdition(folderId: string | null, title: string, icon: string, profile: EditionProfile): Promise<NoteDocument> {
-    return noteCommands.createEdition(this.path, folderId, title, icon, profile)
   }
   createNoteFromTemplate(
     templateId: string, folderId: string | null, title: string, icon: string, fieldValues: TemplateFieldValues,
@@ -253,5 +258,13 @@ export class LocalBackend implements WorkspaceBackend {
 
   queryNotes(request: NoteQueryRequest): Promise<NoteRow[]> {
     return noteQueryCommands.queryNotes(this.path, request)
+  }
+
+  listWorkspacePropertyFacets(): Promise<WorkspacePropertyFacet[]> {
+    return noteQueryCommands.listWorkspacePropertyFacets(this.path)
+  }
+
+  searchNotesByProperties(filters: PropertySearchFilter[], limit?: number): Promise<PropertySearchMatch[]> {
+    return noteQueryCommands.searchNotesByProperties(this.path, filters, limit)
   }
 }

@@ -30,7 +30,7 @@ const descriptionId = computed(() => (
       layout === 'stacked'
         ? 'settings-row--stacked settings-row--stack tw:grid-cols-[minmax(0,1fr)] tw:items-stretch tw:gap-2'
         : 'tw:grid-cols-[minmax(0,1fr)_auto] tw:items-center tw:gap-5 tw:max-[980px]:grid-cols-[minmax(0,1fr)] tw:max-[980px]:items-stretch tw:max-[980px]:gap-2',
-      disabled && 'settings-row--disabled is-muted',
+      disabled && 'settings-row--disabled is-muted tw:opacity-55',
     ]"
   >
     <div class="row-copy tw:min-w-0">

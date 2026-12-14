@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from '../../../ui/icons'
-import NvNoteIcon from '../../../ui/primitives/NvNoteIcon.vue'
+import HomeItemIcon from './HomeItemIcon.vue'
 import type { WorkspaceHomeItem } from '../../composables/useWorkspaceHome'
 
 interface Props {
@@ -58,7 +58,7 @@ const statusLabel = computed(() => (
     >
       <GripVertical :size="16" />
     </button>
-    <span class="home-manager__item-icon tw:grid tw:w-[34px] tw:h-[34px] tw:flex-none tw:place-items-center tw:rounded-[9px] tw:bg-(--hover)"><NvNoteIcon :value="item.icon" :size="17" /></span>
+    <span class="home-manager__item-icon tw:grid tw:w-[34px] tw:h-[34px] tw:flex-none tw:place-items-center tw:rounded-[9px] tw:bg-(--hover)"><HomeItemIcon :item="item" :size="17" /></span>
     <span class="home-manager__item-copy tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-0.5">
       <strong class="tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap tw:text-xs tw:font-[620]">{{ item.title }}</strong>
       <span class="tw:overflow-hidden tw:text-ellipsis tw:whitespace-nowrap tw:text-content-muted tw:text-[10px]">{{ statusLabel }}</span>

@@ -398,6 +398,57 @@ describe('useNoteStore', () => {
     expect(noteStore.saveStatus).toBe('unsaved')
   })
 
+  it('normalizes and persists all 6 custom property types and hues', () => {
+    const noteStore = useNoteStore()
+    noteStore.activeNote = createNote('note-custom-props', 'Initial')
+
+    noteStore.setPropertiesPatch({
+      custom: [
+        { id: 'p1', key: '  author  ', type: 'text', value: 'A. Sokolov', hue: 'mist' },
+        { id: 'p2', key: 'estimate', type: 'number', value: '42' as unknown as number },
+        { id: 'p3', key: 'due', type: 'date', value: ' 2026-12-31 ' },
+        { id: 'p4', key: 'reviewed', type: 'checkbox', value: 1 as unknown as boolean },
+        { id: 'p5', key: 'labels', type: 'multi_select', value: [' ui ', 'ui', ''], hue: 'sage' },
+        { id: 'p6', key: 'parent', type: 'note_link', value: ' note-2 ' },
+        { id: 'p7', key: '   ', type: 'text', value: 'ignored' },
+      ],
+    })
+
+    expect(noteStore.activeNote?.properties?.custom).toEqual([
+      { id: 'p1', key: 'author', type: 'text', value: 'A. Sokolov', hue: 'mist' },
+      { id: 'p2', key: 'estimate', type: 'number', value: 42 },
+      { id: 'p3', key: 'due', type: 'date', value: '2026-12-31' },
+      { id: 'p4', key: 'reviewed', type: 'checkbox', value: true },
+      { id: 'p5', key: 'labels', type: 'multi_select', value: ['ui'], hue: 'sage' },
+      { id: 'p6', key: 'parent', type: 'note_link', value: 'note-2' },
+    ])
+    expect(noteStore.isDirty).toBe(true)
+  })
+
+  it('omits custom key when all custom properties are removed', () => {
+    const noteStore = useNoteStore()
+    noteStore.activeNote = {
+      ...createNote('note-custom-clear', 'Initial'),
+      properties: {
+        type: 'note',
+        tags: [],
+        date: null,
+        status: null,
+        custom: [{ id: 'p1', key: 'owner', type: 'text', value: 'Max' }],
+      },
+    }
+
+    noteStore.setPropertiesPatch({ custom: [] })
+
+    expect(noteStore.activeNote?.properties).toEqual({
+      type: 'note',
+      tags: [],
+      date: null,
+      status: null,
+    })
+    expect('custom' in (noteStore.activeNote?.properties ?? {})).toBe(false)
+  })
+
   it('never lets an earlier-started save race a later one: two overlapping saveNote() calls end up saved and clean', async () => {
     // Regression for F07: without a per-note write queue, two overlapping
     // `backend.saveNote()` calls could resolve in either order, and whichever
@@ -903,6 +954,100 @@ describe('useNoteStore', () => {
       expect(mockedNoteCommands.loadNote).toHaveBeenCalledTimes(2)
       expect(textOf(noteStore.activeNote)).toBe('After agent')
     })
+  })
+
+  it('keeps the previous note mounted across a same-workspace cache miss so EditorView is reused', async () => {
+    const mockedNoteCommands = vi.mocked(noteCommands)
+    const secondLoad = deferred<NoteDocument>()
+    mockedNoteCommands.loadNote
+      .mockResolvedValueOnce(createNote('keep-view-1', 'First'))
+      .mockImplementationOnce(() => secondLoad.promise)
+
+    const noteStore = useNoteStore()
+    await noteStore.loadNote('keep-view-1')
+    expect(noteStore.activeNote?.id).toBe('keep-view-1')
+
+    const switching = noteStore.loadNote('keep-view-2')
+    await flushMicrotasks()
+    expect(noteStore.activeNote?.id).toBe('keep-view-1')
+
+    secondLoad.resolve(createNote('keep-view-2', 'Second'))
+    await switching
+    expect(noteStore.activeNote?.id).toBe('keep-view-2')
+  })
+
+  it('flushNoteInBackground snapshots into cache and saves without blocking', async () => {
+    const mockedNoteCommands = vi.mocked(noteCommands)
+    const saveGate = deferred<void>()
+    mockedNoteCommands.saveNote.mockImplementationOnce(() => saveGate.promise)
+    mockedNoteCommands.loadNote.mockResolvedValueOnce(createNote('bg-save-1', 'Initial'))
+
+    const noteStore = useNoteStore()
+    await noteStore.loadNote('bg-save-1')
+    noteStore.setTitle('Updated in bg')
+
+    await noteStore.flushNoteInBackground()
+    expect(noteStore.isDirty).toBe(false)
+    expect(mockedNoteCommands.saveNote).toHaveBeenCalledTimes(1)
+
+    // Switching back hits the cache with the updated snapshot even before disk save resolves.
+    mockedNoteCommands.loadNote.mockResolvedValueOnce(createNote('bg-save-2', 'Other'))
+    await noteStore.loadNote('bg-save-2')
+    await noteStore.loadNote('bg-save-1')
+    expect(noteStore.activeNote?.title).toBe('Updated in bg')
+
+    saveGate.resolve()
+    await flushMicrotasks()
+  })
+
+  it('flushDurably awaits an in-flight background flush from a previous note before flushDurability', async () => {
+    const mockedNoteCommands = vi.mocked(noteCommands)
+    const bgSaveGate = deferred<void>()
+    let bgSaveFinished = false
+    mockedNoteCommands.saveNote.mockImplementationOnce(async () => {
+      await bgSaveGate.promise
+      bgSaveFinished = true
+    })
+    const flushDurabilitySpy = vi.spyOn(LocalBackend.prototype, 'flushDurability').mockImplementationOnce(async () => {
+      expect(bgSaveFinished).toBe(true)
+    })
+    mockedNoteCommands.loadNote
+      .mockResolvedValueOnce(createNote('bg-durable-1', 'Initial 1'))
+      .mockResolvedValueOnce(createNote('bg-durable-2', 'Initial 2'))
+
+    const noteStore = useNoteStore()
+    await noteStore.loadNote('bg-durable-1')
+    noteStore.setTitle('Edited 1')
+    await noteStore.flushNoteInBackground()
+    await noteStore.loadNote('bg-durable-2')
+
+    const flushPromise = noteStore.flushDurably()
+    await flushMicrotasks()
+    expect(flushDurabilitySpy).not.toHaveBeenCalled()
+
+    bgSaveGate.resolve()
+    await expect(flushPromise).resolves.toEqual({ ok: true })
+    expect(flushDurabilitySpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('evicts the cached snapshot when flushNoteInBackground fails to save', async () => {
+    const mockedNoteCommands = vi.mocked(noteCommands)
+    mockedNoteCommands.saveNote.mockRejectedValueOnce(new Error('disk full'))
+    mockedNoteCommands.loadNote
+      .mockResolvedValueOnce(createNote('bg-fail-1', 'Persisted on disk'))
+      .mockResolvedValueOnce(createNote('bg-fail-2', 'Other'))
+      .mockResolvedValueOnce(createNote('bg-fail-1', 'Persisted on disk'))
+
+    const noteStore = useNoteStore()
+    await noteStore.loadNote('bg-fail-1')
+    noteStore.setTitle('Unsaved bg edit')
+    await noteStore.flushNoteInBackground()
+    await flushMicrotasks()
+
+    await noteStore.loadNote('bg-fail-2')
+    await noteStore.loadNote('bg-fail-1')
+    expect(noteStore.activeNote?.title).toBe('Note bg-fail-1')
+    expect(mockedNoteCommands.loadNote).toHaveBeenCalledTimes(3)
   })
 })
 

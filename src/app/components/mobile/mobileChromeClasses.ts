@@ -1,6 +1,6 @@
 // Shared chrome for the three phone workspace views. Keep utility names static
 // so Tailwind emits them without coupling the views to a global CSS selector.
-export const mobileWorkspaceViewClass = 'tw:relative tw:z-1 tw:w-full tw:min-w-0 tw:min-h-0 tw:flex-[1_1_auto] tw:overflow-x-hidden tw:overflow-y-auto tw:overscroll-contain tw:pt-[calc(22px+max(var(--safe-area-top),0px))] tw:pr-[calc(18px+max(var(--safe-area-right),0px))] tw:pb-[calc(108px+max(var(--safe-area-bottom),0px))] tw:pl-[calc(18px+max(var(--safe-area-left),0px))] tw:text-content-primary'
+export const mobileWorkspaceViewClass = 'tw:relative tw:z-1 tw:w-full tw:min-w-0 tw:min-h-0 tw:flex-[1_1_auto] tw:overflow-x-hidden tw:overflow-y-auto tw:overscroll-contain tw:pt-[calc(22px+max(var(--safe-area-top),0px))] tw:pr-[calc(18px+max(var(--safe-area-right),0px))] tw:pb-[calc(136px+max(var(--safe-area-bottom),0px))] tw:pl-[calc(18px+max(var(--safe-area-left),0px))] tw:text-content-primary'
 
 export const mobileViewHeaderClass = 'tw:mb-5 tw:flex tw:min-h-[78px] tw:items-center tw:justify-between tw:gap-[18px]'
 

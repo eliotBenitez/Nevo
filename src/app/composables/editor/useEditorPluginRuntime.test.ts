@@ -25,6 +25,7 @@ function pluginHost() {
       workspaceViews: [],
       sidebarItems: [],
       modals: [],
+      settingsActions: [],
     })),
     deactivateAll: vi.fn(async () => undefined),
     dispose: vi.fn(async () => undefined),

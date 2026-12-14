@@ -256,6 +256,7 @@ function setSidebarLayout(mode: SidebarLayout) {
               :model-value="currentAccentColor"
               :colors="accentColors"
               display="inline"
+              hide-custom
               @update:model-value="onAccentChange"
             />
             <span class="accent-label tw:ml-1 tw:text-content-muted tw:text-xs">{{ accentLabel(settings.appearance.accentPreset) }}</span>

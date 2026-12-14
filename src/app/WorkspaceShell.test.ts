@@ -123,6 +123,7 @@ const EditorPaneStub = defineComponent({
       }],
       sidebarItems: [],
       modals: [],
+      settingsActions: [],
     })
   },
   template: `

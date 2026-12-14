@@ -70,6 +70,10 @@ fix
 
 .worktrees/
 .impeccable/
+.github/agents/impeccable-*
+.github/hooks/impeccable.json
+.github/skills/impeccable/
+skills-lock.json
 
 # docs/: keep only plugin-development docs tracked
 /docs/data-model.md
@@ -78,3 +82,5 @@ fix
 /docs/decisions/
 /docs/design/
 /docs/superpowers/
+
+.mnemo/

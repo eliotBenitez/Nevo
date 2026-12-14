@@ -107,33 +107,4 @@ describe('MobileEditorHeader', () => {
     expect(onDelete).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
-
-  it('offers proof and sheet entry points from the phone header menu', async () => {
-    const onChangeMode = vi.fn()
-    const onToggleSheet = vi.fn()
-    const wrapper = mount(MobileEditorHeader, {
-      attachTo: document.body,
-      props: {
-        mode: 'document',
-        context: 'Product / Planning',
-        title: 'Q4 strategy',
-        onChangeMode,
-        onToggleSheet,
-      },
-      global: { plugins: [i18n] },
-    })
-    await wrapper.find('button[aria-label="More"]').trigger('click')
-    await nextTick()
-    const proofItem = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.nv-menu-item'))
-      .find(item => item.textContent?.trim() === 'Proof')
-    proofItem?.click()
-    expect(onChangeMode).toHaveBeenCalledWith('proof')
-    await wrapper.find('button[aria-label="More"]').trigger('click')
-    await nextTick()
-    const sheetItem = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.nv-menu-item'))
-      .find(item => item.textContent?.trim() === 'Sheet')
-    sheetItem?.click()
-    expect(onToggleSheet).toHaveBeenCalledTimes(1)
-    wrapper.unmount()
-  })
 })

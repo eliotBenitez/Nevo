@@ -12,11 +12,16 @@ import type {
 import type { FolderMeta, NoteDocument, NoteSnapshotMeta, ImportedImageAsset, RestoreNoteSnapshotResult, SidebarNotePreview } from '../../types/note'
 import type { TemplateDocument, TemplateFieldValues } from '../../types/template'
 import type { KanbanBoard, KanbanCard, KanbanPropertyDef, KanbanCardField, KanbanLink } from '../../types/kanban'
-import type { WorkspaceBlockSearchItem, WorkspacePdfSearchItem } from '../../types/search'
+import type {
+  PropertySearchFilter,
+  PropertySearchMatch,
+  WorkspaceBlockSearchItem,
+  WorkspacePdfSearchItem,
+  WorkspacePropertyFacet,
+} from '../../types/search'
 import type { BacklinkRef, GraphEdge } from '../../types/graph'
 import type { NoteQueryRequest, NoteRow } from '@nevo/editor/types/noteQuery'
 import type { NotebookPaperKind } from '../notebook/types'
-import type { EditionProfile } from '../edition/types'
 import type { DatabaseRepository } from '../../features/database/databaseRepository'
 
 export interface KanbanBoardUpdate {
@@ -85,11 +90,11 @@ export interface WorkspaceBackend {
   createFolder(parentId: string | null, title: string, icon: string): Promise<FolderMeta>
   renameFolder(folderId: string, title: string): Promise<void>
   deleteFolder(folderId: string, recursive: boolean): Promise<void>
+  moveFolder(folderId: string, targetParentId: string | null): Promise<void>
 
   // --- notes ---
   createNote(folderId: string | null, title: string, icon: string): Promise<NoteDocument>
   createNotebook(folderId: string | null, title: string, icon: string, paper: NotebookPaperKind): Promise<NoteDocument>
-  createEdition(folderId: string | null, title: string, icon: string, profile: EditionProfile): Promise<NoteDocument>
   createNoteFromTemplate(
     templateId: string,
     folderId: string | null,
@@ -168,6 +173,8 @@ export interface WorkspaceBackend {
 
   // --- cross-note query (query_block) ---
   queryNotes(request: NoteQueryRequest): Promise<NoteRow[]>
+  listWorkspacePropertyFacets(): Promise<WorkspacePropertyFacet[]>
+  searchNotesByProperties(filters: PropertySearchFilter[], limit?: number): Promise<PropertySearchMatch[]>
 
   // --- database blocks ---
   /** Row store for `database_block` node views. Backend-owned: the local

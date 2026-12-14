@@ -10,7 +10,7 @@ import { buildTypstExport } from '../../utils/noteExport/buildTypstExport'
 
 vi.mock('../../tauri/commands', () => ({
   noteCommands: {
-    prepareNotePdfPreview: vi.fn(async () => ({ token: 1, totalPages: 2, anchors: [] })),
+    prepareNotePdfPreview: vi.fn(async () => ({ token: 1, totalPages: 2 })),
     renderNotePdfPreviewPages: vi.fn(async () => ['cGFnZTE=', 'cGFnZTI=']),
     exportCachedPdfPreview: vi.fn(async () => true),
     exportNotePdf: vi.fn(async () => true),
@@ -61,7 +61,6 @@ describe('PdfPreviewModal', () => {
     vi.mocked(noteCommands.prepareNotePdfPreview).mockImplementation(async () => ({
       token: ++previewTokenCounter,
       totalPages: 2,
-      anchors: [],
     }))
     vi.mocked(noteCommands.renderNotePdfPreviewPages).mockResolvedValue(['cGFnZTE=', 'cGFnZTI='])
     vi.mocked(noteCommands.exportCachedPdfPreview).mockResolvedValue(true)
