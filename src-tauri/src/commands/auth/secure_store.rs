@@ -88,16 +88,13 @@ fn get_migrating(
         (Some(current), Some(value)) if current == value => {
             // Same secret in both places: a previous migration wrote the
             // keychain but could not clear the file. Retry the cleanup.
-            if let Err(e) = legacy.delete(key) {
-                eprintln!("nevo: could not clear the redundant file copy of {key}: {e}");
+            if legacy.delete(key).is_err() {
+                eprintln!("nevo: could not clear the redundant file copy after secret migration");
             }
             Ok(Some(value))
         }
         (Some(_), Some(value)) => {
-            eprintln!(
-                "nevo: secret {key} differs between the keychain and the app-config file; \
-                 taking the file copy, which a build without keychain support wrote later"
-            );
+            eprintln!("nevo: secret stores disagree; using the app-config file copy");
             adopt(primary, legacy, key, &value);
             Ok(Some(value))
         }
@@ -109,12 +106,12 @@ fn get_migrating(
 fn adopt(primary: &dyn SecretStore, legacy: &dyn SecretStore, key: &str, value: &str) {
     match primary.set(key, value) {
         Ok(()) => {
-            if let Err(e) = legacy.delete(key) {
-                eprintln!("nevo: migrated secret {key} but could not clear its file copy: {e}");
+            if legacy.delete(key).is_err() {
+                eprintln!("nevo: could not clear the file copy after migrating a secret");
             }
         }
-        Err(e) => {
-            eprintln!("nevo: could not migrate secret {key} into the keychain: {e}");
+        Err(_) => {
+            eprintln!("nevo: could not migrate secret into the keychain");
         }
     }
 }
@@ -129,8 +126,8 @@ fn set_migrating(
 ) -> Result<(), String> {
     primary.set(key, value)?;
     if let Some(legacy) = legacy {
-        if let Err(e) = legacy.delete(key) {
-            eprintln!("nevo: could not clear the file copy of secret {key}: {e}");
+        if legacy.delete(key).is_err() {
+            eprintln!("nevo: could not clear the file copy after writing a secret");
         }
     }
     Ok(())
@@ -145,8 +142,8 @@ fn delete_migrating(
 ) -> Result<(), String> {
     let result = primary.delete(key);
     if let Some(legacy) = legacy {
-        if let Err(e) = legacy.delete(key) {
-            eprintln!("nevo: could not clear the file copy of secret {key}: {e}");
+        if legacy.delete(key).is_err() {
+            eprintln!("nevo: could not clear the file copy after deleting a secret");
         }
     }
     result
